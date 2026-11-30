@@ -8,6 +8,7 @@ import { createPermissionOverridesStore } from './modules/permission-overrides/r
 import { createOrganizationStore } from './modules/organization/repository.ts';
 import { createNumberingSettingsStore } from './core/numbering/repository.ts';
 import { createAuditStore } from './core/audit/repository.ts';
+import { createEmployeesStore } from './modules/employees/repository.ts';
 import { createAuditDeliveryStore } from './core/audit/delivery-repository.ts';
 import { createAuditDispatcher } from './core/audit/dispatcher.ts';
 import { logTechnicalFailure } from './core/errors/technical-log.ts';
@@ -28,6 +29,7 @@ try {
     organizationStore: database ? createOrganizationStore(database) : undefined,
     numberingSettingsStore: database ? createNumberingSettingsStore(database) : undefined,
     auditStore: database ? createAuditStore(database) : undefined,
+    employeesStore: database ? createEmployeesStore(database) : undefined,
   });
   const listener = server.listen(config.port, config.host);
   listener.once('listening', () => {

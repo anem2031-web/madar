@@ -19,7 +19,7 @@ function summary(value: StoredAuditSummary): AuditEventSummary {
 function values(input: unknown): AuditValues | null {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
   const row = input as Record<string, unknown>; const result: AuditValues = {};
-  const keys = ['roleId', 'accountStatus', 'mustChangePassword', 'authVersion', 'name', 'branchId', 'version', 'code', 'prefix', 'format', 'paddingWidth', 'resetPolicy', 'enabled'] as const;
+  const keys = ['roleId', 'accountStatus', 'mustChangePassword', 'authVersion', 'name', 'branchId', 'departmentId', 'employmentStatus', 'version', 'code', 'prefix', 'format', 'paddingWidth', 'resetPolicy', 'enabled'] as const;
   for (const key of keys) if (Object.hasOwn(row, key)) Object.assign(result, { [key]: row[key] });
   if (Array.isArray(row.overrides)) result.overrides = row.overrides.map(entry => ({ permissionCode: entry.permissionCode, effect: entry.effect }));
   else if (row.overrides === null) result.overrides = null;
@@ -29,7 +29,7 @@ function detail(value: StoredAuditEvent): AuditEventDetail {
   const row = normalizeAuditEvent(value);
   const metadata: AuditMetadata | null = row.metadata ? {} : null;
   if (metadata && row.metadata) {
-    for (const key of ['count', 'changed', 'entityType', 'filterTypes', 'operationId', 'replayed'] as const) {
+    for (const key of ['count', 'changed', 'entityType', 'filterTypes', 'operationId', 'replayed', 'changedFields'] as const) {
       if (Object.hasOwn(row.metadata, key)) Object.assign(metadata, { [key]: row.metadata[key] });
     }
   }

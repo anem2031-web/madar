@@ -13,29 +13,41 @@ import { NumberingFault } from '../core/numbering/errors.ts';
 import { numberingSettingsRoute } from '../core/numbering/router.ts';
 import { AuditFault } from '../core/audit/errors.ts';
 import { auditRoute } from '../core/audit/router.ts';
-import type { AuditContext } from '../core/audit/router.ts';
+import { EmployeesFault } from '../modules/employees/errors.ts';
+import { employeesRoute } from '../modules/employees/routes.ts';
+import type { EmployeesContext } from '../modules/employees/routes.ts';
+import { listInput as employeesListInput, detailInput as employeesDetailInput, createInput as employeesCreateInput,
+  updateInput as employeesUpdateInput, changeStatusInput as employeesChangeStatusInput } from '../modules/employees/validation.ts';
 import { listInput as auditListInput, detailInput as auditDetailInput } from '../core/audit/validation.ts';
 import { createInput as numberingCreateInput, listInput as numberingListInput, updateInput as numberingUpdateInput } from '../core/numbering/validation.ts';
 import { createBranchInput, createDepartmentInput, listBranchesInput, listDepartmentsInput, renameBranchInput, renameDepartmentInput } from '../modules/organization/validation.ts';
 import { detailInput as overridesDetailInput, listInput as overridesListInput, saveInput as overridesSaveInput } from '../modules/permission-overrides/validation.ts';
-import { auditErrorCodes, authErrorCodes, numberingErrorCodes, organizationErrorCodes, overridesErrorCodes, usersErrorCodes } from '../../shared/errors/contracts.ts';
+import { auditErrorCodes, authErrorCodes, employeesErrorCodes, numberingErrorCodes, organizationErrorCodes, overridesErrorCodes, usersErrorCodes } from '../../shared/errors/contracts.ts';
 import { formatPublicTRPCError, knownReason } from '../core/errors/public-error.ts';
 import { currentRequestId, requestIdFor } from '../core/errors/request-context.ts';
 
-const t = initTRPC.context<AuditContext>().create({
+const t = initTRPC.context<EmployeesContext>().create({
   errorFormatter({ shape, error, ctx }) {
     const reason = error.cause instanceof AuthFault ? knownReason(error.cause, authErrorCodes)
       : error.cause instanceof UsersFault ? knownReason(error.cause, usersErrorCodes)
       : error.cause instanceof OverridesFault ? knownReason(error.cause, overridesErrorCodes)
       : error.cause instanceof OrganizationFault ? knownReason(error.cause, organizationErrorCodes)
       : error.cause instanceof NumberingFault ? knownReason(error.cause, numberingErrorCodes)
-      : error.cause instanceof AuditFault ? knownReason(error.cause, auditErrorCodes) : undefined;
+      : error.cause instanceof AuditFault ? knownReason(error.cause, auditErrorCodes)
+      : error.cause instanceof EmployeesFault ? knownReason(error.cause, employeesErrorCodes) : undefined;
     return formatPublicTRPCError({ shape, error, reason,
       requestId: ctx ? requestIdFor(ctx.req, ctx.res) : currentRequestId() });
   },
 });
 
 export const appRouter = t.router({
+  employees: t.router({
+    list: t.procedure.input(employeesListInput).query(({ ctx, input }) => employeesRoute(ctx, (service, request) => service.list(request, input))),
+    detail: t.procedure.input(employeesDetailInput).query(({ ctx, input }) => employeesRoute(ctx, (service, request) => service.detail(request, input))),
+    create: t.procedure.input(employeesCreateInput).mutation(({ ctx, input }) => employeesRoute(ctx, (service, request) => service.create(request, input))),
+    update: t.procedure.input(employeesUpdateInput).mutation(({ ctx, input }) => employeesRoute(ctx, (service, request) => service.update(request, input))),
+    changeStatus: t.procedure.input(employeesChangeStatusInput).mutation(({ ctx, input }) => employeesRoute(ctx, (service, request) => service.changeStatus(request, input))),
+  }),
   audit: t.router({
     list: t.procedure.input(auditListInput).query(({ ctx, input }) => auditRoute(ctx, (service, request) => service.list(request, input))),
     detail: t.procedure.input(auditDetailInput).query(({ ctx, input }) => auditRoute(ctx, (service, request) => service.detail(request, input))),

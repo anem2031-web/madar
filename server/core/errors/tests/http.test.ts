@@ -40,15 +40,16 @@ function sensitiveError() {
   });
 }
 
-test('all six service boundaries return one safe classified log and the same server-owned reference in header and error body', async () => {
+test('all seven service boundaries return one safe classified log and the same server-owned reference in header and error body', async () => {
   const sink = vi.spyOn(console, 'error').mockImplementation(() => {});
   const broken = { async transaction(): Promise<never> { throw sensitiveError(); } };
   const origin = await serve({ authStore: broken, usersStore: broken, permissionOverridesStore: broken, organizationStore: broken,
-    numberingSettingsStore: broken, auditStore: broken, authConfig: { origin: configuredOrigin, secret: 'synthetic-errors-secret-'.repeat(3) } });
+    numberingSettingsStore: broken, auditStore: broken, employeesStore: broken, authConfig: { origin: configuredOrigin, secret: 'synthetic-errors-secret-'.repeat(3) } });
   const endpoints = [
     ['auth.session', undefined, 'AUTH_UNAVAILABLE'], ['users.list', undefined, 'USERS_UNAVAILABLE'],
     ['permissionOverrides.list', undefined, 'OVERRIDES_UNAVAILABLE'], ['organization.listBranches', undefined, 'ORG_UNAVAILABLE'],
     ['numberingSettings.list', undefined, 'NUMBERING_UNAVAILABLE'], ['audit.list', period, 'AUDIT_UNAVAILABLE'],
+    ['employees.list', undefined, 'EMPLOYEES_UNAVAILABLE'],
   ] as const;
   for (const [path, input, expected] of endpoints) {
     const before = sink.mock.calls.length; const clientId = randomUUID();
@@ -66,14 +67,14 @@ test('all six service boundaries return one safe classified log and the same ser
   }
 });
 
-test('all six boundaries preserve busy and acquisition-timeout reasons with503 instead of password or permission errors', async () => {
+test('all seven boundaries preserve busy and acquisition-timeout reasons with503 instead of password or permission errors', async () => {
   const sink = vi.spyOn(console, 'error').mockImplementation(() => {});
   let failureCode: 'DB_BUSY' | 'DB_WAIT_TIMEOUT' | 'DB_CLOSED' = 'DB_BUSY';
   const broken = { async transaction(): Promise<never> { throw new Error(privateMarker, { cause: new DatabaseAcquisitionError(failureCode) }); } };
   const origin = await serve({ authStore: broken, usersStore: broken, permissionOverridesStore: broken, organizationStore: broken,
-    numberingSettingsStore: broken, auditStore: broken, authConfig: { origin: configuredOrigin, secret: 'synthetic-admission-secret-'.repeat(3) } });
+    numberingSettingsStore: broken, auditStore: broken, employeesStore: broken, authConfig: { origin: configuredOrigin, secret: 'synthetic-admission-secret-'.repeat(3) } });
   const endpoints = [['auth.session', undefined], ['users.list', undefined], ['permissionOverrides.list', undefined],
-    ['organization.listBranches', undefined], ['numberingSettings.list', undefined], ['audit.list', period]] as const;
+    ['organization.listBranches', undefined], ['numberingSettings.list', undefined], ['audit.list', period], ['employees.list', undefined]] as const;
   for (const code of ['DB_BUSY', 'DB_WAIT_TIMEOUT', 'DB_CLOSED'] as const) {
     failureCode = code;
     for (const [path, input] of endpoints) {

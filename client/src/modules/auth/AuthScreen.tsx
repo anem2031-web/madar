@@ -14,6 +14,7 @@ import { organizationMessages } from '../organization/locale.ts';
 import { permissionMessages } from '../permission-overrides/locale.ts';
 import { numberingMessages } from '../settings/numbering/locale.ts';
 import { auditMessages } from '../audit/locale.ts';
+import { employeeMessages } from '../employees/locale.ts';
 
 import type { ProtectedPageId } from '../../../../shared/permissions/pages.ts';
 import { protectedPageComponents } from './ProtectedPageContent.tsx';
@@ -162,6 +163,7 @@ export function AuthScreen({ language, onLanguageChange }: { language: Language;
     </div>
   );
   const pageLabels = {
+    employees: employeeMessages[language].openEmployees,
     organization: organizationLabels.openOrganization,
     users: userLabels.openUsers,
     permissions: permissionLabels.openPermissions,

@@ -25,6 +25,7 @@ vi.mock('../../../client/src/app/navigation.ts', () => ({ usePathname: () => fix
 vi.mock('../../../client/src/modules/auth/ProtectedPageContent.tsx', () => ({ protectedPageComponents: {
   organization: () => 'Protected organization sentinel', users: () => 'Protected users sentinel',
   permissions: () => 'Protected permissions sentinel', numbering: () => 'Protected numbering sentinel', audit: () => 'Protected audit sentinel',
+  employees: () => 'Protected employees sentinel',
 } }));
 
 import { AuthScreen } from '../../../client/src/modules/auth/AuthScreen.tsx';

@@ -1,0 +1,128 @@
+import { randomUUID } from 'node:crypto';
+import { once } from 'node:events';
+import { request as httpRequest } from 'node:http';
+import express from 'express';
+import { afterEach, beforeAll, expect, test, vi } from 'vitest';
+import { createApp } from '../../../app.ts';
+import { hashPassword } from '../../../core/auth/password.ts';
+import { DatabaseAcquisitionError } from '../../../core/database/acquisition.ts';
+import type { AuthUser } from '../../auth/store.ts';
+import type { EmployeeFields } from '../../../../shared/employees/contracts.ts';
+import { createMemoryEmployeesStore } from './memory-store.ts';
+
+const password = 'Synthetic employee HTTP password', configuredOrigin = 'http://localhost:3000';
+let passwordHash = ''; const listeners: ReturnType<ReturnType<typeof createApp>['listen']>[] = [];
+beforeAll(async () => { passwordHash = await hashPassword(password); });
+afterEach(async () => {
+  for (const listener of listeners.splice(0)) if (listener.listening) { const closed = once(listener, 'close'); listener.close(); listener.closeIdleConnections(); await closed; }
+  vi.restoreAllMocks();
+});
+async function fixture() {
+  const actor: AuthUser = { id: randomUUID(), username: 'EMPLOYEE_HTTP', passwordHash, roleId: randomUUID(), roleCode: 'hr', accountStatus: 'active',
+    mustChangePassword: false, authVersion: 1, rolePermissions: ['employees.read', 'employees.create', 'employees.update', 'employees.change_status', 'organization.read'], overrides: [] };
+  const branch = { id: randomUUID(), name: 'Synthetic branch', version: 1 }, department = { id: randomUUID(), branchId: branch.id, name: 'Synthetic department', version: 1 };
+  const store = createMemoryEmployeesStore([actor], [branch], [department]);
+  let drop = false, dropped = 0;
+  const app = express();
+  app.use((request, response, next) => {
+    if (!drop || request.method !== 'POST' || request.path !== '/api/trpc/employees.create') { next(); return; }
+    const originalWrite = response.write, originalEnd = response.end, originalFlush = response.flushHeaders;
+    const chunks: unknown[][] = [];
+    (response as any).write = (...args: unknown[]) => { chunks.push(args); return true; }; response.flushHeaders = () => {};
+    (response as any).end = (...args: unknown[]) => {
+      response.write = originalWrite; response.end = originalEnd; response.flushHeaders = originalFlush;
+      if (response.statusCode === 200) { drop = false; dropped++; request.socket.destroy(); return response; }
+      for (const chunk of chunks) Reflect.apply(originalWrite, response, chunk);
+      return Reflect.apply(originalEnd, response, args);
+    };
+    next();
+  });
+  app.use(createApp({ authStore: store, employeesStore: store, organizationStore: store.organizationStore,
+    authConfig: { origin: configuredOrigin, secret: 'employee-http-test-secret-'.repeat(3) } }));
+  const listener = app.listen(0, '127.0.0.1'); listeners.push(listener); await once(listener, 'listening');
+  const address = listener.address(); if (!address || typeof address === 'string') throw new Error('Missing test listener');
+  const origin = `http://127.0.0.1:${address.port}`;
+  let cookie = '', csrf = '';
+  async function send(path: string, input?: unknown, mutation = false, anonymous = false) {
+    const response = await fetch(`${origin}/api/trpc/${path}${!mutation && input !== undefined ? '?input=' + encodeURIComponent(JSON.stringify(input)) : ''}`, {
+      method: mutation ? 'POST' : 'GET', headers: { cookie: anonymous ? '' : cookie, origin: configuredOrigin,
+        ...(mutation ? { 'content-type': 'application/json', 'x-madar-csrf': anonymous ? '' : csrf } : {}) },
+      ...(mutation ? { body: JSON.stringify(input ?? {}) } : {}), redirect: 'manual',
+    });
+    const body = await response.json(); const next = response.headers.get('set-cookie');
+    if (next && !anonymous) cookie = next.split(';')[0];
+    if (body.result?.data?.csrfToken && !anonymous) csrf = body.result.data.csrfToken;
+    return { response, body };
+  }
+  await send('auth.session'); expect((await send('auth.login', { username: actor.username, password }, true)).response.status).toBe(200);
+  const fields = (changes: Partial<EmployeeFields> = {}): EmployeeFields => ({ employeeNumber: '000ABC', fullName: 'موظف HTTP', branchId: branch.id,
+    departmentId: department.id, jobTitle: 'Operations', joinedOn: '2026-11-01', employmentStatus: 'active', mobile: null, email: null,
+    biometricNumber: null, residencyNumber: null, passportNumber: null, nationality: null, residencyExpiresOn: null, ...changes });
+  return { origin, actor, store, send, fields, credentials: () => ({ cookie, csrf }), setDrop: () => { drop = true; }, getDropped: () => dropped };
+}
+
+test('employee HTTP APIs enforce authentication, status permission, strict data and PII-free receipts', async () => {
+  const f = await fixture();
+  const denied = await f.send('employees.list', {}, false, true);
+  expect(denied.response.status).toBe(401); expect(denied.body).not.toHaveProperty('result'); expect(denied.response.headers.get('location')).toBeNull();
+  const input = { operationId: randomUUID(), employee: f.fields({ passportNumber: 'PrivateHttpPassportValue' }) };
+  const created = await f.send('employees.create', input, true);
+  expect(created.response.status).toBe(200); expect(created.response.headers.get('cache-control')).toBe('no-store');
+  expect(Object.keys(created.body.result.data).sort()).toEqual(['changed', 'employeeId', 'version']);
+  const id = created.body.result.data.employeeId;
+  expect((await f.send('employees.detail', { employeeId: id })).body.result.data.employee.passportNumber).toBe('PrivateHttpPassportValue');
+  const update = await f.send('employees.update', { operationId: randomUUID(), employeeId: id, expectedVersion: 1, employee: f.fields({ employmentStatus: 'inactive' }) }, true);
+  expect(update.response.status).toBe(400); expect(update.body.error.message).toBe('EMPLOYEES_INVALID_INPUT');
+  f.store.users.get(f.actor.id)!.overrides = [{ permissionCode: 'employees.change_status', effect: 'deny' }];
+  const rejected = await f.send('employees.changeStatus', { operationId: randomUUID(), employeeId: id, expectedVersion: 1, employmentStatus: 'inactive' }, true);
+  expect(rejected.response.status).toBe(403); expect(rejected.body.error.message).toBe('AUTH_FORBIDDEN');
+  expect(rejected.response.headers.get('x-request-id')).toBe(rejected.body.error.data.requestId);
+  expect(f.store.employees.get(id)!.employmentStatus).toBe('active');
+  expect(JSON.stringify(f.store.events)).not.toContain('PrivateHttpPassportValue');
+  expect(JSON.stringify([...f.store.receipts.values()].map(row => row.response))).not.toContain('PrivateHttpPassportValue');
+});
+
+test('concurrent duplicate HTTP attempts and a dropped committed response preserve one employee and result reference', async () => {
+  const f = await fixture(), input = { operationId: randomUUID(), employee: f.fields() };
+  f.setDrop();
+  const { cookie, csrf } = f.credentials(); const body = JSON.stringify(input);
+  const status = await new Promise<number>(resolve => {
+    const request = httpRequest(`${f.origin}/api/trpc/employees.create`, { method: 'POST', agent: false,
+      headers: { cookie, origin: configuredOrigin, 'content-type': 'application/json', 'content-length': Buffer.byteLength(body), 'x-madar-csrf': csrf } }, response => {
+      response.resume(); response.on('end', () => resolve(response.statusCode ?? 0)); response.on('error', () => resolve(0));
+    });
+    request.on('error', () => resolve(0)); request.setTimeout(5000, () => request.destroy()); request.end(body);
+  });
+  expect(status).toBe(0); expect(f.getDropped()).toBe(1);
+  const results = await Promise.all(Array.from({ length: 5 }, () => f.send('employees.create', input, true)));
+  expect(results.every(value => value.response.status === 200)).toBe(true);
+  expect(f.store.employees.size).toBe(1); expect(f.store.receipts.size).toBe(1);
+  expect(results.every(value => value.body.result.data.employeeId === results[0].body.result.data.employeeId)).toBe(true);
+  expect(f.store.events.filter(row => row.action === 'employees.create')).toHaveLength(1);
+});
+
+test('duplicate conflicts and audit failure retain safe HTTP codes, references and atomic outcomes', async () => {
+  const f = await fixture(); await f.send('employees.create', { operationId: randomUUID(), employee: f.fields() }, true);
+  const duplicate = await f.send('employees.create', { operationId: randomUUID(), employee: f.fields({ employeeNumber: ' 000abc ' }) }, true);
+  expect(duplicate.response.status).toBe(409); expect(duplicate.body.error.message).toBe('EMPLOYEES_DUPLICATE_NUMBER');
+  expect(JSON.stringify(duplicate.body)).not.toMatch(/ER_DUP_ENTRY|Duplicate entry|000abc|insert into/i);
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  f.store.setAuditFailure(true);
+  const failed = await f.send('employees.create', { operationId: randomUUID(), employee: f.fields({ employeeNumber: '0002' }) }, true);
+  expect(failed.response.status).toBe(503); expect(failed.body.error.message).toBe('EMPLOYEES_UNAVAILABLE');
+  expect(f.store.employees.size).toBe(1); expect(f.store.receipts.size).toBe(1);
+});
+
+test('employee admission failure stays a safe503 across each central capacity code', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  let code: 'DB_BUSY' | 'DB_WAIT_TIMEOUT' | 'DB_CLOSED' = 'DB_BUSY';
+  const broken = { async transaction(): Promise<never> { throw new DatabaseAcquisitionError(code); } };
+  const listener = createApp({ authStore: broken, employeesStore: broken, authConfig: { origin: configuredOrigin, secret: 'employee-admission-secret-'.repeat(3) } }).listen(0, '127.0.0.1');
+  listeners.push(listener); await once(listener, 'listening'); const address = listener.address(); if (!address || typeof address === 'string') throw new Error('Missing listener');
+  for (const nextCode of ['DB_BUSY', 'DB_WAIT_TIMEOUT', 'DB_CLOSED'] as const) {
+    code = nextCode;
+    const response = await fetch(`http://127.0.0.1:${address.port}/api/trpc/employees.list`); const body = await response.json();
+    expect(response.status).toBe(503); expect(body.error.message).toBe(code); expect(body).not.toHaveProperty('result');
+    expect(response.headers.get('x-request-id')).toBe(body.error.data.requestId);
+  }
+});

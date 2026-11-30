@@ -1,0 +1,16 @@
+import ar from '../../../../shared/i18n/ar/employees.ts';
+import en from '../../../../shared/i18n/en/employees.ts';
+import type { Language } from '../../i18n/locale.ts';
+
+export type EmployeeLabels = Record<keyof typeof ar, string>;
+export const employeeMessages: Record<Language, EmployeeLabels> = { ar, en };
+export function employeeErrorText(code: string, labels: EmployeeLabels): string {
+  const keys: Record<string, keyof EmployeeLabels> = {
+    EMPLOYEES_INVALID_INPUT: 'invalidInput', EMPLOYEES_DUPLICATE_NUMBER: 'duplicateNumber', EMPLOYEES_DUPLICATE_BIOMETRIC: 'duplicateBiometric',
+    EMPLOYEES_BRANCH_NOT_FOUND: 'branchNotFound', EMPLOYEES_DEPARTMENT_NOT_FOUND: 'departmentNotFound', EMPLOYEES_NOT_FOUND: 'notFound',
+    EMPLOYEES_CONFLICT: 'conflict', EMPLOYEES_OPERATION_CONFLICT: 'operationConflict', EMPLOYEES_UNAVAILABLE: 'requestFailed',
+    EMPLOYEES_UNCERTAIN: 'uncertain', EMPLOYEES_REFRESH_FAILED: 'refreshFailed', AUTH_REQUIRED: 'sessionExpired',
+    AUTH_FORBIDDEN: 'forbidden', AUTH_CSRF: 'csrfFailed', AUTH_RATE_LIMITED: 'rateLimited', AUTH_UNAVAILABLE: 'requestFailed',
+  };
+  return labels[keys[code] ?? 'requestFailed'];
+}

@@ -1,0 +1,148 @@
+{
+  "checkedAt": "2026-11-30T10:05:13.670Z",
+  "origin": "https://madar-production-da2cd54b.up.railway.app",
+  "mode": "public-read-only-no-cookie",
+  "productionBusinessWrites": false,
+  "requests": [
+    {
+      "path": "/",
+      "status": 200,
+      "cacheControl": "no-cache",
+      "contentType": "text/html; charset=utf-8",
+      "elapsedMs": 688.113
+    },
+    {
+      "path": "/health",
+      "status": 200,
+      "cacheControl": "no-store",
+      "contentType": "application/json; charset=utf-8",
+      "elapsedMs": 407.006,
+      "ready": true
+    },
+    {
+      "path": "/users",
+      "status": 200,
+      "cacheControl": "no-cache",
+      "contentType": "text/html; charset=utf-8",
+      "elapsedMs": 251.201
+    },
+    {
+      "path": "/permissions",
+      "status": 200,
+      "cacheControl": "no-cache",
+      "contentType": "text/html; charset=utf-8",
+      "elapsedMs": 252.304
+    },
+    {
+      "path": "/organization",
+      "status": 200,
+      "cacheControl": "no-cache",
+      "contentType": "text/html; charset=utf-8",
+      "elapsedMs": 247.535
+    },
+    {
+      "path": "/settings/numbering",
+      "status": 200,
+      "cacheControl": "no-cache",
+      "contentType": "text/html; charset=utf-8",
+      "elapsedMs": 228.055
+    },
+    {
+      "path": "/audit",
+      "status": 200,
+      "cacheControl": "no-cache",
+      "contentType": "text/html; charset=utf-8",
+      "elapsedMs": 222.125
+    },
+    {
+      "path": "/api/trpc/users.list",
+      "status": 401,
+      "code": "AUTH_REQUIRED",
+      "hasResult": false,
+      "noStore": true,
+      "referenceMatches": true,
+      "elapsedMs": 798.742
+    },
+    {
+      "path": "/api/trpc/permissionOverrides.list",
+      "status": 401,
+      "code": "AUTH_REQUIRED",
+      "hasResult": false,
+      "noStore": true,
+      "referenceMatches": true,
+      "elapsedMs": 790.21
+    },
+    {
+      "path": "/api/trpc/organization.listBranches",
+      "status": 401,
+      "code": "AUTH_REQUIRED",
+      "hasResult": false,
+      "noStore": true,
+      "referenceMatches": true,
+      "elapsedMs": 763.006
+    },
+    {
+      "path": "/api/trpc/numberingSettings.list",
+      "status": 401,
+      "code": "AUTH_REQUIRED",
+      "hasResult": false,
+      "noStore": true,
+      "referenceMatches": true,
+      "elapsedMs": 796.834
+    },
+    {
+      "path": "/api/trpc/audit.list",
+      "status": 401,
+      "code": "AUTH_REQUIRED",
+      "hasResult": false,
+      "noStore": true,
+      "referenceMatches": true,
+      "elapsedMs": 780.338
+    }
+  ],
+  "assets": [
+    {
+      "path": "/assets/index-CuPnk0el.js",
+      "status": 200,
+      "bytes": 414107,
+      "sha256": "8a9dd8fefae79fb3229429128bbc56c53497a2126355a0bc0122bf6046424da2",
+      "matchesLocal": true
+    },
+    {
+      "path": "/assets/index-d0R72eu4.css",
+      "status": 200,
+      "bytes": 33447,
+      "sha256": "c08677c89f30b61c9d72b83a482efa0d427cd79bafd77e3e27f10bfdd6b1cd11",
+      "matchesLocal": true
+    }
+  ],
+  "pwa": [
+    {
+      "path": "/sw.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "no-cache",
+      "matchesLocal": true,
+      "elapsedMs": 249.682
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "status": 200,
+      "contentType": "application/manifest+json; charset=utf-8",
+      "cacheControl": "no-cache",
+      "matchesLocal": true,
+      "elapsedMs": 233.648
+    },
+    {
+      "path": "/offline.html",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "cacheControl": "no-cache",
+      "matchesLocal": true,
+      "elapsedMs": 253.907
+    }
+  ],
+  "assetsMatchCurrent": true,
+  "readiness": true,
+  "anonymousDenied": true
+}

@@ -8,13 +8,14 @@ const destinations = [
   { path: '/permissions', permission: 'permissions.manage_overrides' },
   { path: '/settings/numbering', permission: 'settings.manage' },
   { path: '/audit', permission: 'audit.read' },
+  { path: '/employees', permission: 'employees.read' },
 ] as const;
 
 test('the registry defines only implemented destinations with explicit policy and deterministic priority', () => {
   expect(() => assertPageRegistry()).not.toThrow();
-  expect(registeredPages.map(page => page.path).sort()).toEqual(['/', '/audit', '/organization', '/permissions', '/settings/numbering', '/users']);
+  expect(registeredPages.map(page => page.path).sort()).toEqual(['/', '/audit', '/employees', '/organization', '/permissions', '/settings/numbering', '/users']);
   expect(getPage('/')).toMatchObject({ id: 'workspace', kind: 'workspace', requiredPermissions: [], landingPriority: null });
-  expect(destinations.map(destination => getPage(destination.path)!.landingPriority)).toEqual([10, 20, 30, 40, 50]);
+  expect(destinations.map(destination => getPage(destination.path)!.landingPriority)).toEqual([10, 20, 30, 40, 50, 60]);
   for (const destination of destinations) {
     const page = getPage(destination.path)!;
     expect(page).toMatchObject({ kind: 'protected', enabled: true, permissionMode: 'all', requiredPermissions: [destination.permission] });

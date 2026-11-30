@@ -12,6 +12,7 @@ import { permissionMessages } from '../../../client/src/modules/permission-overr
 import { userMessages } from '../../../client/src/modules/users/locale.ts';
 import { numberingMessages } from '../../../client/src/modules/settings/numbering/locale.ts';
 import { auditMessages } from '../../../client/src/modules/audit/locale.ts';
+import { employeeMessages } from '../../../client/src/modules/employees/locale.ts';
 import { initialRolePermissions } from '../../../shared/permissions/catalog.ts';
 import { getAllowedLandingPages, registeredPages } from '../../../shared/permissions/pages.ts';
 import type { ProtectedPageId } from '../../../shared/permissions/pages.ts';
@@ -24,6 +25,7 @@ function pageLabels(language: Language) {
     permissions: permissionMessages[language].openPermissions,
     numbering: numberingMessages[language].openNumbering,
     audit: auditMessages[language].openAudit,
+    employees: employeeMessages[language].openEmployees,
   } satisfies Record<ProtectedPageId, string>;
 }
 
@@ -76,11 +78,13 @@ test('desktop and drawer root and secondary menus contain exactly the registry d
       const html = renderWorkspace({ language, permissions });
       const navigation = menus(html);
       expect(navigation).toHaveLength(2);
+      const displayOrder = ['/organization', '/employees', '/users', '/permissions', '/settings/numbering', '/audit'];
+      const shown = [...allowed].sort((a, b) => displayOrder.indexOf(a.path) - displayOrder.indexOf(b.path));
       for (const links of navigation) {
-        expect(links.map(link => link.path)).toEqual(['/', ...allowed.map(page => page.path)]);
-        expect(links.map(link => link.label)).toEqual([shellMessages[language].workspace, ...allowed.map(page => pageLabels(language)[page.id])]);
+        expect(links.map(link => link.path)).toEqual(['/', ...shown.map(page => page.path)]);
+        expect(links.map(link => link.label)).toEqual([shellMessages[language].workspace, ...shown.map(page => pageLabels(language)[page.id])]);
       }
-      expect(html).not.toMatch(/href="\/(employees|leave|leaves|approvals|payroll)(?:["/])/);
+      expect(html).not.toMatch(/href="\/(leave|leaves|approvals|payroll)(?:["/])/);
     }
   }
   expect(JSON.stringify(initialRolePermissions)).toBe(grantsBefore);
@@ -88,8 +92,9 @@ test('desktop and drawer root and secondary menus contain exactly the registry d
 
 test('HR, a restricted administrator label and independently granted access use actual permissions only', () => {
   for (const [permissions, roleName, expected] of [
-    [initialRolePermissions.hr, 'HR', ['/', '/organization']],
-    [initialRolePermissions.system_admin, 'Administrator', ['/', '/organization', '/users', '/permissions', '/settings/numbering', '/audit']],
+    [initialRolePermissions.hr, 'HR', ['/', '/organization', '/employees']],
+    [initialRolePermissions.system_admin, 'Administrator', ['/', '/organization', '/employees', '/users', '/permissions', '/settings/numbering', '/audit']],
+    [['employees.read'], 'Employee reader', ['/', '/employees']],
     [['audit.read'], messages.ar.adminRole, ['/', '/audit']],
     [['users.manage'], 'Unrecognized historical role', ['/', '/users']],
     [['employees.create', 'roles.manage', 'unknown.permission'], messages.ar.adminRole, ['/']],
@@ -114,7 +119,7 @@ test('background verification blocks route links and logout while preserving the
   const navigation = menus(html);
   expect(navigation).toHaveLength(2);
   for (const links of navigation) {
-    expect(links).toHaveLength(2);
+    expect(links).toHaveLength(3);
     for (const link of links) {
       expect(link.blocked).toBe(true); expect(link.skippedByTab).toBe(true);
       expect(link.path).toBeUndefined(); expect(link.role).toBe('link');
@@ -160,7 +165,7 @@ test('the secondary administration group is present only when at least one regis
     const labels = shellMessages[language];
     for (const permissions of [[], initialRolePermissions.hr, ['roles.manage'], ['users.manage'], ['audit.read'], ['settings.manage']] as const) {
       const html = renderWorkspace({ language, permissions });
-      const administrative = getAllowedLandingPages(permissions).filter(page => page.id !== 'organization');
+      const administrative = getAllowedLandingPages(permissions).filter(page => page.id !== 'organization' && page.id !== 'employees');
       const triggers = [...html.matchAll(/<button\b([^>]*)>/g)].filter(button => button[1].includes(`aria-label="${labels.systemAdministration}"`));
       expect(triggers).toHaveLength(administrative.length ? 2 : 0);
       if (administrative.length) {

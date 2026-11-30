@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import type { AuditEventDetail, AuditMetadata, AuditValues } from '../../../../shared/audit/contracts.ts';
+import type { EmployeeFields } from '../../../../shared/employees/contracts.ts';
 import { isPermissionCode } from '../../../../shared/permissions/catalog.ts';
 import { numberingFormat } from '../../../../shared/numbering/settings.ts';
 import type { Language } from '../../i18n/locale.ts';
@@ -28,6 +29,8 @@ function ValueRows({ values, language, labels }: { values: AuditValues | null; l
   add('authVersion', 'fieldAuthVersion', numericValue(values.authVersion, language, labels));
   add('name', 'fieldName', textValue(values.name, labels));
   add('branchId', 'fieldBranchId', <Identifier value={values.branchId} labels={labels} />);
+  add('departmentId', 'fieldDepartmentId', <Identifier value={values.departmentId} labels={labels} />);
+  add('employmentStatus', 'fieldEmploymentStatus', values.employmentStatus === 'active' ? labels.active : values.employmentStatus === 'inactive' ? labels.inactive : labels.notRecorded);
   add('version', 'fieldVersion', numericValue(values.version, language, labels));
   add('code', 'fieldCode', textValue(values.code, labels));
   add('prefix', 'fieldPrefix', textValue(values.prefix, labels));
@@ -41,13 +44,20 @@ function ValueRows({ values, language, labels }: { values: AuditValues | null; l
   return rows.length ? <dl className="mt-3 grid min-w-0 gap-4">{rows.map(row => <div key={row.key} className="min-w-0"><dt className="text-xs leading-6 text-muted">{row.label}</dt><dd className="mt-1 min-w-0 break-words text-sm leading-7">{row.value}</dd></div>)}</dl> : <p className="mt-3 text-sm text-muted">{labels.noValues}</p>;
 }
 function MetadataRows({ metadata, language, labels }: { metadata: AuditMetadata | null; language: Language; labels: AuditLabels }) {
-  if (!metadata || (metadata.count === undefined && metadata.changed === undefined && metadata.operationId === undefined && metadata.replayed === undefined && metadata.entityType === undefined && !metadata.filterTypes?.length)) return <p className="mt-3 text-sm text-muted">{labels.noValues}</p>;
-  const filterNames: Record<string, string> = { period: labels.period, actorUserId: labels.actorUserId, module: labels.module, result: labels.result };
+  if (!metadata || (metadata.count === undefined && metadata.changed === undefined && metadata.operationId === undefined && metadata.replayed === undefined && metadata.entityType === undefined && !metadata.filterTypes?.length && metadata.changedFields === undefined)) return <p className="mt-3 text-sm text-muted">{labels.noValues}</p>;
+  const filterNames: Record<string, string> = { period: labels.period, actorUserId: labels.actorUserId, module: labels.module, result: labels.result,
+    q: labels.fieldEmployeeName + ' / ' + labels.fieldEmployeeNumber, branchId: labels.fieldBranchId, departmentId: labels.fieldDepartmentId, employmentStatus: labels.fieldEmploymentStatus };
+  const employeeFieldLabels: Record<keyof EmployeeFields, keyof AuditLabels> = {
+    employeeNumber: 'fieldEmployeeNumber', fullName: 'fieldEmployeeName', branchId: 'fieldBranchId', departmentId: 'fieldDepartmentId',
+    jobTitle: 'fieldJobTitle', joinedOn: 'fieldJoinedOn', employmentStatus: 'fieldEmploymentStatus', mobile: 'fieldMobile', email: 'fieldEmail',
+    biometricNumber: 'fieldBiometricNumber', residencyNumber: 'fieldResidencyNumber', passportNumber: 'fieldPassportNumber', nationality: 'fieldNationality', residencyExpiresOn: 'fieldResidencyExpiresOn',
+  };
   return <dl className="mt-3 grid min-w-0 gap-4">
     {metadata.count !== undefined && <div><dt className="text-xs text-muted">{labels.fieldCount}</dt><dd className="mt-1 text-sm">{numericValue(metadata.count, language, labels)}</dd></div>}
     {metadata.changed !== undefined && <div><dt className="text-xs text-muted">{labels.fieldChanged}</dt><dd className="mt-1 text-sm">{booleanValue(metadata.changed, labels)}</dd></div>}
     {metadata.operationId !== undefined && <div className="min-w-0"><dt className="text-xs text-muted">{labels.fieldOperationId}</dt><dd className="mt-1 min-w-0 text-sm"><Identifier value={metadata.operationId} labels={labels} /></dd></div>}
     {metadata.replayed !== undefined && <div><dt className="text-xs text-muted">{labels.fieldReplayed}</dt><dd className="mt-1 text-sm">{booleanValue(metadata.replayed, labels)}</dd></div>}
+    {metadata.changedFields !== undefined && <div><dt className="text-xs text-muted">{labels.fieldChangedFields}</dt><dd className="mt-1 text-sm leading-7">{metadata.changedFields.length ? metadata.changedFields.map(value => labels[employeeFieldLabels[value]] ?? labels.unknown).join(language === 'ar' ? '، ' : ', ') : labels.noValues}</dd></div>}
     {metadata.entityType !== undefined && <div><dt className="text-xs text-muted">{labels.fieldEntityType}</dt><dd className="mt-1 text-sm">{metadata.entityType === 'branch' ? labels.branch : metadata.entityType === 'department' ? labels.department : labels.unknown}</dd></div>}
     {metadata.filterTypes && <div><dt className="text-xs text-muted">{labels.fieldFilterTypes}</dt><dd className="mt-1 text-sm leading-7">{metadata.filterTypes.map(value => filterNames[value] ?? labels.unknown).join(language === 'ar' ? '، ' : ', ')}</dd></div>}
   </dl>;

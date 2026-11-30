@@ -21,7 +21,8 @@ export function WorkspaceNavigation({ items, pathname, language, blocked, instan
   blockedRef.current = blocked;
   const workspace = items.find(item => item.id === 'workspace');
   const organization = items.find(item => item.id === 'organization');
-  const administrative = items.filter(item => item.id !== 'workspace' && item.id !== 'organization');
+  const employees = items.find(item => item.id === 'employees');
+  const administrative = items.filter(item => item.id !== 'workspace' && item.id !== 'organization' && item.id !== 'employees');
   const sectionVisible = sectionOpen && active && !blocked && administrative.length > 0;
   const menuId = `${instanceId}-administration`;
   const titleId = `${menuId}-title`;
@@ -61,7 +62,7 @@ export function WorkspaceNavigation({ items, pathname, language, blocked, instan
   }}>
     <nav aria-label={shell.navigation} className="shell-nav-main" hidden={drawer && sectionVisible} inert={drawer && sectionVisible}>
       {workspace && <section className="shell-nav-group"><h2 className="shell-nav-heading">{shell.overview}</h2>{link(workspace)}</section>}
-      {organization && <section className="shell-nav-group"><h2 className="shell-nav-heading">{shell.organizationGroup}</h2>{link(organization)}</section>}
+      {(organization || employees) && <section className="shell-nav-group"><h2 className="shell-nav-heading">{shell.organizationGroup}</h2>{organization && link(organization)}{employees && link(employees)}</section>}
       {administrative.length > 0 && <section className="shell-nav-group"><h2 className="shell-nav-heading">{shell.administrationGroup}</h2><button ref={triggerRef} type="button" className="shell-nav-link" aria-label={shell.systemAdministration} aria-controls={menuId} aria-expanded={sectionVisible} aria-current={administrative.some(item => item.path === pathname) ? 'true' : undefined} disabled={blocked} onClick={() => { if (!blocked) setSectionOpen(open => !open); }}><span className="shell-nav-emblem"><ShellIcon name="administration" /></span><span className="shell-nav-label">{shell.systemAdministration}</span><span className="shell-nav-chevron"><ShellIcon name="next" /></span></button></section>}
     </nav>
     {administrative.length > 0 && <section ref={sectionRef} id={menuId} className="shell-section-menu" aria-labelledby={titleId} hidden={!sectionVisible}>

@@ -1,0 +1,74 @@
+import type { Employee } from '../../../../shared/employees/contracts.ts';
+import type { AuthUser } from '../../auth/store.ts';
+import type { Branch, Department } from '../../organization/store.ts';
+import { createMemoryOrganizationStore } from '../../organization/tests/memory-store.ts';
+import type { EmployeeListRow, EmployeesStore, EmployeesTransaction, StoredEmployee } from '../store.ts';
+
+// Synthetic fixture only: serialization and snapshots model atomic commit, not
+// TiDB locks, query plans, collation or connection capacity.
+export function createMemoryEmployeesStore(initialUsers: AuthUser[] = [], initialBranches: Branch[] = [],
+  initialDepartments: Department[] = [], initialEmployees: StoredEmployee[] = []) {
+  const organizationStore = createMemoryOrganizationStore(initialUsers, initialBranches, initialDepartments);
+  let employees = new Map(initialEmployees.map(row => [row.id, structuredClone(row)]));
+  let failWrite = false;
+  const normalized = (value: string) => value.trim().toLowerCase();
+  const duplicate = (key: string) => Object.assign(new Error(`Duplicate entry for key '${key}'`), { code: 'ER_DUP_ENTRY', errno: 1062 });
+  function unique(rows: Map<string, StoredEmployee>, row: StoredEmployee) {
+    for (const other of rows.values()) if (other.id !== row.id) {
+      if (normalized(other.employeeNumber) === normalized(row.employeeNumber)) throw duplicate('uq_employees_employee_number');
+      if (row.biometricNumber !== null && other.biometricNumber !== null
+        && normalized(other.biometricNumber) === normalized(row.biometricNumber)) throw duplicate('uq_employees_biometric_number');
+    }
+  }
+  const afterWrite = () => { if (failWrite) throw new Error('Synthetic employee write failure.'); };
+  const store: EmployeesStore = {
+    transaction: work => organizationStore.transaction(async base => {
+      const copy = structuredClone(employees);
+      const hydrate = async (row: StoredEmployee): Promise<Employee> => {
+        const branch = await base.getBranch(row.branchId), department = await base.getDepartment(row.branchId, row.departmentId);
+        if (!branch || !department) throw new Error('Synthetic employee references are invalid.');
+        return { ...structuredClone(row), branchName: branch.name, departmentName: department.name };
+      };
+      const tx: EmployeesTransaction = {
+        ...base,
+        async listEmployees(input, limit) {
+          const rows = [...copy.values()].filter(row => (!input.branchId || row.branchId === input.branchId)
+            && (!input.departmentId || row.departmentId === input.departmentId)
+            && (!input.employmentStatus || row.employmentStatus === input.employmentStatus)
+            && (!input.cursor || normalized(row.employeeNumber) > input.cursor)
+            && (!input.q || row.fullName.includes(input.q) || normalized(row.employeeNumber).startsWith(input.q.toLowerCase())))
+            .sort((a, b) => normalized(a.employeeNumber) < normalized(b.employeeNumber) ? -1 : 1).slice(0, limit);
+          return Promise.all(rows.map(async row => {
+            const value = await hydrate(row);
+            const { id, version, employeeNumber, fullName, branchId, departmentId, branchName, departmentName, jobTitle, joinedOn, employmentStatus } = value;
+            return { id, version, employeeNumber, fullName, branchId, departmentId, branchName, departmentName, jobTitle, joinedOn,
+              employmentStatus, cursorKey: normalized(employeeNumber) } satisfies EmployeeListRow;
+          }));
+        },
+        async getEmployee(id) { const row = copy.get(id); return row ? hydrate(row) : null; },
+        async insertEmployee(row) {
+          if (copy.has(row.id)) throw new Error('Synthetic duplicate employee identifier.');
+          unique(copy, row); copy.set(row.id, structuredClone(row)); afterWrite();
+        },
+        async updateEmployee(id, version, changes) {
+          const before = copy.get(id); if (!before || before.version !== version) return false;
+          const row = { ...before, ...changes, version: before.version + 1 };
+          unique(copy, row); copy.set(id, row); afterWrite(); return true;
+        },
+        async changeEmployeeStatus(id, version, employmentStatus) {
+          const before = copy.get(id); if (!before || before.version !== version) return false;
+          copy.set(id, { ...before, employmentStatus, version: before.version + 1 }); afterWrite(); return true;
+        },
+      };
+      const result = await work(tx); employees = copy; return result;
+    }),
+  };
+  return { ...store, organizationStore,
+    get users() { return organizationStore.users; }, get sessions() { return organizationStore.sessions; },
+    get branches() { return organizationStore.branches; }, get departments() { return organizationStore.departments; },
+    get events() { return organizationStore.events; }, get receipts() { return organizationStore.receipts; },
+    get employees() { return employees; }, setAuditFailure: organizationStore.setAuditFailure,
+    setReceiptFailure: organizationStore.setReceiptFailure, setBeforeTransaction: organizationStore.setBeforeTransaction,
+    setWriteFailure(value: boolean) { failWrite = value; },
+  };
+}

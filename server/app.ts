@@ -14,6 +14,8 @@ import { createNumberingSettingsService } from './core/numbering/service.ts';
 import type { NumberingSettingsStore } from './core/numbering/store.ts';
 import { createAuditService } from './core/audit/service.ts';
 import type { AuditStore } from './core/audit/store.ts';
+import { createEmployeesService } from './modules/employees/service.ts';
+import type { EmployeesStore } from './modules/employees/store.ts';
 import { registeredPagePaths } from '../shared/permissions/pages.ts';
 import { requestContextMiddleware, requestIdFor } from './core/errors/request-context.ts';
 import { httpErrorHandler, jsonRequestContent, notFoundHandler } from './core/errors/http.ts';
@@ -29,9 +31,10 @@ type AppOptions = {
   organizationStore?: OrganizationStore;
   numberingSettingsStore?: NumberingSettingsStore;
   auditStore?: AuditStore;
+  employeesStore?: EmployeesStore;
 };
 
-export function createApp({ clientDirectory, pingDatabase, authStore, authConfig, usersStore, permissionOverridesStore, organizationStore, numberingSettingsStore, auditStore }: AppOptions = {}) {
+export function createApp({ clientDirectory, pingDatabase, authStore, authConfig, usersStore, permissionOverridesStore, organizationStore, numberingSettingsStore, auditStore, employeesStore }: AppOptions = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.use(requestContextMiddleware);
@@ -42,6 +45,7 @@ export function createApp({ clientDirectory, pingDatabase, authStore, authConfig
   const organization = organizationStore && auth ? createOrganizationService(organizationStore, auth) : undefined;
   const numberingSettings = numberingSettingsStore && auth ? createNumberingSettingsService(numberingSettingsStore, auth) : undefined;
   const audit = auditStore && auth ? createAuditService(auditStore, auth) : undefined;
+  const employees = employeesStore && auth ? createEmployeesService(employeesStore, auth) : undefined;
   app.use((_request, response, next) => {
     response.set('X-Content-Type-Options', 'nosniff');
     next();
@@ -65,7 +69,7 @@ export function createApp({ clientDirectory, pingDatabase, authStore, authConfig
     response.set('Cache-Control', 'no-store');
     next();
   });
-  app.use('/api/trpc', jsonRequestContent, express.json({ limit: '8kb' }), createExpressMiddleware({ router: appRouter, allowBatching: false, createContext: ({ req, res }) => ({ req, res, auth, users, permissionOverrides, organization, numberingSettings, audit, secureCookies }) }));
+  app.use('/api/trpc', jsonRequestContent, express.json({ limit: '8kb' }), createExpressMiddleware({ router: appRouter, allowBatching: false, createContext: ({ req, res }) => ({ req, res, auth, users, permissionOverrides, organization, numberingSettings, audit, employees, secureCookies }) }));
 
   if (clientDirectory) {
     for (const path of ['/manifest.webmanifest', '/sw.js', '/offline.html', '/font-license.txt']) {

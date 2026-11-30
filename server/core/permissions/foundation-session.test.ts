@@ -11,7 +11,7 @@ import { createMemoryUsersStore } from '../../modules/users/tests/memory-store.t
 const password = 'Synthetic foundation session password';
 const configuredOrigin = 'http://localhost:3000';
 const period = { from: '2026-11-01T00:00:00.000Z', to: '2026-11-24T00:00:00.000Z' };
-const readers = ['users.list', 'permissionOverrides.list', 'organization.listBranches', 'numberingSettings.list', 'audit.list'] as const;
+const readers = ['users.list', 'permissionOverrides.list', 'organization.listBranches', 'numberingSettings.list', 'audit.list', 'employees.list'] as const;
 const listeners: ReturnType<ReturnType<typeof createApp>['listen']>[] = [];
 let passwordHash = '';
 beforeAll(async () => { passwordHash = await hashPassword(password); });
@@ -52,6 +52,10 @@ async function fixture() {
     hasIssuances: async () => read(false), insertSeries: businessWrite, updateSeries: businessWrite });
   const auditStore = adapt({ listEvents: async () => read([]), getEvent: async () => read(null),
     deliveryStatus: async () => read({ pending: 0, leased: 0, failed: 0, oldestPendingAt: null, failures: [] }) });
+  const employeesStore = adapt({ listEmployees: async () => read([]), getEmployee: async () => read(null),
+    getBranch: async () => read({ id: branch.id }), getDepartment: async () => read(null),
+    insertEmployee: businessWrite, updateEmployee: businessWrite, changeEmployeeStatus: businessWrite,
+    claimWriteOperation: receipt, completeWriteOperation: receipt, cancelWriteOperation: receipt });
   const usersStore = {
     transaction<R>(work: (tx: UsersTransaction) => Promise<R>) {
       return store.transaction(tx => work({ ...tx,
@@ -60,7 +64,7 @@ async function fixture() {
     },
   };
   const listener = createApp({ authStore: store, usersStore, permissionOverridesStore, organizationStore, numberingSettingsStore,
-    auditStore, authConfig: { origin: configuredOrigin, secret: 'synthetic-foundation-session-secret-'.repeat(2) } }).listen(0, '127.0.0.1');
+    auditStore, employeesStore, authConfig: { origin: configuredOrigin, secret: 'synthetic-foundation-session-secret-'.repeat(2) } }).listen(0, '127.0.0.1');
   listeners.push(listener); await once(listener, 'listening');
   const address = listener.address(); if (!address || typeof address === 'string') throw new Error('Missing fixture listener.');
   const origin = `http://127.0.0.1:${address.port}`;

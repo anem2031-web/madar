@@ -5,7 +5,7 @@ import type { Language } from '../../i18n/locale.ts';
 export type AuditLabels = Record<keyof typeof ar, string>;
 export const auditMessages: Record<Language, AuditLabels> = { ar, en };
 const moduleKeys: Record<string, keyof AuditLabels> = {
-  auth: 'moduleAuth', users: 'moduleUsers', permissions: 'modulePermissions', organization: 'moduleOrganization', numbering: 'moduleNumbering', audit: 'moduleAudit',
+  auth: 'moduleAuth', users: 'moduleUsers', permissions: 'modulePermissions', organization: 'moduleOrganization', numbering: 'moduleNumbering', audit: 'moduleAudit', employees: 'moduleEmployees',
 };
 const actionKeys: Record<string, keyof AuditLabels> = {
   'auth.login': 'login', 'auth.password_change': 'passwordChange', 'auth.logout': 'logout', 'auth.csrf': 'csrfCheck', 'auth.permission': 'permissionCheck', 'auth.bootstrap_admin': 'bootstrapAdmin', 'auth.admin_recovery': 'adminRecovery',
@@ -17,6 +17,9 @@ const actionKeys: Record<string, keyof AuditLabels> = {
   'organization.departments.create.replay': 'departmentsCreateReplay', 'organization.departments.rename.replay': 'departmentsRenameReplay',
   'numbering.series.list': 'numberingList', 'numbering.series.create': 'numberingCreate', 'numbering.series.update': 'numberingUpdate',
   'audit.list': 'auditList', 'audit.detail': 'auditDetail', 'audit.delivery': 'auditDelivery',
+  'employees.list': 'employeesList', 'employees.detail': 'employeesDetail', 'employees.create': 'employeesCreate', 'employees.update': 'employeesUpdate', 'employees.change_status': 'employeesChangeStatus',
+  'employees.create.replay': 'employeesCreateReplay', 'employees.update.replay': 'employeesUpdateReplay', 'employees.change_status.replay': 'employeesChangeStatusReplay',
+  'employees.update.no_change': 'employeesUpdateNoChange', 'employees.change_status.no_change': 'employeesChangeStatusNoChange',
 };
 const reasonKeys: Record<string, keyof AuditLabels> = {
   invalid_credentials: 'reasonCredentials', csrf_failed: 'reasonCsrf', rate_limited: 'reasonRate', authorized_local_recovery: 'reasonRecovery',
@@ -28,6 +31,9 @@ const reasonKeys: Record<string, keyof AuditLabels> = {
   ORG_OPERATION_CONFLICT: 'reasonOperationConflict', ORG_CLIENT_UPDATE_REQUIRED: 'reasonClientUpdate',
   NUMBERING_INVALID_INPUT: 'reasonValidation', NUMBERING_INVALID_PREFIX: 'reasonValidation', NUMBERING_DUPLICATE_CODE: 'reasonDuplicate', NUMBERING_DUPLICATE_PREFIX: 'reasonDuplicate', NUMBERING_NOT_FOUND: 'reasonNotFound', NUMBERING_CONFLICT: 'reasonConflict', NUMBERING_LOCKED: 'reasonLocked', NUMBERING_UNAVAILABLE: 'reasonUnavailable',
   AUDIT_INVALID_INPUT: 'reasonValidation', AUDIT_NOT_FOUND: 'reasonNotFound', AUDIT_UNAVAILABLE: 'reasonUnavailable',
+  EMPLOYEES_INVALID_INPUT: 'reasonValidation', EMPLOYEES_DUPLICATE_NUMBER: 'reasonDuplicate', EMPLOYEES_DUPLICATE_BIOMETRIC: 'reasonDuplicate',
+  EMPLOYEES_BRANCH_NOT_FOUND: 'reasonNotFound', EMPLOYEES_DEPARTMENT_NOT_FOUND: 'reasonNotFound', EMPLOYEES_NOT_FOUND: 'reasonNotFound',
+  EMPLOYEES_CONFLICT: 'reasonConflict', EMPLOYEES_OPERATION_CONFLICT: 'reasonOperationConflict', EMPLOYEES_UNAVAILABLE: 'reasonUnavailable',
 };
 export const moduleLabel = (value: string, labels: AuditLabels) => labels[moduleKeys[value] ?? 'unknownModule'];
 export const actionLabel = (value: string, labels: AuditLabels) => labels[actionKeys[value] ?? 'unknownAction'];

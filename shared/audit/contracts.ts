@@ -1,4 +1,6 @@
-export const auditModules = ['auth', 'users', 'permissions', 'organization', 'numbering', 'audit'] as const;
+import type { EmployeeFields, EmployeeStatus } from '../employees/contracts.ts';
+
+export const auditModules = ['auth', 'users', 'permissions', 'organization', 'numbering', 'audit', 'employees'] as const;
 export type AuditModule = typeof auditModules[number];
 export const auditResults = ['success', 'denied', 'failed'] as const;
 export type AuditResult = typeof auditResults[number];
@@ -7,13 +9,14 @@ export type AuditListInput = { from: string; to: string; actorUserId?: string; m
 export type AuditDetailInput = { eventId: string };
 type AuditValueFields = {
   roleId: string; accountStatus: 'active' | 'disabled'; mustChangePassword: boolean; authVersion: number;
-  name: string; branchId: string; version: number; code: string; prefix: string; format: string; paddingWidth: number;
+  name: string; branchId: string; departmentId: string; employmentStatus: EmployeeStatus; version: number; code: string; prefix: string; format: string; paddingWidth: number;
   resetPolicy: 'annual' | 'continuous'; enabled: boolean;
   overrides: { permissionCode: string; effect: 'grant' | 'deny' }[];
 };
 export type AuditValues = { [Key in keyof AuditValueFields]?: AuditValueFields[Key] | null };
 export type AuditMetadata = { count?: number; changed?: boolean; operationId?: string; replayed?: boolean; entityType?: 'branch' | 'department';
-  filterTypes?: ('period' | 'actorUserId' | 'module' | 'result')[] };
+  filterTypes?: ('period' | 'actorUserId' | 'module' | 'result' | 'q' | 'branchId' | 'departmentId' | 'employmentStatus')[];
+  changedFields?: (keyof EmployeeFields)[] };
 export type AuditEventSummary = {
   eventId: string; occurredAt: string; actorUserId: string | null; actorRoleId: string | null; actorRoleCode: string | null;
   module: string; action: string; entityId: string | null; entityVersion: number | null;

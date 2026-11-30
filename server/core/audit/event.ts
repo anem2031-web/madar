@@ -1,6 +1,9 @@
+import type { EmployeeFields } from '../../../shared/employees/contracts.ts';
+
 export type AuditValues = Partial<{
   roleId: string | null; accountStatus: 'active' | 'disabled' | null; mustChangePassword: boolean | null;
-  authVersion: number | null; name: string | null; branchId: string | null; version: number | null;
+  authVersion: number | null; name: string | null; branchId: string | null; departmentId: string | null;
+  employmentStatus: 'active' | 'inactive' | null; version: number | null;
   code: string | null; prefix: string | null; format: string | null; paddingWidth: number | null;
   resetPolicy: 'annual' | 'continuous' | null; enabled: boolean | null;
   overrides: { permissionCode: string; effect: 'grant' | 'deny' }[] | null;
@@ -8,7 +11,7 @@ export type AuditValues = Partial<{
 export type AuditMetadata = Partial<{
   count: number; changed: boolean; entityType: 'branch' | 'department'; filterTypes: string[];
   source: string; revokedSessions: number;
-  operationId: string; replayed: boolean;
+  operationId: string; replayed: boolean; changedFields: (keyof EmployeeFields)[];
 }>;
 export type NormalizedAuditEvent = {
   eventId: string; occurredAt: string; actorUserId: string | null; actorRoleId: string | null; actorRoleCode: string | null;
@@ -28,6 +31,13 @@ const valueKeys = ['roleId', 'accountStatus', 'mustChangePassword', 'authVersion
   'code', 'prefix', 'format', 'paddingWidth', 'resetPolicy', 'enabled', 'overrides'];
 const metadataKeys = ['count', 'changed', 'entityType', 'filterTypes', 'source', 'revokedSessions', 'operationId', 'replayed'];
 const filterTypes = new Set(['period', 'actorUserId', 'module', 'result']);
+const employeeValueKeys = ['branchId', 'departmentId', 'employmentStatus', 'version'];
+const employeeMetadataKeys = ['count', 'changed', 'filterTypes', 'operationId', 'replayed', 'changedFields'];
+const employeeFilterTypes = new Set(['q', 'branchId', 'departmentId', 'employmentStatus']);
+const employeeFieldNames = ['employeeNumber', 'fullName', 'branchId', 'departmentId', 'jobTitle', 'joinedOn', 'employmentStatus',
+  'mobile', 'email', 'biometricNumber', 'residencyNumber', 'passportNumber', 'nationality', 'residencyExpiresOn'] as const satisfies readonly (keyof EmployeeFields)[];
+const employeeActions = new Set(['employees.list', 'employees.detail', 'employees.create', 'employees.update', 'employees.change_status',
+  'employees.create.replay', 'employees.update.replay', 'employees.change_status.replay', 'employees.update.no_change', 'employees.change_status.no_change']);
 
 function invalid(): never { throw new AuditEventValidationError(); }
 function object(value: unknown, keys: readonly string[]) {
@@ -65,14 +75,15 @@ function timestamp(value: unknown): string {
   if (typeof value === 'string' && date.toISOString().slice(0, 19) !== value.replace(' ', 'T').slice(0, 19)) return invalid();
   return date.toISOString().slice(0, 23).replace('T', ' ');
 }
-function values(input: unknown): AuditValues | null {
+function values(input: unknown, module: string): AuditValues | null {
   if (input === null || input === undefined) return null;
-  const value = object(input, valueKeys);
+  const value = object(input, module === 'employees' ? employeeValueKeys : valueKeys);
   const result: Record<string, unknown> = {};
   for (const [key, entry] of Object.entries(value)) {
     if (entry === null) { result[key] = null; continue; }
-    if (key === 'roleId' || key === 'branchId') result[key] = uuid(entry);
+    if (key === 'roleId' || key === 'branchId' || key === 'departmentId') result[key] = uuid(entry);
     else if (key === 'accountStatus') result[key] = entry === 'active' || entry === 'disabled' ? entry : invalid();
+    else if (key === 'employmentStatus') result[key] = entry === 'active' || entry === 'inactive' ? entry : invalid();
     else if (key === 'mustChangePassword' || key === 'enabled') result[key] = boolean(entry);
     else if (key === 'authVersion' || key === 'version') result[key] = integer(entry, 1);
     else if (key === 'name') result[key] = text(entry, 150);
@@ -96,9 +107,9 @@ function values(input: unknown): AuditValues | null {
   }
   return result as AuditValues;
 }
-function metadata(input: unknown): AuditMetadata | null {
+function metadata(input: unknown, module: string): AuditMetadata | null {
   if (input === null || input === undefined) return null;
-  const value = object(input, metadataKeys);
+  const value = object(input, module === 'employees' ? employeeMetadataKeys : metadataKeys);
   const result: AuditMetadata = {};
   for (const [key, entry] of Object.entries(value)) {
     if (key === 'count' || key === 'revokedSessions') result[key] = integer(entry);
@@ -108,9 +119,14 @@ function metadata(input: unknown): AuditMetadata | null {
     else if (key === 'entityType') result.entityType = entry === 'branch' || entry === 'department' ? entry : invalid();
     else if (key === 'source') result.source = typeof entry === 'string' && /^[a-z][a-z0-9_.-]{0,63}$/.test(entry) ? entry : invalid();
     else if (key === 'filterTypes') {
-      if (!Array.isArray(entry) || entry.length > filterTypes.size || new Set(entry).size !== entry.length
-        || entry.some(item => typeof item !== 'string' || !filterTypes.has(item))) return invalid();
+      const allowed = module === 'employees' ? employeeFilterTypes : filterTypes;
+      if (!Array.isArray(entry) || entry.length > allowed.size || new Set(entry).size !== entry.length
+        || entry.some(item => typeof item !== 'string' || !allowed.has(item))) return invalid();
       result.filterTypes = entry as string[];
+    } else if (key === 'changedFields') {
+      if (!Array.isArray(entry) || entry.length > employeeFieldNames.length || new Set(entry).size !== entry.length
+        || entry.some(item => typeof item !== 'string' || !(employeeFieldNames as readonly string[]).includes(item))) return invalid();
+      result.changedFields = entry as (keyof EmployeeFields)[];
     }
   }
   return result;
@@ -124,15 +140,18 @@ function canonical(value: unknown): unknown {
 /** Validate before persistence and delivery. Never silently discard unexpected or secret-bearing fields. */
 export function normalizeAuditEvent(input: unknown): NormalizedAuditEvent {
   const value = object(input, eventKeys);
+  const module = safeCode(value.module, 64);
+  const action = safeCode(value.action, 96);
+  if (module === 'employees' ? !employeeActions.has(action) : action.startsWith('employees.')) return invalid();
   const event: NormalizedAuditEvent = {
     eventId: uuid(value.eventId), occurredAt: timestamp(value.occurredAt),
     actorUserId: value.actorUserId == null ? null : uuid(value.actorUserId), actorRoleId: value.actorRoleId == null ? null : uuid(value.actorRoleId),
     actorRoleCode: value.actorRoleCode == null ? null : safeCode(value.actorRoleCode, 64),
-    module: safeCode(value.module, 64), action: safeCode(value.action, 96), entityId: value.entityId == null ? null : uuid(value.entityId),
+    module, action, entityId: value.entityId == null ? null : uuid(value.entityId),
     entityVersion: value.entityVersion == null ? null : integer(value.entityVersion, 1), requestId: uuid(value.requestId),
     result: value.result === 'success' || value.result === 'denied' || value.result === 'failed' ? value.result : invalid(),
-    reasonCode: value.reasonCode == null ? null : safeCode(value.reasonCode, 96), beforeValues: values(value.beforeValues),
-    afterValues: values(value.afterValues), metadata: metadata(value.metadata),
+    reasonCode: value.reasonCode == null ? null : safeCode(value.reasonCode, 96), beforeValues: values(value.beforeValues, module),
+    afterValues: values(value.afterValues, module), metadata: metadata(value.metadata, module),
   };
   if (Buffer.byteLength(JSON.stringify(event), 'utf8') > auditEventMaximumBytes) return invalid();
   return event;
