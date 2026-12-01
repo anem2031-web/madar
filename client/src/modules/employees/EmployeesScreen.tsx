@@ -9,7 +9,7 @@ import { useEmployees } from './useEmployees.ts';
 import type { EmployeeForeground } from './useEmployees.ts';
 import { EmployeeForm } from './EmployeeForm.tsx';
 import { EmployeeDetails } from './EmployeeDetails.tsx';
-import { employeeDateLabel } from './form-data.ts';
+import { employeeDateLabel, employeeLocalized } from './form-data.ts';
 import { useEmployeeBranches, useEmployeeDepartments } from './references.ts';
 
 type Editor = { kind: 'create' } | { kind: 'update'; employee: Employee } | { kind: 'status'; employee: Employee };
@@ -28,7 +28,7 @@ export function EmployeesScreen({ language, permissions, verificationPending, ac
   const departments = useEmployeeDepartments(filters.branchId, referencesAllowed, accessHandlers);
   const canCreate = permissions.includes('employees.create'), canUpdate = permissions.includes('employees.update'), canStatus = permissions.includes('employees.change_status');
   const blocked = employees.pending || verificationPending || employees.loading || employees.loadingDetails;
-  const writesBlocked = blocked || employees.reviewRequired || !!employees.retryKind;
+  const writesBlocked = blocked || employees.reviewRequired || !!employees.retryKind || employees.clientUpdateRequired;
   const canRetry = employees.retryKind === 'create' ? canCreate : employees.retryKind === 'update' ? canUpdate : canStatus;
   const begin = (action: Editor) => { employees.clearFeedback(); setEditor(action); };
   function apply(event: FormEvent<HTMLFormElement>) {
@@ -44,7 +44,11 @@ export function EmployeesScreen({ language, permissions, verificationPending, ac
     <h2 id="employees-heading" className="card-title">{labels.heading}</h2><p className="card-description">{labels.description}</p>
     {employees.error && <RequestFailure code={employees.error} requestId={employees.errorRequestId} language={language} message={employeeErrorText(employees.error, labels)} />}
     {employees.notice && <p className="feedback feedback-success" role="status">{labels[employees.notice]}</p>}
-    {employees.reviewRequired && <p className="mt-4 text-sm leading-7 text-muted" role="status">{labels.reviewRequired}</p>}
+    {employees.reviewRequired && !employees.clientUpdateRequired && <p className="mt-4 text-sm leading-7 text-muted" role="status">{labels.reviewRequired}</p>}
+    {employees.clientUpdateRequired && <div className="mt-4 min-w-0 rounded-xl border border-line p-4">
+      <p role="status" className="text-sm leading-7">{labels.clientUpdateRequired}</p>
+      <button type="button" className="control mt-3" disabled={employees.pending} onClick={() => window.location.reload()}>{labels.reloadPage}</button>
+    </div>}
     {employees.retryKind && <div className="mt-5 min-w-0 rounded-xl border border-line p-4">
       <p className="text-sm leading-7">{labels.retryHeld}</p><p className="field-hint mt-2">{labels.retryHint}</p>
       <div className="mt-3 flex flex-wrap gap-3">
@@ -62,7 +66,7 @@ export function EmployeesScreen({ language, permissions, verificationPending, ac
     {editor && !employees.accessInvalid && editor.kind !== 'status' && editorAllowed && <EmployeeForm key={editor.kind === 'create' ? 'create' : `${editor.employee.id}:${editor.employee.version}`}
       employee={editor.kind === 'update' ? editor.employee : undefined} branches={branches.rows} referencesAllowed={referencesAllowed}
       referencesLoading={branches.loading} referencesFailed={!!branches.error} language={language} labels={labels} disabled={writesBlocked}
-      pending={employees.pending} accessHandlers={accessHandlers} onCancel={() => setEditor(null)} onCreate={employees.create}
+      pending={employees.pending} accessHandlers={accessHandlers} onCancel={() => setEditor(null)} onCreate={employees.create} onReloadReferences={branches.reload}
       onUpdate={fields => editor.kind === 'update' ? employees.update(editor.employee, fields) : Promise.resolve(false)} />}
     <form aria-label={labels.filters} className="mt-7 grid min-w-0 gap-4 rounded-2xl border border-line p-4 sm:grid-cols-2 lg:grid-cols-4" onSubmit={apply}>
       <label className="field min-w-0" htmlFor="employee-search"><span>{labels.search}</span><input id="employee-search" name="q" type="search" value={filters.q} maxLength={200}
@@ -70,13 +74,13 @@ export function EmployeesScreen({ language, permissions, verificationPending, ac
       <label className="field min-w-0" htmlFor="employee-filter-branch"><span>{labels.branchId}</span>
         <select id="employee-filter-branch" value={filters.branchId} disabled={blocked || !referencesAllowed || branches.loading || !!branches.error}
           onChange={event => setFilters(previous => ({ ...previous, branchId: event.target.value, departmentId: '' }))}>
-          <option value="">{labels.all}</option>{branches.rows.map(branch => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
+          <option value="">{labels.all}</option>{branches.rows.map(branch => <option key={branch.id} value={branch.id}>{employeeLocalized(branch.name, branch.nameEn, language)}</option>)}
         </select></label>
       <label className="field min-w-0" htmlFor="employee-filter-department"><span>{labels.departmentId}</span>
         <select id="employee-filter-department" value={filters.departmentId} disabled={blocked || !referencesAllowed || !filters.branchId || departments.loading || !!departments.error}
           onChange={event => setFilters(previous => ({ ...previous, departmentId: event.target.value }))}>
           <option value="">{labels.all}</option>{departments.rows.filter(department => department.branchId === filters.branchId)
-            .map(department => <option key={department.id} value={department.id}>{department.name}</option>)}
+            .map(department => <option key={department.id} value={department.id}>{employeeLocalized(department.name, department.nameEn, language)}</option>)}
         </select></label>
       <label className="field min-w-0" htmlFor="employee-filter-status"><span>{labels.employmentStatus}</span>
         <select id="employee-filter-status" value={filters.employmentStatus} disabled={blocked} onChange={event => setFilters(previous => ({ ...previous,
@@ -93,11 +97,11 @@ export function EmployeesScreen({ language, permissions, verificationPending, ac
       ? <p className="py-6 text-sm text-muted">{labels.empty}</p> : <div className="mt-4 min-w-0 overflow-x-auto rounded-xl border border-line">
         <table className="w-full min-w-[48rem] text-start text-sm"><caption className="sr-only">{labels.list}</caption>
           <thead className="border-b border-line bg-slate-50"><tr>{(['employeeNumber', 'fullName', 'branchId', 'departmentId', 'jobTitle', 'joinedOn', 'employmentStatus'] as const)
-            .map(field => <th scope="col" key={field} className="p-4 text-start font-semibold">{labels[field]}</th>)}<th scope="col" className="p-4 text-start font-semibold">{labels.profile}</th></tr></thead>
+            .map(field => <th scope="col" key={field} className="p-4 text-start font-semibold">{field === 'fullName' ? labels.employeeName : field === 'jobTitle' ? labels.jobTitleDisplay : labels[field]}</th>)}<th scope="col" className="p-4 text-start font-semibold">{labels.profile}</th></tr></thead>
           <tbody>{employees.employees.map(employee => <tr key={employee.id} className="border-b border-line last:border-b-0">
-            <td className="p-4"><bdi>{employee.employeeNumber}</bdi></td><td className="p-4"><bdi>{employee.fullName}</bdi></td>
-            <td className="p-4"><bdi>{employee.branchName}</bdi></td><td className="p-4"><bdi>{employee.departmentName}</bdi></td>
-            <td className="p-4"><bdi>{employee.jobTitle}</bdi></td><td className="p-4">{employeeDateLabel(employee.joinedOn, language)}</td>
+            <td className="p-4"><bdi>{employee.employeeNumber}</bdi></td><td className="p-4"><bdi>{employeeLocalized(employee.fullName, employee.fullNameEn, language)}</bdi></td>
+            <td className="p-4"><bdi>{employeeLocalized(employee.branchName, employee.branchNameEn, language)}</bdi></td><td className="p-4"><bdi>{employeeLocalized(employee.departmentName, employee.departmentNameEn, language)}</bdi></td>
+            <td className="p-4"><bdi>{employeeLocalized(employee.jobTitle, employee.jobTitleEn, language)}</bdi></td><td className="p-4">{employeeDateLabel(employee.joinedOn, language)}</td>
             <td className="p-4">{labels[employee.employmentStatus]}</td><td className="p-4"><button type="button" className="control whitespace-nowrap" disabled={blocked}
               onClick={() => { if (!employees.retryKind) setEditor(null); employees.select(employee.id); }}>{labels.details}</button></td>
           </tr>)}</tbody>
@@ -109,7 +113,7 @@ export function EmployeesScreen({ language, permissions, verificationPending, ac
     </nav>
     {employees.loadingDetails && <p role="status" className="py-6 text-sm text-muted">{labels.loadingDetails}</p>}
     {employees.selected && <section className="mt-8 min-w-0 rounded-2xl border border-line p-4 sm:p-6" aria-labelledby="employee-detail-heading">
-      <div className="flex flex-wrap items-center justify-between gap-3"><h3 id="employee-detail-heading" className="text-lg font-bold">{labels.profile}: <bdi>{employees.selected.fullName}</bdi></h3>
+      <div className="flex flex-wrap items-center justify-between gap-3"><h3 id="employee-detail-heading" className="text-lg font-bold">{labels.profile}: <bdi>{employeeLocalized(employees.selected.fullName, employees.selected.fullNameEn, language)}</bdi></h3>
         <button type="button" className="control" disabled={blocked} onClick={() => { if (!employees.retryKind) setEditor(null); employees.close(); }}>{labels.close}</button></div>
       <EmployeeDetails employee={employees.selected} language={language} labels={labels} />
       <div className="mt-5 flex flex-wrap gap-3">

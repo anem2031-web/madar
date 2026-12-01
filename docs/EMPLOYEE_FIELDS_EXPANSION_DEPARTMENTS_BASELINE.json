@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-01",
+  "scope": "C-221 command 11 user-provided pre-expansion departments SHOW CREATE TABLE; no database connection",
+  "source": {
+    "kind": "user_message",
+    "format": "Pasted SHOW CREATE TABLE result with escaped presentation whitespace",
+    "sqlNormalizedForStorage": true,
+    "noFileHashOrExecutionTimeProvided": true
+  },
+  "table": "departments",
+  "comparedSnapshot": "0001_snapshot.json",
+  "columnCount": 6,
+  "indexesAndKeys": 2,
+  "foreignKeys": 1,
+  "generatedColumns": 0,
+  "checkConstraintsShown": 0,
+  "columns": [
+    { "name": "id", "type": "char(36) character set ascii collate ascii_bin", "notNull": true },
+    { "name": "branch_id", "type": "char(36) character set ascii collate ascii_bin", "notNull": true },
+    { "name": "name", "type": "varchar(150) character set utf8mb4 collate utf8mb4_bin", "notNull": true },
+    { "name": "created_at", "type": "datetime(3)", "notNull": true },
+    { "name": "updated_at", "type": "datetime(3)", "notNull": true },
+    { "name": "version", "type": "int unsigned", "notNull": true, "default": 1 }
+  ],
+  "primaryKey": { "name": "PRIMARY", "columns": ["id"], "unique": true },
+  "secondaryIndexes": [
+    { "name": "uq_departments_branch_id", "columns": ["branch_id", "id"], "unique": true }
+  ],
+  "foreignKeyDefinitions": [
+    { "name": "fk_departments_branch", "columns": ["branch_id"], "referencedSchema": "madar", "referencedTable": "branches", "referencedColumns": ["id"], "onDelete": "RESTRICT", "onUpdate": "RESTRICT" }
+  ],
+  "tableOptions": {
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_bin",
+    "clusteredPrimaryComment": true
+  },
+  "normalization": [
+    "Presentation whitespace is represented as SQL line breaks without executing the pasted SQL.",
+    "The name column inherits utf8mb4/utf8mb4_bin from the table.",
+    "Numeric DEFAULT 1 and its quoted SHOW representation are equivalent.",
+    "The named primary key pk_departments is shown as PRIMARY; the TiDB CLUSTERED comment is retained as observed metadata.",
+    "The referenced schema madar is confirmed by the earlier command 08 foreign-key result."
+  ],
+  "differences": [],
+  "status": "matched",
+  "showCreateSqlNormalized": "CREATE TABLE `departments` (\n  `id` char(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,\n  `branch_id` char(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,\n  `name` varchar(150) NOT NULL,\n  `created_at` datetime(3) NOT NULL,\n  `updated_at` datetime(3) NOT NULL,\n  `version` int unsigned NOT NULL DEFAULT '1',\n  PRIMARY KEY (`id`) /*T![clustered_index] CLUSTERED */,\n  UNIQUE KEY `uq_departments_branch_id` (`branch_id`,`id`),\n  CONSTRAINT `fk_departments_branch` FOREIGN KEY (`branch_id`) REFERENCES `branches` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin",
+  "limits": [
+    "Pasted definition only; no live connection, row-data validation, global CHECK inspection or migration application.",
+    "Compared with pre-expansion snapshot0001. The name_en column is not present in this supplied definition."
+  ]
+}

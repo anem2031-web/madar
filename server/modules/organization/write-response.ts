@@ -12,12 +12,13 @@ function identifier(value: unknown): string {
   return value;
 }
 function entity(value: unknown, department: boolean): Branch | Department {
-  const row = record(value, department ? ['id', 'branchId', 'name', 'version'] : ['id', 'name', 'version']);
+  const row = record(value, department ? ['id', 'branchId', 'name', 'nameEn', 'version'] : ['id', 'name', 'nameEn', 'version']);
   if (typeof row.name !== 'string' || !row.name.trim() || row.name !== row.name.trim() || Array.from(row.name).length > 150
+      || typeof row.nameEn !== 'string' || !row.nameEn.trim() || row.nameEn !== row.nameEn.trim() || Array.from(row.nameEn).length > 150
       || typeof row.version !== 'number' || !Number.isInteger(row.version) || row.version < 1 || row.version > 4_294_967_295) {
     throw new Error('Stored organization entity is invalid.');
   }
-  const branch: Branch = { id: identifier(row.id), name: row.name, version: row.version };
+  const branch: Branch = { id: identifier(row.id), name: row.name, nameEn: row.nameEn, version: row.version };
   return department ? { ...branch, branchId: identifier(row.branchId) } : branch;
 }
 function changed(value: unknown): boolean {

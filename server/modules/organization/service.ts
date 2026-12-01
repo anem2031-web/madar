@@ -91,9 +91,9 @@ export function createOrganizationService(store: OrganizationStore, auth: AuthSe
     await auth.checkMutation(request);
     return guarded(request, 'organization.branches.create', 'branch', true, (tx, actor) => writeOperation(
       request, tx, actor, 'organization.branches.create', 'branch', parsed, readCreatedBranch, async () => {
-      const value: Branch = { id: randomUUID(), name: parsed.name, version: 1 };
+      const value: Branch = { id: randomUUID(), name: parsed.name, nameEn: parsed.nameEn, version: 1 };
       await tx.insertBranch(value, clock());
-      await tx.appendAudit({ ...audit(request, 'organization.branches.create', actor, 'success', 'branch', value.id, null, parsed.operationId), entityVersion: value.version, afterValues: { name: value.name, version: value.version } });
+      await tx.appendAudit({ ...audit(request, 'organization.branches.create', actor, 'success', 'branch', value.id, null, parsed.operationId), entityVersion: value.version, afterValues: { name: value.name, nameEn: value.nameEn, version: value.version } });
       return { branch: value };
     }));
   }
@@ -103,12 +103,12 @@ export function createOrganizationService(store: OrganizationStore, auth: AuthSe
     return guarded(request, 'organization.branches.rename', 'branch', true, (tx, actor) => writeOperation(
       request, tx, actor, 'organization.branches.rename', 'branch', parsed, readRenamedBranch, async () => {
       const before = await branch(tx, parsed.branchId);
-      const changed = before.name !== parsed.name;
+      const changed = before.name !== parsed.name || before.nameEn !== parsed.nameEn;
       checkVersion(before, parsed.expectedVersion, changed);
-      if (changed && !await tx.renameBranch(before.id, before.version, parsed.name, clock())) throw new OrganizationFault('ORG_CONFLICT');
-      const after: Branch = { ...before, name: parsed.name, version: before.version + Number(changed) };
+      if (changed && !await tx.renameBranch(before.id, before.version, parsed.name, parsed.nameEn, clock())) throw new OrganizationFault('ORG_CONFLICT');
+      const after: Branch = { ...before, name: parsed.name, nameEn: parsed.nameEn, version: before.version + Number(changed) };
       await tx.appendAudit({ ...audit(request, 'organization.branches.rename', actor, 'success', 'branch', before.id, null, parsed.operationId), entityVersion: after.version,
-        beforeValues: { name: before.name, version: before.version }, afterValues: { name: after.name, version: after.version }, metadata: { entityType: 'branch', operationId: parsed.operationId, changed } });
+        beforeValues: { name: before.name, nameEn: before.nameEn, version: before.version }, afterValues: { name: after.name, nameEn: after.nameEn, version: after.version }, metadata: { entityType: 'branch', operationId: parsed.operationId, changed } });
       return { changed, branch: after };
     }), parsed.branchId);
   }
@@ -118,10 +118,10 @@ export function createOrganizationService(store: OrganizationStore, auth: AuthSe
     return guarded(request, 'organization.departments.create', 'branch', true, (tx, actor) => writeOperation(
       request, tx, actor, 'organization.departments.create', 'department', parsed, readCreatedDepartment, async () => {
       const parent = await branch(tx, parsed.branchId);
-      const value: Department = { id: randomUUID(), branchId: parent.id, name: parsed.name, version: 1 };
+      const value: Department = { id: randomUUID(), branchId: parent.id, name: parsed.name, nameEn: parsed.nameEn, version: 1 };
       await tx.insertDepartment(value, clock());
       await tx.appendAudit({ ...audit(request, 'organization.departments.create', actor, 'success', 'department', value.id, null, parsed.operationId), entityVersion: value.version,
-        afterValues: { name: value.name, branchId: value.branchId, version: value.version } });
+        afterValues: { name: value.name, nameEn: value.nameEn, branchId: value.branchId, version: value.version } });
       return { department: value };
     }), parsed.branchId);
   }
@@ -133,12 +133,12 @@ export function createOrganizationService(store: OrganizationStore, auth: AuthSe
       await branch(tx, parsed.branchId);
       const before = await tx.getDepartment(parsed.branchId, parsed.departmentId);
       if (!before) throw new OrganizationFault('ORG_DEPARTMENT_NOT_FOUND');
-      const changed = before.name !== parsed.name;
+      const changed = before.name !== parsed.name || before.nameEn !== parsed.nameEn;
       checkVersion(before, parsed.expectedVersion, changed);
-      if (changed && !await tx.renameDepartment(before.branchId, before.id, before.version, parsed.name, clock())) throw new OrganizationFault('ORG_CONFLICT');
-      const after: Department = { ...before, name: parsed.name, version: before.version + Number(changed) };
+      if (changed && !await tx.renameDepartment(before.branchId, before.id, before.version, parsed.name, parsed.nameEn, clock())) throw new OrganizationFault('ORG_CONFLICT');
+      const after: Department = { ...before, name: parsed.name, nameEn: parsed.nameEn, version: before.version + Number(changed) };
       await tx.appendAudit({ ...audit(request, 'organization.departments.rename', actor, 'success', 'department', before.id, null, parsed.operationId), entityVersion: after.version,
-        beforeValues: { name: before.name, branchId: before.branchId, version: before.version }, afterValues: { name: after.name, branchId: after.branchId, version: after.version }, metadata: { entityType: 'department', operationId: parsed.operationId, changed } });
+        beforeValues: { name: before.name, nameEn: before.nameEn, branchId: before.branchId, version: before.version }, afterValues: { name: after.name, nameEn: after.nameEn, branchId: after.branchId, version: after.version }, metadata: { entityType: 'department', operationId: parsed.operationId, changed } });
       return { changed, department: after };
     }), parsed.departmentId);
   }

@@ -5,6 +5,8 @@ import { beforeAll, expect, test } from 'vitest';
 import { auditModules } from '../../../../shared/audit/contracts.ts';
 import type { AuditEventDetail } from '../../../../shared/audit/contracts.ts';
 import { employeesErrorCodes, isPublicErrorCode, messageKeyFor } from '../../../../shared/errors/contracts.ts';
+import { employeeFieldKeys } from '../../../../shared/employees/fields.ts';
+import { employeeMessages } from '../../../../client/src/modules/employees/locale.ts';
 import { AuditDetails } from '../../../../client/src/modules/audit/AuditDetails.tsx';
 import { actionLabel, auditMessages, moduleLabel, reasonLabel } from '../../../../client/src/modules/audit/locale.ts';
 import { createAuthService } from '../../../modules/auth/service.ts';
@@ -46,8 +48,8 @@ test('employee actions accept only safe record state and changed field names, in
 
 test('employee audit refuses personal values and fields from other modules rather than dropping them', () => {
   const source = employeeEvent();
-  for (const field of ['employeeNumber', 'fullName', 'name', 'mobile', 'email', 'biometricNumber', 'residencyNumber', 'passportNumber', 'nationality', 'residencyExpiresOn',
-    'jobTitle', 'joinedOn', 'roleId', 'accountStatus', 'password', 'token', 'overrides']) {
+  const privateEmployeeFields = employeeFieldKeys.filter(key => !['branchId', 'departmentId', 'employmentStatus'].includes(key));
+  for (const field of [...privateEmployeeFields, 'name', 'nameEn', 'residencyNumber', 'residencyExpiresOn', 'roleId', 'accountStatus', 'password', 'token', 'overrides']) {
     for (const side of ['beforeValues', 'afterValues']) {
       expect(() => normalizeAuditEvent({ ...source, [side]: { [field]: 'SYNTHETIC_PRIVATE_VALUE' } })).toThrow(AuditEventValidationError);
     }
@@ -62,6 +64,20 @@ test('employee audit refuses personal values and fields from other modules rathe
   ]) expect(() => normalizeAuditEvent({ ...source, ...change })).toThrow(AuditEventValidationError);
   const getter = Object.defineProperty({}, 'changedFields', { get() { throw new Error('Getter must not run'); } });
   expect(() => normalizeAuditEvent({ ...source, metadata: getter })).toThrow(AuditEventValidationError);
+});
+
+test('expanded changed-field names and historical identity names are readable without accepting their values', () => {
+  const source = employeeEvent();
+  const changedFields = [...employeeFieldKeys, 'residencyNumber', 'residencyExpiresOn'];
+  expect(normalizeAuditEvent({ ...source, metadata: { changedFields } }).metadata?.changedFields).toEqual(changedFields);
+  const organization = { ...source, module: 'organization', action: 'organization.branches.rename',
+    beforeValues: { name: 'اسم الفرع', nameEn: null, version: 1 }, afterValues: { name: 'اسم محدث', nameEn: 'Updated name', version: 2 }, metadata: { changed: true } };
+  expect(normalizeAuditEvent(organization).beforeValues?.nameEn).toBeNull();
+  expect(normalizeAuditEvent(organization).afterValues?.nameEn).toBe('Updated name');
+  for (const module of ['auth', 'users', 'permissions', 'numbering', 'audit', 'employees']) {
+    const action = module === 'employees' ? 'employees.update' : `${module}.test`;
+    expect(() => normalizeAuditEvent({ ...source, module, action, beforeValues: null, afterValues: { nameEn: 'Not permitted' }, metadata: null })).toThrow(AuditEventValidationError);
+  }
 });
 
 test('new employee values and metadata do not broaden the historical module allowlists', () => {
@@ -90,7 +106,7 @@ test('employee event labels, safe statuses and changed field names render in Ara
     for (const reason of employeesErrorCodes) expect(reasonLabel(reason, labels)).not.toBe(labels.unknownReason);
     const html = renderToStaticMarkup(createElement(AuditDetails, { event, language, labels, disabled: false, onClose: () => {} }));
     for (const text of [labels.moduleEmployees, labels.employeesUpdate, labels.fieldDepartmentId, labels.fieldEmploymentStatus, labels.active, labels.inactive,
-      labels.fieldChangedFields, labels.fieldEmployeeName, labels.fieldResidencyNumber]) expect(html).toContain(text);
+      labels.fieldChangedFields, employeeMessages[language].fullName, labels.fieldResidencyNumber]) expect(html).toContain(text);
     expect(html).not.toContain('employees.update'); expect(html).not.toContain('residencyNumber'); expect(html).not.toContain('SYNTHETIC_PRIVATE_VALUE');
     expect(html).toContain('dir="ltr"');
   }

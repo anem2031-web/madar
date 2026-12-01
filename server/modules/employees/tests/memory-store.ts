@@ -27,7 +27,8 @@ export function createMemoryEmployeesStore(initialUsers: AuthUser[] = [], initia
       const hydrate = async (row: StoredEmployee): Promise<Employee> => {
         const branch = await base.getBranch(row.branchId), department = await base.getDepartment(row.branchId, row.departmentId);
         if (!branch || !department) throw new Error('Synthetic employee references are invalid.');
-        return { ...structuredClone(row), branchName: branch.name, departmentName: department.name };
+        return { ...structuredClone(row), branchName: branch.name, branchNameEn: branch.nameEn,
+          departmentName: department.name, departmentNameEn: department.nameEn };
       };
       const tx: EmployeesTransaction = {
         ...base,
@@ -36,12 +37,15 @@ export function createMemoryEmployeesStore(initialUsers: AuthUser[] = [], initia
             && (!input.departmentId || row.departmentId === input.departmentId)
             && (!input.employmentStatus || row.employmentStatus === input.employmentStatus)
             && (!input.cursor || normalized(row.employeeNumber) > input.cursor)
-            && (!input.q || row.fullName.includes(input.q) || normalized(row.employeeNumber).startsWith(input.q.toLowerCase())))
+            && (!input.q || row.fullName.includes(input.q) || row.fullNameEn?.includes(input.q)
+              || normalized(row.employeeNumber).startsWith(input.q.toLowerCase())))
             .sort((a, b) => normalized(a.employeeNumber) < normalized(b.employeeNumber) ? -1 : 1).slice(0, limit);
           return Promise.all(rows.map(async row => {
             const value = await hydrate(row);
-            const { id, version, employeeNumber, fullName, branchId, departmentId, branchName, departmentName, jobTitle, joinedOn, employmentStatus } = value;
-            return { id, version, employeeNumber, fullName, branchId, departmentId, branchName, departmentName, jobTitle, joinedOn,
+            const { id, version, employeeNumber, fullName, fullNameEn, branchId, departmentId, branchName, branchNameEn,
+              departmentName, departmentNameEn, jobTitle, jobTitleEn, joinedOn, employmentStatus } = value;
+            return { id, version, employeeNumber, fullName, fullNameEn, branchId, departmentId, branchName, branchNameEn,
+              departmentName, departmentNameEn, jobTitle, jobTitleEn, joinedOn,
               employmentStatus, cursorKey: normalized(employeeNumber) } satisfies EmployeeListRow;
           }));
         },

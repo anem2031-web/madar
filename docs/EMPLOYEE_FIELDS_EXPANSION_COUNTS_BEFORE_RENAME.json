@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-01",
+  "scope": "C-232 command42 pre-rename counts supplied by user; no independent connection or confirmed maintenance",
+  "source": {
+    "name": "results-2026-12-01-154300.csv",
+    "sha256": "d6f60e3187c5762901ffedc6e8e4d706869b740bcfb513eb9e3f326aee6391cc"
+  },
+  "rows": [
+    {
+      "table": "branches",
+      "rowCount": 1,
+      "identityNumberNonnull": null,
+      "identityExpiryNonnull": null
+    },
+    {
+      "table": "departments",
+      "rowCount": 1,
+      "identityNumberNonnull": null,
+      "identityExpiryNonnull": null
+    },
+    {
+      "table": "employees",
+      "rowCount": 0,
+      "identityNumberNonnull": 0,
+      "identityExpiryNonnull": 0
+    }
+  ],
+  "limits": [
+    "Baseline only; command48 post-rename results remain pending.",
+    "Zero employee rows cannot establish preservation of populated employee values."
+  ]
+}

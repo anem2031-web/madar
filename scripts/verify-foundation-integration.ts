@@ -22,10 +22,11 @@ const tableNames = ['audit_events', 'audit_outbox', 'auth_throttles', 'branches'
 const expectedMigrations = [
   { hash: '28613c7d87709947e45105ac0489c2ff99d1e5beae4009dca9cb7b0c3f4541c8', created_at: 1795360011508 },
   { hash: '0c6666805e703a5b659f642ae1b1fc1bc294f68b36aa77b58e20e171ce70b927', created_at: 1795605194621 },
+  { hash: '8b33d941550b2d3957ce209ee798367e6b34f2e2c6d565468dcef92efbaa2b01', created_at: 1796119294893 },
 ];
 const runId = randomUUID();
 const prefix = `QaM307-${runId}-`;
-const outputPath = resolve(process.argv[2] ?? 'docs/FOUNDATION_INTEGRATION_RESULTS.json');
+const outputPath = resolve(process.argv[2] ?? 'docs/FOUNDATION_INTEGRATION_CURRENT_RESULTS.json');
 const secrets = new Set<string>();
 const cases: { name: string; passed: boolean; [key: string]: unknown }[] = [];
 const report: Record<string, unknown> = { runId, startedAt: new Date().toISOString(), environment: {
@@ -298,7 +299,8 @@ async function main() {
       assert(exited.status === 200 && exited.data?.state === 'anonymous' && adminA.api.snapshot().cookie !== old.cookie, 'LOGOUT_FAILED');
       const oldSession = await revokedResults(old);
       const operationId = randomUUID();
-      const rejectedWrite = await send(old, 'organization.createBranch', { operationId, name: `${prefix}denied` }, true);
+      const rejectedWrite = await send(old, 'organization.createBranch', {
+        operationId, name: `${prefix}denied`, nameEn: `${prefix}denied-en` }, true);
       const receipts = await count(sql`SELECT COUNT(*) AS n FROM write_operation_receipts WHERE operation_id=${operationId}`);
       const branches = await count(sql`SELECT COUNT(*) AS n FROM branches WHERE name=${prefix + 'denied'}`);
       assert(oldSession.every(value => value.status === 401 && value.code === 'AUTH_REQUIRED' && value.noStore && !value.location && !value.hasData)

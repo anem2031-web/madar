@@ -11,10 +11,10 @@ import { createMemoryOrganizationStore } from './memory-store.ts';
 
 const password = 'Synthetic organization HTTP password';
 const configuredOrigin = 'http://localhost:3000';
-const branchOne = { id: randomUUID(), name: 'الفرع الأول', version: 1 };
-const branchTwo = { id: randomUUID(), name: 'Second branch', version: 1 };
-const departmentOne = { id: randomUUID(), branchId: branchOne.id, name: 'الشؤون الإدارية', version: 1 };
-const departmentTwo = { id: randomUUID(), branchId: branchTwo.id, name: 'Operations', version: 1 };
+const branchOne = { id: randomUUID(), name: 'الفرع الأول', nameEn: 'الفرع الأول', version: 1 };
+const branchTwo = { id: randomUUID(), name: 'Second branch', nameEn: 'Second branch', version: 1 };
+const departmentOne = { id: randomUUID(), branchId: branchOne.id, name: 'الشؤون الإدارية', nameEn: 'الشؤون الإدارية', version: 1 };
+const departmentTwo = { id: randomUUID(), branchId: branchTwo.id, name: 'Operations', nameEn: 'Operations', version: 1 };
 let passwordHash = '';
 let listener: ReturnType<ReturnType<typeof createApp>['listen']>;
 let origin: string;
@@ -105,8 +105,8 @@ test('direct reads and writes reject preauthentication, temporary sessions and a
     const api = await client(username);
     const results = [await api.query('organization.listBranches'),
       await api.query('organization.listDepartments', { branchId: branchOne.id }),
-      await api.mutate('organization.createBranch', { operationId: randomUUID(), name: 'Must not save' }),
-      await api.mutate('organization.createDepartment', { operationId: randomUUID(), branchId: branchOne.id, name: 'Must not save' })];
+      await api.mutate('organization.createBranch', { operationId: randomUUID(), name: 'Must not save', nameEn: 'Must not save' }),
+      await api.mutate('organization.createDepartment', { operationId: randomUUID(), branchId: branchOne.id, name: 'Must not save', nameEn: 'Must not save' })];
     for (const result of results) {
       expect(result.response.status).toBe(status);
       expect(result.response.headers.get('cache-control')).toBe('no-store');
@@ -129,12 +129,12 @@ test('HR reads only its selected branch departments while write grants and denia
   expect(departments.body.result.data.branch.id).toBe(branchOne.id);
   expect(departments.body.result.data.departments).toEqual([departmentOne]);
   expect(JSON.stringify(departments.body)).not.toContain(departmentTwo.id);
-  expect((await hr.mutate('organization.renameBranch', { operationId: randomUUID(), branchId: branchOne.id, expectedVersion: 1, name: 'Blocked rename' })).response.status).toBe(403);
+  expect((await hr.mutate('organization.renameBranch', { operationId: randomUUID(), branchId: branchOne.id, expectedVersion: 1, name: 'Blocked rename', nameEn: 'Blocked rename' })).response.status).toBe(403);
   const denied = await client('WRITE_DENIED');
   expect((await denied.query('organization.listBranches')).response.status).toBe(200);
-  expect((await denied.mutate('organization.createBranch', { operationId: randomUUID(), name: 'Blocked manager' })).response.status).toBe(403);
+  expect((await denied.mutate('organization.createBranch', { operationId: randomUUID(), name: 'Blocked manager', nameEn: 'Blocked manager' })).response.status).toBe(403);
   const delegated = await client('DELEGATED');
-  const created = await delegated.mutate('organization.createBranch', { operationId: randomUUID(), name: 'Allowed delegated HR' });
+  const created = await delegated.mutate('organization.createBranch', { operationId: randomUUID(), name: 'Allowed delegated HR', nameEn: 'Allowed delegated HR' });
   expect(created.response.status).toBe(200);
   expect(created.body.result.data.branch.name).toBe('Allowed delegated HR');
   expect(JSON.stringify([branches.body, departments.body, created.body, store.events])).not.toMatch(/passwordHash|scrypt\$|tokenHash/);
@@ -142,31 +142,31 @@ test('HR reads only its selected branch departments while write grants and denia
 
 test('HTTP saves normalize names, retain duplicate names, enforce versions and leave sessions intact', async () => {
   const api = await client('MANAGER');
-  const creation = await api.mutate('organization.createBranch', { operationId: randomUUID(), name: '  فرع جديد  ' });
+  const creation = await api.mutate('organization.createBranch', { operationId: randomUUID(), name: '  فرع جديد  ', nameEn: '  فرع جديد  ' });
   expect(creation.response.status).toBe(200);
   const branch = creation.body.result.data.branch;
   expect(branch.name).toBe('فرع جديد');
   expect(branch.version).toBe(1);
-  const duplicate = await api.mutate('organization.createBranch', { operationId: randomUUID(), name: branch.name });
+  const duplicate = await api.mutate('organization.createBranch', { operationId: randomUUID(), name: branch.name, nameEn: branch.nameEn! });
   expect(duplicate.response.status).toBe(200);
   expect(duplicate.body.result.data.branch.id).not.toBe(branch.id);
-  const renamed = await api.mutate('organization.renameBranch', { operationId: randomUUID(), branchId: branch.id, expectedVersion: 1, name: 'New branch name' });
+  const renamed = await api.mutate('organization.renameBranch', { operationId: randomUUID(), branchId: branch.id, expectedVersion: 1, name: 'New branch name', nameEn: 'New branch name' });
   expect(renamed.response.status).toBe(200);
-  expect(renamed.body.result.data).toEqual({ changed: true, branch: { ...branch, name: 'New branch name', version: 2 } });
-  const stale = await api.mutate('organization.renameBranch', { operationId: randomUUID(), branchId: branch.id, expectedVersion: 1, name: 'Stale overwrite' });
+  expect(renamed.body.result.data).toEqual({ changed: true, branch: { ...branch, name: 'New branch name', nameEn: 'New branch name', version: 2 } });
+  const stale = await api.mutate('organization.renameBranch', { operationId: randomUUID(), branchId: branch.id, expectedVersion: 1, name: 'Stale overwrite', nameEn: 'Stale overwrite' });
   expect(stale.response.status).toBe(409);
   expect(stale.body.error.message).toBe('ORG_CONFLICT');
-  const unchanged = await api.mutate('organization.renameBranch', { operationId: randomUUID(), branchId: branch.id, expectedVersion: 2, name: '  New branch name  ' });
+  const unchanged = await api.mutate('organization.renameBranch', { operationId: randomUUID(), branchId: branch.id, expectedVersion: 2, name: '  New branch name  ', nameEn: '  New branch name  ' });
   expect(unchanged.response.status).toBe(200);
   expect(unchanged.body.result.data.changed).toBe(false);
   expect(unchanged.body.result.data.branch.version).toBe(2);
-  const createdDepartment = await api.mutate('organization.createDepartment', { operationId: randomUUID(), branchId: branch.id, name: '  قسم جديد  ' });
+  const createdDepartment = await api.mutate('organization.createDepartment', { operationId: randomUUID(), branchId: branch.id, name: '  قسم جديد  ', nameEn: '  قسم جديد  ' });
   expect(createdDepartment.response.status).toBe(200);
   const department = createdDepartment.body.result.data.department;
-  expect(department).toMatchObject({ branchId: branch.id, name: 'قسم جديد', version: 1 });
-  const renamedDepartment = await api.mutate('organization.renameDepartment', { operationId: randomUUID(), branchId: branch.id, departmentId: department.id, expectedVersion: 1, name: 'Updated department' });
+  expect(department).toMatchObject({ branchId: branch.id, name: 'قسم جديد', nameEn: 'قسم جديد', version: 1 });
+  const renamedDepartment = await api.mutate('organization.renameDepartment', { operationId: randomUUID(), branchId: branch.id, departmentId: department.id, expectedVersion: 1, name: 'Updated department', nameEn: 'Updated department' });
   expect(renamedDepartment.response.status).toBe(200);
-  expect(renamedDepartment.body.result.data.department).toMatchObject({ branchId: branch.id, name: 'Updated department', version: 2 });
+  expect(renamedDepartment.body.result.data.department).toMatchObject({ branchId: branch.id, name: 'Updated department', nameEn: 'Updated department', version: 2 });
   expect((await api.query('auth.session')).body.result.data.state).toBe('authenticated');
   expect([...store.users.values()].every(user => user.authVersion === 1)).toBe(true);
   expect(JSON.stringify(store.events)).not.toContain(password);
@@ -174,7 +174,7 @@ test('HTTP saves normalize names, retain duplicate names, enforce versions and l
 
 test('department rename cannot use a different valid branch and missing branch reads fail without leaking unrelated references', async () => {
   const api = await client('MANAGER');
-  const rejected = await api.mutate('organization.renameDepartment', { operationId: randomUUID(), branchId: branchTwo.id, departmentId: departmentOne.id, expectedVersion: 1, name: 'Wrong branch rename' });
+  const rejected = await api.mutate('organization.renameDepartment', { operationId: randomUUID(), branchId: branchTwo.id, departmentId: departmentOne.id, expectedVersion: 1, name: 'Wrong branch rename', nameEn: 'Wrong branch rename' });
   expect(rejected.response.status).toBe(404);
   expect(rejected.body.error.message).toBe('ORG_DEPARTMENT_NOT_FOUND');
   expect(store.departments.get(departmentOne.id)).toEqual(departmentOne);
@@ -188,11 +188,11 @@ test('CSRF, GET mutations and unrecognized structural fields cannot save changes
   const api = await client('MANAGER');
   const rejectedHeaders: Record<string, string>[] = [{ origin: 'https://foreign.invalid' }, { 'x-madar-csrf': '' }];
   for (const headers of rejectedHeaders) {
-    const rejected = await api.mutate('organization.createBranch', { operationId: randomUUID(), name: 'Must not save' }, headers);
+    const rejected = await api.mutate('organization.createBranch', { operationId: randomUUID(), name: 'Must not save', nameEn: 'Must not save' }, headers);
     expect(rejected.response.status).toBe(403);
     expect(rejected.body.error.message).toBe('AUTH_CSRF');
   }
-  for (const input of [{ name: 'Injected branch', version: 99 }, { name: '  ' }, { name: 'Injected branch', settings: { secret: password } }]) {
+  for (const input of [{ name: 'Injected branch', nameEn: 'Injected branch', version: 99 }, { name: '  ', nameEn: '  ' }, { name: 'Injected branch', nameEn: 'Injected branch', settings: { secret: password } }]) {
     const invalid = await api.mutate('organization.createBranch', { operationId: randomUUID(), ...input });
     expect(invalid.response.status).toBe(400);
     expect(JSON.stringify(invalid.body)).not.toContain(password);
@@ -206,8 +206,8 @@ test('failed audit or writes return safe no-store errors and roll back creation 
   for (const failure of ['audit', 'write'] as const) {
     if (failure === 'audit') store.setAuditFailure(true); else store.setWriteFailure(true);
     try {
-      const results = [await api.mutate('organization.createBranch', { operationId: randomUUID(), name: 'Rollback branch' }),
-        await api.mutate('organization.renameDepartment', { operationId: randomUUID(), branchId: branchOne.id, departmentId: departmentOne.id, expectedVersion: 1, name: 'Rollback department' })];
+      const results = [await api.mutate('organization.createBranch', { operationId: randomUUID(), name: 'Rollback branch', nameEn: 'Rollback branch' }),
+        await api.mutate('organization.renameDepartment', { operationId: randomUUID(), branchId: branchOne.id, departmentId: departmentOne.id, expectedVersion: 1, name: 'Rollback department', nameEn: 'Rollback department' })];
       for (const rejected of results) {
         expect(rejected.response.status).toBe(503);
         expect(rejected.response.headers.get('cache-control')).toBe('no-store');
@@ -225,10 +225,10 @@ test('failed audit or writes return safe no-store errors and roll back creation 
 
 test.each(['createBranch', 'renameBranch', 'createDepartment', 'renameDepartment'] as const)('HTTP %s requires a current client key and replays one committed result', async operation => {
   const api = await client('MANAGER');
-  const payload = operation === 'createBranch' ? { name: 'HTTP protected branch' }
-    : operation === 'renameBranch' ? { branchId: branchOne.id, expectedVersion: 1, name: 'HTTP protected rename' }
-    : operation === 'createDepartment' ? { branchId: branchOne.id, name: 'HTTP protected department' }
-    : { branchId: branchOne.id, departmentId: departmentOne.id, expectedVersion: 1, name: 'HTTP protected department rename' };
+  const payload = operation === 'createBranch' ? { name: 'HTTP protected branch', nameEn: 'HTTP protected branch' }
+    : operation === 'renameBranch' ? { branchId: branchOne.id, expectedVersion: 1, name: 'HTTP protected rename', nameEn: 'HTTP protected rename' }
+    : operation === 'createDepartment' ? { branchId: branchOne.id, name: 'HTTP protected department', nameEn: 'HTTP protected department' }
+    : { branchId: branchOne.id, departmentId: departmentOne.id, expectedVersion: 1, name: 'HTTP protected department rename', nameEn: 'HTTP protected department rename' };
   const oldClient = await api.mutate(`organization.${operation}`, payload);
   expect(oldClient.response.status).toBe(400);
   expect(oldClient.body.error.message).toBe('ORG_CLIENT_UPDATE_REQUIRED');
@@ -250,10 +250,10 @@ test.each(['createBranch', 'renameBranch', 'createDepartment', 'renameDepartment
 
 test('HTTP same key rejects changed input or another actor and cannot bypass current permission or CSRF', async () => {
   const api = await client('MANAGER');
-  const input = { operationId: randomUUID(), name: 'HTTP actor-bound receipt' };
+  const input = { operationId: randomUUID(), name: 'HTTP actor-bound receipt', nameEn: 'HTTP actor-bound receipt' };
   const first = await api.mutate('organization.createBranch', input);
   expect(first.response.status).toBe(200);
-  const conflict = await api.mutate('organization.createBranch', { ...input, name: 'Different request' });
+  const conflict = await api.mutate('organization.createBranch', { ...input, name: 'Different request', nameEn: 'Different request' });
   expect(conflict.response.status).toBe(409);
   expect(conflict.body.error.message).toBe('ORG_OPERATION_CONFLICT');
   expect(conflict.body).not.toHaveProperty('result');
@@ -274,7 +274,7 @@ test('HTTP same key rejects changed input or another actor and cannot bypass cur
 
 test('a lost committed HTTP response followed by explicit resubmission returns one saved branch', async () => {
   const api = await client('MANAGER');
-  const input = { operationId: randomUUID(), name: 'One branch after a lost success reply' };
+  const input = { operationId: randomUUID(), name: 'One branch after a lost success reply', nameEn: 'One branch after a lost success reply' };
   dropNextCommittedResponse = true;
   await expect(api.mutateWithoutRetry('organization.createBranch', input)).rejects.toThrow();
   expect(committedResponseDrops).toBe(1);
@@ -292,7 +292,7 @@ test('a lost committed HTTP response followed by explicit resubmission returns o
 
 test('HTTP receipt completion failure returns no-store unavailability and leaves no domain row or claim', async () => {
   const api = await client('MANAGER'); const eventCount = store.events.length;
-  const input = { operationId: randomUUID(), name: 'Receipt must commit atomically' };
+  const input = { operationId: randomUUID(), name: 'Receipt must commit atomically', nameEn: 'Receipt must commit atomically' };
   store.setReceiptFailure(true);
   const rejected = await api.mutate('organization.createBranch', input);
   expect(rejected.response.status).toBe(503);

@@ -15,6 +15,13 @@
       "when": 1795605194621,
       "tag": "0001_write_operation_receipts",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1796119294893,
+      "tag": "0002_employee_fields_expansion",
+      "breakpoints": true
     }
   ]
 }

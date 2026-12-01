@@ -83,7 +83,7 @@ test('receipt completion failure rolls back business and outbox work in the same
   });
   await expect(store.transaction(async tx => {
     await tx.claimWriteOperation(value);
-    await tx.insertBranch({ id: value.operationId, name: 'Synthetic branch', version: 1 }, value.createdAt);
+    await tx.insertBranch({ id: value.operationId, name: 'Synthetic branch', nameEn: 'Synthetic branch EN', version: 1 }, value.createdAt);
     await tx.appendAudit({ eventId: value.operationId, occurredAt: value.createdAt, actorUserId: value.actorUserId,
       actorRoleId: value.operationId, actorRoleCode: 'system_admin', module: 'organization', action: value.operationCode,
       entityId: value.operationId, requestId: value.reservationToken, result: 'success', reasonCode: null });

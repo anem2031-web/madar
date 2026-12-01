@@ -10,12 +10,14 @@ import { createApp } from '../server/app.ts';
 import { openDatabase } from '../server/core/database/connection.ts';
 import { createAuditDispatcher } from '../server/core/audit/dispatcher.ts';
 import { createAuditDeliveryStore } from '../server/core/audit/delivery-repository.ts';
+import { writeInputHash } from '../server/core/write-operations/service.ts';
 import { createAuthStore, sqlUtc } from '../server/modules/auth/repository.ts';
 import { createAuthService } from '../server/modules/auth/service.ts';
 import type { AuthRequest } from '../server/modules/auth/service.ts';
 import { createOrganizationStore } from '../server/modules/organization/repository.ts';
 import { createOrganizationService } from '../server/modules/organization/service.ts';
 import type { OrganizationStore, OrganizationTransaction } from '../server/modules/organization/store.ts';
+import { readCreatedBranch } from '../server/modules/organization/write-response.ts';
 
 const tableNames = ['audit_events', 'audit_outbox', 'auth_throttles', 'branches', 'departments', 'employees',
   'numbering_counters', 'numbering_issuances', 'numbering_series', 'permissions', 'role_permissions', 'roles',
@@ -23,10 +25,11 @@ const tableNames = ['audit_events', 'audit_outbox', 'auth_throttles', 'branches'
 const expectedMigrations = [
   { hash: '28613c7d87709947e45105ac0489c2ff99d1e5beae4009dca9cb7b0c3f4541c8', created_at: 1795360011508 },
   { hash: '0c6666805e703a5b659f642ae1b1fc1bc294f68b36aa77b58e20e171ce70b927', created_at: 1795605194621 },
+  { hash: '8b33d941550b2d3957ce209ee798367e6b34f2e2c6d565468dcef92efbaa2b01', created_at: 1796119294893 },
 ];
 const runId = randomUUID();
 const prefix = `Dbfix-${runId}-`;
-const outputPath = resolve(process.argv[2] ?? 'docs/DB_POOL_FIX_RESULTS.json');
+const outputPath = resolve(process.argv[2] ?? 'docs/DB_POOL_CURRENT_RESULTS.json');
 const sourceUrl = process.env.MADAR_TEST_DATABASE_URL;
 const report: Record<string, unknown> = { runId, startedAt: new Date().toISOString(), environment: {
   database: 'madartest', actualHttpServer: 'localhost', timingsIncludeRemoteNetwork: true, node: process.version,
@@ -204,7 +207,8 @@ async function main() {
           const before = diagnostics();
           const workers = dispatchers.map(worker => worker.runOnce());
           const results = await Promise.all(Array.from({ length: concurrency }, (_, index) => send(index,
-            kind === 'read' ? 'listBranches' : 'createBranch', kind === 'write' ? { operationId: randomUUID(), name: `${prefix}http-${concurrency}-${index}` } : undefined)));
+            kind === 'read' ? 'listBranches' : 'createBranch', kind === 'write' ? {
+              operationId: randomUUID(), name: `${prefix}http-${concurrency}-${index}`, nameEn: `${prefix}http-en-${concurrency}-${index}` } : undefined)));
           const workerResults = await Promise.allSettled(workers);
           await Promise.allSettled([...pendingTransactions]);
           const passed = results.every(result => result.status === 200) && workerResults.every(result => result.status === 'fulfilled');
@@ -217,40 +221,53 @@ async function main() {
     }
 
     await check('same_operation_concurrent_exactly_once', async () => {
-      const operationId = randomUUID(), name = `${prefix}same-key`;
-      const results = await Promise.all(Array.from({ length: 10 }, () => send(0, 'createBranch', { operationId, name })));
+      const operationId = randomUUID(), name = `${prefix}same-key`, nameEn = `${prefix}same-key-en`;
+      const results = await Promise.all(Array.from({ length: 10 }, () => send(0, 'createBranch', { operationId, name, nameEn })));
       await Promise.allSettled([...pendingTransactions]);
       const receipts = await count(sql`SELECT COUNT(*) AS n FROM write_operation_receipts WHERE operation_id=${operationId} AND response_json IS NOT NULL`);
       const branches = await count(sql`SELECT COUNT(*) AS n FROM branches WHERE name=${name}`);
       const created = await count(sql`SELECT COUNT(*) AS n FROM audit_outbox WHERE actor_user_id=${actors[0].id} AND action='organization.branches.create' AND JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.operationId'))=${operationId}`);
-      return { callers: 10, successful: results.filter(result => result.status === 200).length, receipts, branches, created,
+      const receipt = (await rows(sql`SELECT input_hash, response_json FROM write_operation_receipts WHERE operation_id=${operationId} AND actor_user_id=${actors[0].id}`))[0];
+      assert(receipt && Buffer.isBuffer(receipt.input_hash), 'RECEIPT_SNAPSHOT_MISSING');
+      const snapshot = readCreatedBranch(typeof receipt.response_json === 'string' ? JSON.parse(receipt.response_json) : receipt.response_json);
+      const fingerprintMatches = receipt.input_hash.equals(writeInputHash('organization.branches.create', { name, nameEn }));
+      const bilingualSnapshotMatches = snapshot.branch.name === name && snapshot.branch.nameEn === nameEn && snapshot.branch.version === 1
+        && results.every(result => {
+          const response = readCreatedBranch(result.data);
+          return response.branch.id === snapshot.branch.id && response.branch.name === name
+            && response.branch.nameEn === nameEn && response.branch.version === 1;
+        });
+      return { callers: 10, successful: results.filter(result => result.status === 200).length, receipts, branches, created, fingerprintMatches, bilingualSnapshotMatches,
         outcomes: results.map(({ status, code, elapsedMs }) => ({ status, ...(code ? { code } : {}), elapsedMs })),
-        latency: latency(results.map(result => result.elapsedMs)), passed: results.every(result => result.status === 200) && receipts === 1 && branches === 1 && created === 1 };
+        latency: latency(results.map(result => result.elapsedMs)), passed: results.every(result => result.status === 200) && receipts === 1 && branches === 1 && created === 1
+          && fingerprintMatches && bilingualSnapshotMatches };
     });
     await check('changed_input_rejected', async () => {
       const operationId = randomUUID();
-      const first = await send(0, 'createBranch', { operationId, name: `${prefix}conflict-first` });
-      const conflict = await send(0, 'createBranch', { operationId, name: `${prefix}conflict-other` });
+      const first = await send(0, 'createBranch', { operationId, name: `${prefix}conflict-first`, nameEn: `${prefix}conflict-en` });
+      const conflict = await send(0, 'createBranch', { operationId, name: `${prefix}conflict-other`, nameEn: `${prefix}conflict-en` });
       return { firstStatus: first.status, conflictStatus: conflict.status, code: conflict.code,
         passed: first.status === 200 && conflict.status === 409 && conflict.code === 'ORG_OPERATION_CONFLICT' };
     });
     await check('optimistic_version_one_winner', async () => {
-      const initial = await service.createBranch({ ...requests[0], requestId: randomUUID() }, { operationId: randomUUID(), name: `${prefix}version` });
+      const initial = await service.createBranch({ ...requests[0], requestId: randomUUID() }, {
+        operationId: randomUUID(), name: `${prefix}version`, nameEn: `${prefix}version-en` });
       const results = await Promise.all([0, 1].map(index => send(index, 'renameBranch', {
-        operationId: randomUUID(), branchId: initial.branch.id, expectedVersion: 1, name: `${prefix}renamed-${index}` })));
+        operationId: randomUUID(), branchId: initial.branch.id, expectedVersion: 1,
+        name: `${prefix}renamed-${index}`, nameEn: `${prefix}renamed-en-${index}` })));
       const version = Number((await rows(sql`SELECT version FROM branches WHERE id=${initial.branch.id}`))[0]?.version);
       return { statuses: results.map(result => result.status), version,
         passed: results.filter(result => result.status === 200).length === 1 && results.filter(result => result.code === 'ORG_CONFLICT').length === 1 && version === 2 };
     });
     await check('hr_write_forbidden_without_receipt', async () => {
       const operationId = randomUUID();
-      const result = await send(10, 'createBranch', { operationId, name: `${prefix}forbidden` });
+      const result = await send(10, 'createBranch', { operationId, name: `${prefix}forbidden`, nameEn: `${prefix}forbidden-en` });
       const receipts = await count(sql`SELECT COUNT(*) AS n FROM write_operation_receipts WHERE operation_id=${operationId}`);
       return { status: result.status, code: result.code, receipts, passed: result.status === 403 && result.code === 'AUTH_FORBIDDEN' && receipts === 0 };
     });
     for (const fault of ['audit', 'receipt'] as const) {
       await check(`rollback_on_${fault}_failure_then_retry`, async () => {
-        const operationId = randomUUID(), name = `${prefix}rollback-${fault}`;
+        const operationId = randomUUID(), name = `${prefix}rollback-${fault}`, nameEn = `${prefix}rollback-en-${fault}`;
         const failingStore: OrganizationStore = { transaction: work => baseStore.transaction(tx => {
           const wrapped: OrganizationTransaction = { ...tx,
             ...(fault === 'audit' ? { appendAudit: async () => { throw new Error('SYNTHETIC_FAULT'); } }
@@ -259,18 +276,18 @@ async function main() {
           return work(wrapped);
         }) };
         let rejected = false;
-        try { await createOrganizationService(failingStore, auth).createBranch({ ...requests[0], requestId: randomUUID() }, { operationId, name }); }
+        try { await createOrganizationService(failingStore, auth).createBranch({ ...requests[0], requestId: randomUUID() }, { operationId, name, nameEn }); }
         catch { rejected = true; }
         const receiptsBefore = await count(sql`SELECT COUNT(*) AS n FROM write_operation_receipts WHERE operation_id=${operationId}`);
         const branchesBefore = await count(sql`SELECT COUNT(*) AS n FROM branches WHERE name=${name}`);
         const auditBefore = await count(sql`SELECT COUNT(*) AS n FROM audit_outbox WHERE JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.operationId'))=${operationId}`);
-        const retry = await send(0, 'createBranch', { operationId, name });
+        const retry = await send(0, 'createBranch', { operationId, name, nameEn });
         return { rejected, receiptsBefore, branchesBefore, auditBefore, retryStatus: retry.status,
           passed: rejected && receiptsBefore === 0 && branchesBefore === 0 && auditBefore === 0 && retry.status === 200 };
       });
     }
     await check('lost_committed_http_response_explicit_retry', async () => {
-      const operationId = randomUUID(), name = `${prefix}lost-response`, input = { operationId, name };
+      const operationId = randomUUID(), name = `${prefix}lost-response`, nameEn = `${prefix}lost-response-en`, input = { operationId, name, nameEn };
       const body = JSON.stringify(input);
       const responseStatus = await new Promise<number>(resolveResponse => {
         const request = httpRequest(`${httpOrigin}/api/trpc/organization.createBranch`, { method: 'POST', agent: false,

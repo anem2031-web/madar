@@ -1,25 +1,31 @@
 # هيكل مشروع مدار ومسؤوليات ملفاته
 
-## ملفات الموظفين المنفذة — M4-01، 2026-11-30
+## ملفات الموظفين والتنظيم المنفذة — C-209، 2026-12-01
 
-نُفذ نطاق C-202: الدليل والملف والإضافة والتعديل وتغيير الحالة بالحقول الـ14، دون حذف أو حساب دخول للموظف أو مرفقات أو رواتب. تفاصيل العقد في [وثيقة التنفيذ](EMPLOYEES_IMPLEMENTATION.md). ما يرد لاحقًا بوصفه شجرة تصميم لا يعني إنشاء ملفات فارغة أو وحدات مستقبلية؛ الجدول التالي مواضع التنفيذ الفعلية.
+نُفذ المسار الأصلي C-202/C-205 بالحقول الـ14، ثم وُسع المصدر في C-209 وفق D-089/D-090 إلى42حقل موظف مخزن و44خانة منطقية، تشمل الاسمين الإنجليزيين للفرع والقسم من مرجعيهما دون تكرارهما في صف الموظف. الحقول المطلوبة عند الإضافة25مدخل موظف، مع اشتراط اكتمال الاسمين الإنجليزيين للمرجعين؛ الإجمالي المنطقي27إجباريًا و17اختياريًا. [عقد التوسعة](EMPLOYEE_FIELDS_EXPANSION.md) يحدد الحدود والإلزامية، وتبقى [وثيقة التنفيذ](EMPLOYEES_IMPLEMENTATION.md) مرجع المسار وضوابطه. لا حذف أو استيراد Excel أو حساب دخول للموظف أو مرفقات أو حساب رواتب/إجازات من هذه الدفعة. ما يرد لاحقًا بوصفه شجرة تصميم لا يعني إنشاء ملفات فارغة أو وحدات مستقبلية؛ الجدول التالي مواضع التنفيذ الفعلية.
 
 | المسار | المسؤولية الفعلية |
 | --- | --- |
-| shared/employees/contracts.ts | الحقول والمدخلات والملخص والملف والنتيجة الدنيا للكتابة؛ لا اتصال أو منطق عرض |
-| server/modules/employees/store.ts وrepository.ts | عقود المعاملة ومستودع Drizzle؛ تركيب authTransaction وwriteOperationsTransaction على معاملة الاتصال المركزي نفسها؛ تصدير buildEmployeeListQuery لفحص الاستعلام الفعلي |
-| server/modules/employees/validation.ts وservice.ts | تحقق الحقول والمراجع؛ الصلاحية الحالية لكل قراءة وإجراء؛ قفل الملف ومقارنة expectedVersion؛ قواعد التغيير وno_change والإعادة والتدقيق الذري |
+| shared/employees/fields.ts | كتالوج42حقلًا: النوع والحد والإلزامية والمجموعة؛ employeeFieldSchemaVersion=2، دون بيانات موظفين أو اتصال |
+| shared/employees/contracts.ts | EmployeeFields للكتابة المكتملة وEmployeeStoredFields لقراءة NULL القديم بصدق، والملخص والملف والنتيجة الدنيا؛ schemaVersion:2 في الكتابات الثلاث |
+| shared/organization/contracts.ts | Branch وDepartment مع name العربي وnameEn:string\|null للقديم، دون نسخة مكررة من عقود المراجع داخل الموظفين |
+| server/modules/employees/store.ts وrepository.ts | عقود المعاملة ومستودع Drizzle؛ تركيب authTransaction وwriteOperationsTransaction على معاملة الاتصال المركزي نفسها؛ إسقاط الحقول والمراجع الثنائية صراحةً؛ تصدير buildEmployeeListQuery لفحص الاستعلام الفعلي، مع بحث الاسم العربي أو الإنجليزي ونفس cursor قاعدة البيانات |
+| server/modules/employees/validation.ts وservice.ts | تحقق كل الحقول ومراجع الفرع ثم القسم واكتمال إنجليزيتهما؛ الصلاحية الحالية لكل قراءة وإجراء؛ قفل الملف ومقارنة expectedVersion؛ قواعد التغيير وno_change والإعادة والتدقيق الذري |
 | server/modules/employees/routes.ts وerrors.ts وwrite-response.ts | تحويل أخطاء الوحدة إلى رموز آمنة؛ تصنيف تعارض التفرد؛ التحقق من أن الإيصال يعيد employeeId وversion وchanged فقط |
 | server/trpc/router.ts وserver/app.ts وserver/index.ts | تعريف إجراءات employees الخمسة وتركيب الخدمة والمستودع على اتصال التطبيق الوحيد؛ لا router.ts منفصل غير مستخدم داخل وحدة الموظفين |
-| client/src/modules/employees/EmployeesScreen.tsx وEmployeeForm.tsx وEmployeeDetails.tsx | الدليل والمرشحات والصفحات والنموذج والملف وإجراء الحالة المستقل وفق صلاحيات العرض والإجراءات |
-| client/src/modules/employees/useEmployees.ts وreferences.ts وform-data.ts وlocale.ts | الطلبات وحالة المحاولة وإعادتها الصريحة بالمفتاح نفسه؛ تحميل مراجع الفروع والأقسام عبر صلاحيتها القائمة؛ تحويل النموذج والتواريخ والترجمة |
+| client/src/modules/employees/EmployeesScreen.tsx وEmployeeForm.tsx وEmployeeDetails.tsx | الدليل والمرشحات والصفحات، ونموذج الحقول حسب مجموعاتها وإلزاميتها، والملف الكامل وتنبيه النقص التاريخي، وإجراء الحالة المستقل وفق صلاحيات العرض والإجراءات |
+| client/src/modules/employees/useEmployees.ts وreferences.ts وform-data.ts وlocale.ts | الطلبات وحالة المحاولة وإعادتها الصريحة بالمفتاح نفسه؛ تحميل مراجع الفروع والأقسام عبر صلاحيتها القائمة؛ مسودة42حقلًا والتحقق والتحويل العشري/الأيام/القيم الثلاثية والتواريخ واختيار لغة أسماء العرض، دون اصطناع قيم NULL |
+| server/modules/organization/ وclient/src/modules/organization/ | قراءة الاسمين وعرضهما واستكمال NULL القديم؛ إنشاء/تعديل مرجع يتطلب name وnameEn، مع الحارس وCSRF وCAS والإيصال الحاليين ودون صفحة أو صلاحية جديدة |
 | shared/i18n/ar/employees.ts وshared/i18n/en/employees.ts | نصوص الوحدة والرسائل بالعربية والإنجليزية؛ لا بيانات موظفين ثابتة |
-| server/core/audit وshared/audit وclient/src/modules/audit | قبول أحداث employees المحددة وإسقاط تفاصيلها وتسمياتها؛ before/after آمنان وأسماء الحقول المتغيرة دون قيمها الشخصية |
+| server/core/audit وshared/audit وclient/src/modules/audit | أسماء changedFields الحالية وقراءة أسماء الإقامة التاريخية؛ before/after الموظف محصوران بالمراجع والحالة والنسخة، وnameEn مسموح للتنظيم وحده؛ لا قيم شخصية جديدة في التدقيق أو الإيصالات |
+| database/schema/employees.ts وorganization.ts وdatabase/migrations/0002_employee_fields_expansion.sql | الحقول الجديدة nullable لحفظ القديم وإعادة تسمية عمودي الإقامة إلى الهوية بالقيم القائمة، وأسماء المراجع الإنجليزية؛ لا فهرس أو علاقة جديدة. حالة التطبيق مستقلة في السيكما |
 | scripts/verify-employees.ts وserver/modules/employees/tests/ | أداة تشغيل صريح محروسة بـmadartest واختبارات الوحدة؛ مخزن الذاكرة للاختبار فقط، ولا يدخل حزمة التشغيل |
 
 سُجل /employees في shared/permissions/pages.ts بصلاحية employees.read وأولوية60، وربط بـProtectedPageContent والتنقل وExpress وقائمة مسارات PWA. الكتابات الثلاث مستقلة بصلاحياتها ولا تمنح القراءة، ومراجع النموذج لا تتجاوز organization.read. لا تخزين دائم للملف أو الإيصال أو بيانات الجلسة في localStorage أو كاش PWA؛ تبقى حالة الشاشة والمحاولة في ذاكرة المكون وتمسح وفق عقد الوصول. تعود الأرقام الوظيفية للإدخال اليدوي، فلا ربط بمحرك إصدار أرقام مؤجل.
 
-نجحت الجولة الفعلية ذات 12 حالة على madartest، ونُظفت الصفوف المملوكة وأغلق الاتصال؛ [التقرير](EMPLOYEES_VERIFICATION_RESULTS.json). استخدمت الجداول والفهارس والترحيلين القائمين دون DDL أو CHECK أو اعتماد جديد. لا يعني التحقق المحلي قبول المستخدم أو فحص نسخة منشورة للوحدة؛ حالتهما في الخطة.
+القراءة القديمة تستخدم EmployeeStoredFields: تبقى الحقول السبعة الأصلية المطلوبة غير قابلة لـNULL في النوع، ويمكن أن تكون بقية الحقول NULL إلى أن تُستكمل. لا يعامل نوع الكتابة EmployeeFields السجل القديم على أنه مكتمل، ولا يملأ النموذج ترجمة أو رصيدًا أو مديرًا تلقائيًا. يفرض الخادم والنموذج الإلزامية الجديدة عند كل إنشاء/تعديل بيانات؛ لا تمنع نواقص الملف إجراء الحالة المستقل من حفظ حالته وحدها. اسم العرض يتبع اللغة مع بديل القيمة المتاحة، والملف يعرض القيم الثنائية ونقص المراجع عند وجوده.
+
+جولة12حالة TiDB و[تقريرها](EMPLOYEES_VERIFICATION_RESULTS.json) تخص C-203/C-205 قبل التوسعة، بمخطط0000/0001 ودون DDL في تلك الجولة. لا تعد دليلًا على ترحيل0002 أو الحقول42 أو البحث الإنجليزي الجديد. فحوص التوسعة والبناء وEXPLAIN/TiDB وقبولها لها سجل مستقل في الخطة ووثائق التحقق؛ لم تُثبت نتائج جديدة من تحديث هذه الوثيقة. تجهيز الترحيل لا يعني تطبيقه على الإنتاج أو النشر.
 
 ## إدارة الاتصال — D-085/C-194
 
@@ -225,7 +231,7 @@ shared/
       shell.ts
 ```
 
-شجرة shared أعلاه تصميم أولي؛ موضع عقود الموظفين المنفذ shared/employees/contracts.ts دون نسخة مكررة في contracts/employees. العقود للأنواع العامة، والتحقق المشترك لما يحتاجه الطرفان فعلًا، وpermissions/ لتعريف أسماء الصلاحيات وأنواع النطاقات دون نسخة ثانية من محرك القرار، وerrors/ لرموز الأخطاء العامة الآمنة.
+شجرة shared أعلاه تصميم أولي؛ موضع عقود الموظفين المنفذ shared/employees/contracts.ts وكتالوجها shared/employees/fields.ts، وعقود المراجع shared/organization/contracts.ts؛ لا نسخ مكررة في contracts/employees أو contracts/organization. العقود للأنواع العامة، والتحقق المشترك لما يحتاجه الطرفان فعلًا، وpermissions/ لتعريف أسماء الصلاحيات وأنواع النطاقات دون نسخة ثانية من محرك القرار، وerrors/ لرموز الأخطاء العامة الآمنة.
 
 تُقسم ملفات الترجمة داخل كل لغة حسب المراكز والوحدات، مع مفاتيح متناظرة؛ foundation.ts للنصوص الأساسية وshell.ts للغلاف، وتربطهما الواجهة دون اعتماد ترجمة إضافي. لا تُدرج بيانات الموظفين أو القيم السرية ضمن ملفات الترجمة. تستخدم الواجهة اللغة المختارة للحقول والرسائل، وتظل المخرجات المولدة مرتبطة بنطاق تنفيذها.
 
@@ -311,7 +317,7 @@ client/src/modules/users يحوي UsersScreen.tsx وuseUsers.ts وlocale.ts وTe
 
 ## الفروع والأقسام — نطاق M3-02
 
-نُفذ server/modules/organization مفصولًا إلى store وrepository وservice وvalidation وroutes وerrors واختبارات الخدمة والمستودع وHTTP، وclient/src/modules/organization وفيه OrganizationScreen وNameForm وuseOrganization وlocale، مع shared/i18n/ar وen. المسار /organization يستعمل auth وtRPC والتنقل وPWA القائمين، والاتصال والمعاملة المركزيين. لا تعريفات فارغة لوحدات مستقبلية أو استعلامات في غلاف app. helper الذاكرة للاختبارات فقط، وحُذفت تجربة المتصفح المؤقتة بعد التحقق. العقود ونتائج C-122 وحدود النشر والقبول في ORGANIZATION_FOUNDATION.md والخطة.
+نُفذ server/modules/organization مفصولًا إلى store وrepository وservice وvalidation وroutes وerrors وwrite-response واختبارات الخدمة والمستودع وHTTP والواجهة، وclient/src/modules/organization وفيه OrganizationScreen وNameForm وuseOrganization وlocale، مع shared/organization/contracts.ts والترجمات shared/i18n/ar وen. أضاف C-209 nameEn مع حقلي اسم مستقلين، وعرض القيمتين وبديل العربية وملاحظة إكمال الإنجليزية للسابق، وتضمين الاسمين في البصمة واللقطة والتدقيق المسموح للتنظيم. المسار /organization يستعمل auth وtRPC والتنقل وPWA القائمين، والاتصال والمعاملة المركزيين، دون تغيير الصلاحيات أو نطاقها. لا تعريفات فارغة لوحدات مستقبلية أو استعلامات في غلاف app. helper الذاكرة للاختبارات فقط؛ نتائج C-122 السابقة لا تثبت تحقق التوسعة. العقود وحالة التحقق والنشر والقبول في ORGANIZATION_FOUNDATION.md والخطة.
 
 ## نطاق استكمال الحارس — D-069
 

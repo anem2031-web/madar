@@ -1,0 +1,468 @@
+{
+  "sourcePath": "C:\\Users\\mh\\Downloads\\EmployeeUpload-V2-AR (54) (2).xlsx",
+  "sourceSha256": "bfae807bc4f0e37fc61bb666e5f0da004016928058c27705a307ac09062ed2db",
+  "sheets": [
+    {
+      "name": "طريقة الاستخدام - GUIDELINES",
+      "state": "visible"
+    },
+    {
+      "name": "Parameters - المتغيرات",
+      "state": "visible"
+    },
+    {
+      "name": "Employees - الموظفين",
+      "state": "visible"
+    }
+  ],
+  "employeeSheet": "Employees - الموظفين",
+  "headerRange": "A1:AP1",
+  "dimension": "A1:AP2",
+  "headerCount": 42,
+  "requiredCount": 26,
+  "optionalCount": 16,
+  "employeeDataRows": 0,
+  "conditionalFormattingRules": 0,
+  "dataValidations": 0,
+  "richTextHeaders": 0,
+  "hiddenEmployeeColumns": [],
+  "hiddenEmployeeRows": [],
+  "headers": [
+    {
+      "cell": "A1",
+      "column": "A",
+      "header": "الرقم الوظيفي",
+      "rawFontColor": {
+        "rgb": "FFFF0000"
+      },
+      "colorKind": "red",
+      "required": true
+    },
+    {
+      "cell": "B1",
+      "column": "B",
+      "header": "الاسم الانجليزي",
+      "rawFontColor": {
+        "rgb": "FFFF0000"
+      },
+      "colorKind": "red",
+      "required": true
+    },
+    {
+      "cell": "C1",
+      "column": "C",
+      "header": "الاسم العربي",
+      "rawFontColor": {
+        "rgb": "FFFF0000"
+      },
+      "colorKind": "red",
+      "required": true
+    },
+    {
+      "cell": "D1",
+      "column": "D",
+      "header": "المسمى الوظيفي - انجليزي",
+      "rawFontColor": {
+        "rgb": "FFFF0000"
+      },
+      "colorKind": "red",
+      "required": true
+    },
+    {
+      "cell": "E1",
+      "column": "E",
+      "header": "المسمى الوظيفي - عربي",
+      "rawFontColor": {
+        "rgb": "FFFF0000"
+      },
+      "colorKind": "red",
+      "required": true
+    },
+    {
+      "cell": "F1",
+      "column": "F",
+      "header": "اسم الإدارة/القسم - انجليزي",
+      "rawFontColor": {
+        "rgb": "FFFF0000"
+      },
+      "colorKind": "red",
+      "required": true
+    },
+    {
+      "cell": "G1",
+      "column": "G",
+      "header": "اسم الإدارة/القسم - عربي",
+      "rawFontColor": {
+        "rgb": "FFFF0000"
+      },
+      "colorKind": "red",
+      "required": true
+    },
+    {
+      "cell": "H1",
+      "column": "H",
+      "header": "اسم الفرع - انجليزي",
+      "rawFontColor": {
+        "rgb": "FFFF0000"
+      },
+      "colorKind": "red",
+      "required": true
+    },
+    {
+      "cell": "I1",
+      "column": "I",
+      "header": "اسم الفرع - عربي",
+      "rawFontColor": {
+        "rgb": "FFFF0000"
+      },
+      "colorKind": "red",
+      "required": true
+    },
+    {
+      "cell": "J1",
+      "column": "J",
+      "header": "نوع العقد",
+      "rawFontColor": {
+        "rgb": "FFFF0000"
+      },
+      "colorKind": "red",
+      "required": true
+    },
+    {
+      "cell": "K1",
+      "column": "K",
+      "header": "الجنسية",
+      "rawFontColor": {
+        "rgb": "FFFF0000"
+      },
+      "colorKind": "red",
+      "required": true
+    },
+    {
+      "cell": "L1",
+      "column": "L",
+      "header": "البريد الالكتروني",
+      "rawFontColor": {
+        "rgb": "FFFF0000"
+      },
+      "colorKind": "red",
+      "required": true
+    },
+    {
+      "cell": "M1",
+      "column": "M",
+      "header": "رقم الجوال",
+      "rawFontColor": {
+        "rgb": "FFFF0000"
+      },
+      "colorKind": "red",
+      "required": true
+    },
+    {
+      "cell": "N1",
+      "column": "N",
+      "header": "رقم الهوية/الإقامة",
+      "rawFontColor": {
+        "rgb": "FFFF0000"
+      },
+      "colorKind": "red",
+      "required": true
+    },
+    {
+      "cell": "O1",
+      "column": "O",
+      "header": "تاريخ الإنتهاء",
+      "rawFontColor": {
+        "rgb": "FFFF0000"
+      },
+      "colorKind": "red",
+      "required": true
+    },
+    {
+      "cell": "P1",
+      "column": "P",
+      "header": "الجنس",
+      "rawFontColor": {
+        "rgb": "FFFF0000"
+      },
+      "colorKind": "red",
+      "required": true
+    },
+    {
+      "cell": "Q1",
+      "column": "Q",
+      "header": "الحالة الاجتماعية",
+      "rawFontColor": {
+        "rgb": "FFFF0000"
+      },
+      "colorKind": "red",
+      "required": true
+    },
+    {
+      "cell": "R1",
+      "column": "R",
+      "header": "العنوان - انجليزي",
+      "rawFontColor": {
+        "rgb": "FFFF0000"
+      },
+      "colorKind": "red",
+      "required": true
+    },
+    {
+      "cell": "S1",
+      "column": "S",
+      "header": "تاريخ الانضمام",
+      "rawFontColor": {
+        "rgb": "FFFF0000"
+      },
+      "colorKind": "red",
+      "required": true
+    },
+    {
+      "cell": "T1",
+      "column": "T",
+      "header": "تاريخ الميلاد",
+      "rawFontColor": {
+        "rgb": "FFFF0000"
+      },
+      "colorKind": "red",
+      "required": true
+    },
+    {
+      "cell": "U1",
+      "column": "U",
+      "header": "رصيد الإجازة السنوية",
+      "rawFontColor": {
+        "rgb": "FFFF0000"
+      },
+      "colorKind": "red",
+      "required": true
+    },
+    {
+      "cell": "V1",
+      "column": "V",
+      "header": "العنوان  - عربي",
+      "rawFontColor": {
+        "rgb": "FFFF0000"
+      },
+      "colorKind": "red",
+      "required": true
+    },
+    {
+      "cell": "W1",
+      "column": "W",
+      "header": "رقم جواز السفر",
+      "rawFontColor": {
+        "theme": "1"
+      },
+      "colorKind": "theme-black",
+      "required": false
+    },
+    {
+      "cell": "X1",
+      "column": "X",
+      "header": "تاريخ الإنتهاء",
+      "rawFontColor": {
+        "theme": "1"
+      },
+      "colorKind": "theme-black",
+      "required": false
+    },
+    {
+      "cell": "Y1",
+      "column": "Y",
+      "header": "الرقم الوظيفي للمدير المباشر",
+      "rawFontColor": {
+        "rgb": "FFFF0000"
+      },
+      "colorKind": "red",
+      "required": true
+    },
+    {
+      "cell": "Z1",
+      "column": "Z",
+      "header": "تاريخ إنتهاء العقد",
+      "rawFontColor": {
+        "rgb": "FFFF0000"
+      },
+      "colorKind": "red",
+      "required": true
+    },
+    {
+      "cell": "AA1",
+      "column": "AA",
+      "header": "رقم التأمينات الاجتماعية",
+      "rawFontColor": {
+        "theme": "1"
+      },
+      "colorKind": "theme-black",
+      "required": false
+    },
+    {
+      "cell": "AB1",
+      "column": "AB",
+      "header": "رقم رخصة القيادة",
+      "rawFontColor": {
+        "theme": "1"
+      },
+      "colorKind": "theme-black",
+      "required": false
+    },
+    {
+      "cell": "AC1",
+      "column": "AC",
+      "header": "تاريخ الإنتهاء",
+      "rawFontColor": {
+        "theme": "1"
+      },
+      "colorKind": "theme-black",
+      "required": false
+    },
+    {
+      "cell": "AD1",
+      "column": "AD",
+      "header": "رقم نسخة الهوية/الإقامة",
+      "rawFontColor": {
+        "rgb": "FFFF0000"
+      },
+      "colorKind": "red",
+      "required": true
+    },
+    {
+      "cell": "AE1",
+      "column": "AE",
+      "header": "فترة التجربة",
+      "rawFontColor": {},
+      "colorKind": "automatic-black",
+      "required": false
+    },
+    {
+      "cell": "AF1",
+      "column": "AF",
+      "header": "بلد الوجهة",
+      "rawFontColor": {},
+      "colorKind": "automatic-black",
+      "required": false
+    },
+    {
+      "cell": "AG1",
+      "column": "AG",
+      "header": "رقم عقد الأجار",
+      "rawFontColor": {},
+      "colorKind": "automatic-black",
+      "required": false
+    },
+    {
+      "cell": "AH1",
+      "column": "AH",
+      "header": "رقم التحويلة",
+      "rawFontColor": {},
+      "colorKind": "automatic-black",
+      "required": false
+    },
+    {
+      "cell": "AI1",
+      "column": "AI",
+      "header": "السماح باعادة التوجيه",
+      "rawFontColor": {},
+      "colorKind": "automatic-black",
+      "required": false
+    },
+    {
+      "cell": "AJ1",
+      "column": "AJ",
+      "header": "البنك",
+      "rawFontColor": {},
+      "colorKind": "automatic-black",
+      "required": false
+    },
+    {
+      "cell": "AK1",
+      "column": "AK",
+      "header": "رقم الحساب المصرفي - ايبان",
+      "rawFontColor": {},
+      "colorKind": "automatic-black",
+      "required": false
+    },
+    {
+      "cell": "AL1",
+      "column": "AL",
+      "header": "طريقة الدفع",
+      "rawFontColor": {},
+      "colorKind": "automatic-black",
+      "required": false
+    },
+    {
+      "cell": "AM1",
+      "column": "AM",
+      "header": "رمز الشركة",
+      "rawFontColor": {
+        "rgb": "FFFF0000"
+      },
+      "colorKind": "red",
+      "required": true
+    },
+    {
+      "cell": "AN1",
+      "column": "AN",
+      "header": "فريق ",
+      "rawFontColor": {},
+      "colorKind": "automatic-black",
+      "required": false
+    },
+    {
+      "cell": "AO1",
+      "column": "AO",
+      "header": "المهنة في التأمينات",
+      "rawFontColor": {},
+      "colorKind": "automatic-black",
+      "required": false
+    },
+    {
+      "cell": "AP1",
+      "column": "AP",
+      "header": "الرقم المرجعي للموظف",
+      "rawFontColor": {},
+      "colorKind": "automatic-black",
+      "required": false
+    }
+  ],
+  "dateDisambiguation": {
+    "O1": {
+      "meaning": "تاريخ انتهاء الهوية/الإقامة",
+      "guideRange": "C26:F26"
+    },
+    "X1": {
+      "meaning": "تاريخ انتهاء جواز السفر",
+      "guideRange": "C35:F35"
+    },
+    "AC1": {
+      "meaning": "تاريخ انتهاء رخصة القيادة",
+      "guideRange": "C40:F40"
+    }
+  },
+  "guideIssues": [
+    {
+      "range": "C43:F43,C50:F50",
+      "issue": "طريقة الدفع appears twice;43guideentries but42actualheadercolumns"
+    },
+    {
+      "range": "E12:F12",
+      "issue": "Employee number limit9inmaximumcell versus10intextinstructions"
+    },
+    {
+      "range": "E39:F39",
+      "issue": "Drivinglicense limit10inmaximumcell versusless15intextinstructions"
+    },
+    {
+      "range": "F26,F30:F31,F35,F37,F40",
+      "issue": "Datewording year/month/day butexamplesday/month/year"
+    }
+  ],
+  "notes": [
+    "Headercolorsaredirectfontstyles,norichtextrunoverrideorconditionalformatting.",
+    "Theme1resolvestodk1/windowTextwithlastClr000000.",
+    "11headershaveautomaticfontcolor(noexplicitcolor);optionalstatuscorroboratedbyguide.",
+    "Sourceworkbooknotmodified.Nopersonalemployeevaluesretained.Sourcehasnoemployeedatarows."
+  ]
+}

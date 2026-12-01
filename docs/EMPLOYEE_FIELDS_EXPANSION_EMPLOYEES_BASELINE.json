@@ -1,0 +1,311 @@
+{
+  "date": "2026-12-01",
+  "scope": "C-219 command 09 user-provided pre-expansion employees SHOW CREATE TABLE; no database connection",
+  "source": {
+    "name": "results-2026-12-01-144347.csv",
+    "sha256": "09a3f7eeb0f9976da3ec82210b6467a76b6574ffc6cafa832169e7ef13c113f7",
+    "bytes": 1851,
+    "unchanged": true
+  },
+  "table": "employees",
+  "comparedSnapshot": "0001_snapshot.json",
+  "columnCount": 20,
+  "indexesAndKeys": 5,
+  "foreignKeys": 2,
+  "generatedColumns": 2,
+  "checkConstraintsShown": 0,
+  "tableOptions": {
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_bin",
+    "clusteredPrimaryComment": true
+  },
+  "normalization": [
+    "Text columns inherit table charset/collation when omitted inline.",
+    "DEFAULT NULL on nullable ordinary columns is equivalent to implicit NULL; numeric DEFAULT 1 and its quoted SHOW representation are equivalent.",
+    "Named composite primary key pk_employees is shown as PRIMARY; TiDB CLUSTERED comment is retained as observed metadata."
+  ],
+  "columns": [
+    {
+      "name": "id",
+      "type": "char(36)",
+      "charset": "ascii",
+      "collation": "ascii_bin",
+      "notNull": true,
+      "autoincrement": false,
+      "generated": null,
+      "default": "<no default>"
+    },
+    {
+      "name": "employee_number",
+      "type": "varchar(64)",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_bin",
+      "notNull": true,
+      "autoincrement": false,
+      "generated": null,
+      "default": "<no default>"
+    },
+    {
+      "name": "full_name",
+      "type": "varchar(200)",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_bin",
+      "notNull": true,
+      "autoincrement": false,
+      "generated": null,
+      "default": "<no default>"
+    },
+    {
+      "name": "branch_id",
+      "type": "char(36)",
+      "charset": "ascii",
+      "collation": "ascii_bin",
+      "notNull": true,
+      "autoincrement": false,
+      "generated": null,
+      "default": "<no default>"
+    },
+    {
+      "name": "department_id",
+      "type": "char(36)",
+      "charset": "ascii",
+      "collation": "ascii_bin",
+      "notNull": true,
+      "autoincrement": false,
+      "generated": null,
+      "default": "<no default>"
+    },
+    {
+      "name": "job_title",
+      "type": "varchar(150)",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_bin",
+      "notNull": true,
+      "autoincrement": false,
+      "generated": null,
+      "default": "<no default>"
+    },
+    {
+      "name": "joined_on",
+      "type": "date",
+      "charset": null,
+      "collation": null,
+      "notNull": true,
+      "autoincrement": false,
+      "generated": null,
+      "default": "<no default>"
+    },
+    {
+      "name": "employment_status",
+      "type": "varchar(8)",
+      "charset": "ascii",
+      "collation": "ascii_bin",
+      "notNull": true,
+      "autoincrement": false,
+      "generated": null,
+      "default": "<no default>"
+    },
+    {
+      "name": "mobile",
+      "type": "varchar(32)",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_bin",
+      "notNull": false,
+      "autoincrement": false,
+      "generated": null,
+      "default": null
+    },
+    {
+      "name": "email",
+      "type": "varchar(254)",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_bin",
+      "notNull": false,
+      "autoincrement": false,
+      "generated": null,
+      "default": null
+    },
+    {
+      "name": "biometric_number",
+      "type": "varchar(64)",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_bin",
+      "notNull": false,
+      "autoincrement": false,
+      "generated": null,
+      "default": null
+    },
+    {
+      "name": "residency_number",
+      "type": "varchar(64)",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_bin",
+      "notNull": false,
+      "autoincrement": false,
+      "generated": null,
+      "default": null
+    },
+    {
+      "name": "passport_number",
+      "type": "varchar(64)",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_bin",
+      "notNull": false,
+      "autoincrement": false,
+      "generated": null,
+      "default": null
+    },
+    {
+      "name": "nationality",
+      "type": "varchar(100)",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_bin",
+      "notNull": false,
+      "autoincrement": false,
+      "generated": null,
+      "default": null
+    },
+    {
+      "name": "residency_expires_on",
+      "type": "date",
+      "charset": null,
+      "collation": null,
+      "notNull": false,
+      "autoincrement": false,
+      "generated": null,
+      "default": null
+    },
+    {
+      "name": "employee_number_key",
+      "type": "varchar(64)",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_bin",
+      "notNull": true,
+      "autoincrement": false,
+      "generated": {
+        "as": "lower(trim(`employee_number`))",
+        "type": "virtual"
+      },
+      "default": "<no default>"
+    },
+    {
+      "name": "biometric_number_key",
+      "type": "varchar(64)",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_bin",
+      "notNull": false,
+      "autoincrement": false,
+      "generated": {
+        "as": "lower(trim(`biometric_number`))",
+        "type": "virtual"
+      },
+      "default": "<no default>"
+    },
+    {
+      "name": "created_at",
+      "type": "datetime(3)",
+      "charset": null,
+      "collation": null,
+      "notNull": true,
+      "autoincrement": false,
+      "generated": null,
+      "default": "<no default>"
+    },
+    {
+      "name": "updated_at",
+      "type": "datetime(3)",
+      "charset": null,
+      "collation": null,
+      "notNull": true,
+      "autoincrement": false,
+      "generated": null,
+      "default": "<no default>"
+    },
+    {
+      "name": "version",
+      "type": "int unsigned",
+      "charset": null,
+      "collation": null,
+      "notNull": true,
+      "autoincrement": false,
+      "generated": null,
+      "default": "1"
+    }
+  ],
+  "indexDefinitions": [
+    {
+      "name": "ix_employees_branch_department_number",
+      "columns": [
+        "branch_id",
+        "department_id",
+        "employee_number_key"
+      ],
+      "unique": false
+    },
+    {
+      "name": "ix_employees_branch_number",
+      "columns": [
+        "branch_id",
+        "employee_number_key"
+      ],
+      "unique": false
+    },
+    {
+      "name": "PRIMARY",
+      "columns": [
+        "id"
+      ],
+      "unique": true
+    },
+    {
+      "name": "uq_employees_biometric_number",
+      "columns": [
+        "biometric_number_key"
+      ],
+      "unique": true
+    },
+    {
+      "name": "uq_employees_employee_number",
+      "columns": [
+        "employee_number_key"
+      ],
+      "unique": true
+    }
+  ],
+  "foreignKeyDefinitions": [
+    {
+      "name": "fk_employees_branch",
+      "columns": [
+        "branch_id"
+      ],
+      "referencedTable": "branches",
+      "referencedColumns": [
+        "id"
+      ],
+      "onDelete": "RESTRICT",
+      "onUpdate": "RESTRICT"
+    },
+    {
+      "name": "fk_employees_department_branch",
+      "columns": [
+        "branch_id",
+        "department_id"
+      ],
+      "referencedTable": "departments",
+      "referencedColumns": [
+        "branch_id",
+        "id"
+      ],
+      "onDelete": "RESTRICT",
+      "onUpdate": "RESTRICT"
+    }
+  ],
+  "differences": [],
+  "status": "matched",
+  "showCreateSql": "CREATE TABLE `employees` (\n  `id` char(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,\n  `employee_number` varchar(64) NOT NULL,\n  `full_name` varchar(200) NOT NULL,\n  `branch_id` char(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,\n  `department_id` char(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,\n  `job_title` varchar(150) NOT NULL,\n  `joined_on` date NOT NULL,\n  `employment_status` varchar(8) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,\n  `mobile` varchar(32) DEFAULT NULL,\n  `email` varchar(254) DEFAULT NULL,\n  `biometric_number` varchar(64) DEFAULT NULL,\n  `residency_number` varchar(64) DEFAULT NULL,\n  `passport_number` varchar(64) DEFAULT NULL,\n  `nationality` varchar(100) DEFAULT NULL,\n  `residency_expires_on` date DEFAULT NULL,\n  `employee_number_key` varchar(64) GENERATED ALWAYS AS (lower(trim(`employee_number`))) VIRTUAL NOT NULL,\n  `biometric_number_key` varchar(64) GENERATED ALWAYS AS (lower(trim(`biometric_number`))) VIRTUAL,\n  `created_at` datetime(3) NOT NULL,\n  `updated_at` datetime(3) NOT NULL,\n  `version` int unsigned NOT NULL DEFAULT '1',\n  PRIMARY KEY (`id`) /*T![clustered_index] CLUSTERED */,\n  UNIQUE KEY `uq_employees_employee_number` (`employee_number_key`),\n  UNIQUE KEY `uq_employees_biometric_number` (`biometric_number_key`),\n  KEY `ix_employees_branch_number` (`branch_id`,`employee_number_key`),\n  KEY `ix_employees_branch_department_number` (`branch_id`,`department_id`,`employee_number_key`),\n  CONSTRAINT `fk_employees_branch` FOREIGN KEY (`branch_id`) REFERENCES `branches` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,\n  CONSTRAINT `fk_employees_department_branch` FOREIGN KEY (`branch_id`,`department_id`) REFERENCES `departments` (`branch_id`,`id`) ON DELETE RESTRICT ON UPDATE RESTRICT\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin",
+  "limits": [
+    "Supplied SHOW CREATE definition only; no live connection, row data validation, migration application or global CHECK setting inspection.",
+    "Compared with pre-expansion snapshot0001, not expanded snapshot0002. New fields and column renames remain unapplied/unverified in production."
+  ]
+}

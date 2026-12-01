@@ -2,88 +2,158 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { Employee } from '../../../shared/employees/contracts.ts';
+import type { EmployeeFieldKey } from '../../../shared/employees/fields.ts';
 import { EmployeeForm } from '../../../client/src/modules/employees/EmployeeForm.tsx';
 import { EmployeeDetails } from '../../../client/src/modules/employees/EmployeeDetails.tsx';
 import { EmployeesScreen } from '../../../client/src/modules/employees/EmployeesScreen.tsx';
-import { employeeMessages } from '../../../client/src/modules/employees/locale.ts';
-import { blankEmployeeDraft, draftEmployeeFields, draftEmployeeUpdate, employeeDateLabel, employeeToDraft,
-  invalidEmployeeField, validEmployeeDate } from '../../../client/src/modules/employees/form-data.ts';
+import { employeeErrorText, employeeMessages } from '../../../client/src/modules/employees/locale.ts';
+import { blankEmployeeDraft, draftEmployeeFields, draftEmployeeUpdate, employeeDateLabel, employeeDecimal, employeeProbationDays,
+  employeeToDraft, invalidEmployeeField, missingEmployeeFields, validEmployeeDate } from '../../../client/src/modules/employees/form-data.ts';
 
-const fixture = vi.hoisted(() => ({ state: {} as Record<string, unknown> }));
+const fixture = vi.hoisted(() => ({ state: {} as Record<string, unknown>, branchNameEn: 'Synthetic branch' as string | null }));
 vi.mock('../../../client/src/modules/employees/useEmployees.ts', () => ({ useEmployees: () => fixture.state }));
 vi.mock('../../../client/src/modules/employees/references.ts', () => ({
-  useEmployeeBranches: () => ({ rows: [{ id: 'branch', name: 'Synthetic branch', version: 1 }], loading: false, error: null, reload: vi.fn() }),
-  useEmployeeDepartments: () => ({ rows: [{ id: 'department', branchId: 'branch', name: 'Synthetic department', version: 1 }], loading: false, error: null, reload: vi.fn() }),
+  useEmployeeBranches: () => ({ rows: [{ id: 'branch', name: 'فرع', nameEn: fixture.branchNameEn, version: 1 }], loading: false, error: null, reload: vi.fn() }),
+  useEmployeeDepartments: () => ({ rows: [{ id: 'department', branchId: 'branch', name: 'قسم', nameEn: 'Synthetic department', version: 1 }], loading: false, error: null, reload: vi.fn() }),
 }));
-const employee = (): Employee => ({ id: 'employee', version: 1, employeeNumber: '0007A', fullName: 'اسم الموظف', branchId: 'branch', departmentId: 'department',
-  branchName: 'Synthetic branch', departmentName: 'Synthetic department', jobTitle: 'مسؤول', joinedOn: '2026-11-30', employmentStatus: 'active',
-  mobile: '0500000000', email: 'test@example.invalid', biometricNumber: '00009', residencyNumber: 'PRIVATE-RESIDENCY',
-  passportNumber: 'PRIVATE-PASSPORT', nationality: 'الجنسية', residencyExpiresOn: '2027-01-01' });
+const employee = (): Employee => ({
+  id: 'employee', version: 1, employeeNumber: '0007A', fullName: 'اسم الموظف', fullNameEn: 'Synthetic employee', branchId: 'branch', departmentId: 'department',
+  branchName: 'فرع', branchNameEn: 'Synthetic branch', departmentName: 'قسم', departmentNameEn: 'Synthetic department',
+  jobTitle: 'مسؤول', jobTitleEn: 'Officer', joinedOn: '2026-11-30', employmentStatus: 'active', mobile: '0500000000', email: 'test@example.invalid',
+  biometricNumber: '00009', identityNumber: 'PRIVATE-IDENTITY', identityExpiresOn: '2027-01-01', passportNumber: 'PRIVATE-PASSPORT', nationality: 'الجنسية',
+  contractType: 'عقد', gender: 'قيمة الجنس', maritalStatus: 'قيمة الحالة', addressAr: 'PRIVATE-ADDRESS', addressEn: 'PRIVATE-ADDRESS-EN',
+  birthDate: '1990-02-28', annualLeaveOpeningBalance: '0.00', passportExpiresOn: null, managerEmployeeNumber: '000Manager', contractExpiresOn: '2028-01-01',
+  socialInsuranceNumber: null, drivingLicenseNumber: null, drivingLicenseExpiresOn: null, identityVersion: '1', probationDays: 0,
+  destinationCountry: null, rentalContractNumber: null, extensionNumber: null, allowRedirection: false, bankName: null, iban: 'PRIVATE-IBAN',
+  paymentMethod: null, companyCode: 'COMPANY', team: null, insuranceOccupation: null, employeeReference: null,
+});
+const required: EmployeeFieldKey[] = ['employeeNumber', 'fullName', 'fullNameEn', 'branchId', 'departmentId', 'jobTitle', 'jobTitleEn', 'contractType',
+  'nationality', 'email', 'mobile', 'identityNumber', 'identityExpiresOn', 'gender', 'maritalStatus', 'addressAr', 'addressEn', 'joinedOn',
+  'birthDate', 'annualLeaveOpeningBalance', 'managerEmployeeNumber', 'contractExpiresOn', 'identityVersion', 'companyCode', 'employmentStatus'];
 const accessHandlers = { onSessionInvalid: vi.fn(), onReadForbidden: vi.fn(), onActionForbidden: vi.fn() };
 const foregroundActions = { begin: () => true, end: () => {} };
+function formProps(language: 'ar' | 'en') {
+  return { branches: [{ id: 'branch', name: 'فرع', nameEn: fixture.branchNameEn, version: 1 }], referencesAllowed: true,
+    referencesLoading: false, referencesFailed: false, labels: employeeMessages[language], language, disabled: false,
+    pending: false, accessHandlers, onCreate: async () => true, onUpdate: async () => true, onCancel: () => {} };
+}
 beforeEach(() => {
+  fixture.branchNameEn = 'Synthetic branch';
   fixture.state = { employees: [], selected: null, loading: false, loadingDetails: false, pending: false, notice: null, error: null,
-    errorRequestId: undefined, reviewRequired: false, retryKind: null, accessInvalid: false, page: 1, hasNext: false, hasPrevious: false,
+    errorRequestId: undefined, reviewRequired: false, retryKind: null, accessInvalid: false, clientUpdateRequired: false, page: 1, hasNext: false, hasPrevious: false,
     clearFeedback: vi.fn(), select: vi.fn(), close: vi.fn(), applyFilters: vi.fn(), next: vi.fn(), previous: vi.fn(), refresh: vi.fn(),
     create: vi.fn(), update: vi.fn(), changeStatus: vi.fn(), retry: vi.fn(), discardAttempt: vi.fn() };
 });
 
-test('draft conversion preserves identifiers and maps absent optional values to null without copying status into general update', () => {
+test('draft conversion preserves identifiers, zero and false while general updates exclude status', () => {
   const draft = employeeToDraft(employee()); draft.employeeNumber = '  0007A  '; draft.biometricNumber = ' 00009 ';
-  draft.residencyNumber = '   '; draft.mobile = '';
+  draft.passportNumber = '   '; draft.annualLeaveOpeningBalance = '-00002.5';
   const created = draftEmployeeFields(draft), updated = draftEmployeeUpdate(draft);
-  expect(created).toMatchObject({ employeeNumber: '0007A', biometricNumber: '00009', residencyNumber: null, mobile: null, employmentStatus: 'active' });
+  expect(created).toMatchObject({ employeeNumber: '0007A', biometricNumber: '00009', passportNumber: null,
+    annualLeaveOpeningBalance: '-2.50', probationDays: 0, allowRedirection: false, employmentStatus: 'active' });
   expect(updated).not.toHaveProperty('employmentStatus'); expect(updated.employeeNumber).toBe('0007A');
   expect(invalidEmployeeField(draft, true)).toBeUndefined();
+  draft.probationDays = ''; draft.allowRedirection = '';
+  expect(draftEmployeeFields(draft)).toMatchObject({ probationDays: null, allowRedirection: null });
 });
 
-test('Gregorian validation rejects impossible dates while allowing past expiry and future joining dates without new business rules', () => {
+test('signed balances and optional probation enforce technical precision without turning blank into zero', () => {
+  expect(employeeDecimal('0')).toBe('0.00'); expect(employeeDecimal('-0.00')).toBe('0.00');
+  expect(employeeDecimal('  -00012.5 ')).toBe('-12.50'); expect(employeeDecimal('999999.99')).toBe('999999.99');
+  for (const value of ['', '1.234', '1000000', 'NaN', '1e3', 'Infinity', '.5']) expect(employeeDecimal(value)).toBeUndefined();
+  expect(employeeProbationDays('0')).toBe(0); expect(employeeProbationDays('4294967295')).toBe(4_294_967_295);
+  for (const value of ['', '-1', '1.5', '4294967296', '1e3']) expect(employeeProbationDays(value)).toBeUndefined();
+});
+
+test('all twenty-five required values are validated independently and optional values stay optional', () => {
+  for (const field of required) {
+    const draft = employeeToDraft(employee()); draft[field] = '';
+    expect(invalidEmployeeField(draft, true), field).toBe(field);
+  }
+  const draft = employeeToDraft(employee()); draft.employmentStatus = '';
+  expect(invalidEmployeeField(draft, false)).toBeUndefined();
+  draft.employmentStatus = 'active'; draft.allowRedirection = 'yes'; expect(invalidEmployeeField(draft, true)).toBe('allowRedirection');
+  draft.allowRedirection = ''; draft.email = 'broken'; expect(invalidEmployeeField(draft, true)).toBe('email');
+});
+
+test('Gregorian dates reject impossible days and do not introduce new chronology rules', () => {
   expect(validEmployeeDate('2024-02-29')).toBe(true); expect(validEmployeeDate('2023-02-29')).toBe(false);
   expect(validEmployeeDate('2026-04-31')).toBe(false); expect(validEmployeeDate('0999-01-01')).toBe(false);
-  const draft = employeeToDraft(employee()); draft.joinedOn = '2099-01-01'; draft.residencyExpiresOn = '2000-01-01';
-  expect(invalidEmployeeField(draft, true)).toBeUndefined();
-  expect(employeeDateLabel('2026-11-30', 'ar')).toMatch(/٢٠٢٦|2026/);
-  expect(employeeDateLabel('2026-11-30', 'en')).toContain('2026');
+  const draft = employeeToDraft(employee()); draft.joinedOn = '2099-01-01'; draft.identityExpiresOn = '2000-01-01';
+  expect(invalidEmployeeField(draft, true)).toBeUndefined(); draft.passportExpiresOn = '2023-02-29';
+  expect(invalidEmployeeField(draft, true)).toBe('passportExpiresOn');
+  expect(employeeDateLabel('2026-11-30', 'ar')).toMatch(/٢٠٢٦|2026/); expect(employeeDateLabel('2026-11-30', 'en')).toContain('2026');
 });
 
-test('create form exposes fourteen fields and seven required values; editing excludes the independent status control', () => {
+test('legacy nulls become blank drafts and missing required values are explicit', () => {
+  const record = { ...employee(), fullNameEn: null, companyCode: null, annualLeaveOpeningBalance: null, probationDays: null, allowRedirection: null };
+  const draft = employeeToDraft(record);
+  for (const field of ['fullNameEn', 'companyCode', 'annualLeaveOpeningBalance', 'probationDays', 'allowRedirection'] as const) expect(draft[field]).toBe('');
+  expect(missingEmployeeFields(record)).toEqual(['fullNameEn', 'annualLeaveOpeningBalance', 'companyCode']);
+  const html = renderToStaticMarkup(createElement(EmployeeDetails, { employee: record, language: 'en', labels: employeeMessages.en }));
+  expect(html).toContain(employeeMessages.en.legacyIncomplete); expect(html).toContain(employeeMessages.en.missing);
+});
+
+test('grouped bilingual forms expose forty-two fields and twenty-five required inputs; edit excludes status', () => {
   for (const language of ['ar', 'en'] as const) {
-    const props = { branches: [{ id: 'branch', name: 'Synthetic branch', version: 1 }], referencesAllowed: true,
-      referencesLoading: false, referencesFailed: false, labels: employeeMessages[language], language, disabled: false,
-      pending: false, accessHandlers, onCreate: async () => true, onUpdate: async () => true, onCancel: () => {} };
-    const creation = renderToStaticMarkup(createElement(EmployeeForm, props));
-    const editing = renderToStaticMarkup(createElement(EmployeeForm, { ...props, employee: employee() }));
-    expect(creation.match(/name="(?:employeeNumber|fullName|branchId|departmentId|jobTitle|joinedOn|employmentStatus|mobile|email|biometricNumber|residencyNumber|passportNumber|nationality|residencyExpiresOn)"/g)).toHaveLength(14);
-    expect(creation.match(/required=""/g)).toHaveLength(7);
-    expect(editing).not.toContain('name="employmentStatus"'); expect(editing).toContain('0007A');
-    expect(creation).toContain('ca-gregory'); expect(creation).toContain(employeeMessages[language].numbersHint);
+    const creation = renderToStaticMarkup(createElement(EmployeeForm, formProps(language)));
+    const editing = renderToStaticMarkup(createElement(EmployeeForm, { ...formProps(language), employee: employee() }));
+    const controls = creation.match(/<(?:input|select)\b[^>]*>/g) ?? [];
+    const names = controls.map(control => /name="([^"]+)"/.exec(control)?.[1]);
+    expect(controls).toHaveLength(42); expect(new Set(names).size).toBe(42);
+    const requiredNames = controls.filter(control => control.includes('required=""')).map(control => /name="([^"]+)"/.exec(control)?.[1]);
+    expect(requiredNames.sort()).toEqual([...required].sort());
+    expect(creation.match(/<legend\b/g)).toHaveLength(6); expect(editing).not.toContain('name="employmentStatus"');
+    expect(editing.match(/required=""/g)).toHaveLength(24); expect(creation).toContain('ca-gregory');
+    expect(creation).toContain(employeeMessages[language].balanceHint); expect(creation).toContain(employeeMessages[language].managerHint);
+    expect(creation).toContain(employeeMessages[language].redirectionHint);
   }
 });
 
-test('read-only details display every approved field with translated labels and isolated identifiers', () => {
+test('incomplete English references block saving and explain completion without inventing a name', () => {
+  fixture.branchNameEn = null;
+  const html = renderToStaticMarkup(createElement(EmployeeForm, { ...formProps('en'), employee: { ...employee(), branchNameEn: null } }));
+  expect(html).toContain(employeeMessages.en.referencesIncomplete); expect(html).toContain(employeeMessages.en.incompleteReference);
+  expect(html).toMatch(/<button[^>]+type="submit"[^>]+disabled=""/);
+  expect(employeeErrorText('EMPLOYEES_REFERENCE_INCOMPLETE', employeeMessages.ar)).toBe(employeeMessages.ar.referencesIncomplete);
+});
+
+test('details expose forty-four logical values, preserve zero/false and isolate private identifiers', () => {
   for (const language of ['ar', 'en'] as const) {
     const html = renderToStaticMarkup(createElement(EmployeeDetails, { employee: employee(), language, labels: employeeMessages[language] }));
-    expect(html.match(/<dt /g)).toHaveLength(14); expect(html).toContain('0007A'); expect(html).toContain('PRIVATE-RESIDENCY');
+    expect(html.match(/<dt /g)).toHaveLength(44); expect(html).toContain('0007A'); expect(html).toContain('PRIVATE-IDENTITY');
     expect(html).toContain('PRIVATE-PASSPORT'); expect(html).toContain(employeeMessages[language].employmentStatus);
-    expect(html).toContain('<bdi dir="ltr">test@example.invalid</bdi>');
+    expect(html).toContain('<bdi dir="ltr">test@example.invalid</bdi>'); expect(html).toContain('<bdi dir="ltr">0</bdi>');
+    expect(html).toContain(employeeMessages[language].no); expect(html).toContain('0.00');
+    expect(html).toContain(employeeMessages[language].branchEnglishName); expect(html).toContain(employeeMessages[language].departmentEnglishName);
   }
 });
 
-test('directory rows avoid identity and contact fields; independent action buttons follow their own permissions', () => {
+test('directory selects names by interface language without leaking private identity, contact or bank fields', () => {
   fixture.state.employees = [employee()]; fixture.state.selected = null;
-  const readOnly = renderToStaticMarkup(createElement(EmployeesScreen, { language: 'en', permissions: ['employees.read'], verificationPending: false, accessHandlers, foregroundActions }));
-  expect(readOnly).toContain('0007A'); expect(readOnly).not.toContain('PRIVATE-RESIDENCY'); expect(readOnly).not.toContain('PRIVATE-PASSPORT');
-  expect(readOnly).not.toContain('test@example.invalid'); expect(readOnly).not.toContain('>Add employee<');
+  const props = { permissions: ['employees.read'], verificationPending: false, accessHandlers, foregroundActions };
+  const english = renderToStaticMarkup(createElement(EmployeesScreen, { ...props, language: 'en' }));
+  expect(english).toContain('Synthetic employee'); expect(english).toContain('Synthetic branch'); expect(english).toContain('Officer');
+  for (const secret of ['PRIVATE-IDENTITY', 'PRIVATE-PASSPORT', 'PRIVATE-IBAN', 'PRIVATE-ADDRESS', 'test@example.invalid']) expect(english).not.toContain(secret);
+  expect(english).not.toContain('>Add employee<');
+  const arabic = renderToStaticMarkup(createElement(EmployeesScreen, { ...props, language: 'ar' })); expect(arabic).toContain('اسم الموظف');
+  fixture.state.employees = [{ ...employee(), fullNameEn: null }];
+  expect(renderToStaticMarkup(createElement(EmployeesScreen, { ...props, language: 'en' }))).toContain('اسم الموظف');
   fixture.state.selected = employee();
-  const updater = renderToStaticMarkup(createElement(EmployeesScreen, { language: 'en', permissions: ['employees.read', 'employees.update'], verificationPending: false, accessHandlers, foregroundActions }));
+  const updater = renderToStaticMarkup(createElement(EmployeesScreen, { ...props, language: 'en', permissions: ['employees.read', 'employees.update'] }));
   expect(updater).toContain('>Edit employee details<'); expect(updater).not.toContain('>Change status<'); expect(updater).not.toContain('>Add employee<');
 });
 
-test('an uncertain attempt is offered explicitly and cannot repeat before manual review', () => {
+test('uncertain attempts require manual review and a client update cannot be bypassed by another save', () => {
   fixture.state.retryKind = 'create'; fixture.state.reviewRequired = true;
-  const html = renderToStaticMarkup(createElement(EmployeesScreen, { language: 'en', permissions: ['employees.read', 'employees.create'], verificationPending: false, accessHandlers, foregroundActions }));
+  const props = { language: 'en' as const, permissions: ['employees.read', 'employees.create'], verificationPending: false, accessHandlers, foregroundActions };
+  const html = renderToStaticMarkup(createElement(EmployeesScreen, props));
   expect(html).toContain('Repeat the same attempt'); expect(html).toContain('No save is retried automatically');
   expect(html).toMatch(/<button[^>]+disabled=""[^>]*>Repeat the same attempt<\/button>/);
   expect(html).toMatch(/<button[^>]+disabled=""[^>]*>Add employee<\/button>/);
-  expect(blankEmployeeDraft().biometricNumber).toBe('');
+  fixture.state.retryKind = null; fixture.state.reviewRequired = false; fixture.state.clientUpdateRequired = true;
+  const outdated = renderToStaticMarkup(createElement(EmployeesScreen, props));
+  expect(outdated).toContain(employeeMessages.en.clientUpdateRequired); expect(outdated).toContain('>Reload page<');
+  expect(outdated).toMatch(/<button[^>]+disabled=""[^>]*>Add employee<\/button>/);
+  expect(blankEmployeeDraft().annualLeaveOpeningBalance).toBe(''); expect(blankEmployeeDraft().allowRedirection).toBe('');
 });

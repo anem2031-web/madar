@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-01",
+  "scope": "C-233 supplied results45-51 final metadata verification; no database connection",
+  "sources": [
+    {
+      "name": "results-2026-12-01-154715.csv",
+      "sha256": "2da72664fceea01dcd0d5910285832d2869f199a7db6a7b324fdb24d40850328",
+      "rows": 61
+    },
+    {
+      "name": "results-2026-12-01-154704 (2).csv",
+      "sha256": "137b254c7f10071c8a7832a75d1218d52bf905fb4b62bcf758cfd5b9da36dc69",
+      "rows": 3
+    },
+    {
+      "name": "results-2026-12-01-155109.csv",
+      "sha256": "d6fe9b11bbace64bf490762dcddc49fb80262aaf990d2c85cf5782573b60ea10",
+      "rows": 1
+    },
+    {
+      "name": "results-2026-12-01-154859.csv",
+      "sha256": "798ae375eaccdf2f6cc0db58b62cc9e93a9f36dc981db12964cd971fc215f32d",
+      "rows": 15
+    },
+    {
+      "name": "results-2026-12-01-154843.csv",
+      "sha256": "90a5b1c9a7fa4738ac3bb6bedbc02fea7db41c64400231b59a6d41d746925354",
+      "rows": 71
+    },
+    {
+      "name": "results-2026-12-01-154803.csv",
+      "sha256": "50990465931c67cc44df5527c436a1f67fb39967381e3c5a6c44b7b8f8127db8",
+      "rows": 3
+    }
+  ],
+  "counts": {
+    "branches": 6,
+    "departments": 7,
+    "employees": 48
+  },
+  "totalColumns": 61,
+  "indexRows": 71,
+  "indexes": 42,
+  "foreignKeyRows": 15,
+  "foreignKeys": 13,
+  "rowCounts": [
+    {
+      "table": "branches",
+      "rowCount": 1,
+      "identityNumberNonnull": null,
+      "identityExpiryNonnull": null
+    },
+    {
+      "table": "departments",
+      "rowCount": 1,
+      "identityNumberNonnull": null,
+      "identityExpiryNonnull": null
+    },
+    {
+      "table": "employees",
+      "rowCount": 0,
+      "identityNumberNonnull": 0,
+      "identityExpiryNonnull": 0
+    }
+  ],
+  "oldNamesAbsent": {
+    "source": "User-pasted command47 empty set,6ms",
+    "confirmed": true
+  },
+  "differences": [],
+  "status": "matched",
+  "migrationRecorded": false,
+  "limits": [
+    "Metadata and supplied counts only; zero employee rows do not demonstrate populated employee value preservation.",
+    "No independent maintenance confirmation, live database connection, ledger write, application test, deployment or acceptance."
+  ]
+}

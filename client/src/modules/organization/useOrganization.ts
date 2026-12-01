@@ -4,11 +4,11 @@ import { readRequestFailure, requestReference } from '../../lib/request-failure.
 import { useRequestFailure } from '../../lib/useRequestFailure.ts';
 import type { AccessFailureHandlers } from '../auth/access-failures.ts';
 
-export type Branch = { id: string; name: string; version: number };
-export type Department = Branch & { branchId: string };
+import type { Branch, Department } from '../../../../shared/organization/contracts.ts';
+export type { Branch, Department } from '../../../../shared/organization/contracts.ts';
 type PageHistory = (string | undefined)[];
 type Page<T> = { rows: T[]; cursor?: string; nextCursor?: string; history: PageHistory };
-type Notice = { kind: 'branchCreated' | 'branchRenamed' | 'departmentCreated' | 'departmentRenamed' | 'unchanged'; name?: string };
+type Notice = { kind: 'branchCreated' | 'branchRenamed' | 'departmentCreated' | 'departmentRenamed' | 'unchanged'; name?: string; nameEn?: string | null };
 type ForegroundActions = { begin: () => boolean; end: (options?: { skipQueuedRefresh?: boolean }) => void };
 const emptyPage = <T,>(): Page<T> => ({ rows: [], history: [] });
 const knownReasons = new Set([
@@ -172,24 +172,24 @@ export function useOrganization(accessHandlers: AccessFailureHandlers, foregroun
       if (busy.current || !selectedBranch || !departments.history.length) return;
       setNotice(null); void loadDepartments(selectedBranch, departments.history.at(-1), departments.history.slice(0, -1));
     },
-    createBranch: (name: string) => mutate((signal, operationId) => trpc.organization.createBranch.mutate({ operationId, name }, { signal }), async result => {
-      setNotice({ kind: 'branchCreated', name: result.branch.name });
+    createBranch: (name: string, nameEn: string) => mutate((signal, operationId) => trpc.organization.createBranch.mutate({ operationId, name, nameEn }, { signal }), async result => {
+      setNotice({ kind: 'branchCreated', name: result.branch.name, nameEn: result.branch.nameEn });
       clearDepartments();
       return (await Promise.all([loadBranches(undefined, []), loadDepartments(result.branch, undefined, [])])).every(Boolean);
     }),
-    renameBranch: (branch: Branch, name: string) => mutate((signal, operationId) => trpc.organization.renameBranch.mutate({ operationId, branchId: branch.id, expectedVersion: branch.version, name }, { signal }), async result => {
+    renameBranch: (branch: Branch, name: string, nameEn: string) => mutate((signal, operationId) => trpc.organization.renameBranch.mutate({ operationId, branchId: branch.id, expectedVersion: branch.version, name, nameEn }, { signal }), async result => {
       setBranches(page => ({ ...page, rows: page.rows.map(row => row.id === result.branch.id ? result.branch : row) }));
       if (selectedRef.current?.id === result.branch.id) { selectedRef.current = result.branch; setSelectedBranch(result.branch); }
-      setNotice({ kind: result.changed ? 'branchRenamed' : 'unchanged', name: result.changed ? result.branch.name : undefined });
+      setNotice({ kind: result.changed ? 'branchRenamed' : 'unchanged', name: result.changed ? result.branch.name : undefined, nameEn: result.changed ? result.branch.nameEn : undefined });
       return true;
     }),
-    createDepartment: (branch: Branch, name: string) => mutate((signal, operationId) => trpc.organization.createDepartment.mutate({ operationId, branchId: branch.id, name }, { signal }), async result => {
-      setNotice({ kind: 'departmentCreated', name: result.department.name });
+    createDepartment: (branch: Branch, name: string, nameEn: string) => mutate((signal, operationId) => trpc.organization.createDepartment.mutate({ operationId, branchId: branch.id, name, nameEn }, { signal }), async result => {
+      setNotice({ kind: 'departmentCreated', name: result.department.name, nameEn: result.department.nameEn });
       return loadDepartments(branch, undefined, []);
     }),
-    renameDepartment: (department: Department, name: string) => mutate((signal, operationId) => trpc.organization.renameDepartment.mutate({ operationId, branchId: department.branchId, departmentId: department.id, expectedVersion: department.version, name }, { signal }), async result => {
+    renameDepartment: (department: Department, name: string, nameEn: string) => mutate((signal, operationId) => trpc.organization.renameDepartment.mutate({ operationId, branchId: department.branchId, departmentId: department.id, expectedVersion: department.version, name, nameEn }, { signal }), async result => {
       setDepartments(page => ({ ...page, rows: page.rows.map(row => row.id === result.department.id ? result.department : row) }));
-      setNotice({ kind: result.changed ? 'departmentRenamed' : 'unchanged', name: result.changed ? result.department.name : undefined });
+      setNotice({ kind: result.changed ? 'departmentRenamed' : 'unchanged', name: result.changed ? result.department.name : undefined, nameEn: result.changed ? result.department.nameEn : undefined });
       return true;
     }),
   };

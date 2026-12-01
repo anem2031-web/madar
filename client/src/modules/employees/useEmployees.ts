@@ -5,6 +5,7 @@ import { trpc } from '../../lib/trpc.ts';
 import { readRequestFailure, requestReference } from '../../lib/request-failure.ts';
 import { useRequestFailure } from '../../lib/useRequestFailure.ts';
 import type { AccessFailureHandlers } from '../auth/access-failures.ts';
+import { employeeFieldSchemaVersion } from '../../../../shared/employees/fields.ts';
 
 export type EmployeeForeground = { begin: () => boolean; end: (options?: { skipQueuedRefresh?: boolean }) => void };
 type Filters = Omit<EmployeeListInput, 'cursor'>;
@@ -15,7 +16,8 @@ type Notice = 'created' | 'updated' | 'statusChanged' | 'unchanged';
 const emptyPage = (): Page => ({ rows: [], history: [] });
 const known = new Set(['EMPLOYEES_INVALID_INPUT', 'EMPLOYEES_DUPLICATE_NUMBER', 'EMPLOYEES_DUPLICATE_BIOMETRIC',
   'EMPLOYEES_BRANCH_NOT_FOUND', 'EMPLOYEES_DEPARTMENT_NOT_FOUND', 'EMPLOYEES_NOT_FOUND', 'EMPLOYEES_CONFLICT', 'EMPLOYEES_OPERATION_CONFLICT',
-  'EMPLOYEES_UNAVAILABLE', 'AUTH_REQUIRED', 'AUTH_FORBIDDEN', 'AUTH_CSRF', 'AUTH_RATE_LIMITED', 'AUTH_UNAVAILABLE']);
+  'EMPLOYEES_UNAVAILABLE', 'EMPLOYEES_CLIENT_UPDATE_REQUIRED', 'EMPLOYEES_REFERENCE_INCOMPLETE',
+  'AUTH_REQUIRED', 'AUTH_FORBIDDEN', 'AUTH_CSRF', 'AUTH_RATE_LIMITED', 'AUTH_UNAVAILABLE']);
 function failureCode(error: unknown, write = false) { return readRequestFailure(error, known, write ? 'EMPLOYEES_UNCERTAIN' : 'EMPLOYEES_UNAVAILABLE', write).code; }
 
 export function useEmployees(accessHandlers: AccessFailureHandlers, foregroundActions: EmployeeForeground) {
@@ -24,6 +26,7 @@ export function useEmployees(accessHandlers: AccessFailureHandlers, foregroundAc
   const [loading, setLoading] = useState(true), [loadingDetails, setLoadingDetails] = useState(false), [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null), [reviewRequired, setReviewRequired] = useState(false);
   const [accessInvalid, setAccessInvalid] = useState(false);
+  const [clientUpdateRequired, setClientUpdateRequired] = useState(false);
   const [retryKind, setRetryKind] = useState<Attempt['kind'] | null>(null);
   const { error, errorRequestId, setError, relabelError } = useRequestFailure();
   const mounted = useRef(true), busy = useRef(false), pageDenied = useRef(false);
@@ -96,7 +99,7 @@ export function useEmployees(accessHandlers: AccessFailureHandlers, foregroundAc
   }, [loadList]);
 
   async function execute(attempt: Attempt, repeating = false) {
-    if (busy.current || reviewRequired || (attemptRef.current && !repeating)) return false;
+    if (busy.current || reviewRequired || clientUpdateRequired || (attemptRef.current && !repeating)) return false;
     if (!foreground.current.begin()) { setError('AUTH_REQUIRED'); return false; }
     busy.current = true; setPending(true); setError(null); setNotice(null);
     ++listGeneration.current; ++detailGeneration.current; setLoading(false); setLoadingDetails(false);
@@ -121,6 +124,7 @@ export function useEmployees(accessHandlers: AccessFailureHandlers, foregroundAc
       if (code === 'EMPLOYEES_UNCERTAIN') { attemptRef.current = attempt; setRetryKind(attempt.kind); setReviewRequired(true); }
       else {
         attemptRef.current = null; setRetryKind(null);
+        if (code === 'EMPLOYEES_CLIENT_UPDATE_REQUIRED') setClientUpdateRequired(true);
         if (code === 'EMPLOYEES_NOT_FOUND') { selectedId.current = null; setSelected(null); }
         if (['EMPLOYEES_CONFLICT', 'EMPLOYEES_OPERATION_CONFLICT', 'EMPLOYEES_NOT_FOUND', 'CONFLICT'].includes(code)) setReviewRequired(true);
       }
@@ -128,9 +132,9 @@ export function useEmployees(accessHandlers: AccessFailureHandlers, foregroundAc
     } finally { busy.current = false; foreground.current.end(); if (mounted.current) setPending(false); }
   }
   return {
-    employees: page.rows, selected, loading, loadingDetails, pending, notice, error, errorRequestId, reviewRequired, retryKind, accessInvalid,
+    employees: page.rows, selected, loading, loadingDetails, pending, notice, error, errorRequestId, reviewRequired, retryKind, accessInvalid, clientUpdateRequired,
     page: page.history.length + 1, hasNext: !!page.nextCursor, hasPrevious: page.history.length > 0,
-    clearFeedback: () => { if (!busy.current && !reviewRequired && !attemptRef.current) { setError(null); setNotice(null); } },
+    clearFeedback: () => { if (!busy.current && !reviewRequired && !clientUpdateRequired && !attemptRef.current) { setError(null); setNotice(null); } },
     select: (id: string) => { if (!busy.current) { setError(null); setNotice(null); void loadDetail(id); } },
     close: () => { if (!busy.current) { ++detailGeneration.current; selectedId.current = null; setSelected(null); setLoadingDetails(false); } },
     applyFilters: (value: Filters) => {
@@ -142,16 +146,16 @@ export function useEmployees(accessHandlers: AccessFailureHandlers, foregroundAc
     previous: () => { if (!busy.current && page.history.length) { setError(null); void loadList(filters.current, page.history.at(-1), page.history.slice(0, -1)); } },
     refresh: async () => {
       if (busy.current) return;
-      setError(null);
+      if (!clientUpdateRequired) setError(null);
       const id = selectedId.current;
       const refreshed = await Promise.all([loadList(filters.current, page.cursor, page.history), id ? loadDetail(id) : Promise.resolve(true)]);
-      if (mounted.current && refreshed.every(Boolean)) { setReviewRequired(false); setError(null); }
+      if (mounted.current && refreshed.every(Boolean)) { setReviewRequired(false); setError(clientUpdateRequired ? 'EMPLOYEES_CLIENT_UPDATE_REQUIRED' : null); }
     },
-    create: (employee: EmployeeFields) => execute({ kind: 'create', input: { operationId: crypto.randomUUID(), employee } }),
+    create: (employee: EmployeeFields) => execute({ kind: 'create', input: { schemaVersion: employeeFieldSchemaVersion, operationId: crypto.randomUUID(), employee } }),
     update: (employee: Employee, fields: EmployeeEditableFields) => execute({ kind: 'update', input: {
-      operationId: crypto.randomUUID(), employeeId: employee.id, expectedVersion: employee.version, employee: fields } }),
+      schemaVersion: employeeFieldSchemaVersion, operationId: crypto.randomUUID(), employeeId: employee.id, expectedVersion: employee.version, employee: fields } }),
     changeStatus: (employee: Employee, employmentStatus: EmployeeStatus) => execute({ kind: 'status', input: {
-      operationId: crypto.randomUUID(), employeeId: employee.id, expectedVersion: employee.version, employmentStatus } }),
+      schemaVersion: employeeFieldSchemaVersion, operationId: crypto.randomUUID(), employeeId: employee.id, expectedVersion: employee.version, employmentStatus } }),
     retry: () => attemptRef.current ? execute(attemptRef.current, true) : Promise.resolve(false),
     discardAttempt: () => { if (!busy.current && !reviewRequired) { attemptRef.current = null; setRetryKind(null); setError(null); } },
   };

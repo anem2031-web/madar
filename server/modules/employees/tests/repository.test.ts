@@ -3,6 +3,7 @@ import type { Pool } from 'mysql2/promise';
 import { expect, test } from 'vitest';
 import type { DatabaseConnection } from '../../../core/database/connection.ts';
 import { buildEmployeeListQuery, createEmployeesStore } from '../repository.ts';
+import { employeeFields } from './fields.ts';
 
 type Call = { sql: string; params: unknown[] };
 const write = { affectedRows: 1, insertId: 0 };
@@ -15,8 +16,7 @@ function recording(answer: (call: Call) => unknown = call => call.sql.startsWith
   const connection: DatabaseConnection = { db, transaction: db.transaction.bind(db), ping: async () => {}, close: async () => {} };
   return { db, store: createEmployeesStore(connection), calls };
 }
-const editable = { employeeNumber: '001A', fullName: 'اسم اصطناعي', branchId: 'branch-id', departmentId: 'department-id', jobTitle: 'Operations',
-  joinedOn: '2026-11-01', mobile: null, email: null, biometricNumber: null, residencyNumber: null, passportNumber: null, nationality: null, residencyExpiresOn: null };
+const { employmentStatus: _status, ...editable } = employeeFields('branch-id', 'department-id');
 
 test('directory SQL binds its scope, text cursor and literal LIKE escapes, and uses TiDB LOWER on number search', async () => {
   const { db, store, calls } = recording();
@@ -27,7 +27,8 @@ test('directory SQL binds its scope, text cursor and literal LIKE escapes, and u
   expect(query.sql).toContain('`employees`.`employment_status` = ?'); expect(query.sql).toContain('`employees`.`employee_number_key` > ?');
   expect(query.sql).toContain("LIKE LOWER(?) ESCAPE '!'"); expect(query.sql).toContain("`employees`.`full_name` LIKE ? ESCAPE '!'");
   expect(query.sql).toContain('order by `employees`.`employee_number_key` asc limit ?');
-  expect(query.params).toEqual(['branch-id', 'department-id', 'inactive', '00İ', 'İ!%!_!!%', '%İ!%!_!!%', 26]);
+  expect(query.sql).toContain("`employees`.`full_name_en` LIKE ? ESCAPE '!'");
+  expect(query.params).toEqual(['branch-id', 'department-id', 'inactive', '00İ', 'İ!%!_!!%', '%İ!%!_!!%', '%İ!%!_!!%', 26]);
   expect(query.sql).not.toMatch(/passport_number|residency_number|biometric_number|offset|select \*/i);
   expect(buildEmployeeListQuery(db, input, 26).toSQL()).toEqual({ sql: query.sql, params: query.params });
 });

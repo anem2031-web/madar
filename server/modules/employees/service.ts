@@ -49,9 +49,12 @@ export function createEmployeesService(store: EmployeesStore, auth: AuthService,
     if ('error' in outcome) throw outcome.error;
     return outcome.value;
   }
-  async function references(tx: EmployeesTransaction, branchId: string, departmentId?: string) {
-    if (!await tx.getBranch(branchId)) throw new EmployeesFault('EMPLOYEES_BRANCH_NOT_FOUND');
-    if (departmentId && !await tx.getDepartment(branchId, departmentId)) throw new EmployeesFault('EMPLOYEES_DEPARTMENT_NOT_FOUND');
+  async function references(tx: EmployeesTransaction, branchId: string, departmentId?: string, complete = false) {
+    const branch = await tx.getBranch(branchId);
+    if (!branch) throw new EmployeesFault('EMPLOYEES_BRANCH_NOT_FOUND');
+    const department = departmentId ? await tx.getDepartment(branchId, departmentId) : null;
+    if (departmentId && !department) throw new EmployeesFault('EMPLOYEES_DEPARTMENT_NOT_FOUND');
+    if (complete && (!branch.nameEn?.trim() || !department?.nameEn?.trim())) throw new EmployeesFault('EMPLOYEES_REFERENCE_INCOMPLETE');
   }
   async function employee(tx: EmployeesTransaction, id: string) {
     const row = await tx.getEmployee(id);
@@ -100,8 +103,8 @@ export function createEmployeesService(store: EmployeesStore, auth: AuthService,
   async function create(request: AuthRequest, input: ReturnType<typeof createInput>): Promise<EmployeeMutationResult> {
     const parsed = createInput(input); await auth.checkMutation(request);
     return guarded(request, 'employees.create', 'employees.create', (tx, actor) => writeOperation(
-      request, tx, actor, 'employees.create', parsed.operationId, { ...parsed.employee }, async () => {
-        await references(tx, parsed.employee.branchId, parsed.employee.departmentId);
+      request, tx, actor, 'employees.create', parsed.operationId, { schemaVersion: parsed.schemaVersion, ...parsed.employee }, async () => {
+        await references(tx, parsed.employee.branchId, parsed.employee.departmentId, true);
         const value = { ...parsed.employee, id: randomUUID(), version: 1 };
         await tx.insertEmployee(value, clock());
         await tx.appendAudit({ ...audit(request, 'employees.create', actor, 'success', value.id), entityVersion: value.version,
@@ -113,11 +116,11 @@ export function createEmployeesService(store: EmployeesStore, auth: AuthService,
     const parsed = updateInput(input); await auth.checkMutation(request);
     return guarded(request, 'employees.update', 'employees.update', (tx, actor) => writeOperation(
       request, tx, actor, 'employees.update', parsed.operationId,
-      { employeeId: parsed.employeeId, expectedVersion: parsed.expectedVersion, ...parsed.employee }, async () => {
+      { schemaVersion: parsed.schemaVersion, employeeId: parsed.employeeId, expectedVersion: parsed.expectedVersion, ...parsed.employee }, async () => {
         const before = await employee(tx, parsed.employeeId);
         const changedFields = editableFields.filter(key => before[key] !== parsed.employee[key]);
         const changed = changedFields.length > 0; checkVersion(before, parsed.expectedVersion, changed);
-        await references(tx, parsed.employee.branchId, parsed.employee.departmentId);
+        await references(tx, parsed.employee.branchId, parsed.employee.departmentId, true);
         if (changed && !await tx.updateEmployee(before.id, before.version, parsed.employee, clock())) throw new EmployeesFault('EMPLOYEES_CONFLICT');
         const after = { ...before, ...parsed.employee, version: before.version + Number(changed) };
         await tx.appendAudit({ ...audit(request, changed ? 'employees.update' : 'employees.update.no_change', actor, 'success', before.id),
@@ -130,7 +133,7 @@ export function createEmployeesService(store: EmployeesStore, auth: AuthService,
     const parsed = changeStatusInput(input); await auth.checkMutation(request);
     return guarded(request, 'employees.change_status', 'employees.change_status', (tx, actor) => writeOperation(
       request, tx, actor, 'employees.change_status', parsed.operationId,
-      { employeeId: parsed.employeeId, expectedVersion: parsed.expectedVersion, employmentStatus: parsed.employmentStatus }, async () => {
+      { schemaVersion: parsed.schemaVersion, employeeId: parsed.employeeId, expectedVersion: parsed.expectedVersion, employmentStatus: parsed.employmentStatus }, async () => {
         const before = await employee(tx, parsed.employeeId), changed = before.employmentStatus !== parsed.employmentStatus;
         checkVersion(before, parsed.expectedVersion, changed);
         if (changed && !await tx.changeEmployeeStatus(before.id, before.version, parsed.employmentStatus, clock())) throw new EmployeesFault('EMPLOYEES_CONFLICT');

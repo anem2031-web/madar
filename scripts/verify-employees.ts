@@ -16,8 +16,10 @@ import { createAuthStore, sqlUtc } from '../server/modules/auth/repository.ts';
 import type { AuthTransaction } from '../server/modules/auth/store.ts';
 import { buildEmployeeListQuery, createEmployeesStore } from '../server/modules/employees/repository.ts';
 import type { EmployeesStore, EmployeesTransaction } from '../server/modules/employees/store.ts';
+import { createInput as parseEmployeeCreateInput } from '../server/modules/employees/validation.ts';
 import { createOrganizationStore } from '../server/modules/organization/repository.ts';
 import type { Employee, EmployeeEditableFields, EmployeeFields, EmployeeListInput, EmployeeMutationResult, EmployeeSummary } from '../shared/employees/contracts.ts';
+import { employeeFieldDefinitions, employeeFieldKeys, employeeFieldSchemaVersion } from '../shared/employees/fields.ts';
 import { initialRolePermissions, permissionCodes } from '../shared/permissions/catalog.ts';
 
 const tableNames = ['audit_events', 'audit_outbox', 'auth_throttles', 'branches', 'departments', 'employees',
@@ -26,9 +28,10 @@ const tableNames = ['audit_events', 'audit_outbox', 'auth_throttles', 'branches'
 const expectedMigrations = [
   { hash: '28613c7d87709947e45105ac0489c2ff99d1e5beae4009dca9cb7b0c3f4541c8', created_at: 1795360011508 },
   { hash: '0c6666805e703a5b659f642ae1b1fc1bc294f68b36aa77b58e20e171ce70b927', created_at: 1795605194621 },
+  { hash: '8b33d941550b2d3957ce209ee798367e6b34f2e2c6d565468dcef92efbaa2b01', created_at: 1796119294893 },
 ];
 const runId = randomUUID(), prefix = `Emp-${runId}-`;
-const outputPath = resolve(process.argv[2] ?? 'docs/EMPLOYEES_VERIFICATION_RESULTS.json');
+const outputPath = resolve(process.argv[2] ?? 'docs/EMPLOYEE_FIELDS_EXPANSION_RESULTS.json');
 const secrets = new Set<string>();
 const cases: { name: string; passed: boolean; [key: string]: unknown }[] = [];
 const report: Record<string, unknown> = { runId, startedAt: new Date().toISOString(), environment: {
@@ -65,16 +68,18 @@ function latency(values: number[]) {
 }
 const hasSecret = (value: string) => [...secrets].some(secret => secret.length > 0 && value.includes(secret));
 function protectEmployee(value: EmployeeFields) {
-  for (const key of ['employeeNumber', 'fullName', 'mobile', 'email', 'biometricNumber', 'residencyNumber', 'passportNumber', 'nationality'] as const) {
-    if (value[key]) secrets.add(value[key]!);
+  for (const key of employeeFieldKeys) {
+    const field = employeeFieldDefinitions[key], content = value[key];
+    if ((field.kind === 'text' || field.kind === 'email') && typeof content === 'string' && content.length >= 12) secrets.add(content);
   }
 }
-function editable(employee: EmployeeFields): EmployeeEditableFields {
-  return { employeeNumber: employee.employeeNumber, fullName: employee.fullName, branchId: employee.branchId,
-    departmentId: employee.departmentId, jobTitle: employee.jobTitle, joinedOn: employee.joinedOn,
-    mobile: employee.mobile, email: employee.email, biometricNumber: employee.biometricNumber,
-    residencyNumber: employee.residencyNumber, passportNumber: employee.passportNumber,
-    nationality: employee.nationality, residencyExpiresOn: employee.residencyExpiresOn };
+function editable(employee: EmployeeFields | Employee): EmployeeEditableFields {
+  assert(employeeFieldKeys.every(key => Object.hasOwn(employee, key)), 'EDITABLE_FIELDS_MISSING');
+  const projected = Object.fromEntries(employeeFieldKeys.map(key => [key, employee[key]]));
+  // Legacy NULL values must be completed explicitly, never hidden by a type assertion.
+  const validated = parseEmployeeCreateInput({ schemaVersion: employeeFieldSchemaVersion, operationId: randomUUID(), employee: projected }).employee;
+  const { employmentStatus: _status, ...fields } = validated;
+  return fields;
 }
 function minimal(value: unknown): asserts value is EmployeeMutationResult {
   assert(value && typeof value === 'object' && !Array.isArray(value), 'MUTATION_RESULT_SHAPE');
@@ -162,6 +167,8 @@ async function main() {
   async function send<T = any>(actor: number, path: string, input: unknown = {}, mutation = false): Promise<ApiResult<T>> {
     assert(!httpOutcomeUncertain, 'SKIPPED_AFTER_UNCERTAIN_HTTP');
     const start = performance.now(), snapshot = snapshots[actor];
+    // Explicit per-case overrides (including undefined) can test old clients.
+    if (mutation) input = { schemaVersion: employeeFieldSchemaVersion, ...(input as object) };
     let response: Response, body: any;
     try {
       response = await fetch(`${origin}/api/trpc/employees.${path}${mutation ? '' : '?input=' + encodeURIComponent(JSON.stringify(input))}`, {
@@ -186,15 +193,26 @@ async function main() {
   }
   const makeFields = (label: string, branch = 0): EmployeeFields => ({
     employeeNumber: `${prefix}${label}`, fullName: `Synthetic employee ${prefix}${label}`,
-    branchId: branchIds[branch], departmentId: departmentIds[branch], jobTitle: 'Synthetic tester', joinedOn: '2025-01-15',
-    employmentStatus: 'active', mobile: null, email: null, biometricNumber: null, residencyNumber: null,
-    passportNumber: null, nationality: null, residencyExpiresOn: null,
+    fullNameEn: `Synthetic English ${prefix}${label}`, branchId: branchIds[branch], departmentId: departmentIds[branch],
+    jobTitle: `Synthetic job ${runId}`, jobTitleEn: `Synthetic job English ${runId}`, joinedOn: '2025-01-15',
+    employmentStatus: 'active', mobile: '+966500001234', email: `test-${runId}@example.invalid`, biometricNumber: null,
+    identityNumber: `Identity-${runId}`, passportNumber: null, nationality: `Nationality-${runId}`, identityExpiresOn: '2028-02-29',
+    contractType: `Contract-${runId}`, gender: 'Synthetic', maritalStatus: `Marital-${runId}`,
+    addressAr: `Address Arabic ${runId}`, addressEn: `Address English ${runId}`, birthDate: '1990-01-01',
+    annualLeaveOpeningBalance: '-2.50', passportExpiresOn: null, managerEmployeeNumber: `Manager-${runId}`,
+    contractExpiresOn: '2028-12-31', socialInsuranceNumber: null, drivingLicenseNumber: null, drivingLicenseExpiresOn: null,
+    identityVersion: '1', probationDays: null, destinationCountry: null, rentalContractNumber: null, extensionNumber: null,
+    allowRedirection: null, bankName: null, iban: null, paymentMethod: null, companyCode: `Company-${runId}`,
+    team: null, insuranceOccupation: null, employeeReference: null,
   });
   const fixture = Array.from({ length: 200 }, (_, index) => {
     const employee = makeFields(String(index).padStart(4, '0'), index % 2);
     if (index >= 174) employee.employeeNumber = `İ${employee.employeeNumber}`;
     employee.employmentStatus = index % 4 === 0 ? 'inactive' : 'active';
-    if (index === 3) employee.fullName = `Synthetic Literal%_! ${runId}`;
+    if (index === 3) {
+      employee.fullName = `Synthetic Literal%_! ${runId}`;
+      employee.fullNameEn = `Synthetic English%_! ${runId}`;
+    }
     protectEmployee(employee);
     const id = randomUUID(); employeeIds.add(id);
     return { ...employee, id, version: 1 };
@@ -246,8 +264,8 @@ async function main() {
           ${sqlUtc(new Date(now.getTime() + 8 * 3600_000))},${timestamp},${timestamp},${sqlUtc(new Date(now.getTime() + 30 * 60_000))},1)`);
       }
       for (let index = 0; index < 2; index++) {
-        await tx.execute(sql`INSERT INTO branches(id,name,created_at,updated_at,version) VALUES(${branchIds[index]},${prefix + 'branch-' + index},${timestamp},${timestamp},1)`);
-        await tx.execute(sql`INSERT INTO departments(id,branch_id,name,created_at,updated_at,version) VALUES(${departmentIds[index]},${branchIds[index]},${prefix + 'department-' + index},${timestamp},${timestamp},1)`);
+        await tx.execute(sql`INSERT INTO branches(id,name,name_en,created_at,updated_at,version) VALUES(${branchIds[index]},${prefix + 'branch-' + index},${prefix + 'branch-en-' + index},${timestamp},${timestamp},1)`);
+        await tx.execute(sql`INSERT INTO departments(id,branch_id,name,name_en,created_at,updated_at,version) VALUES(${departmentIds[index]},${branchIds[index]},${prefix + 'department-' + index},${prefix + 'department-en-' + index},${timestamp},${timestamp},1)`);
       }
       await tx.insert(employeesTable).values(fixture.map(employee => ({ ...employee, createdAt: timestamp, updatedAt: timestamp })));
     });
@@ -277,7 +295,7 @@ async function main() {
     await check('directory_200_cursor_filters_literal_search_unicode', async () => {
       const first = await send<{ employees: EmployeeSummary[]; nextCursor?: string }>(0, 'list');
       assert(first.status === 200 && first.data.employees.length === 25 && first.data.nextCursor, 'FIRST_PAGE_INVALID');
-      const expectedKeys = 'branchId,branchName,departmentId,departmentName,employeeNumber,employmentStatus,fullName,id,jobTitle,joinedOn,version';
+      const expectedKeys = 'branchId,branchName,branchNameEn,departmentId,departmentName,departmentNameEn,employeeNumber,employmentStatus,fullName,fullNameEn,id,jobTitle,jobTitleEn,joinedOn,version';
       assert(first.data.employees.every(row => Object.keys(row).sort().join(',') === expectedKeys), 'SUMMARY_EXPOSES_PRIVATE_FIELDS');
       const all = await allPages(); assert(sameIds(all, fixture), 'CURSOR_200_MISMATCH');
       const ordered = await rows(sql`SELECT id FROM employees ORDER BY employee_number_key`);
@@ -295,19 +313,155 @@ async function main() {
       assert(sameIds(unicode, fixture.slice(174)), 'DATABASE_UNICODE_CURSOR_OR_LOWER_FAILED');
       return { total: all.length, firstPage: first.data.employees.length, combinedFilter: filtered.length, branchFilter: branch.length, literalMatches: name.length, unicodePages: 2, unicodeEmployees: unicode.length };
     });
-    await check('detail_14_fields_and_minimal_create_receipt', async () => {
+    await check('detail_42_fields_and_minimal_create_receipt', async () => {
       const value: EmployeeFields = { ...makeFields('all-fields'), mobile: '+966500001234', email: `test-${runId}@example.invalid`,
-        biometricNumber: `000Bio-${runId}`, residencyNumber: `Residency-${runId}`, passportNumber: `Passport-${runId}`,
-        nationality: `Synthetic-${runId}`, residencyExpiresOn: '2028-02-29' };
+        biometricNumber: `000Bio-${runId}`, identityNumber: `Identity-${runId}`, passportNumber: `Passport-${runId}`,
+        nationality: `Synthetic-${runId}`, identityExpiresOn: '2028-02-29', passportExpiresOn: '2029-01-01',
+        socialInsuranceNumber: `Insurance-${runId}`, drivingLicenseNumber: `License-${runId}`, drivingLicenseExpiresOn: '2029-03-15',
+        probationDays: 0, destinationCountry: `Destination-${runId}`, rentalContractNumber: `Rent-${runId}`, extensionNumber: '000123',
+        allowRedirection: false, bankName: `Bank-${runId}`, iban: `SyntheticIBAN-${runId}`, paymentMethod: `Payment-${runId}`,
+        team: `Team-${runId}`, insuranceOccupation: `Occupation-${runId}`, employeeReference: `Reference-${runId}` };
       protectEmployee(value);
       const operationId = randomUUID(), created = await send(0, 'create', { operationId, employee: value }, true);
       assert(created.status === 200, 'ALL_FIELDS_CREATE_FAILED'); minimal(created.data);
       const detail = await send<{ employee: Employee }>(1, 'detail', { employeeId: created.data.employeeId });
-      assert(detail.status === 200 && Object.keys(detail.data.employee).length === 18, 'DETAIL_FIELD_COUNT');
+      assert(detail.status === 200 && Object.keys(detail.data.employee).length === 48, 'DETAIL_FIELD_COUNT');
       for (const key of Object.keys(value) as (keyof EmployeeFields)[]) assert(detail.data.employee[key] === value[key], 'DETAIL_FIELD_MISMATCH');
       const receipt = (await rows(sql`SELECT response_json FROM write_operation_receipts WHERE operation_id=${operationId}`))[0]?.response_json;
       minimal(typeof receipt === 'string' ? JSON.parse(receipt) : receipt);
       return { createStatus: created.status, detailStatus: detail.status, businessFields: Object.keys(value).length, receiptMinimal: true };
+    });
+    await check('expanded_contract_old_clients_required_fields_and_decimal_zero', async () => {
+      const target = fixture[2], employee = makeFields('contract-rejection'); protectEmployee(employee);
+      const initialRows = await count(sql`SELECT COUNT(*) AS n FROM employees`);
+      const initialReceipts = await count(sql`SELECT COUNT(*) AS n FROM write_operation_receipts`);
+      const attempts: { path: string; body: Record<string, unknown>; code: string }[] = [];
+      for (const schemaVersion of [undefined, 1]) {
+        attempts.push(
+          { path: 'create', body: { schemaVersion, operationId: randomUUID(), employee }, code: 'EMPLOYEES_CLIENT_UPDATE_REQUIRED' },
+          { path: 'update', body: { schemaVersion, operationId: randomUUID(), employeeId: target.id, expectedVersion: 1, employee: editable(target) }, code: 'EMPLOYEES_CLIENT_UPDATE_REQUIRED' },
+          { path: 'changeStatus', body: { schemaVersion, operationId: randomUUID(), employeeId: target.id, expectedVersion: 1, employmentStatus: 'inactive' }, code: 'EMPLOYEES_CLIENT_UPDATE_REQUIRED' },
+        );
+      }
+      attempts.push(
+        { path: 'create', body: { operationId: randomUUID(), employee: { ...employee, residencyNumber: 'obsolete-input' } }, code: 'EMPLOYEES_INVALID_INPUT' },
+        { path: 'update', body: { operationId: randomUUID(), employeeId: target.id, expectedVersion: 1, employee: { ...editable(target), residencyExpiresOn: '2028-01-01' } }, code: 'EMPLOYEES_INVALID_INPUT' },
+      );
+      const missingCreate = { ...employee } as Partial<EmployeeFields>;
+      const missingUpdate = { ...editable(target) } as Partial<EmployeeEditableFields>;
+      delete missingCreate.email; delete missingUpdate.email;
+      attempts.push(
+        { path: 'create', body: { operationId: randomUUID(), employee: missingCreate }, code: 'EMPLOYEES_INVALID_INPUT' },
+        { path: 'update', body: { operationId: randomUUID(), employeeId: target.id, expectedVersion: 1, employee: missingUpdate }, code: 'EMPLOYEES_INVALID_INPUT' },
+      );
+      for (const attempt of attempts) {
+        const rejected = await send(0, attempt.path, attempt.body, true);
+        assert(rejected.status === 400 && rejected.code === attempt.code, 'EXPANDED_CONTRACT_REJECTION_FAILED');
+      }
+      assert(await count(sql`SELECT COUNT(*) AS n FROM employees`) === initialRows
+        && await count(sql`SELECT COUNT(*) AS n FROM write_operation_receipts`) === initialReceipts,
+      'REJECTED_CONTRACT_CHANGED_BUSINESS_OR_RECEIPTS');
+      const unchanged = await send<{ employee: Employee }>(0, 'detail', { employeeId: target.id });
+      assert(unchanged.status === 200 && unchanged.data.employee.version === 1
+        && unchanged.data.employee.employmentStatus === target.employmentStatus, 'REJECTED_CONTRACT_CHANGED_TARGET');
+      const zero = { ...makeFields('decimal-zero'), annualLeaveOpeningBalance: '-000.00' }; protectEmployee(zero);
+      const created = await send(0, 'create', { operationId: randomUUID(), employee: zero }, true);
+      assert(created.status === 200, 'DECIMAL_ZERO_CREATE_FAILED'); minimal(created.data);
+      const detail = await send<{ employee: Employee }>(0, 'detail', { employeeId: created.data.employeeId });
+      assert(detail.status === 200 && detail.data.employee.annualLeaveOpeningBalance === '0.00', 'DECIMAL_ZERO_NOT_CANONICAL');
+      const optional = employeeFieldKeys.filter(key => !employeeFieldDefinitions[key].required);
+      assert(optional.length === 17 && optional.every(key => detail.data.employee[key] === null), 'OPTIONAL_FIELDS_NOT_NULL');
+      return { rejectedRequests: attempts.length, oldClientMutations: 6, obsoleteFieldRequests: 2,
+        missingRequiredEmailRequests: 2, failedRequestsBusinessChanges: 0, failedRequestsReceipts: 0,
+        canonicalDecimalZero: true, absentOptionalFields: optional.length };
+    });
+    await check('legacy_null_fields_read_completion_and_independent_status', async () => {
+      const legacy = [makeFields('legacy-complete'), makeFields('legacy-status')].map(employee => {
+        protectEmployee(employee);
+        const id = randomUUID(); employeeIds.add(id); return { ...employee, id };
+      });
+      const legacyTimestamp = sqlUtc(new Date());
+      try {
+        await connection.transaction(async tx => {
+          for (const employee of legacy) {
+            // Only the original seven mandatory business columns are populated.
+            await tx.execute(sql`INSERT INTO employees(id,employee_number,full_name,branch_id,department_id,job_title,joined_on,employment_status,created_at,updated_at,version)
+              VALUES(${employee.id},${employee.employeeNumber},${employee.fullName},${employee.branchId},${employee.departmentId},${employee.jobTitle},${employee.joinedOn},${employee.employmentStatus},${legacyTimestamp},${legacyTimestamp},1)`);
+          }
+        });
+      } catch {
+        httpOutcomeUncertain = true; throw new VerificationFailure('LEGACY_FIXTURE_OUTCOME_UNCERTAIN');
+      }
+      const oldRequired = new Set(['employeeNumber', 'fullName', 'branchId', 'departmentId', 'jobTitle', 'joinedOn', 'employmentStatus']);
+      const nullableKeys = employeeFieldKeys.filter(key => !oldRequired.has(key));
+      const before = await Promise.all(legacy.map(employee => send<{ employee: Employee }>(0, 'detail', { employeeId: employee.id })));
+      assert(before.every(result => result.status === 200 && result.data.employee.version === 1
+        && Object.keys(result.data.employee).length === 48 && nullableKeys.every(key => result.data.employee[key] === null)),
+      'LEGACY_NULL_READ_FABRICATED_VALUES');
+      const incompleteOperation = randomUUID();
+      const incomplete = await send(0, 'update', { operationId: incompleteOperation, employeeId: legacy[0].id, expectedVersion: 1,
+        employee: Object.fromEntries(employeeFieldKeys.filter(key => key !== 'employmentStatus').map(key => [key, before[0].data.employee[key]])) }, true);
+      assert(incomplete.status === 400 && incomplete.code === 'EMPLOYEES_INVALID_INPUT'
+        && await count(sql`SELECT COUNT(*) AS n FROM write_operation_receipts WHERE operation_id=${incompleteOperation}`) === 0,
+      'LEGACY_INCOMPLETE_UPDATE_ACCEPTED');
+      const completed = await send(0, 'update', { operationId: randomUUID(), employeeId: legacy[0].id, expectedVersion: 1, employee: editable(legacy[0]) }, true);
+      assert(completed.status === 200, 'LEGACY_COMPLETION_FAILED'); minimal(completed.data);
+      assert(completed.data.changed && completed.data.version === 2, 'LEGACY_COMPLETION_VERSION');
+      const completeDetail = await send<{ employee: Employee }>(0, 'detail', { employeeId: legacy[0].id });
+      assert(completeDetail.status === 200 && completeDetail.data.employee.version === 2
+        && employeeFieldKeys.every(key => completeDetail.data.employee[key] === legacy[0][key]), 'LEGACY_COMPLETION_FIELD_MISMATCH');
+      const changed = await send(1, 'changeStatus', { operationId: randomUUID(), employeeId: legacy[1].id, expectedVersion: 1, employmentStatus: 'inactive' }, true);
+      assert(changed.status === 200, 'LEGACY_STATUS_FAILED'); minimal(changed.data);
+      const statusDetail = await send<{ employee: Employee }>(1, 'detail', { employeeId: legacy[1].id });
+      assert(changed.data.changed && changed.data.version === 2 && statusDetail.status === 200
+        && statusDetail.data.employee.version === 2 && statusDetail.data.employee.employmentStatus === 'inactive'
+        && employeeFieldKeys.filter(key => key !== 'employmentStatus').every(key => statusDetail.data.employee[key] === before[1].data.employee[key]),
+      'LEGACY_STATUS_ERASED_FIELDS');
+      return { syntheticLegacyRecords: legacy.length, nullBusinessFieldsPreserved: nullableKeys.length,
+        incompleteUpdateStatus: incomplete.status, completionVersion: 2, independentStatusVersion: 2, fabricatedValues: 0 };
+    });
+    await check('bilingual_references_required_for_writes_and_english_search', async () => {
+      const branchEnglish = (await rows(sql`SELECT name_en FROM branches WHERE id=${branchIds[0]}`))[0]?.name_en;
+      const departmentEnglish = (await rows(sql`SELECT name_en FROM departments WHERE id=${departmentIds[0]}`))[0]?.name_en;
+      assert(typeof branchEnglish === 'string' && branchEnglish.length > 0
+        && typeof departmentEnglish === 'string' && departmentEnglish.length > 0, 'BILINGUAL_FIXTURE_MISSING');
+      const target = fixture[2], initialRows = await count(sql`SELECT COUNT(*) AS n FROM employees`);
+      const initialReceipts = await count(sql`SELECT COUNT(*) AS n FROM write_operation_receipts`);
+      for (const kind of ['branch', 'department'] as const) {
+        try {
+          if (kind === 'branch') await connection.db.execute(sql`UPDATE branches SET name_en=NULL WHERE id=${branchIds[0]}`);
+          else await connection.db.execute(sql`UPDATE departments SET name_en=NULL WHERE id=${departmentIds[0]}`);
+          const value = makeFields(`ref-en-${kind}`); protectEmployee(value);
+          const read = await send<{ employee: Employee }>(0, 'detail', { employeeId: target.id });
+          assert(read.status === 200 && (kind === 'branch' ? read.data.employee.branchNameEn : read.data.employee.departmentNameEn) === null,
+            'LEGACY_REFERENCE_READ_BLOCKED_OR_FABRICATED');
+          const rejected = [
+            await send(0, 'create', { operationId: randomUUID(), employee: value }, true),
+            await send(1, 'update', { operationId: randomUUID(), employeeId: target.id, expectedVersion: 1, employee: editable(target) }, true),
+          ];
+          assert(rejected.every(result => result.status === 400 && result.code === 'EMPLOYEES_REFERENCE_INCOMPLETE'),
+            'MISSING_ENGLISH_REFERENCE_WRITE_ACCEPTED');
+          assert(await count(sql`SELECT COUNT(*) AS n FROM employees`) === initialRows
+            && await count(sql`SELECT COUNT(*) AS n FROM write_operation_receipts`) === initialReceipts,
+          'REFERENCE_REJECTION_CHANGED_BUSINESS_OR_RECEIPTS');
+        } finally {
+          if (kind === 'branch') await connection.db.execute(sql`UPDATE branches SET name_en=${branchEnglish} WHERE id=${branchIds[0]}`);
+          else await connection.db.execute(sql`UPDATE departments SET name_en=${departmentEnglish} WHERE id=${departmentIds[0]}`);
+        }
+      }
+      const restored = await send<{ employee: Employee }>(0, 'detail', { employeeId: target.id });
+      assert(restored.status === 200 && restored.data.employee.version === 1
+        && restored.data.employee.branchNameEn === branchEnglish && restored.data.employee.departmentNameEn === departmentEnglish,
+      'BILINGUAL_REFERENCES_NOT_RESTORED');
+      const english = await allPages({ q: `English%_! ${runId}` });
+      assert(sameIds(english, [fixture[3]]), 'ENGLISH_LITERAL_LIKE_ESCAPE_FAILED');
+      const englishCase = await allPages({ q: `english%_! ${runId}` });
+      assert(englishCase.length === 0, 'ENGLISH_CASE_SENSITIVITY_CHANGED');
+      const arabicField = await allPages({ q: `Literal%_! ${runId}` });
+      assert(sameIds(arabicField, [fixture[3]]), 'ARABIC_NAME_SEARCH_REGRESSION');
+      return { missingEnglishReferencesCheckedSeparately: 2, rejectedCreates: 2, rejectedUpdates: 2,
+        failedRequestsBusinessChanges: 0, failedRequestsReceipts: 0, originalEnglishNamesRestored: true,
+        englishLiteralMatches: english.length, arabicFieldLiteralMatches: arabicField.length, caseSensitivityPreserved: true };
     });
     await check('null_biometric_zeros_and_cross_role_unique_races', async () => {
       const nullable = await Promise.all([0, 1].map(actor => {
@@ -427,7 +581,7 @@ async function main() {
     });
     await check('committed_lost_http_response_explicit_retry_once', async () => {
       const operationId = randomUUID(), value = makeFields('lost-response'); protectEmployee(value);
-      const body = JSON.stringify({ operationId, employee: value });
+      const body = JSON.stringify({ schemaVersion: employeeFieldSchemaVersion, operationId, employee: value });
       const lostStatus = await new Promise<number>((resolveRequest, reject) => {
         let settled = false;
         const settle = (value: number) => { if (!settled) { settled = true; resolveRequest(value); } };
@@ -468,6 +622,8 @@ async function main() {
         ['all', {}], ['branch', { branchId: branchIds[0] }],
         ['branch_department_status', { branchId: branchIds[0], departmentId: departmentIds[0], employmentStatus: 'active' }],
         ['number_prefix', { q: `${prefix}000` }],
+        ['arabic_name_literal', { q: `Literal%_! ${runId}` }],
+        ['english_name_literal', { q: `English%_! ${runId}` }],
       ] as const) {
         const query = buildEmployeeListQuery(connection.db, filters, 26).toSQL();
         // mysql2 substitutes parameters in memory; neither SQL nor values enter the artifact.
@@ -537,7 +693,7 @@ async function main() {
 
 try { await main(); } catch (error) { report.fatal = safeFailure(error); }
 report.finishedAt = new Date().toISOString();
-report.status = !report.fatal && cases.length === 12 && cases.every(value => value.passed)
+report.status = !report.fatal && cases.length === 15 && cases.every(value => value.passed)
   && (report.cleanup as { passed?: boolean } | undefined)?.passed === true && report.connectionClosed === true ? 'passed' : 'failed';
 const serialized = JSON.stringify(report, null, 2) + '\n';
 assert(!hasSecret(serialized), 'REPORT_PRIVATE_VALUE');

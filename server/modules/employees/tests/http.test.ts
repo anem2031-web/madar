@@ -9,6 +9,7 @@ import { DatabaseAcquisitionError } from '../../../core/database/acquisition.ts'
 import type { AuthUser } from '../../auth/store.ts';
 import type { EmployeeFields } from '../../../../shared/employees/contracts.ts';
 import { createMemoryEmployeesStore } from './memory-store.ts';
+import { employeeFields } from './fields.ts';
 
 const password = 'Synthetic employee HTTP password', configuredOrigin = 'http://localhost:3000';
 let passwordHash = ''; const listeners: ReturnType<ReturnType<typeof createApp>['listen']>[] = [];
@@ -20,7 +21,8 @@ afterEach(async () => {
 async function fixture() {
   const actor: AuthUser = { id: randomUUID(), username: 'EMPLOYEE_HTTP', passwordHash, roleId: randomUUID(), roleCode: 'hr', accountStatus: 'active',
     mustChangePassword: false, authVersion: 1, rolePermissions: ['employees.read', 'employees.create', 'employees.update', 'employees.change_status', 'organization.read'], overrides: [] };
-  const branch = { id: randomUUID(), name: 'Synthetic branch', version: 1 }, department = { id: randomUUID(), branchId: branch.id, name: 'Synthetic department', version: 1 };
+  const branch = { id: randomUUID(), name: 'فرع اصطناعي', nameEn: 'Synthetic branch', version: 1 },
+    department = { id: randomUUID(), branchId: branch.id, name: 'قسم اصطناعي', nameEn: 'Synthetic department', version: 1 };
   const store = createMemoryEmployeesStore([actor], [branch], [department]);
   let drop = false, dropped = 0;
   const app = express();
@@ -55,9 +57,8 @@ async function fixture() {
     return { response, body };
   }
   await send('auth.session'); expect((await send('auth.login', { username: actor.username, password }, true)).response.status).toBe(200);
-  const fields = (changes: Partial<EmployeeFields> = {}): EmployeeFields => ({ employeeNumber: '000ABC', fullName: 'موظف HTTP', branchId: branch.id,
-    departmentId: department.id, jobTitle: 'Operations', joinedOn: '2026-11-01', employmentStatus: 'active', mobile: null, email: null,
-    biometricNumber: null, residencyNumber: null, passportNumber: null, nationality: null, residencyExpiresOn: null, ...changes });
+  const fields = (changes: Partial<EmployeeFields> = {}): EmployeeFields => employeeFields(branch.id, department.id,
+    { employeeNumber: '000ABC', fullName: 'موظف HTTP', ...changes });
   return { origin, actor, store, send, fields, credentials: () => ({ cookie, csrf }), setDrop: () => { drop = true; }, getDropped: () => dropped };
 }
 
@@ -65,16 +66,16 @@ test('employee HTTP APIs enforce authentication, status permission, strict data 
   const f = await fixture();
   const denied = await f.send('employees.list', {}, false, true);
   expect(denied.response.status).toBe(401); expect(denied.body).not.toHaveProperty('result'); expect(denied.response.headers.get('location')).toBeNull();
-  const input = { operationId: randomUUID(), employee: f.fields({ passportNumber: 'PrivateHttpPassportValue' }) };
+  const input = { schemaVersion: 2 as const, operationId: randomUUID(), employee: f.fields({ passportNumber: 'PrivateHttpPassportValue' }) };
   const created = await f.send('employees.create', input, true);
   expect(created.response.status).toBe(200); expect(created.response.headers.get('cache-control')).toBe('no-store');
   expect(Object.keys(created.body.result.data).sort()).toEqual(['changed', 'employeeId', 'version']);
   const id = created.body.result.data.employeeId;
   expect((await f.send('employees.detail', { employeeId: id })).body.result.data.employee.passportNumber).toBe('PrivateHttpPassportValue');
-  const update = await f.send('employees.update', { operationId: randomUUID(), employeeId: id, expectedVersion: 1, employee: f.fields({ employmentStatus: 'inactive' }) }, true);
+  const update = await f.send('employees.update', { schemaVersion: 2 as const, operationId: randomUUID(), employeeId: id, expectedVersion: 1, employee: f.fields({ employmentStatus: 'inactive' }) }, true);
   expect(update.response.status).toBe(400); expect(update.body.error.message).toBe('EMPLOYEES_INVALID_INPUT');
   f.store.users.get(f.actor.id)!.overrides = [{ permissionCode: 'employees.change_status', effect: 'deny' }];
-  const rejected = await f.send('employees.changeStatus', { operationId: randomUUID(), employeeId: id, expectedVersion: 1, employmentStatus: 'inactive' }, true);
+  const rejected = await f.send('employees.changeStatus', { schemaVersion: 2 as const, operationId: randomUUID(), employeeId: id, expectedVersion: 1, employmentStatus: 'inactive' }, true);
   expect(rejected.response.status).toBe(403); expect(rejected.body.error.message).toBe('AUTH_FORBIDDEN');
   expect(rejected.response.headers.get('x-request-id')).toBe(rejected.body.error.data.requestId);
   expect(f.store.employees.get(id)!.employmentStatus).toBe('active');
@@ -82,8 +83,19 @@ test('employee HTTP APIs enforce authentication, status permission, strict data 
   expect(JSON.stringify([...f.store.receipts.values()].map(row => row.response))).not.toContain('PrivateHttpPassportValue');
 });
 
+test('old clients receive a safe update-required error and missing bilingual reference cannot write', async () => {
+  const f = await fixture();
+  const old = await f.send('employees.create', { operationId: randomUUID(), employee: f.fields() }, true);
+  expect(old.response.status).toBe(400); expect(old.body.error.message).toBe('EMPLOYEES_CLIENT_UPDATE_REQUIRED');
+  expect(old.body).not.toHaveProperty('result'); expect(old.response.headers.get('x-request-id')).toBe(old.body.error.data.requestId);
+  f.store.branches.values().next().value!.nameEn = null;
+  const missing = await f.send('employees.create', { schemaVersion: 2, operationId: randomUUID(), employee: f.fields() }, true);
+  expect(missing.response.status).toBe(400); expect(missing.body.error.message).toBe('EMPLOYEES_REFERENCE_INCOMPLETE');
+  expect(f.store.employees.size).toBe(0); expect(f.store.receipts.size).toBe(0);
+});
+
 test('concurrent duplicate HTTP attempts and a dropped committed response preserve one employee and result reference', async () => {
-  const f = await fixture(), input = { operationId: randomUUID(), employee: f.fields() };
+  const f = await fixture(), input = { schemaVersion: 2 as const, operationId: randomUUID(), employee: f.fields() };
   f.setDrop();
   const { cookie, csrf } = f.credentials(); const body = JSON.stringify(input);
   const status = await new Promise<number>(resolve => {
@@ -102,13 +114,13 @@ test('concurrent duplicate HTTP attempts and a dropped committed response preser
 });
 
 test('duplicate conflicts and audit failure retain safe HTTP codes, references and atomic outcomes', async () => {
-  const f = await fixture(); await f.send('employees.create', { operationId: randomUUID(), employee: f.fields() }, true);
-  const duplicate = await f.send('employees.create', { operationId: randomUUID(), employee: f.fields({ employeeNumber: ' 000abc ' }) }, true);
+  const f = await fixture(); await f.send('employees.create', { schemaVersion: 2 as const, operationId: randomUUID(), employee: f.fields() }, true);
+  const duplicate = await f.send('employees.create', { schemaVersion: 2 as const, operationId: randomUUID(), employee: f.fields({ employeeNumber: ' 000abc ' }) }, true);
   expect(duplicate.response.status).toBe(409); expect(duplicate.body.error.message).toBe('EMPLOYEES_DUPLICATE_NUMBER');
   expect(JSON.stringify(duplicate.body)).not.toMatch(/ER_DUP_ENTRY|Duplicate entry|000abc|insert into/i);
   vi.spyOn(console, 'error').mockImplementation(() => {});
   f.store.setAuditFailure(true);
-  const failed = await f.send('employees.create', { operationId: randomUUID(), employee: f.fields({ employeeNumber: '0002' }) }, true);
+  const failed = await f.send('employees.create', { schemaVersion: 2 as const, operationId: randomUUID(), employee: f.fields({ employeeNumber: '0002' }) }, true);
   expect(failed.response.status).toBe(503); expect(failed.body.error.message).toBe('EMPLOYEES_UNAVAILABLE');
   expect(f.store.employees.size).toBe(1); expect(f.store.receipts.size).toBe(1);
 });

@@ -2,9 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { trpc } from '../../lib/trpc.ts';
 import { readRequestFailure, requestReference } from '../../lib/request-failure.ts';
 import type { AccessFailureHandlers } from '../auth/access-failures.ts';
+import type { Branch, Department } from '../../../../shared/organization/contracts.ts';
 
-export type EmployeeBranch = { id: string; name: string; version: number };
-export type EmployeeDepartment = EmployeeBranch & { branchId: string };
+export type EmployeeBranch = Branch;
+export type EmployeeDepartment = Department;
 const known = new Set(['AUTH_REQUIRED', 'AUTH_FORBIDDEN', 'AUTH_CSRF', 'AUTH_RATE_LIMITED', 'ORG_UNAVAILABLE', 'ORG_BRANCH_NOT_FOUND']);
 
 /** The existing organization API owns its permissions and pagination. */

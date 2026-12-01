@@ -1,0 +1,212 @@
+{
+  "date": "2026-12-01",
+  "scope": "C-218 command 08 user-provided production foreign-key baseline; no database connection",
+  "source": {
+    "name": "results-2026-12-01-143243.csv",
+    "sha256": "798ae375eaccdf2f6cc0db58b62cc9e93a9f36dc981db12964cd971fc215f32d",
+    "bytes": 1833,
+    "unchanged": true
+  },
+  "rows": 15,
+  "relations": 13,
+  "referencingTables": 9,
+  "compositeRelations": 2,
+  "comparedSnapshots": [
+    "0001_snapshot.json",
+    "0002_snapshot.json"
+  ],
+  "differences": [],
+  "relationDefinitions": [
+    {
+      "table": "departments",
+      "name": "fk_departments_branch",
+      "columns": [
+        "branch_id"
+      ],
+      "referencedSchema": "madar",
+      "referencedTable": "branches",
+      "referencedColumns": [
+        "id"
+      ],
+      "onDelete": "RESTRICT",
+      "onUpdate": "RESTRICT"
+    },
+    {
+      "table": "employees",
+      "name": "fk_employees_branch",
+      "columns": [
+        "branch_id"
+      ],
+      "referencedSchema": "madar",
+      "referencedTable": "branches",
+      "referencedColumns": [
+        "id"
+      ],
+      "onDelete": "RESTRICT",
+      "onUpdate": "RESTRICT"
+    },
+    {
+      "table": "employees",
+      "name": "fk_employees_department_branch",
+      "columns": [
+        "branch_id",
+        "department_id"
+      ],
+      "referencedSchema": "madar",
+      "referencedTable": "departments",
+      "referencedColumns": [
+        "branch_id",
+        "id"
+      ],
+      "onDelete": "RESTRICT",
+      "onUpdate": "RESTRICT"
+    },
+    {
+      "table": "numbering_counters",
+      "name": "fk_numbering_counter_series",
+      "columns": [
+        "series_id"
+      ],
+      "referencedSchema": "madar",
+      "referencedTable": "numbering_series",
+      "referencedColumns": [
+        "id"
+      ],
+      "onDelete": "RESTRICT",
+      "onUpdate": "RESTRICT"
+    },
+    {
+      "table": "numbering_issuances",
+      "name": "fk_numbering_issuance_actor",
+      "columns": [
+        "actor_user_id"
+      ],
+      "referencedSchema": "madar",
+      "referencedTable": "users",
+      "referencedColumns": [
+        "id"
+      ],
+      "onDelete": "RESTRICT",
+      "onUpdate": "RESTRICT"
+    },
+    {
+      "table": "numbering_issuances",
+      "name": "fk_numbering_issuance_counter",
+      "columns": [
+        "series_id",
+        "period_key"
+      ],
+      "referencedSchema": "madar",
+      "referencedTable": "numbering_counters",
+      "referencedColumns": [
+        "series_id",
+        "period_key"
+      ],
+      "onDelete": "RESTRICT",
+      "onUpdate": "RESTRICT"
+    },
+    {
+      "table": "role_permissions",
+      "name": "fk_role_permissions_permission",
+      "columns": [
+        "permission_code"
+      ],
+      "referencedSchema": "madar",
+      "referencedTable": "permissions",
+      "referencedColumns": [
+        "code"
+      ],
+      "onDelete": "RESTRICT",
+      "onUpdate": "RESTRICT"
+    },
+    {
+      "table": "role_permissions",
+      "name": "fk_role_permissions_role",
+      "columns": [
+        "role_id"
+      ],
+      "referencedSchema": "madar",
+      "referencedTable": "roles",
+      "referencedColumns": [
+        "id"
+      ],
+      "onDelete": "RESTRICT",
+      "onUpdate": "RESTRICT"
+    },
+    {
+      "table": "sessions",
+      "name": "fk_sessions_user",
+      "columns": [
+        "user_id"
+      ],
+      "referencedSchema": "madar",
+      "referencedTable": "users",
+      "referencedColumns": [
+        "id"
+      ],
+      "onDelete": "RESTRICT",
+      "onUpdate": "RESTRICT"
+    },
+    {
+      "table": "user_permission_overrides",
+      "name": "fk_overrides_permission",
+      "columns": [
+        "permission_code"
+      ],
+      "referencedSchema": "madar",
+      "referencedTable": "permissions",
+      "referencedColumns": [
+        "code"
+      ],
+      "onDelete": "RESTRICT",
+      "onUpdate": "RESTRICT"
+    },
+    {
+      "table": "user_permission_overrides",
+      "name": "fk_overrides_user",
+      "columns": [
+        "user_id"
+      ],
+      "referencedSchema": "madar",
+      "referencedTable": "users",
+      "referencedColumns": [
+        "id"
+      ],
+      "onDelete": "RESTRICT",
+      "onUpdate": "RESTRICT"
+    },
+    {
+      "table": "users",
+      "name": "fk_users_role",
+      "columns": [
+        "role_id"
+      ],
+      "referencedSchema": "madar",
+      "referencedTable": "roles",
+      "referencedColumns": [
+        "id"
+      ],
+      "onDelete": "RESTRICT",
+      "onUpdate": "RESTRICT"
+    },
+    {
+      "table": "write_operation_receipts",
+      "name": "fk_write_operation_receipts_actor",
+      "columns": [
+        "actor_user_id"
+      ],
+      "referencedSchema": "madar",
+      "referencedTable": "users",
+      "referencedColumns": [
+        "id"
+      ],
+      "onDelete": "RESTRICT",
+      "onUpdate": "RESTRICT"
+    }
+  ],
+  "status": "matched",
+  "limits": [
+    "Only supplied foreign-key CSV definitions were compared; no live database read or complete table definition verification.",
+    "No SQL, DDL, CHECK, production settings, source CSV or application code changed."
+  ]
+}

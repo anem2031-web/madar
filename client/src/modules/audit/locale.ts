@@ -34,6 +34,7 @@ const reasonKeys: Record<string, keyof AuditLabels> = {
   EMPLOYEES_INVALID_INPUT: 'reasonValidation', EMPLOYEES_DUPLICATE_NUMBER: 'reasonDuplicate', EMPLOYEES_DUPLICATE_BIOMETRIC: 'reasonDuplicate',
   EMPLOYEES_BRANCH_NOT_FOUND: 'reasonNotFound', EMPLOYEES_DEPARTMENT_NOT_FOUND: 'reasonNotFound', EMPLOYEES_NOT_FOUND: 'reasonNotFound',
   EMPLOYEES_CONFLICT: 'reasonConflict', EMPLOYEES_OPERATION_CONFLICT: 'reasonOperationConflict', EMPLOYEES_UNAVAILABLE: 'reasonUnavailable',
+  EMPLOYEES_CLIENT_UPDATE_REQUIRED: 'reasonClientUpdate', EMPLOYEES_REFERENCE_INCOMPLETE: 'reasonValidation',
 };
 export const moduleLabel = (value: string, labels: AuditLabels) => labels[moduleKeys[value] ?? 'unknownModule'];
 export const actionLabel = (value: string, labels: AuditLabels) => labels[actionKeys[value] ?? 'unknownAction'];

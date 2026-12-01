@@ -1,0 +1,478 @@
+{
+  "date": "2026-12-01",
+  "scope": "C-217 command 07 user-provided production index baseline; no database connection",
+  "source": {
+    "name": "results-2026-12-01-141651.csv",
+    "sha256": "90a5b1c9a7fa4738ac3bb6bedbc02fea7db41c64400231b59a6d41d746925354",
+    "bytes": 5421,
+    "unchanged": true
+  },
+  "rows": 71,
+  "indexes": 42,
+  "tables": 16,
+  "primaryKeys": 16,
+  "uniqueSecondary": 11,
+  "nonUniqueSecondary": 15,
+  "comparedSnapshots": [
+    "0001_snapshot.json",
+    "0002_snapshot.json"
+  ],
+  "normalization": "Drizzle named compositePrimaryKeys map to TiDB PRIMARY. CSV blank SUB_PART means no prefix. All observed directions A and types BTREE.",
+  "differences": [],
+  "indexDefinitions": [
+    {
+      "key": "audit_events.ix_audit_events_actor",
+      "columns": [
+        "actor_user_id",
+        "occurred_at",
+        "event_id"
+      ],
+      "unique": false,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "audit_events.ix_audit_events_resource",
+      "columns": [
+        "module",
+        "entity_id",
+        "entity_version",
+        "occurred_at",
+        "event_id"
+      ],
+      "unique": false,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "audit_events.ix_audit_events_time",
+      "columns": [
+        "occurred_at",
+        "event_id"
+      ],
+      "unique": false,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "audit_events.PRIMARY",
+      "columns": [
+        "event_id"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "audit_outbox.ix_audit_outbox_delivery",
+      "columns": [
+        "delivery_state",
+        "next_attempt_at",
+        "event_id"
+      ],
+      "unique": false,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "audit_outbox.ix_audit_outbox_lease",
+      "columns": [
+        "delivery_state",
+        "lease_expires_at",
+        "event_id"
+      ],
+      "unique": false,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "audit_outbox.PRIMARY",
+      "columns": [
+        "event_id"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "auth_throttles.ix_auth_throttles_expiry",
+      "columns": [
+        "expires_at",
+        "counter_key"
+      ],
+      "unique": false,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "auth_throttles.PRIMARY",
+      "columns": [
+        "counter_key"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "branches.PRIMARY",
+      "columns": [
+        "id"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "departments.PRIMARY",
+      "columns": [
+        "id"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "departments.uq_departments_branch_id",
+      "columns": [
+        "branch_id",
+        "id"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "employees.ix_employees_branch_department_number",
+      "columns": [
+        "branch_id",
+        "department_id",
+        "employee_number_key"
+      ],
+      "unique": false,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "employees.ix_employees_branch_number",
+      "columns": [
+        "branch_id",
+        "employee_number_key"
+      ],
+      "unique": false,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "employees.PRIMARY",
+      "columns": [
+        "id"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "employees.uq_employees_biometric_number",
+      "columns": [
+        "biometric_number_key"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "employees.uq_employees_employee_number",
+      "columns": [
+        "employee_number_key"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "numbering_counters.PRIMARY",
+      "columns": [
+        "series_id",
+        "period_key"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "numbering_issuances.ix_numbering_issuances_target",
+      "columns": [
+        "target_module",
+        "target_id"
+      ],
+      "unique": false,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "numbering_issuances.PRIMARY",
+      "columns": [
+        "id"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "numbering_issuances.uq_numbering_issuances_number",
+      "columns": [
+        "formatted_number"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "numbering_issuances.uq_numbering_issuances_request",
+      "columns": [
+        "actor_user_id",
+        "action_key",
+        "request_key"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "numbering_issuances.uq_numbering_issuances_sequence",
+      "columns": [
+        "series_id",
+        "period_key",
+        "sequence_value"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "numbering_series.PRIMARY",
+      "columns": [
+        "id"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "numbering_series.uq_numbering_series_code",
+      "columns": [
+        "code"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "numbering_series.uq_numbering_series_prefix",
+      "columns": [
+        "prefix"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "permissions.PRIMARY",
+      "columns": [
+        "code"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "role_permissions.ix_role_permissions_permission",
+      "columns": [
+        "permission_code",
+        "role_id"
+      ],
+      "unique": false,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "role_permissions.PRIMARY",
+      "columns": [
+        "role_id",
+        "permission_code"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "roles.PRIMARY",
+      "columns": [
+        "id"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "roles.uq_roles_code",
+      "columns": [
+        "code"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "sessions.ix_sessions_expiry",
+      "columns": [
+        "expires_at",
+        "id"
+      ],
+      "unique": false,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "sessions.ix_sessions_user_expiry",
+      "columns": [
+        "user_id",
+        "expires_at"
+      ],
+      "unique": false,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "sessions.PRIMARY",
+      "columns": [
+        "id"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "sessions.uq_sessions_token_hash",
+      "columns": [
+        "token_hash"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "user_permission_overrides.ix_overrides_permission",
+      "columns": [
+        "permission_code",
+        "user_id"
+      ],
+      "unique": false,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "user_permission_overrides.PRIMARY",
+      "columns": [
+        "user_id",
+        "permission_code"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "users.ix_users_role",
+      "columns": [
+        "role_id",
+        "id"
+      ],
+      "unique": false,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "users.PRIMARY",
+      "columns": [
+        "id"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "users.uq_users_username_normalized",
+      "columns": [
+        "username_normalized"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "write_operation_receipts.ix_write_operation_receipts_actor",
+      "columns": [
+        "actor_user_id"
+      ],
+      "unique": false,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    },
+    {
+      "key": "write_operation_receipts.PRIMARY",
+      "columns": [
+        "operation_id"
+      ],
+      "unique": true,
+      "type": "BTREE",
+      "direction": "ASC",
+      "prefixLength": null
+    }
+  ],
+  "status": "matched",
+  "limits": [
+    "Only supplied CSV index definitions were compared; no live database read, foreign-key definition or complete column verification.",
+    "No SQL, DDL, CHECK, production settings, source workbook or application code changed."
+  ]
+}

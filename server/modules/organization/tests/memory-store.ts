@@ -90,17 +90,17 @@ export function createMemoryOrganizationStore(initialUsers: AuthUser[] = [], ini
             if (copy.branches.has(row.id)) throw new Error('Synthetic duplicate organization identifier.');
             copy.branches.set(row.id, structuredClone(row)); afterWrite();
           },
-          async renameBranch(id, version, name) {
+          async renameBranch(id, version, name, nameEn) {
             const row = copy.branches.get(id); if (!row || row.version !== version) return false;
-            row.name = name; row.version++; afterWrite(); return true;
+            row.name = name; row.nameEn = nameEn; row.version++; afterWrite(); return true;
           },
           async insertDepartment(row) {
             if (!copy.branches.has(row.branchId) || copy.departments.has(row.id)) throw new Error('Synthetic invalid organization relation.');
             copy.departments.set(row.id, structuredClone(row)); afterWrite();
           },
-          async renameDepartment(branchId, id, version, name) {
+          async renameDepartment(branchId, id, version, name, nameEn) {
             const row = copy.departments.get(id); if (!row || row.branchId !== branchId || row.version !== version) return false;
-            row.name = name; row.version++; afterWrite(); return true;
+            row.name = name; row.nameEn = nameEn; row.version++; afterWrite(); return true;
           },
         };
         const result = await work(tx); data = copy; return result;

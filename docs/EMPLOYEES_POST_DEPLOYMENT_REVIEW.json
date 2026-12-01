@@ -1,0 +1,288 @@
+{
+  "checkedAt": "2026-12-01T08:54:31.137Z",
+  "origin": "https://madar-production-da2cd54b.up.railway.app",
+  "mode": "public-read-only-no-cookie",
+  "productionBusinessWrites": false,
+  "credentialsUsed": false,
+  "databaseDirectAccess": false,
+  "requests": [
+    {
+      "path": "/",
+      "status": 200,
+      "cacheControl": "no-cache",
+      "contentType": "text/html; charset=utf-8",
+      "elapsedMs": 782.012
+    },
+    {
+      "path": "/assets/index-CUerahtN.js",
+      "status": 200,
+      "cacheControl": "public, max-age=31536000, immutable",
+      "contentType": "text/javascript; charset=utf-8",
+      "elapsedMs": 1090.596
+    },
+    {
+      "path": "/assets/index-BjqKMQBM.css",
+      "status": 200,
+      "cacheControl": "public, max-age=31536000, immutable",
+      "contentType": "text/css; charset=utf-8",
+      "elapsedMs": 287.936
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "status": 200,
+      "cacheControl": "no-cache",
+      "contentType": "application/manifest+json; charset=utf-8",
+      "elapsedMs": 278.18
+    },
+    {
+      "path": "/icons/madar-192.png",
+      "status": 200,
+      "cacheControl": "public, max-age=3600",
+      "contentType": "image/png",
+      "elapsedMs": 251.888
+    },
+    {
+      "path": "/icons/madar-512.png",
+      "status": 200,
+      "cacheControl": "public, max-age=3600",
+      "contentType": "image/png",
+      "elapsedMs": 261.546
+    },
+    {
+      "path": "/sw.js",
+      "status": 200,
+      "cacheControl": "no-cache",
+      "contentType": "text/javascript; charset=utf-8",
+      "elapsedMs": 1159.09
+    },
+    {
+      "path": "/offline.html",
+      "status": 200,
+      "cacheControl": "no-cache",
+      "contentType": "text/html; charset=utf-8",
+      "elapsedMs": 259.413
+    },
+    {
+      "path": "/health",
+      "status": 200,
+      "cacheControl": "no-store",
+      "contentType": "application/json; charset=utf-8",
+      "elapsedMs": 1083.487
+    },
+    {
+      "path": "/employees",
+      "status": 200,
+      "cacheControl": "no-cache",
+      "contentType": "text/html; charset=utf-8",
+      "elapsedMs": 543.084
+    },
+    {
+      "path": "/api/trpc/employees.list?input=[valid-synthetic-input]",
+      "status": 401,
+      "cacheControl": "no-store",
+      "contentType": "application/json",
+      "elapsedMs": 797.051
+    },
+    {
+      "path": "/api/trpc/employees.detail?input=[valid-synthetic-input]",
+      "status": 401,
+      "cacheControl": "no-store",
+      "contentType": "application/json",
+      "elapsedMs": 851.758
+    },
+    {
+      "path": "/health",
+      "status": 200,
+      "cacheControl": "no-store",
+      "contentType": "application/json; charset=utf-8",
+      "elapsedMs": 878.684,
+      "bodyStatus": "ready"
+    }
+  ],
+  "assets": [
+    {
+      "path": "/assets/index-CUerahtN.js",
+      "bytes": 454228,
+      "sha256": "16366f0084edc96b8476032904abd4a7118e4a21b2916739089f6ea9c65da327",
+      "localBytes": 454228,
+      "localSha256": "16366f0084edc96b8476032904abd4a7118e4a21b2916739089f6ea9c65da327",
+      "identical": true,
+      "status": 200,
+      "cacheControl": "public, max-age=31536000, immutable",
+      "contentType": "text/javascript; charset=utf-8",
+      "mimeExpected": "text/javascript",
+      "mimeMatches": true,
+      "expectedCacheControl": "public, max-age=31536000, immutable",
+      "cacheMatches": true
+    },
+    {
+      "path": "/assets/index-BjqKMQBM.css",
+      "bytes": 33874,
+      "sha256": "dba318bad7709db3341e63490e701c3508998ba615fec5b2a8f0b24fdee67d85",
+      "localBytes": 33874,
+      "localSha256": "dba318bad7709db3341e63490e701c3508998ba615fec5b2a8f0b24fdee67d85",
+      "identical": true,
+      "status": 200,
+      "cacheControl": "public, max-age=31536000, immutable",
+      "contentType": "text/css; charset=utf-8",
+      "mimeExpected": "text/css",
+      "mimeMatches": true,
+      "expectedCacheControl": "public, max-age=31536000, immutable",
+      "cacheMatches": true
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "bytes": 481,
+      "sha256": "51cc08dc2d2b14dd16885ca640ecfdf8399ff33efbb90f1b10ea3ef2723bbb7c",
+      "localBytes": 481,
+      "localSha256": "51cc08dc2d2b14dd16885ca640ecfdf8399ff33efbb90f1b10ea3ef2723bbb7c",
+      "identical": true,
+      "status": 200,
+      "cacheControl": "no-cache",
+      "contentType": "application/manifest+json; charset=utf-8",
+      "mimeExpected": "application/manifest+json",
+      "mimeMatches": true,
+      "expectedCacheControl": "no-cache",
+      "cacheMatches": true
+    },
+    {
+      "path": "/icons/madar-192.png",
+      "bytes": 2917,
+      "sha256": "b16a633a4b83492deb1fd626a705803bec26c22abd348b3363bda909ecb4e833",
+      "localBytes": 2917,
+      "localSha256": "b16a633a4b83492deb1fd626a705803bec26c22abd348b3363bda909ecb4e833",
+      "identical": true,
+      "status": 200,
+      "cacheControl": "public, max-age=3600",
+      "contentType": "image/png",
+      "mimeExpected": "image/png",
+      "mimeMatches": true,
+      "expectedCacheControl": "public, max-age=3600",
+      "cacheMatches": true
+    },
+    {
+      "path": "/icons/madar-512.png",
+      "bytes": 8284,
+      "sha256": "2248eeda8560426ecdc24a1724892e2f1ede1315b2345208f3c992b85bbcdcab",
+      "localBytes": 8284,
+      "localSha256": "2248eeda8560426ecdc24a1724892e2f1ede1315b2345208f3c992b85bbcdcab",
+      "identical": true,
+      "status": 200,
+      "cacheControl": "public, max-age=3600",
+      "contentType": "image/png",
+      "mimeExpected": "image/png",
+      "mimeMatches": true,
+      "expectedCacheControl": "public, max-age=3600",
+      "cacheMatches": true
+    },
+    {
+      "path": "/sw.js",
+      "bytes": 1130,
+      "sha256": "c891864fb35523b8e760807b1775f82dce90738b6dee7b52c1912c4ce2262ce9",
+      "localBytes": 1130,
+      "localSha256": "c891864fb35523b8e760807b1775f82dce90738b6dee7b52c1912c4ce2262ce9",
+      "identical": true,
+      "status": 200,
+      "cacheControl": "no-cache",
+      "contentType": "text/javascript; charset=utf-8",
+      "mimeExpected": "text/javascript",
+      "mimeMatches": true,
+      "expectedCacheControl": "no-cache",
+      "cacheMatches": true
+    },
+    {
+      "path": "/offline.html",
+      "bytes": 1071,
+      "sha256": "46c9f3bc49b5256202b9cce47946f33c01de12bf8eb584f7270dac0dd1555f10",
+      "localBytes": 1071,
+      "localSha256": "46c9f3bc49b5256202b9cce47946f33c01de12bf8eb584f7270dac0dd1555f10",
+      "identical": true,
+      "status": 200,
+      "cacheControl": "no-cache",
+      "contentType": "text/html; charset=utf-8",
+      "mimeExpected": "text/html",
+      "mimeMatches": true,
+      "expectedCacheControl": "no-cache",
+      "cacheMatches": true
+    }
+  ],
+  "issues": [],
+  "limits": [
+    "Public HTTP and byte comparison only; browser authentication and functional checks are separate.",
+    "Health is a point-in-time readiness check, not a load test or production SLA.",
+    "No mutation, database query, fault injection, login/logout or real-account change."
+  ],
+  "html": {
+    "identical": true,
+    "script": "/assets/index-CUerahtN.js",
+    "stylesheet": "/assets/index-BjqKMQBM.css",
+    "manifest": "/manifest.webmanifest"
+  },
+  "manifest": {
+    "startUrl": "/",
+    "scope": "/",
+    "display": "standalone",
+    "lang": "ar",
+    "dir": "rtl",
+    "icons": [
+      {
+        "path": "/icons/madar-192.png",
+        "sizes": "192x192",
+        "purpose": "any"
+      },
+      {
+        "path": "/icons/madar-512.png",
+        "sizes": "512x512",
+        "purpose": "any maskable"
+      }
+    ]
+  },
+  "health": {
+    "status": 200,
+    "bodyStatus": "ready",
+    "ready": true,
+    "noStore": true,
+    "elapsedMs": 878.684
+  },
+  "employeeShell": {
+    "status": 200,
+    "identicalToIndex": true,
+    "cacheControl": "no-cache"
+  },
+  "anonymous": [
+    {
+      "endpoint": "employees.list",
+      "status": 401,
+      "code": "AUTH_REQUIRED",
+      "hasResult": false,
+      "noStore": true,
+      "referenceMatches": true,
+      "safeShape": true,
+      "elapsedMs": 797.051
+    },
+    {
+      "endpoint": "employees.detail",
+      "status": 401,
+      "code": "AUTH_REQUIRED",
+      "hasResult": false,
+      "noStore": true,
+      "referenceMatches": true,
+      "safeShape": true,
+      "elapsedMs": 851.758
+    }
+  ],
+  "candidate": {
+    "script": "/assets/index-CUerahtN.js",
+    "stylesheet": "/assets/index-BjqKMQBM.css",
+    "matchesExpectedNames": true
+  },
+  "status": "passed",
+  "finishedAt": "2026-12-01T08:55:16.999Z",
+  "verifierCorrection": {
+    "firstHealthCheckMisread": true,
+    "detail": "The first local predicate expected a boolean ready property. The server contract is {status:\"ready\"}. One focused second GET checked that actual contract; this was a verifier correction, not a server failure."
+  },
+  "readiness": true,
+  "assetsMatchCurrent": true,
+  "anonymousDenied": true
+}

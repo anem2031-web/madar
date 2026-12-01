@@ -2,19 +2,21 @@ import { and, asc, eq, gt, or, sql } from 'drizzle-orm';
 import { employees } from '../../../database/schema/employees.ts';
 import { branches, departments } from '../../../database/schema/organization.ts';
 import type { EmployeeListInput } from '../../../shared/employees/contracts.ts';
+import { employeeFieldKeys } from '../../../shared/employees/fields.ts';
 import type { DatabaseConnection, DatabaseTransaction } from '../../core/database/connection.ts';
 import { writeOperationsTransaction } from '../../core/write-operations/repository.ts';
 import { authTransaction, sqlUtc } from '../auth/repository.ts';
 import type { EmployeesStore, EmployeesTransaction } from './store.ts';
 
 const summaryFields = {
-  id: employees.id, version: employees.version, employeeNumber: employees.employeeNumber, fullName: employees.fullName,
-  branchId: employees.branchId, departmentId: employees.departmentId, branchName: branches.name, departmentName: departments.name,
-  jobTitle: employees.jobTitle, joinedOn: employees.joinedOn, employmentStatus: employees.employmentStatus,
+  id: employees.id, version: employees.version, employeeNumber: employees.employeeNumber, fullName: employees.fullName, fullNameEn: employees.fullNameEn,
+  branchId: employees.branchId, departmentId: employees.departmentId, branchName: branches.name, branchNameEn: branches.nameEn,
+  departmentName: departments.name, departmentNameEn: departments.nameEn,
+  jobTitle: employees.jobTitle, jobTitleEn: employees.jobTitleEn, joinedOn: employees.joinedOn, employmentStatus: employees.employmentStatus,
 };
-const fullFields = { ...summaryFields, mobile: employees.mobile, email: employees.email, biometricNumber: employees.biometricNumber,
-  residencyNumber: employees.residencyNumber, passportNumber: employees.passportNumber, nationality: employees.nationality,
-  residencyExpiresOn: employees.residencyExpiresOn };
+// Project the business-field catalog explicitly; generated keys and timestamps
+// must never leak into the employee detail response.
+const fullFields = { ...summaryFields, ...Object.fromEntries(employeeFieldKeys.map(key => [key, employees[key]])) };
 function literalLike(value: string) { return value.replaceAll('!', '!!').replaceAll('%', '!%').replaceAll('_', '!_'); }
 
 /** Exported for reviewing EXPLAIN against the exact production predicate. */
@@ -25,7 +27,8 @@ export function employeeListPredicate(input: EmployeeListInput) {
     input.employmentStatus ? eq(employees.employmentStatus, input.employmentStatus) : undefined,
     input.cursor ? gt(employees.employeeNumberKey, input.cursor) : undefined,
     input.q ? or(sql`${employees.employeeNumberKey} LIKE LOWER(${literalLike(input.q) + '%'}) ESCAPE '!'`,
-      sql`${employees.fullName} LIKE ${'%' + literalLike(input.q) + '%'} ESCAPE '!'`) : undefined,
+      sql`${employees.fullName} LIKE ${'%' + literalLike(input.q) + '%'} ESCAPE '!'`,
+      sql`${employees.fullNameEn} LIKE ${'%' + literalLike(input.q) + '%'} ESCAPE '!'`) : undefined,
   );
 }
 export function buildEmployeeListQuery(tx: Pick<DatabaseTransaction, 'select'>, input: EmployeeListInput, limit: number) {
@@ -49,11 +52,11 @@ function employeesTransaction(tx: DatabaseTransaction): EmployeesTransaction {
       return row as Awaited<ReturnType<EmployeesTransaction['getEmployee']>> ?? null;
     },
     async getBranch(id) {
-      const [row] = await tx.select({ id: branches.id }).from(branches).where(eq(branches.id, id)).limit(1).for('update');
+      const [row] = await tx.select({ id: branches.id, nameEn: branches.nameEn }).from(branches).where(eq(branches.id, id)).limit(1).for('update');
       return row ?? null;
     },
     async getDepartment(branchId, id) {
-      const [row] = await tx.select({ id: departments.id, branchId: departments.branchId }).from(departments)
+      const [row] = await tx.select({ id: departments.id, branchId: departments.branchId, nameEn: departments.nameEn }).from(departments)
         .where(and(eq(departments.branchId, branchId), eq(departments.id, id))).limit(1).for('update');
       return row ?? null;
     },

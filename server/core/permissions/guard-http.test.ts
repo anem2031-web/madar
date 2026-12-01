@@ -11,7 +11,7 @@ const password = 'Synthetic HTTP guard password';
 const configuredOrigin = 'http://localhost:3000';
 const roleId = randomUUID();
 const hrRoleId = randomUUID();
-const branch = { id: randomUUID(), name: 'Synthetic guard branch', version: 1 };
+const branch = { id: randomUUID(), name: 'Synthetic guard branch', nameEn: 'Synthetic guard branch EN', version: 1 };
 let passwordHash = '';
 let listener: ReturnType<ReturnType<typeof createApp>['listen']>;
 let origin: string;
@@ -89,7 +89,7 @@ test('a denied page API remains JSON403 without an HTTP redirect or invalidating
 test('an action403 leaves an allowed read and the authenticated session usable without reaching a business write', async () => {
   const api = await client('HR');
   expect((await api.query('organization.listBranches')).response.status).toBe(200);
-  const rejected = await api.mutate('organization.createBranch', { operationId: randomUUID(), name: 'Forbidden write' });
+  const rejected = await api.mutate('organization.createBranch', { operationId: randomUUID(), name: 'Forbidden write', nameEn: 'Forbidden write EN' });
   expect(rejected.response.status).toBe(403);
   expect(rejected.body.error.message).toBe('AUTH_FORBIDDEN');
   expect(rejected.response.headers.get('location')).toBeNull();

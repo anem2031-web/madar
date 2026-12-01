@@ -1,46 +1,72 @@
 import type { Employee, EmployeeEditableFields, EmployeeFields } from '../../../../shared/employees/contracts.ts';
+import { employeeFieldDefinitions, employeeFieldKeys } from '../../../../shared/employees/fields.ts';
+import type { EmployeeFieldKey } from '../../../../shared/employees/fields.ts';
 import type { Language } from '../../i18n/locale.ts';
 
-export type EmployeeDraft = Record<keyof EmployeeFields, string>;
-export const employeeFieldOrder = ['employeeNumber', 'fullName', 'branchId', 'departmentId', 'jobTitle', 'joinedOn', 'employmentStatus',
-  'mobile', 'email', 'biometricNumber', 'residencyNumber', 'passportNumber', 'nationality', 'residencyExpiresOn'] as const;
-const limits = { employeeNumber: 64, fullName: 200, jobTitle: 150, mobile: 32, email: 254, biometricNumber: 64,
-  residencyNumber: 64, passportNumber: 64, nationality: 100 } as const;
+export type EmployeeDraft = Record<EmployeeFieldKey, string>;
+export const employeeFieldOrder = employeeFieldKeys;
 export function blankEmployeeDraft(): EmployeeDraft {
-  return { employeeNumber: '', fullName: '', branchId: '', departmentId: '', jobTitle: '', joinedOn: '', employmentStatus: 'active',
-    mobile: '', email: '', biometricNumber: '', residencyNumber: '', passportNumber: '', nationality: '', residencyExpiresOn: '' };
+  return { ...Object.fromEntries(employeeFieldKeys.map(field => [field, ''])), employmentStatus: 'active' } as EmployeeDraft;
 }
 export function employeeToDraft(employee: Employee): EmployeeDraft {
-  return Object.fromEntries(employeeFieldOrder.map(field => [field, employee[field] ?? ''])) as EmployeeDraft;
+  return Object.fromEntries(employeeFieldKeys.map(field => [field, employee[field] == null ? '' : String(employee[field])])) as EmployeeDraft;
 }
 export function validEmployeeDate(value: string): boolean {
   if (!/^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}$/.test(value)) return false;
   const date = new Date(`${value}T00:00:00.000Z`);
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
-export function invalidEmployeeField(draft: EmployeeDraft, creating: boolean): keyof EmployeeFields | undefined {
-  for (const field of ['employeeNumber', 'fullName', 'branchId', 'departmentId', 'jobTitle', 'joinedOn'] as const) if (!draft[field].trim()) return field;
-  for (const field of Object.keys(limits) as (keyof typeof limits)[]) {
-    const text = draft[field].trim();
-    if (Array.from(text).length > limits[field] || /[\u0000-\u001f\u007f]/u.test(text)) return field;
+export function employeeDecimal(value: string): string | undefined {
+  const text = value.trim();
+  if (text.length > 32 || !/^-?\d+(?:\.\d{1,2})?$/.test(text)) return undefined;
+  const negative = text.startsWith('-'), [integer, fraction = ''] = (negative ? text.slice(1) : text).split('.');
+  const whole = integer.replace(/^0+(?=\d)/, '');
+  if (whole.length > 6) return undefined;
+  const normalized = `${whole}.${fraction.padEnd(2, '0')}`;
+  return negative && normalized !== '0.00' ? `-${normalized}` : normalized;
+}
+export function employeeProbationDays(value: string): number | undefined {
+  const text = value.trim();
+  if (!/^\d{1,10}$/.test(text)) return undefined;
+  const days = Number(text);
+  return Number.isSafeInteger(days) && days <= 4_294_967_295 ? days : undefined;
+}
+export function invalidEmployeeField(draft: EmployeeDraft, creating: boolean): EmployeeFieldKey | undefined {
+  for (const field of employeeFieldKeys) {
+    if (!creating && field === 'employmentStatus') continue;
+    const definition = employeeFieldDefinitions[field], value = draft[field].trim();
+    if (!value) { if (definition.required) return field; continue; }
+    if (/[\u0000-\u001f\u007f]/u.test(value)) return field;
+    if ('max' in definition && Array.from(value).length > definition.max) return field;
+    if (definition.kind === 'date' && !validEmployeeDate(value)) return field;
+    if (definition.kind === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(value)) return field;
+    if (definition.kind === 'decimal' && employeeDecimal(value) === undefined) return field;
+    if (definition.kind === 'integer' && employeeProbationDays(value) === undefined) return field;
+    if (definition.kind === 'boolean' && value !== 'true' && value !== 'false') return field;
+    if (definition.kind === 'status' && value !== 'active' && value !== 'inactive') return field;
   }
-  if (!validEmployeeDate(draft.joinedOn)) return 'joinedOn';
-  if (draft.residencyExpiresOn && !validEmployeeDate(draft.residencyExpiresOn)) return 'residencyExpiresOn';
-  if (draft.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email.trim())) return 'email';
-  if (creating && draft.employmentStatus !== 'active' && draft.employmentStatus !== 'inactive') return 'employmentStatus';
   return undefined;
 }
 export function draftEmployeeFields(draft: EmployeeDraft): EmployeeFields {
-  const optional = (field: keyof EmployeeFields) => draft[field].trim() || null;
-  return { employeeNumber: draft.employeeNumber.trim(), fullName: draft.fullName.trim(), branchId: draft.branchId,
-    departmentId: draft.departmentId, jobTitle: draft.jobTitle.trim(), joinedOn: draft.joinedOn,
-    employmentStatus: draft.employmentStatus === 'inactive' ? 'inactive' : 'active', mobile: optional('mobile'), email: optional('email'),
-    biometricNumber: optional('biometricNumber'), residencyNumber: optional('residencyNumber'), passportNumber: optional('passportNumber'),
-    nationality: optional('nationality'), residencyExpiresOn: optional('residencyExpiresOn') };
+  return Object.fromEntries(employeeFieldKeys.map(field => {
+    const definition = employeeFieldDefinitions[field], text = draft[field].trim();
+    if (!definition.required && !text) return [field, null];
+    if (definition.kind === 'boolean') return [field, text === 'true'];
+    if (definition.kind === 'integer') return [field, employeeProbationDays(text)];
+    if (definition.kind === 'decimal') return [field, employeeDecimal(text)];
+    return [field, text];
+  })) as EmployeeFields;
 }
 export function draftEmployeeUpdate(draft: EmployeeDraft): EmployeeEditableFields {
   const { employmentStatus: _status, ...fields } = draftEmployeeFields(draft);
   return fields;
+}
+export function missingEmployeeFields(employee: Employee): EmployeeFieldKey[] {
+  return employeeFieldKeys.filter(field => employeeFieldDefinitions[field].required
+    && (employee[field] == null || typeof employee[field] === 'string' && !employee[field].trim()));
+}
+export function employeeLocalized(ar: string | null | undefined, en: string | null | undefined, language: Language): string {
+  return (language === 'en' ? en?.trim() || ar : ar?.trim() || en) || '';
 }
 export function employeeDateLabel(value: string | null, language: Language): string {
   if (!value || !validEmployeeDate(value)) return '';

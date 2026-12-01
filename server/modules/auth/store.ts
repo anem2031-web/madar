@@ -41,10 +41,10 @@ export type AuthAudit = {
   requestId: string;
   result: 'success' | 'denied' | 'failed';
   reasonCode: string | null;
-  beforeValues?: Partial<{ roleId: string; accountStatus: string; mustChangePassword: boolean; authVersion: number; name: string; branchId: string; departmentId: string; employmentStatus: EmployeeStatus; version: number;
+  beforeValues?: Partial<{ roleId: string; accountStatus: string; mustChangePassword: boolean; authVersion: number; name: string; nameEn: string | null; branchId: string; departmentId: string; employmentStatus: EmployeeStatus; version: number;
     code: string; prefix: string; format: string; paddingWidth: number; resetPolicy: 'annual' | 'continuous'; enabled: boolean;
     overrides: { permissionCode: string; effect: 'grant' | 'deny' }[] }>;
-  afterValues?: Partial<{ roleId: string; accountStatus: string; mustChangePassword: boolean; authVersion: number; name: string; branchId: string; departmentId: string; employmentStatus: EmployeeStatus; version: number;
+  afterValues?: Partial<{ roleId: string; accountStatus: string; mustChangePassword: boolean; authVersion: number; name: string; nameEn: string | null; branchId: string; departmentId: string; employmentStatus: EmployeeStatus; version: number;
     code: string; prefix: string; format: string; paddingWidth: number; resetPolicy: 'annual' | 'continuous'; enabled: boolean;
     overrides: { permissionCode: string; effect: 'grant' | 'deny' }[] }>;
   metadata?: { count?: number; changed?: boolean; entityType?: 'branch' | 'department'; filterTypes?: string[];

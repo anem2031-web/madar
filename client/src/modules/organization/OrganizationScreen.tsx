@@ -2,7 +2,7 @@ import type { AccessFailureHandlers } from '../auth/access-failures.ts';
 import { useState } from 'react';
 import type { Language } from '../../i18n/locale.ts';
 import { NameForm } from './NameForm.tsx';
-import { organizationMessages } from './locale.ts';
+import { organizationMessages, organizationName } from './locale.ts';
 import { RequestFailure } from '../../components/feedback/RequestFailure.tsx';
 import type { OrganizationLabels } from './locale.ts';
 import { useOrganization } from './useOrganization.ts';
@@ -38,13 +38,15 @@ export function OrganizationScreen({ language, canWrite, verificationPending, ac
     <NameForm key={action.kind === 'createBranch' ? 'create-branch' : action.kind === 'renameBranch' ? `branch-${action.branch.id}:${action.branch.version}` : action.kind === 'createDepartment' ? `new-department-${action.branch.id}` : `department-${action.department.id}:${action.department.version}`}
       title={action.kind === 'createBranch' ? labels.addBranch : action.kind === 'renameBranch' ? labels.renameBranch : action.kind === 'createDepartment' ? labels.addDepartment : labels.renameDepartment}
       fieldLabel={branchForm ? labels.branchName : labels.departmentName}
+      fieldLabelEn={branchForm ? labels.branchNameEn : labels.departmentNameEn}
       initialName={action.kind === 'renameBranch' ? action.branch.name : action.kind === 'renameDepartment' ? action.department.name : ''}
-      branchName={action.kind === 'createDepartment' || action.kind === 'renameDepartment' ? action.branch.name : undefined}
+      initialNameEn={action.kind === 'renameBranch' ? action.branch.nameEn : action.kind === 'renameDepartment' ? action.department.nameEn : ''}
+      branchName={action.kind === 'createDepartment' || action.kind === 'renameDepartment' ? organizationName(action.branch, language) : undefined}
       labels={labels} disabled={writesBlocked} pending={pending} onCancel={() => setAction(null)}
-      onSave={name => action.kind === 'createBranch' ? organization.createBranch(name)
-        : action.kind === 'renameBranch' ? organization.renameBranch(action.branch, name)
-        : action.kind === 'createDepartment' ? organization.createDepartment(action.branch, name)
-        : organization.renameDepartment(action.department, name)} />
+      onSave={(name, nameEn) => action.kind === 'createBranch' ? organization.createBranch(name, nameEn)
+        : action.kind === 'renameBranch' ? organization.renameBranch(action.branch, name, nameEn)
+        : action.kind === 'createDepartment' ? organization.createDepartment(action.branch, name, nameEn)
+        : organization.renameDepartment(action.department, name, nameEn)} />
   ) : null;
   return (
     <section className="w-full min-w-0" aria-labelledby="organization-heading">
@@ -52,7 +54,7 @@ export function OrganizationScreen({ language, canWrite, verificationPending, ac
       <p className="card-description">{labels.description}</p>
       {!canWrite && <p className="mt-4 text-sm leading-7 text-muted">{labels.readOnly}</p>}
       {error && <RequestFailure message={errorText(error, labels)} code={error} requestId={organization.errorRequestId} language={language} />}
-      {notice && <p className="feedback feedback-success" role="status">{labels[notice.kind]} {notice.name && <bdi className="break-words">{notice.name}</bdi>}</p>}
+      {notice && <p className="feedback feedback-success" role="status">{labels[notice.kind]} {notice.name && <bdi className="break-words">{language === 'en' ? notice.nameEn ?? notice.name : notice.name}</bdi>}</p>}
       {reviewRequired && error !== 'ORG_CLIENT_UPDATE_REQUIRED'
         && <p className="mt-4 text-sm leading-7 text-muted" role="status">{labels.reviewRequired}</p>}
       <div className="mt-5 flex flex-wrap gap-3">
@@ -71,7 +73,10 @@ export function OrganizationScreen({ language, canWrite, verificationPending, ac
                   if (action?.kind === 'createDepartment' || action?.kind === 'renameDepartment'
                     || (action?.kind === 'renameBranch' && action.branch.id !== branch.id)) setAction(null);
                   organization.selectBranch(branch);
-                }}><bdi>{branch.name}</bdi></button>
+                }}><bdi>{organizationName(branch, language)}</bdi></button>
+                {branch.nameEn?.trim()
+                  ? <p className="mt-2 break-words text-xs text-muted"><bdi>{language === 'en' ? branch.name : branch.nameEn}</bdi></p>
+                  : <p className="mt-2 text-xs leading-6 text-muted">{labels.translationMissing}</p>}
                 {canWrite && <button type="button" className="control mt-3 w-full text-sm" disabled={writesBlocked} onClick={() => begin({ kind: 'renameBranch', branch })}>{labels.renameBranch}</button>}
               </li>
             ))}</ul>
@@ -84,7 +89,8 @@ export function OrganizationScreen({ language, canWrite, verificationPending, ac
         <section className="min-w-0" aria-labelledby="organization-departments-heading">
           <h3 id="organization-departments-heading" className="text-lg font-bold">{labels.departments}</h3>
           {!selectedBranch ? <p className="py-6 text-sm text-muted">{labels.chooseBranch}</p> : <>
-            <p className="mt-4 break-words text-sm leading-7">{labels.selectedBranch}: <strong><bdi>{selectedBranch.name}</bdi></strong></p>
+            <p className="mt-4 break-words text-sm leading-7">{labels.selectedBranch}: <strong><bdi>{organizationName(selectedBranch, language)}</bdi></strong></p>
+            {!selectedBranch.nameEn?.trim() && <p className="mt-2 text-sm leading-7 text-muted">{labels.translationMissing}</p>}
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               {canWrite && <div className="flex min-w-0 flex-wrap gap-3">
                 <button type="button" className="primary-button" disabled={writesBlocked} onClick={() => begin({ kind: 'createDepartment', branch: selectedBranch })}>{labels.addDepartment}</button>
@@ -96,7 +102,12 @@ export function OrganizationScreen({ language, canWrite, verificationPending, ac
             {loadingDepartments ? <p className="py-6 text-sm text-muted" role="status">{labels.loadingDepartments}</p> : !departments.length ? <p className="py-6 text-sm text-muted">{labels.emptyDepartments}</p> : (
               <ul className="mt-5 grid min-w-0 gap-3">{departments.map(department => (
                 <li key={department.id} className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-line p-4">
-                  <bdi className="min-w-0 break-words text-sm font-semibold">{department.name}</bdi>
+                  <div className="min-w-0">
+                    <bdi className="min-w-0 break-words text-sm font-semibold">{organizationName(department, language)}</bdi>
+                    {department.nameEn?.trim()
+                      ? <p className="mt-1 break-words text-xs text-muted"><bdi>{language === 'en' ? department.name : department.nameEn}</bdi></p>
+                      : <p className="mt-1 text-xs leading-6 text-muted">{labels.translationMissing}</p>}
+                  </div>
                   {canWrite && <button type="button" className="control text-sm" disabled={writesBlocked} onClick={() => begin({ kind: 'renameDepartment', department, branch: selectedBranch })}>{labels.renameDepartment}</button>}
                 </li>
               ))}</ul>

@@ -4,6 +4,7 @@ import { identifier, unicodeText, utcTimestamp, version } from './columns.ts';
 export const branches = mysqlTable('branches', {
   id: identifier('id').notNull(),
   name: unicodeText('name', { length: 150 }).notNull(),
+  nameEn: unicodeText('name_en', { length: 150 }),
   createdAt: utcTimestamp('created_at').notNull(),
   updatedAt: utcTimestamp('updated_at').notNull(),
   version: version('version'),
@@ -15,6 +16,7 @@ export const departments = mysqlTable('departments', {
   id: identifier('id').notNull(),
   branchId: identifier('branch_id').notNull(),
   name: unicodeText('name', { length: 150 }).notNull(),
+  nameEn: unicodeText('name_en', { length: 150 }),
   createdAt: utcTimestamp('created_at').notNull(),
   updatedAt: utcTimestamp('updated_at').notNull(),
   version: version('version'),

@@ -10,6 +10,7 @@ export function employeeErrorText(code: string, labels: EmployeeLabels): string 
     EMPLOYEES_BRANCH_NOT_FOUND: 'branchNotFound', EMPLOYEES_DEPARTMENT_NOT_FOUND: 'departmentNotFound', EMPLOYEES_NOT_FOUND: 'notFound',
     EMPLOYEES_CONFLICT: 'conflict', EMPLOYEES_OPERATION_CONFLICT: 'operationConflict', EMPLOYEES_UNAVAILABLE: 'requestFailed',
     EMPLOYEES_UNCERTAIN: 'uncertain', EMPLOYEES_REFRESH_FAILED: 'refreshFailed', AUTH_REQUIRED: 'sessionExpired',
+    EMPLOYEES_CLIENT_UPDATE_REQUIRED: 'clientUpdateRequired', EMPLOYEES_REFERENCE_INCOMPLETE: 'referencesIncomplete',
     AUTH_FORBIDDEN: 'forbidden', AUTH_CSRF: 'csrfFailed', AUTH_RATE_LIMITED: 'rateLimited', AUTH_UNAVAILABLE: 'requestFailed',
   };
   return labels[keys[code] ?? 'requestFailed'];

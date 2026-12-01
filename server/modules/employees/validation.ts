@@ -1,10 +1,11 @@
 import type { ChangeEmployeeStatusInput, CreateEmployeeInput, EmployeeEditableFields, EmployeeFields, EmployeeListInput, EmployeeStatus, UpdateEmployeeInput } from '../../../shared/employees/contracts.ts';
+import { employeeFieldDefinitions, employeeFieldKeys, employeeFieldSchemaVersion } from '../../../shared/employees/fields.ts';
 import { EmployeesFault } from './errors.ts';
 
 const invalid = (): never => { throw new EmployeesFault('EMPLOYEES_INVALID_INPUT'); };
-const requiredFields = ['employeeNumber', 'fullName', 'branchId', 'departmentId', 'jobTitle', 'joinedOn'] as const;
-const optionalFields = ['mobile', 'email', 'biometricNumber', 'residencyNumber', 'passportNumber', 'nationality', 'residencyExpiresOn'] as const;
-export const employeeFieldNames = [...requiredFields, 'employmentStatus', ...optionalFields] as const;
+export const employeeFieldNames = employeeFieldKeys;
+const requiredFields = employeeFieldKeys.filter(key => employeeFieldDefinitions[key].required);
+const optionalFields = employeeFieldKeys.filter(key => !employeeFieldDefinitions[key].required);
 
 function record(input: unknown, required: readonly string[], optional: readonly string[] = []): Record<string, unknown> {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return invalid();
@@ -39,19 +40,50 @@ function version(value: unknown): number {
   if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1 || value > 4_294_967_295) return invalid();
   return value;
 }
+function schema(input: unknown) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return invalid();
+  if ((input as Record<string, unknown>).schemaVersion !== employeeFieldSchemaVersion) {
+    throw new EmployeesFault('EMPLOYEES_CLIENT_UPDATE_REQUIRED');
+  }
+}
+/** DECIMAL(8,2) stays a decimal string, never a binary floating point value. */
+export function decimalDays(value: unknown): string {
+  if (typeof value !== 'string') return invalid();
+  const source = value.trim();
+  if (source.length > 32 || !/^-?\d+(?:\.\d{1,2})?$/.test(source)) return invalid();
+  const negative = source.startsWith('-'), unsigned = negative ? source.slice(1) : source;
+  const [whole, fraction = ''] = unsigned.split('.');
+  const integer = whole.replace(/^0+(?=\d)/, '');
+  if (integer.length > 6) return invalid();
+  const cents = fraction.padEnd(2, '0');
+  return `${negative && (integer !== '0' || cents !== '00') ? '-' : ''}${integer}.${cents}`;
+}
 function fields(input: unknown, creating: boolean): EmployeeEditableFields | EmployeeFields {
-  const value = record(input, creating ? [...requiredFields, 'employmentStatus'] : requiredFields, optionalFields);
-  const email = text(value.email, 254, true);
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email)) return invalid();
-  const result: EmployeeEditableFields = {
-    employeeNumber: text(value.employeeNumber, 64)!, fullName: text(value.fullName, 200)!,
-    branchId: identifier(value.branchId), departmentId: identifier(value.departmentId),
-    jobTitle: text(value.jobTitle, 150)!, joinedOn: date(value.joinedOn)!,
-    mobile: text(value.mobile, 32, true), email, biometricNumber: text(value.biometricNumber, 64, true),
-    residencyNumber: text(value.residencyNumber, 64, true), passportNumber: text(value.passportNumber, 64, true),
-    nationality: text(value.nationality, 100, true), residencyExpiresOn: date(value.residencyExpiresOn, true),
-  };
-  return creating ? { ...result, employmentStatus: status(value.employmentStatus) } : result;
+  const value = record(input, requiredFields.filter(key => creating || key !== 'employmentStatus'), optionalFields);
+  const result: Record<string, string | number | boolean | null> = {};
+  for (const key of employeeFieldKeys) {
+    if (!creating && key === 'employmentStatus') continue;
+    const definition = employeeFieldDefinitions[key], raw = value[key];
+    if (!definition.required && (raw === null || raw === undefined || raw === '')) { result[key] = null; continue; }
+    switch (definition.kind) {
+      case 'reference': result[key] = identifier(raw); break;
+      case 'status': result[key] = status(raw); break;
+      case 'date': result[key] = date(raw, !definition.required); break;
+      case 'decimal': result[key] = decimalDays(raw); break;
+      case 'integer':
+        if (typeof raw !== 'number' || !Number.isSafeInteger(raw) || raw < 0 || raw > 4_294_967_295) return invalid();
+        result[key] = raw; break;
+      case 'boolean':
+        if (typeof raw !== 'boolean') return invalid();
+        result[key] = raw; break;
+      case 'text': case 'email': {
+        const parsed = text(raw, definition.max, !definition.required);
+        if (definition.kind === 'email' && parsed && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(parsed)) return invalid();
+        result[key] = parsed; break;
+      }
+    }
+  }
+  return result as EmployeeFields | EmployeeEditableFields;
 }
 export function listInput(input: unknown): EmployeeListInput {
   if (input === undefined) return {};
@@ -78,16 +110,19 @@ export function detailInput(input: unknown): { employeeId: string } {
   return { employeeId: identifier(record(input, ['employeeId']).employeeId) };
 }
 export function createInput(input: unknown): CreateEmployeeInput {
-  const value = record(input, ['operationId', 'employee']);
-  return { operationId: identifier(value.operationId), employee: fields(value.employee, true) as EmployeeFields };
+  schema(input);
+  const value = record(input, ['schemaVersion', 'operationId', 'employee']);
+  return { schemaVersion: employeeFieldSchemaVersion, operationId: identifier(value.operationId), employee: fields(value.employee, true) as EmployeeFields };
 }
 export function updateInput(input: unknown): UpdateEmployeeInput {
-  const value = record(input, ['operationId', 'employeeId', 'expectedVersion', 'employee']);
-  return { operationId: identifier(value.operationId), employeeId: identifier(value.employeeId), expectedVersion: version(value.expectedVersion),
+  schema(input);
+  const value = record(input, ['schemaVersion', 'operationId', 'employeeId', 'expectedVersion', 'employee']);
+  return { schemaVersion: employeeFieldSchemaVersion, operationId: identifier(value.operationId), employeeId: identifier(value.employeeId), expectedVersion: version(value.expectedVersion),
     employee: fields(value.employee, false) as EmployeeEditableFields };
 }
 export function changeStatusInput(input: unknown): ChangeEmployeeStatusInput {
-  const value = record(input, ['operationId', 'employeeId', 'expectedVersion', 'employmentStatus']);
-  return { operationId: identifier(value.operationId), employeeId: identifier(value.employeeId),
+  schema(input);
+  const value = record(input, ['schemaVersion', 'operationId', 'employeeId', 'expectedVersion', 'employmentStatus']);
+  return { schemaVersion: employeeFieldSchemaVersion, operationId: identifier(value.operationId), employeeId: identifier(value.employeeId),
     expectedVersion: version(value.expectedVersion), employmentStatus: status(value.employmentStatus) };
 }

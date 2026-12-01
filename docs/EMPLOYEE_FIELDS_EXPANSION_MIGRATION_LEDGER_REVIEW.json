@@ -1,0 +1,36 @@
+{
+  "followUp": "C-234",
+  "date": "2026-12-01",
+  "status": "matched",
+  "source": "C:/Users/mh/Downloads/results-2026-12-01-155702.csv",
+  "sourceSha256": "084b88932b7402933c130f8627cb4d8e8e7e0f1cbd25134ede7e289466956a24",
+  "command52": {
+    "reportedResult": "Query OK, 1 row affected",
+    "editorDurationMs": 147,
+    "serverDurationSeconds": 0.141
+  },
+  "rows": [
+    {
+      "id": "1",
+      "hash": "28613c7d87709947e45105ac0489c2ff99d1e5beae4009dca9cb7b0c3f4541c8",
+      "created_at": "1795360011508"
+    },
+    {
+      "id": "30001",
+      "hash": "0c6666805e703a5b659f642ae1b1fc1bc294f68b36aa77b58e20e171ce70b927",
+      "created_at": "1795605194621"
+    },
+    {
+      "id": "30002",
+      "hash": "8b33d941550b2d3957ce209ee798367e6b34f2e2c6d565468dcef92efbaa2b01",
+      "created_at": "1796119294893"
+    }
+  ],
+  "migrationFileSha256": "8b33d941550b2d3957ce209ee798367e6b34f2e2c6d565468dcef92efbaa2b01",
+  "differences": [],
+  "limits": [
+    "Reviewed user-supplied CSV and query result; no assistant connection to production.",
+    "Final schema review C-233 remains separate evidence.",
+    "Deployment, browser verification and explicit user acceptance remain pending."
+  ]
+}

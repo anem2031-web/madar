@@ -23,8 +23,8 @@ function version(value: unknown): number {
   return value;
 }
 function writeRecord(input: unknown, required: string[]) {
-  const value = record(input, required, ['operationId']);
-  if (!Object.hasOwn(value, 'operationId')) throw new OrganizationFault('ORG_CLIENT_UPDATE_REQUIRED');
+  const value = record(input, required, ['operationId', 'nameEn']);
+  if (!Object.hasOwn(value, 'operationId') || !Object.hasOwn(value, 'nameEn')) throw new OrganizationFault('ORG_CLIENT_UPDATE_REQUIRED');
   return { value, operationId: identifier(value.operationId) };
 }
 export function listBranchesInput(input: unknown) {
@@ -38,17 +38,17 @@ export function listDepartmentsInput(input: unknown) {
 }
 export function createBranchInput(input: unknown) {
   const { value, operationId } = writeRecord(input, ['name']);
-  return { operationId, name: name(value.name) };
+  return { operationId, name: name(value.name), nameEn: name(value.nameEn) };
 }
 export function renameBranchInput(input: unknown) {
   const { value, operationId } = writeRecord(input, ['branchId', 'expectedVersion', 'name']);
-  return { operationId, branchId: identifier(value.branchId), expectedVersion: version(value.expectedVersion), name: name(value.name) };
+  return { operationId, branchId: identifier(value.branchId), expectedVersion: version(value.expectedVersion), name: name(value.name), nameEn: name(value.nameEn) };
 }
 export function createDepartmentInput(input: unknown) {
   const { value, operationId } = writeRecord(input, ['branchId', 'name']);
-  return { operationId, branchId: identifier(value.branchId), name: name(value.name) };
+  return { operationId, branchId: identifier(value.branchId), name: name(value.name), nameEn: name(value.nameEn) };
 }
 export function renameDepartmentInput(input: unknown) {
   const { value, operationId } = writeRecord(input, ['branchId', 'departmentId', 'expectedVersion', 'name']);
-  return { operationId, branchId: identifier(value.branchId), departmentId: identifier(value.departmentId), expectedVersion: version(value.expectedVersion), name: name(value.name) };
+  return { operationId, branchId: identifier(value.branchId), departmentId: identifier(value.departmentId), expectedVersion: version(value.expectedVersion), name: name(value.name), nameEn: name(value.nameEn) };
 }

@@ -36,7 +36,7 @@ async function fixture() {
     },
   });
   const read = async <T>(value: T) => { businessRead(); return value; };
-  const branch = { id: randomUUID(), name: 'Synthetic foundation branch', version: 1 };
+  const branch = { id: randomUUID(), name: 'Synthetic foundation branch', nameEn: 'Synthetic foundation branch EN', version: 1 };
   const organizationStore = adapt({
     listBranches: async () => read([branch]), listDepartments: async () => read([]),
     getBranch: async () => read(branch), getDepartment: async () => read(null),
@@ -53,7 +53,7 @@ async function fixture() {
   const auditStore = adapt({ listEvents: async () => read([]), getEvent: async () => read(null),
     deliveryStatus: async () => read({ pending: 0, leased: 0, failed: 0, oldestPendingAt: null, failures: [] }) });
   const employeesStore = adapt({ listEmployees: async () => read([]), getEmployee: async () => read(null),
-    getBranch: async () => read({ id: branch.id }), getDepartment: async () => read(null),
+    getBranch: async () => read({ id: branch.id, nameEn: branch.nameEn }), getDepartment: async () => read(null),
     insertEmployee: businessWrite, updateEmployee: businessWrite, changeEmployeeStatus: businessWrite,
     claimWriteOperation: receipt, completeWriteOperation: receipt, cancelWriteOperation: receipt });
   const usersStore = {
@@ -125,7 +125,7 @@ test.each([false, true])('HTTP logout invalidates the old credentials across eve
   };
   for (const path of readers) assertRejected(await f.send(path, oldCookie, oldCsrf, path === 'audit.list' ? period : undefined));
   assertRejected(await f.send('organization.createBranch', oldCookie, oldCsrf,
-    { operationId: randomUUID(), name: 'Must never be created' }, true));
+    { operationId: randomUUID(), name: 'Must never be created', nameEn: 'Must never be created EN' }, true));
   expect(f.businessRead).toHaveBeenCalledTimes(readsBeforeLogout);
   expect(f.businessWrite).not.toHaveBeenCalled();
   expect(f.receipt).not.toHaveBeenCalled();

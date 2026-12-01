@@ -1,8 +1,9 @@
-import type { EmployeeFields } from '../../../shared/employees/contracts.ts';
+import type { AuditEmployeeFieldName } from '../../../shared/audit/contracts.ts';
+import { employeeFieldKeys } from '../../../shared/employees/fields.ts';
 
 export type AuditValues = Partial<{
   roleId: string | null; accountStatus: 'active' | 'disabled' | null; mustChangePassword: boolean | null;
-  authVersion: number | null; name: string | null; branchId: string | null; departmentId: string | null;
+  authVersion: number | null; name: string | null; nameEn: string | null; branchId: string | null; departmentId: string | null;
   employmentStatus: 'active' | 'inactive' | null; version: number | null;
   code: string | null; prefix: string | null; format: string | null; paddingWidth: number | null;
   resetPolicy: 'annual' | 'continuous' | null; enabled: boolean | null;
@@ -11,7 +12,7 @@ export type AuditValues = Partial<{
 export type AuditMetadata = Partial<{
   count: number; changed: boolean; entityType: 'branch' | 'department'; filterTypes: string[];
   source: string; revokedSessions: number;
-  operationId: string; replayed: boolean; changedFields: (keyof EmployeeFields)[];
+  operationId: string; replayed: boolean; changedFields: AuditEmployeeFieldName[];
 }>;
 export type NormalizedAuditEvent = {
   eventId: string; occurredAt: string; actorUserId: string | null; actorRoleId: string | null; actorRoleCode: string | null;
@@ -29,13 +30,13 @@ const eventKeys = ['eventId', 'occurredAt', 'actorUserId', 'actorRoleId', 'actor
   'entityId', 'entityVersion', 'requestId', 'result', 'reasonCode', 'beforeValues', 'afterValues', 'metadata'];
 const valueKeys = ['roleId', 'accountStatus', 'mustChangePassword', 'authVersion', 'name', 'branchId', 'version',
   'code', 'prefix', 'format', 'paddingWidth', 'resetPolicy', 'enabled', 'overrides'];
+const organizationValueKeys = [...valueKeys, 'nameEn'];
 const metadataKeys = ['count', 'changed', 'entityType', 'filterTypes', 'source', 'revokedSessions', 'operationId', 'replayed'];
 const filterTypes = new Set(['period', 'actorUserId', 'module', 'result']);
 const employeeValueKeys = ['branchId', 'departmentId', 'employmentStatus', 'version'];
 const employeeMetadataKeys = ['count', 'changed', 'filterTypes', 'operationId', 'replayed', 'changedFields'];
 const employeeFilterTypes = new Set(['q', 'branchId', 'departmentId', 'employmentStatus']);
-const employeeFieldNames = ['employeeNumber', 'fullName', 'branchId', 'departmentId', 'jobTitle', 'joinedOn', 'employmentStatus',
-  'mobile', 'email', 'biometricNumber', 'residencyNumber', 'passportNumber', 'nationality', 'residencyExpiresOn'] as const satisfies readonly (keyof EmployeeFields)[];
+const employeeFieldNames: readonly AuditEmployeeFieldName[] = [...employeeFieldKeys, 'residencyNumber', 'residencyExpiresOn'];
 const employeeActions = new Set(['employees.list', 'employees.detail', 'employees.create', 'employees.update', 'employees.change_status',
   'employees.create.replay', 'employees.update.replay', 'employees.change_status.replay', 'employees.update.no_change', 'employees.change_status.no_change']);
 
@@ -77,7 +78,7 @@ function timestamp(value: unknown): string {
 }
 function values(input: unknown, module: string): AuditValues | null {
   if (input === null || input === undefined) return null;
-  const value = object(input, module === 'employees' ? employeeValueKeys : valueKeys);
+  const value = object(input, module === 'employees' ? employeeValueKeys : module === 'organization' ? organizationValueKeys : valueKeys);
   const result: Record<string, unknown> = {};
   for (const [key, entry] of Object.entries(value)) {
     if (entry === null) { result[key] = null; continue; }
@@ -86,7 +87,7 @@ function values(input: unknown, module: string): AuditValues | null {
     else if (key === 'employmentStatus') result[key] = entry === 'active' || entry === 'inactive' ? entry : invalid();
     else if (key === 'mustChangePassword' || key === 'enabled') result[key] = boolean(entry);
     else if (key === 'authVersion' || key === 'version') result[key] = integer(entry, 1);
-    else if (key === 'name') result[key] = text(entry, 150);
+    else if (key === 'name' || key === 'nameEn') result[key] = text(entry, 150);
     else if (key === 'code') result[key] = text(entry, 64, true);
     else if (key === 'prefix') result[key] = text(entry, 16, true);
     else if (key === 'format') result[key] = text(entry, 100);
@@ -126,7 +127,7 @@ function metadata(input: unknown, module: string): AuditMetadata | null {
     } else if (key === 'changedFields') {
       if (!Array.isArray(entry) || entry.length > employeeFieldNames.length || new Set(entry).size !== entry.length
         || entry.some(item => typeof item !== 'string' || !(employeeFieldNames as readonly string[]).includes(item))) return invalid();
-      result.changedFields = entry as (keyof EmployeeFields)[];
+      result.changedFields = entry as AuditEmployeeFieldName[];
     }
   }
   return result;

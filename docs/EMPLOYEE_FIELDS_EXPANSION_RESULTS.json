@@ -1,0 +1,828 @@
+{
+  "runId": "8e1cfdfc-ccb5-437b-a378-29bff422aebd",
+  "startedAt": "2026-12-01T10:17:12.330Z",
+  "environment": {
+    "database": "madartest",
+    "actualHttpServer": "localhost",
+    "node": "v24.15.0",
+    "timingsIncludeRemoteNetwork": true,
+    "productionDatabaseTouched": false,
+    "schemaChanges": false,
+    "globalSettingsChanged": false,
+    "applicationPools": 1
+  },
+  "cases": [
+    {
+      "name": "directory_200_cursor_filters_literal_search_unicode",
+      "passed": true,
+      "total": 200,
+      "firstPage": 25,
+      "combinedFilter": 50,
+      "branchFilter": 100,
+      "literalMatches": 1,
+      "unicodePages": 2,
+      "unicodeEmployees": 26,
+      "elapsedMs": 24961.116
+    },
+    {
+      "name": "detail_42_fields_and_minimal_create_receipt",
+      "passed": true,
+      "createStatus": 200,
+      "detailStatus": 200,
+      "businessFields": 42,
+      "receiptMinimal": true,
+      "elapsedMs": 3074.198
+    },
+    {
+      "name": "expanded_contract_old_clients_required_fields_and_decimal_zero",
+      "passed": true,
+      "rejectedRequests": 10,
+      "oldClientMutations": 6,
+      "obsoleteFieldRequests": 2,
+      "missingRequiredEmailRequests": 2,
+      "failedRequestsBusinessChanges": 0,
+      "failedRequestsReceipts": 0,
+      "canonicalDecimalZero": true,
+      "absentOptionalFields": 17,
+      "elapsedMs": 5341.67
+    },
+    {
+      "name": "legacy_null_fields_read_completion_and_independent_status",
+      "passed": true,
+      "syntheticLegacyRecords": 2,
+      "nullBusinessFieldsPreserved": 35,
+      "incompleteUpdateStatus": 400,
+      "completionVersion": 2,
+      "independentStatusVersion": 2,
+      "fabricatedValues": 0,
+      "elapsedMs": 9787.367
+    },
+    {
+      "name": "bilingual_references_required_for_writes_and_english_search",
+      "passed": true,
+      "missingEnglishReferencesCheckedSeparately": 2,
+      "rejectedCreates": 2,
+      "rejectedUpdates": 2,
+      "failedRequestsBusinessChanges": 0,
+      "failedRequestsReceipts": 0,
+      "originalEnglishNamesRestored": true,
+      "englishLiteralMatches": 1,
+      "arabicFieldLiteralMatches": 1,
+      "caseSensitivityPreserved": true,
+      "elapsedMs": 15932.955
+    },
+    {
+      "name": "null_biometric_zeros_and_cross_role_unique_races",
+      "passed": true,
+      "nullBiometricCreates": 2,
+      "duplicateStatuses": [
+        409,
+        409
+      ],
+      "crossRoleUniqueRaces": 2,
+      "zerosPreserved": true,
+      "elapsedMs": 15248.004
+    },
+    {
+      "name": "department_status_input_and_action_permissions",
+      "passed": true,
+      "wrongDepartmentStatus": 404,
+      "generalStatusUpdate": 400,
+      "deniedActions": 3,
+      "elapsedMs": 5398.383
+    },
+    {
+      "name": "cross_role_cas_no_change_and_status_transition",
+      "passed": true,
+      "winners": 1,
+      "conflicts": 1,
+      "noChangeVersion": 2,
+      "statusVersion": 3,
+      "originalStatusTransitions": 1,
+      "replayEvents": 1,
+      "elapsedMs": 10893.992
+    },
+    {
+      "name": "ten_same_operation_calls_one_business_write",
+      "passed": true,
+      "callers": 10,
+      "receipts": 1,
+      "businessRows": 1,
+      "originalAudit": 1,
+      "replayAudit": 9,
+      "changedInputStatus": 409,
+      "latency": {
+        "samples": 10,
+        "p50Ms": 5888.724,
+        "p95Ms": 11187.378,
+        "maxMs": 11187.378
+      },
+      "elapsedMs": 13003.192
+    },
+    {
+      "name": "write_only_actor_minimal_result_and_current_replay_permission",
+      "passed": true,
+      "createStatus": 200,
+      "detailStatus": 403,
+      "revokedReplayStatus": 403,
+      "minimalResult": true,
+      "elapsedMs": 5432.085
+    },
+    {
+      "name": "real_transaction_outbox_and_receipt_failure_rollback_retry",
+      "passed": true,
+      "outcomes": [
+        {
+          "stage": "appendAudit",
+          "failedStatus": 503,
+          "retryStatus": 200
+        },
+        {
+          "stage": "completeWriteOperation",
+          "failedStatus": 503,
+          "retryStatus": 200
+        }
+      ],
+      "partialCommits": 0,
+      "elapsedMs": 7884.473
+    },
+    {
+      "name": "committed_lost_http_response_explicit_retry_once",
+      "passed": true,
+      "droppedAfterCommitted200": 1,
+      "retryStatus": 200,
+      "businessRows": 1,
+      "receipts": 1,
+      "originalAudit": 1,
+      "elapsedMs": 3267.546
+    },
+    {
+      "name": "one_pool_ten_distinct_users_read_and_create",
+      "passed": true,
+      "read": {
+        "callers": 10,
+        "successful": 10,
+        "latency": {
+          "samples": 10,
+          "p50Ms": 2748.391,
+          "p95Ms": 4318.131,
+          "maxMs": 4318.131
+        }
+      },
+      "create": {
+        "callers": 10,
+        "successful": 10,
+        "latency": {
+          "samples": 10,
+          "p50Ms": 4213.253,
+          "p95Ms": 6860.337,
+          "maxMs": 6860.337
+        }
+      },
+      "before": {
+        "connectionLimit": 10,
+        "queueLimit": 10,
+        "acquisitionTimeoutMs": 3000,
+        "active": 0,
+        "waiting": 0,
+        "connecting": 0,
+        "closed": false,
+        "admitted": 154,
+        "timedOut": 0,
+        "busy": 0,
+        "totalWaitMs": 9671.570699999935,
+        "totalExecutionMs": 188990.89850000018,
+        "maxWaitMs": 838.5840000000001,
+        "maxExecutionMs": 10448.460200000001,
+        "releaseFailures": 0
+      },
+      "after": {
+        "connectionLimit": 10,
+        "queueLimit": 10,
+        "acquisitionTimeoutMs": 3000,
+        "active": 0,
+        "waiting": 0,
+        "connecting": 0,
+        "closed": false,
+        "admitted": 174,
+        "timedOut": 0,
+        "busy": 0,
+        "totalWaitMs": 10838.775699999893,
+        "totalExecutionMs": 257618.21400000018,
+        "maxWaitMs": 838.5840000000001,
+        "maxExecutionMs": 10448.460200000001,
+        "releaseFailures": 0
+      },
+      "applicationPools": 1,
+      "elapsedMs": 11180.591
+    },
+    {
+      "name": "actual_list_query_explain",
+      "passed": true,
+      "exactProductionQueryHelper": true,
+      "plans": [
+        {
+          "query": "all",
+          "elapsedMs": 158.413,
+          "indexesMentioned": [
+            "uq_employees_employee_number",
+            "ix_employees_branch_number",
+            "ix_employees_branch_department_number"
+          ],
+          "pseudoStatistics": false,
+          "rows": [
+            {
+              "operator": "Projection_16",
+              "estimatedRows": 2,
+              "task": "root"
+            },
+            {
+              "operator": "TopN_19",
+              "estimatedRows": 2,
+              "task": "root"
+            },
+            {
+              "operator": "Projection_24",
+              "estimatedRows": 2,
+              "task": "root"
+            },
+            {
+              "operator": "IndexJoin_30",
+              "estimatedRows": 2,
+              "task": "root"
+            },
+            {
+              "operator": "IndexHashJoin_58Build",
+              "estimatedRows": 2.5,
+              "task": "root"
+            },
+            {
+              "operator": "TableReader_84Build",
+              "estimatedRows": 2,
+              "task": "root"
+            },
+            {
+              "operator": "TableFullScan_83",
+              "estimatedRows": 2,
+              "task": "cop[tikv]"
+            },
+            {
+              "operator": "IndexLookUp_55Probe",
+              "estimatedRows": 2.5,
+              "task": "root"
+            },
+            {
+              "operator": "IndexRangeScan_53Build",
+              "estimatedRows": 2.5,
+              "task": "cop[tikv]"
+            },
+            {
+              "operator": "TableRowIDScan_54Probe",
+              "estimatedRows": 2.5,
+              "task": "cop[tikv]"
+            },
+            {
+              "operator": "TableReader_27Probe",
+              "estimatedRows": 2,
+              "task": "root"
+            },
+            {
+              "operator": "TableRangeScan_26",
+              "estimatedRows": 2,
+              "task": "cop[tikv]"
+            }
+          ]
+        },
+        {
+          "query": "branch",
+          "elapsedMs": 118.925,
+          "indexesMentioned": [
+            "uq_employees_employee_number",
+            "ix_employees_branch_number",
+            "ix_employees_branch_department_number"
+          ],
+          "pseudoStatistics": false,
+          "rows": [
+            {
+              "operator": "Projection_17",
+              "estimatedRows": 0,
+              "task": "root"
+            },
+            {
+              "operator": "Limit_24",
+              "estimatedRows": 0,
+              "task": "root"
+            },
+            {
+              "operator": "Projection_108",
+              "estimatedRows": 0,
+              "task": "root"
+            },
+            {
+              "operator": "IndexJoin_116",
+              "estimatedRows": 0,
+              "task": "root"
+            },
+            {
+              "operator": "IndexJoin_127Build",
+              "estimatedRows": 0,
+              "task": "root"
+            },
+            {
+              "operator": "IndexLookUp_133Build",
+              "estimatedRows": 0.21,
+              "task": "root"
+            },
+            {
+              "operator": "IndexRangeScan_131Build",
+              "estimatedRows": 0.21,
+              "task": "cop[tikv]"
+            },
+            {
+              "operator": "TableRowIDScan_132Probe",
+              "estimatedRows": 0.21,
+              "task": "cop[tikv]"
+            },
+            {
+              "operator": "TableReader_123Probe",
+              "estimatedRows": 0,
+              "task": "root"
+            },
+            {
+              "operator": "Selection_122",
+              "estimatedRows": 0,
+              "task": "cop[tikv]"
+            },
+            {
+              "operator": "TableRangeScan_121",
+              "estimatedRows": 0,
+              "task": "cop[tikv]"
+            },
+            {
+              "operator": "TableReader_112Probe",
+              "estimatedRows": 0,
+              "task": "root"
+            },
+            {
+              "operator": "Selection_111",
+              "estimatedRows": 0,
+              "task": "cop[tikv]"
+            },
+            {
+              "operator": "TableRangeScan_110",
+              "estimatedRows": 0,
+              "task": "cop[tikv]"
+            }
+          ]
+        },
+        {
+          "query": "branch_department_status",
+          "elapsedMs": 129.643,
+          "indexesMentioned": [
+            "uq_employees_employee_number",
+            "ix_employees_branch_number",
+            "ix_employees_branch_department_number"
+          ],
+          "pseudoStatistics": false,
+          "rows": [
+            {
+              "operator": "Projection_17",
+              "estimatedRows": 0,
+              "task": "root"
+            },
+            {
+              "operator": "Limit_24",
+              "estimatedRows": 0,
+              "task": "root"
+            },
+            {
+              "operator": "IndexJoin_88",
+              "estimatedRows": 0,
+              "task": "root"
+            },
+            {
+              "operator": "IndexJoin_100Build",
+              "estimatedRows": 0,
+              "task": "root"
+            },
+            {
+              "operator": "IndexLookUp_107Build",
+              "estimatedRows": 0,
+              "task": "root"
+            },
+            {
+              "operator": "IndexRangeScan_104Build",
+              "estimatedRows": 0,
+              "task": "cop[tikv]"
+            },
+            {
+              "operator": "Selection_106Probe",
+              "estimatedRows": 0,
+              "task": "cop[tikv]"
+            },
+            {
+              "operator": "TableRowIDScan_105",
+              "estimatedRows": 0,
+              "task": "cop[tikv]"
+            },
+            {
+              "operator": "TableReader_96Probe",
+              "estimatedRows": 0,
+              "task": "root"
+            },
+            {
+              "operator": "Selection_95",
+              "estimatedRows": 0,
+              "task": "cop[tikv]"
+            },
+            {
+              "operator": "TableRangeScan_94",
+              "estimatedRows": 0,
+              "task": "cop[tikv]"
+            },
+            {
+              "operator": "TableReader_84Probe",
+              "estimatedRows": 0,
+              "task": "root"
+            },
+            {
+              "operator": "Selection_83",
+              "estimatedRows": 0,
+              "task": "cop[tikv]"
+            },
+            {
+              "operator": "TableRangeScan_82",
+              "estimatedRows": 0,
+              "task": "cop[tikv]"
+            }
+          ]
+        },
+        {
+          "query": "number_prefix",
+          "elapsedMs": 121.562,
+          "indexesMentioned": [
+            "uq_employees_employee_number",
+            "ix_employees_branch_number",
+            "ix_employees_branch_department_number"
+          ],
+          "pseudoStatistics": false,
+          "rows": [
+            {
+              "operator": "Projection_17",
+              "estimatedRows": 2,
+              "task": "root"
+            },
+            {
+              "operator": "TopN_20",
+              "estimatedRows": 2,
+              "task": "root"
+            },
+            {
+              "operator": "Projection_25",
+              "estimatedRows": 2,
+              "task": "root"
+            },
+            {
+              "operator": "IndexJoin_31",
+              "estimatedRows": 2,
+              "task": "root"
+            },
+            {
+              "operator": "IndexHashJoin_61Build",
+              "estimatedRows": 2.5,
+              "task": "root"
+            },
+            {
+              "operator": "TableReader_90Build",
+              "estimatedRows": 2,
+              "task": "root"
+            },
+            {
+              "operator": "TableFullScan_89",
+              "estimatedRows": 2,
+              "task": "cop[tikv]"
+            },
+            {
+              "operator": "Selection_58Probe",
+              "estimatedRows": 2.5,
+              "task": "root"
+            },
+            {
+              "operator": "IndexLookUp_57",
+              "estimatedRows": 2.6,
+              "task": "root"
+            },
+            {
+              "operator": "IndexRangeScan_55Build",
+              "estimatedRows": 2.6,
+              "task": "cop[tikv]"
+            },
+            {
+              "operator": "TableRowIDScan_56Probe",
+              "estimatedRows": 2.6,
+              "task": "cop[tikv]"
+            },
+            {
+              "operator": "TableReader_28Probe",
+              "estimatedRows": 2,
+              "task": "root"
+            },
+            {
+              "operator": "TableRangeScan_27",
+              "estimatedRows": 2,
+              "task": "cop[tikv]"
+            }
+          ]
+        },
+        {
+          "query": "arabic_name_literal",
+          "elapsedMs": 123.561,
+          "indexesMentioned": [
+            "uq_employees_employee_number",
+            "ix_employees_branch_number",
+            "ix_employees_branch_department_number"
+          ],
+          "pseudoStatistics": false,
+          "rows": [
+            {
+              "operator": "Projection_17",
+              "estimatedRows": 2,
+              "task": "root"
+            },
+            {
+              "operator": "TopN_20",
+              "estimatedRows": 2,
+              "task": "root"
+            },
+            {
+              "operator": "Projection_25",
+              "estimatedRows": 2,
+              "task": "root"
+            },
+            {
+              "operator": "IndexJoin_31",
+              "estimatedRows": 2,
+              "task": "root"
+            },
+            {
+              "operator": "IndexHashJoin_61Build",
+              "estimatedRows": 2.5,
+              "task": "root"
+            },
+            {
+              "operator": "TableReader_90Build",
+              "estimatedRows": 2,
+              "task": "root"
+            },
+            {
+              "operator": "TableFullScan_89",
+              "estimatedRows": 2,
+              "task": "cop[tikv]"
+            },
+            {
+              "operator": "Selection_58Probe",
+              "estimatedRows": 2.5,
+              "task": "root"
+            },
+            {
+              "operator": "IndexLookUp_57",
+              "estimatedRows": 2.6,
+              "task": "root"
+            },
+            {
+              "operator": "IndexRangeScan_55Build",
+              "estimatedRows": 2.6,
+              "task": "cop[tikv]"
+            },
+            {
+              "operator": "TableRowIDScan_56Probe",
+              "estimatedRows": 2.6,
+              "task": "cop[tikv]"
+            },
+            {
+              "operator": "TableReader_28Probe",
+              "estimatedRows": 2,
+              "task": "root"
+            },
+            {
+              "operator": "TableRangeScan_27",
+              "estimatedRows": 2,
+              "task": "cop[tikv]"
+            }
+          ]
+        },
+        {
+          "query": "english_name_literal",
+          "elapsedMs": 118.074,
+          "indexesMentioned": [
+            "uq_employees_employee_number",
+            "ix_employees_branch_number",
+            "ix_employees_branch_department_number"
+          ],
+          "pseudoStatistics": false,
+          "rows": [
+            {
+              "operator": "Projection_17",
+              "estimatedRows": 2,
+              "task": "root"
+            },
+            {
+              "operator": "TopN_20",
+              "estimatedRows": 2,
+              "task": "root"
+            },
+            {
+              "operator": "Projection_25",
+              "estimatedRows": 2,
+              "task": "root"
+            },
+            {
+              "operator": "IndexJoin_31",
+              "estimatedRows": 2,
+              "task": "root"
+            },
+            {
+              "operator": "IndexHashJoin_61Build",
+              "estimatedRows": 2.5,
+              "task": "root"
+            },
+            {
+              "operator": "TableReader_90Build",
+              "estimatedRows": 2,
+              "task": "root"
+            },
+            {
+              "operator": "TableFullScan_89",
+              "estimatedRows": 2,
+              "task": "cop[tikv]"
+            },
+            {
+              "operator": "Selection_58Probe",
+              "estimatedRows": 2.5,
+              "task": "root"
+            },
+            {
+              "operator": "IndexLookUp_57",
+              "estimatedRows": 2.6,
+              "task": "root"
+            },
+            {
+              "operator": "IndexRangeScan_55Build",
+              "estimatedRows": 2.6,
+              "task": "cop[tikv]"
+            },
+            {
+              "operator": "TableRowIDScan_56Probe",
+              "estimatedRows": 2.6,
+              "task": "cop[tikv]"
+            },
+            {
+              "operator": "TableReader_28Probe",
+              "estimatedRows": 2,
+              "task": "root"
+            },
+            {
+              "operator": "TableRangeScan_27",
+              "estimatedRows": 2,
+              "task": "cop[tikv]"
+            }
+          ]
+        }
+      ],
+      "statisticsChanged": false,
+      "elapsedMs": 773.069
+    },
+    {
+      "name": "audit_outbox_and_receipts_no_employee_private_values",
+      "passed": true,
+      "events": 100,
+      "receipts": 28,
+      "incomplete": 0,
+      "privateValuesFound": 0,
+      "receiptKeysMinimal": true,
+      "elapsedMs": 363.254
+    }
+  ],
+  "limits": [
+    "Synthetic 200-employee fixture and representative HTTP cases; this is not a Railway or production SLA.",
+    "Ten distinct authenticated users share one pool and the actual two role permission sets. Row/role locks may serialize work.",
+    "EXPLAIN is captured without ANALYZE or statistics changes; pseudo statistics are reported when present.",
+    "No employee deletion API, employee login account, numbering issuance or physical-device test is exercised."
+  ],
+  "preflight": {
+    "database": "madartest",
+    "counts": {
+      "audit_events": 0,
+      "audit_outbox": 0,
+      "auth_throttles": 0,
+      "branches": 0,
+      "departments": 0,
+      "employees": 0,
+      "numbering_counters": 0,
+      "numbering_issuances": 0,
+      "numbering_series": 0,
+      "permissions": 0,
+      "role_permissions": 0,
+      "roles": 0,
+      "sessions": 0,
+      "user_permission_overrides": 0,
+      "users": 0,
+      "write_operation_receipts": 0
+    },
+    "indexes": 42,
+    "foreignKeys": 13,
+    "migrations": [
+      {
+        "hash": "28613c7d87709947e45105ac0489c2ff99d1e5beae4009dca9cb7b0c3f4541c8",
+        "created_at": 1795360011508
+      },
+      {
+        "hash": "0c6666805e703a5b659f642ae1b1fc1bc294f68b36aa77b58e20e171ce70b927",
+        "created_at": 1795605194621
+      },
+      {
+        "hash": "8b33d941550b2d3957ce209ee798367e6b34f2e2c6d565468dcef92efbaa2b01",
+        "created_at": 1796119294893
+      }
+    ],
+    "tls": true
+  },
+  "configuration": {
+    "connectionLimit": 10,
+    "queueLimit": 10,
+    "acquisitionTimeoutMs": 3000,
+    "active": 0,
+    "waiting": 0,
+    "connecting": 0,
+    "closed": false,
+    "admitted": 23,
+    "timedOut": 0,
+    "busy": 0,
+    "totalWaitMs": 839.8829999999994,
+    "totalExecutionMs": 9621.9712,
+    "maxWaitMs": 838.5840000000001,
+    "maxExecutionMs": 6494.201500000001,
+    "releaseFailures": 0,
+    "users": 10,
+    "seededEmployees": 200,
+    "seededBranches": 2
+  },
+  "finalDiagnosticsBeforeCleanup": {
+    "connectionLimit": 10,
+    "queueLimit": 10,
+    "acquisitionTimeoutMs": 3000,
+    "active": 0,
+    "waiting": 0,
+    "connecting": 0,
+    "closed": false,
+    "admitted": 183,
+    "timedOut": 0,
+    "busy": 0,
+    "totalWaitMs": 10839.212799999932,
+    "totalExecutionMs": 258748.38280000017,
+    "maxWaitMs": 838.5840000000001,
+    "maxExecutionMs": 10448.460200000001,
+    "releaseFailures": 0
+  },
+  "cleanup": {
+    "database": "madartest",
+    "counts": {
+      "audit_events": 0,
+      "audit_outbox": 0,
+      "auth_throttles": 0,
+      "branches": 0,
+      "departments": 0,
+      "employees": 0,
+      "numbering_counters": 0,
+      "numbering_issuances": 0,
+      "numbering_series": 0,
+      "permissions": 0,
+      "role_permissions": 0,
+      "roles": 0,
+      "sessions": 0,
+      "user_permission_overrides": 0,
+      "users": 0,
+      "write_operation_receipts": 0
+    },
+    "indexes": 42,
+    "foreignKeys": 13,
+    "migrations": [
+      {
+        "hash": "28613c7d87709947e45105ac0489c2ff99d1e5beae4009dca9cb7b0c3f4541c8",
+        "created_at": 1795360011508
+      },
+      {
+        "hash": "0c6666805e703a5b659f642ae1b1fc1bc294f68b36aa77b58e20e171ce70b927",
+        "created_at": 1795605194621
+      },
+      {
+        "hash": "8b33d941550b2d3957ce209ee798367e6b34f2e2c6d565468dcef92efbaa2b01",
+        "created_at": 1796119294893
+      }
+    ],
+    "passed": true
+  },
+  "connectionClosed": true,
+  "finishedAt": "2026-12-01T10:19:40.113Z",
+  "status": "passed"
+}
