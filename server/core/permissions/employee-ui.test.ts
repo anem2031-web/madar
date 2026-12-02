@@ -35,7 +35,7 @@ const foregroundActions = { begin: () => true, end: () => {} };
 function formProps(language: 'ar' | 'en') {
   return { branches: [{ id: 'branch', name: 'فرع', nameEn: fixture.branchNameEn, version: 1 }], referencesAllowed: true,
     referencesLoading: false, referencesFailed: false, labels: employeeMessages[language], language, disabled: false,
-    pending: false, accessHandlers, onCreate: async () => true, onUpdate: async () => true, onCancel: () => {} };
+    pending: false, accessHandlers, foregroundActions, onCreate: async () => true, onUpdate: async () => true, onCancel: () => {} };
 }
 beforeEach(() => {
   fixture.branchNameEn = 'Synthetic branch';
@@ -94,28 +94,32 @@ test('legacy nulls become blank drafts and missing required values are explicit'
   expect(html).toContain(employeeMessages.en.legacyIncomplete); expect(html).toContain(employeeMessages.en.missing);
 });
 
-test('grouped bilingual forms expose forty-two fields and twenty-five required inputs; edit excludes status', () => {
+test('three bilingual steps partition all fields, keep required flags, and show final save only on step three', () => {
   for (const language of ['ar', 'en'] as const) {
-    const creation = renderToStaticMarkup(createElement(EmployeeForm, formProps(language)));
-    const editing = renderToStaticMarkup(createElement(EmployeeForm, { ...formProps(language), employee: employee() }));
-    const controls = creation.match(/<(?:input|select)\b[^>]*>/g) ?? [];
-    const names = controls.map(control => /name="([^"]+)"/.exec(control)?.[1]);
-    expect(controls).toHaveLength(42); expect(new Set(names).size).toBe(42);
-    const requiredNames = controls.filter(control => control.includes('required=""')).map(control => /name="([^"]+)"/.exec(control)?.[1]);
-    expect(requiredNames.sort()).toEqual([...required].sort());
-    expect(creation.match(/<legend\b/g)).toHaveLength(6); expect(editing).not.toContain('name="employmentStatus"');
-    expect(editing.match(/required=""/g)).toHaveLength(24); expect(creation).toContain('ca-gregory');
-    expect(creation).toContain(employeeMessages[language].balanceHint); expect(creation).toContain(employeeMessages[language].managerHint);
-    expect(creation).toContain(employeeMessages[language].redirectionHint);
+    const all: string[] = [], requiredNames: string[] = [];
+    for (let step = 0; step < 3; step++) {
+      const savedDraft = { draft: { id: 'draft', employeeId: null, baseEmployeeVersion: null, step, version: 1,
+        updatedAt: '', fields: employeeToDraft(employee()) }, employee: null, conflict: false };
+      const html = renderToStaticMarkup(createElement(EmployeeForm, { ...formProps(language), savedDraft }));
+      const controls = html.match(/<(?:input|select)\b[^>]*>/g) ?? [];
+      all.push(...controls.map(control => /name="([^"]+)"/.exec(control)![1]));
+      requiredNames.push(...controls.filter(c => c.includes('required=""')).map(c => /name="([^"]+)"/.exec(c)![1]));
+      expect(html).toContain(employeeMessages[language].saveDraft);
+      expect(html.includes('>' + employeeMessages[language].finalSave + '</button>')).toBe(step === 2);
+      if (step === 0) { expect(html).not.toContain('name="identityNumber"'); expect(html).not.toContain('name="branchId"'); }
+      const editing = renderToStaticMarkup(createElement(EmployeeForm, { ...formProps(language), employee: employee(), savedDraft }));
+      expect(editing).not.toContain('name="employmentStatus"');
+    }
+    expect(all).toHaveLength(42); expect(new Set(all).size).toBe(42); expect(requiredNames.sort()).toEqual([...required].sort());
   }
 });
 
-test('incomplete English references block saving and explain completion without inventing a name', () => {
+test('incomplete references explain completion but do not block saving a partial draft', () => {
   fixture.branchNameEn = null;
   const html = renderToStaticMarkup(createElement(EmployeeForm, { ...formProps('en'), employee: { ...employee(), branchNameEn: null } }));
-  expect(html).toContain(employeeMessages.en.referencesIncomplete); expect(html).toContain(employeeMessages.en.incompleteReference);
-  expect(html).toMatch(/<button[^>]+type="submit"[^>]+disabled=""/);
-  expect(employeeErrorText('EMPLOYEES_REFERENCE_INCOMPLETE', employeeMessages.ar)).toBe(employeeMessages.ar.referencesIncomplete);
+  expect(html).toContain(employeeMessages.en.referencesIncomplete);
+  expect(html).toContain('>Save draft</button>');
+  expect(employeeErrorText('EMPLOYEES_DRAFT_CONFLICT', employeeMessages.ar)).toBe(employeeMessages.ar.draftConflict);
 });
 
 test('details expose forty-four logical values, preserve zero/false and isolate private identifiers', () => {

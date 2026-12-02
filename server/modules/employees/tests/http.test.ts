@@ -10,6 +10,8 @@ import type { AuthUser } from '../../auth/store.ts';
 import type { EmployeeFields } from '../../../../shared/employees/contracts.ts';
 import { createMemoryEmployeesStore } from './memory-store.ts';
 import { employeeFields } from './fields.ts';
+import { blankEmployeeDraft } from '../../../../client/src/modules/employees/form-data.ts';
+import { employeeFieldDefinitions, employeeFieldKeys } from '../../../../shared/employees/fields.ts';
 
 const password = 'Synthetic employee HTTP password', configuredOrigin = 'http://localhost:3000';
 let passwordHash = ''; const listeners: ReturnType<ReturnType<typeof createApp>['listen']>[] = [];
@@ -137,4 +139,38 @@ test('employee admission failure stays a safe503 across each central capacity co
     expect(response.status).toBe(503); expect(body.error.message).toBe(code); expect(body).not.toHaveProperty('result');
     expect(response.headers.get('x-request-id')).toBe(body.error.data.requestId);
   }
+});
+
+test('draft HTTP routes enforce session, CSRF, fresh permission and safe private summaries', async () => {
+  const f = await fixture(), input = { schemaVersion: 2, operationId: randomUUID(), draftId: randomUUID(), expectedVersion: 0,
+    employeeId: null, baseEmployeeVersion: null, step: 0, fields: { ...blankEmployeeDraft(), fullName: 'PrivateDraftOnly', email: 'partial@' } };
+  expect((await f.send('employees.draftsList', {}, false, true)).response.status).toBe(401);
+  expect((await f.send('employees.draftsOpen', { draftId: input.draftId }, false, true)).response.status).toBe(401);
+  const bad = await fetch(f.origin + '/api/trpc/employees.draftsSave', { method: 'POST', headers: {
+    cookie: f.credentials().cookie, origin: configuredOrigin, 'content-type': 'application/json' }, body: JSON.stringify(input) });
+  expect(bad.status).toBe(403); expect(f.store.drafts.size).toBe(0);
+  expect((await f.send('employees.draftsSave', input, true)).response.status).toBe(200);
+  const listed = await f.send('employees.draftsList', {});
+  expect(listed.response.headers.get('cache-control')).toBe('no-store'); expect(JSON.stringify(listed.body)).not.toContain('PrivateDraftOnly');
+  expect((await f.send('employees.draftsOpen', { draftId: input.draftId })).body.result.data.draft.fields.email).toBe('partial@');
+  f.store.users.get(f.actor.id)!.overrides = [{ permissionCode: 'employees.create', effect: 'deny' }];
+  expect((await f.send('employees.draftsSave', input, true)).response.status).toBe(403);
+  expect((await f.send('employees.draftsOpen', { draftId: input.draftId })).response.status).toBe(403);
+  expect(JSON.stringify(f.store.events)).not.toContain('PrivateDraftOnly');
+});
+
+test('draft HTTP size budget supports multibyte fields and final lost response consumes only once', async () => {
+  const f = await fixture(), draft = { schemaVersion: 2, operationId: randomUUID(), draftId: randomUUID(), expectedVersion: 0,
+    employeeId: null, baseEmployeeVersion: null, step: 2, fields: blankEmployeeDraft() };
+  for (const key of employeeFieldKeys) {
+    const definition = employeeFieldDefinitions[key];
+    if ('max' in definition) draft.fields[key] = 'ع'.repeat(definition.max);
+  }
+  expect(Buffer.byteLength(JSON.stringify(draft))).toBeGreaterThan(8 * 1024);
+  expect((await f.send('employees.draftsSave', draft, true)).response.status).toBe(200);
+  expect((await f.send('employees.draftsSave', { ...draft, fields: { ...draft.fields, fullName: 'x'.repeat(40_000) } }, true)).response.status).toBe(413);
+  const input = { schemaVersion: 2, operationId: randomUUID(), employee: f.fields(), draft: { draftId: draft.draftId, draftVersion: 1 } };
+  f.setDrop(); await expect(f.send('employees.create', input, true)).rejects.toBeDefined();
+  expect(f.store.drafts.size).toBe(0); expect(f.store.employees.size).toBe(1);
+  expect((await f.send('employees.create', input, true)).response.status).toBe(200); expect(f.store.employees.size).toBe(1);
 });

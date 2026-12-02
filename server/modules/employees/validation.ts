@@ -1,3 +1,4 @@
+import { draftReference } from './drafts-validation.ts';
 import type { ChangeEmployeeStatusInput, CreateEmployeeInput, EmployeeEditableFields, EmployeeFields, EmployeeListInput, EmployeeStatus, UpdateEmployeeInput } from '../../../shared/employees/contracts.ts';
 import { employeeFieldDefinitions, employeeFieldKeys, employeeFieldSchemaVersion } from '../../../shared/employees/fields.ts';
 import { EmployeesFault } from './errors.ts';
@@ -111,13 +112,13 @@ export function detailInput(input: unknown): { employeeId: string } {
 }
 export function createInput(input: unknown): CreateEmployeeInput {
   schema(input);
-  const value = record(input, ['schemaVersion', 'operationId', 'employee']);
-  return { schemaVersion: employeeFieldSchemaVersion, operationId: identifier(value.operationId), employee: fields(value.employee, true) as EmployeeFields };
+  const value = record(input, ['schemaVersion', 'operationId', 'employee'], ['draft']);
+  return { schemaVersion: employeeFieldSchemaVersion, operationId: identifier(value.operationId), ...(value.draft !== undefined ? { draft: draftReference(value.draft) } : {}), employee: fields(value.employee, true) as EmployeeFields };
 }
 export function updateInput(input: unknown): UpdateEmployeeInput {
   schema(input);
-  const value = record(input, ['schemaVersion', 'operationId', 'employeeId', 'expectedVersion', 'employee']);
-  return { schemaVersion: employeeFieldSchemaVersion, operationId: identifier(value.operationId), employeeId: identifier(value.employeeId), expectedVersion: version(value.expectedVersion),
+  const value = record(input, ['schemaVersion', 'operationId', 'employeeId', 'expectedVersion', 'employee'], ['draft']);
+  return { schemaVersion: employeeFieldSchemaVersion, operationId: identifier(value.operationId), ...(value.draft !== undefined ? { draft: draftReference(value.draft) } : {}), employeeId: identifier(value.employeeId), expectedVersion: version(value.expectedVersion),
     employee: fields(value.employee, false) as EmployeeEditableFields };
 }
 export function changeStatusInput(input: unknown): ChangeEmployeeStatusInput {

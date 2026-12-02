@@ -1,3 +1,4 @@
+import { employeeDraftsTransaction } from './drafts-repository.ts';
 import { and, asc, eq, gt, or, sql } from 'drizzle-orm';
 import { employees } from '../../../database/schema/employees.ts';
 import { branches, departments } from '../../../database/schema/organization.ts';
@@ -39,7 +40,7 @@ export function buildEmployeeListQuery(tx: Pick<DatabaseTransaction, 'select'>, 
 }
 function employeesTransaction(tx: DatabaseTransaction): EmployeesTransaction {
   return {
-    ...authTransaction(tx), ...writeOperationsTransaction(tx),
+    ...authTransaction(tx), ...writeOperationsTransaction(tx), ...employeeDraftsTransaction(tx),
     async listEmployees(input, limit) {
       const rows = await buildEmployeeListQuery(tx, input, limit);
       return rows as Awaited<ReturnType<EmployeesTransaction['listEmployees']>>;

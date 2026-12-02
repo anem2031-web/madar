@@ -1,3 +1,4 @@
+import type { SavedEmployeeDraft, EmployeeDraftSummary } from '../../../shared/employees/drafts.ts';
 import type { Employee, EmployeeEditableFields, EmployeeStoredFields, EmployeeListInput, EmployeeStatus, EmployeeSummary } from '../../../shared/employees/contracts.ts';
 import type { AuthStore, AuthTransaction } from '../auth/store.ts';
 import type { WriteOperationsTransaction } from '../../core/write-operations/store.ts';
@@ -5,6 +6,11 @@ import type { WriteOperationsTransaction } from '../../core/write-operations/sto
 export type StoredEmployee = EmployeeStoredFields & { id: string; version: number };
 export type EmployeeListRow = EmployeeSummary & { cursorKey: string };
 export interface EmployeesTransaction extends AuthTransaction, WriteOperationsTransaction {
+  listEmployeeDrafts(owner: string, cursor: string | undefined, create: boolean, update: boolean): Promise<EmployeeDraftSummary[]>;
+  getEmployeeDraft(id: string, owner: string): Promise<SavedEmployeeDraft | null>;
+  insertEmployeeDraft(row: SavedEmployeeDraft, now: Date): Promise<void>;
+  updateEmployeeDraft(row: SavedEmployeeDraft, expected: number, now: Date): Promise<boolean>;
+  consumeEmployeeDraft(id: string, owner: string, expected: number): Promise<boolean>;
   listEmployees(input: EmployeeListInput, limit: number): Promise<EmployeeListRow[]>;
   getEmployee(employeeId: string): Promise<Employee | null>;
   getBranch(branchId: string): Promise<{ id: string; nameEn: string | null } | null>;

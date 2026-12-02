@@ -1,4 +1,9 @@
 export default {
+  employeesDraftsComplete: "استهلاك مسودة بعد الحفظ النهائي",
+employeesDraftsList: "استعراض مسوداتي",
+employeesDraftsOpen: "فتح مسودة موظف",
+employeesDraftsSave: "حفظ مسودة موظف",
+employeesDraftsReplay: "إعادة نتيجة حفظ مسودة موظف",
   heading: 'سجل التدقيق', openAudit: 'سجل التدقيق', description: 'راجع الحركات المسجلة ونتائجها وحالة وصولها إلى السجل.',
   filters: 'تصفية السجل', from: 'من — بتوقيت الرياض', to: 'إلى — بتوقيت الرياض',
   module: 'الوحدة', result: 'النتيجة', actorUserId: 'معرف المستخدم المنفذ', all: 'الكل',

@@ -1,0 +1,78 @@
+{
+  "followUp": "C-239",
+  "date": "2026-12-01",
+  "status": "implementation and production schema verified; deployment and acceptance pending",
+  "tests": {
+    "full": {
+      "passed": 423,
+      "files": 57
+    },
+    "finalTargeted": {
+      "passed": 26,
+      "files": 3
+    },
+    "buildModules": 112,
+    "typecheck": true,
+    "verificationScriptTypecheck": true
+  },
+  "browser": {
+    "environment": "local real HTTP app with synthetic memory store, no TiDB or production",
+    "cases": [
+      "partial draft saved and restored",
+      "step validation and field focus",
+      "step 2 data and step restored after page reload",
+      "final create consumes one draft",
+      "edit draft preserves published employee values until final save",
+      "final edit changes actual employee and consumes draft",
+      "English LTR 390 and Arabic RTL 320 without document overflow"
+    ],
+    "temporaryTabsClosed": true,
+    "fixtureStoppedAndRemoved": true,
+    "productionTabUntouched": true
+  },
+  "tidb": {
+    "database": "madartest",
+    "functionalCases": 6,
+    "finalPerformance": "EMPLOYEE_WIZARD_FINAL_PERFORMANCE.json",
+    "finalSchema": "EMPLOYEE_WIZARD_FINAL_SCHEMA_REVIEW.json",
+    "cleanupEmpty": true,
+    "connectionsClosed": true,
+    "migrations": [
+      "0003_employee_drafts",
+      "0004_employee_draft_index_cleanup"
+    ],
+    "productionTouched": false
+  },
+  "assets": [
+    {
+      "name": "index-BgJK99TJ.js",
+      "bytes": 476858,
+      "sha256": "69626e5018fe1f5a5e9f286d6524f0c7e5a301d1e159885357be64caaa5a7b9f"
+    },
+    {
+      "name": "index-CRjOVF9D.css",
+      "bytes": 34002,
+      "sha256": "57a6dcdf2556f1d99d12a697113f75bb0765ec68217026284c60511602dfcda2"
+    }
+  ],
+  "pending": [
+    "M401-W02 user deployment then assistant browser verification",
+    "M401-P02 explicit employee-part acceptance"
+  ],
+  "limitations": [
+    "Draft conflict keeps saved data and rejects final overwrite; no automatic merge or rebase.",
+    "Browser fixture is independent of real TiDB tests.",
+    "Stats pseudo in EXPLAIN; two measured page reads are not p95, production timing or SLA.",
+    "Physical Android/iPhone remains deferred."
+  ],
+  "productionMigrationCompletion": {
+    "followUp": "C-257",
+    "date": "2026-12-02",
+    "report": "EMPLOYEE_WIZARD_PRODUCTION_COMPLETION.json",
+    "totals": {
+      "application_tables": 17,
+      "indexes_and_keys": 45,
+      "foreign_keys": 15
+    }
+  }
+}

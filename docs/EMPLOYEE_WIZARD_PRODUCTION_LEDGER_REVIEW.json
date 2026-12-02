@@ -1,0 +1,41 @@
+{
+  "followUp": "C-256",
+  "date": "2026-12-02",
+  "database": "madar",
+  "source": "User message: command17 SELECT migration ledger result",
+  "reportedDurationMs": 8,
+  "independentDatabaseConnection": false,
+  "rows": [
+    {
+      "id": 1,
+      "hash": "28613c7d87709947e45105ac0489c2ff99d1e5beae4009dca9cb7b0c3f4541c8",
+      "created_at": 1795360011508
+    },
+    {
+      "id": 30001,
+      "hash": "0c6666805e703a5b659f642ae1b1fc1bc294f68b36aa77b58e20e171ce70b927",
+      "created_at": 1795605194621
+    },
+    {
+      "id": 30002,
+      "hash": "8b33d941550b2d3957ce209ee798367e6b34f2e2c6d565468dcef92efbaa2b01",
+      "created_at": 1796119294893
+    },
+    {
+      "id": 30003,
+      "hash": "444c68b6e0e75717db9abe5c5d61bdb40953391ab00c2438e2e2161022f02854",
+      "created_at": 1796131641667
+    },
+    {
+      "id": 30004,
+      "hash": "da2f887694b6f050d0ff984f5848018f02302bd2e6a4cea0e60cff0131f01a5e",
+      "created_at": 1796132380516
+    }
+  ],
+  "status": "all five migration hashes and journal timestamps match",
+  "differences": [],
+  "pending": [
+    "command18 final inventory",
+    "deployment verification and explicit acceptance"
+  ]
+}

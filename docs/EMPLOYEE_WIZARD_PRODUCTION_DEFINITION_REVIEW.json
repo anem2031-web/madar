@@ -1,0 +1,158 @@
+{
+  "followUp": "C-248",
+  "date": "2026-12-02",
+  "database": "madar",
+  "table": "employee_drafts",
+  "source": "User message containing SHOW CREATE TABLE result for command09; no source file or SQL duration supplied",
+  "independentDatabaseConnection": false,
+  "comparisonTarget": "0003 before TiDB automatic-index cleanup0004",
+  "columns": [
+    {
+      "name": "id",
+      "type": "char(36)",
+      "notNull": true,
+      "defaultValue": null,
+      "charset": "ascii",
+      "collation": "ascii_bin"
+    },
+    {
+      "name": "owner_user_id",
+      "type": "char(36)",
+      "notNull": true,
+      "defaultValue": null,
+      "charset": "ascii",
+      "collation": "ascii_bin"
+    },
+    {
+      "name": "employee_id",
+      "type": "char(36)",
+      "notNull": false,
+      "defaultValue": null,
+      "charset": "ascii",
+      "collation": "ascii_bin"
+    },
+    {
+      "name": "base_employee_version",
+      "type": "int unsigned",
+      "notNull": false,
+      "defaultValue": null,
+      "charset": null,
+      "collation": null
+    },
+    {
+      "name": "step",
+      "type": "tinyint unsigned",
+      "notNull": true,
+      "defaultValue": null,
+      "charset": null,
+      "collation": null
+    },
+    {
+      "name": "fields_json",
+      "type": "json",
+      "notNull": true,
+      "defaultValue": null,
+      "charset": null,
+      "collation": null
+    },
+    {
+      "name": "version",
+      "type": "int unsigned",
+      "notNull": true,
+      "defaultValue": "1",
+      "charset": null,
+      "collation": null
+    },
+    {
+      "name": "created_at",
+      "type": "datetime(3)",
+      "notNull": true,
+      "defaultValue": null,
+      "charset": null,
+      "collation": null
+    },
+    {
+      "name": "updated_at",
+      "type": "datetime(3)",
+      "notNull": true,
+      "defaultValue": null,
+      "charset": null,
+      "collation": null
+    }
+  ],
+  "indexes": [
+    {
+      "name": "PRIMARY",
+      "columns": [
+        "id"
+      ],
+      "unique": true
+    },
+    {
+      "name": "fk_employee_drafts_owner",
+      "columns": [
+        "owner_user_id"
+      ],
+      "unique": false,
+      "automatic": true
+    },
+    {
+      "name": "fk_employee_drafts_employee",
+      "columns": [
+        "employee_id"
+      ],
+      "unique": false,
+      "automatic": true
+    },
+    {
+      "name": "ix_employee_drafts_owner_id",
+      "columns": [
+        "owner_user_id",
+        "id"
+      ],
+      "unique": false
+    },
+    {
+      "name": "ix_employee_drafts_employee",
+      "columns": [
+        "employee_id"
+      ],
+      "unique": false
+    }
+  ],
+  "foreignKeys": [
+    {
+      "name": "fk_employee_drafts_owner",
+      "column": "owner_user_id",
+      "targetTable": "users",
+      "targetColumn": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "RESTRICT"
+    },
+    {
+      "name": "fk_employee_drafts_employee",
+      "column": "employee_id",
+      "targetTable": "employees",
+      "targetColumn": "id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "RESTRICT"
+    }
+  ],
+  "tableCharset": "utf8mb4",
+  "tableCollation": "utf8mb4_bin",
+  "status": "matched expected pre-cleanup definition",
+  "differences": [],
+  "normalizations": [
+    "PRIMARY actual name versus named primary constraint",
+    "DEFAULT NULL implicit nullable default",
+    "Quoted numeric DEFAULT 1",
+    "TiDB CLUSTERED implementation comment"
+  ],
+  "pending": [
+    "command10 SHOW INDEX details",
+    "Record0003 after verification",
+    "Apply and verify0004",
+    "Record0004 and final inventory",
+    "Deployment and explicit acceptance"
+  ]
+}

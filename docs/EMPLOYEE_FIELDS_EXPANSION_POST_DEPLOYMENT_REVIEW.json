@@ -1,0 +1,119 @@
+{
+  "followUp": "C-235",
+  "checkedAt": "2026-12-01T13:08:08.041Z",
+  "origin": "https://madar-production-da2cd54b.up.railway.app",
+  "health": {
+    "status": 200,
+    "body": {
+      "status": "ready"
+    }
+  },
+  "assets": [
+    {
+      "name": "index-DiNP2ZCR.js",
+      "status": 200,
+      "bytes": 466785,
+      "sha256": "a4af8bba9c2c646bcfce68c7c2df2b0ff4d28f1960a0eabfce466753c551a096"
+    },
+    {
+      "name": "index-BkLWQOqm.css",
+      "status": 200,
+      "bytes": 33920,
+      "sha256": "a48f5ba48976383b565ef5eeb97fa24afb6eccc21dcbba9c842f677d4ce222c2"
+    }
+  ],
+  "unauthenticatedReads": [
+    {
+      "endpoint": "employees.list",
+      "status": 401,
+      "cacheControl": "no-store",
+      "reason": "AUTH_REQUIRED",
+      "hasResult": false
+    },
+    {
+      "endpoint": "employees.detail",
+      "status": 401,
+      "cacheControl": "no-store",
+      "reason": "AUTH_REQUIRED",
+      "hasResult": false
+    }
+  ],
+  "browser": {
+    "account": "kamal",
+    "role": "hr",
+    "employeeDirectory": "empty, loaded successfully",
+    "directEmployeesUrl": "passed",
+    "createForm": {
+      "fields": 42,
+      "required": 25,
+      "optional": 17
+    },
+    "languages": [
+      "Arabic RTL",
+      "English LTR"
+    ],
+    "viewportEvidence": [
+      "Arabic 390x844 screenshot",
+      "English 390x844 screenshot",
+      "English 320x740 screenshot, no horizontal document overflow"
+    ],
+    "cancel": "passed without save",
+    "references": "Existing branch and department lack English names; warning shown and save disabled after branch selection",
+    "restored": "Arabic, default viewport, /employees, kamal authenticated"
+  },
+  "productionBusinessWrites": false,
+  "codeChanged": false,
+  "databaseDirectAccess": false,
+  "pending": [
+    "Explicit user acceptance M401-P02"
+  ],
+  "limits": [
+    "No employee rows exist, so production details, updates and paging populated data not exercised.",
+    "Prior TiDB tests cover writes; no production test records created.",
+    "PowerShell HTTPS request failed TLS handshake; Node fetch verified with default certificate validation, no TLS bypass."
+  ],
+  "authenticationHandoff": {
+    "followUp": "C-236",
+    "previousSession": "kamal/hr",
+    "logout": "confirmed by UI",
+    "preparedUsername": "ADMIN",
+    "credentialsSubmitted": false,
+    "next": "User private ADMIN sign-in, then assistant verification",
+    "resolvedBy": "C-237: private user sign-in confirmed via UI"
+  },
+  "adminFollowUp": {
+    "followUp": "C-237",
+    "date": "2026-12-01",
+    "authenticatedAccount": "ADMIN",
+    "role": "system administrator",
+    "directoryRows": 0,
+    "createForm": {
+      "fields": 42,
+      "required": 25,
+      "optional": 17,
+      "groups": 6,
+      "cancelWithoutSave": true
+    },
+    "audit": {
+      "eventId": "bced22ac-87f3-45d9-b6cf-8004382e2199",
+      "action": "employees directory read",
+      "result": "success",
+      "detailOpened": true,
+      "returnedRows": 0,
+      "beforeValues": "none",
+      "afterValues": "none",
+      "delivery": {
+        "pending": 0,
+        "processing": 0,
+        "failed": 0
+      }
+    },
+    "restored": {
+      "path": "/",
+      "language": "ar",
+      "viewport": "default",
+      "authenticated": true
+    }
+  },
+  "status": "post-deployment verification complete within documented scope; user acceptance pending"
+}

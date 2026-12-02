@@ -1,0 +1,58 @@
+{
+  "database": "madartest",
+  "productionTouched": false,
+  "globalSettingsChanged": false,
+  "startedAt": "2026-12-01T13:40:47.681Z",
+  "migration": {
+    "applied": false,
+    "alreadyMatched": true
+  },
+  "indexCleanup": {
+    "applied": 2,
+    "keys": [
+      {
+        "name": "PRIMARY",
+        "column": "id",
+        "sequence": 1,
+        "nonUnique": 0
+      },
+      {
+        "name": "ix_employee_drafts_owner_id",
+        "column": "owner_user_id",
+        "sequence": 1,
+        "nonUnique": 1
+      },
+      {
+        "name": "ix_employee_drafts_owner_id",
+        "column": "id",
+        "sequence": 2,
+        "nonUnique": 1
+      },
+      {
+        "name": "ix_employee_drafts_employee",
+        "column": "employee_id",
+        "sequence": 1,
+        "nonUnique": 1
+      }
+    ],
+    "constraints": [
+      {
+        "name": "fk_employee_drafts_owner",
+        "UPDATE_RULE": "RESTRICT",
+        "DELETE_RULE": "RESTRICT"
+      },
+      {
+        "name": "fk_employee_drafts_employee",
+        "UPDATE_RULE": "RESTRICT",
+        "DELETE_RULE": "RESTRICT"
+      }
+    ],
+    "hash": "da2f887694b6f050d0ff984f5848018f02302bd2e6a4cea0e60cff0131f01a5e",
+    "when": 1796132380516
+  },
+  "totalIndexes": 45,
+  "emptyDatabaseGuardPassed": true,
+  "connectionClosed": true,
+  "passed": true,
+  "finishedAt": "2026-12-01T13:40:52.233Z"
+}

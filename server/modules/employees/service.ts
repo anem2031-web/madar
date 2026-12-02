@@ -1,3 +1,4 @@
+import { createEmployeeDraftActions, checkFinalDraft, consumeFinalDraft } from './drafts-service.ts';
 import { randomUUID } from 'node:crypto';
 import type { Employee, EmployeeEditableFields, EmployeeMutationResult } from '../../../shared/employees/contracts.ts';
 import type { AuthRequest, AuthService } from '../auth/service.ts';
@@ -70,6 +71,7 @@ export function createEmployeesService(store: EmployeesStore, auth: AuthService,
   async function writeOperation(request: AuthRequest, tx: EmployeesTransaction, actor: AuthUser, action: WriteAction,
     operationId: string, input: Record<string, string | number | boolean | null>, execute: () => Promise<EmployeeMutationResult>) {
     try {
+      if (input.draftId) await auth.authorizeInTransaction(tx, request, 'employees.read', clock());
       const result = await executeWriteOperation(tx, { operationId, actorUserId: actor.id, operationCode: action,
         input, now: clock(), readResponse: readEmployeeMutation, execute });
       if (result.replayed) await tx.appendAudit({ ...audit(request, `${action}.replay`, actor, 'success', result.value.employeeId),
@@ -103,10 +105,13 @@ export function createEmployeesService(store: EmployeesStore, auth: AuthService,
   async function create(request: AuthRequest, input: ReturnType<typeof createInput>): Promise<EmployeeMutationResult> {
     const parsed = createInput(input); await auth.checkMutation(request);
     return guarded(request, 'employees.create', 'employees.create', (tx, actor) => writeOperation(
-      request, tx, actor, 'employees.create', parsed.operationId, { schemaVersion: parsed.schemaVersion, ...parsed.employee }, async () => {
+      request, tx, actor, 'employees.create', parsed.operationId, { schemaVersion: parsed.schemaVersion, ...parsed.employee, ...(parsed.draft ?? {}) }, async () => {
+        await checkFinalDraft(tx, actor.id, parsed.draft, null, null);
         await references(tx, parsed.employee.branchId, parsed.employee.departmentId, true);
         const value = { ...parsed.employee, id: randomUUID(), version: 1 };
         await tx.insertEmployee(value, clock());
+        await consumeFinalDraft(tx, actor.id, parsed.draft);
+        if (parsed.draft) await tx.appendAudit({ ...audit(request, 'employees.drafts.complete', actor, 'success', parsed.draft.draftId), entityVersion: parsed.draft.draftVersion });
         await tx.appendAudit({ ...audit(request, 'employees.create', actor, 'success', value.id), entityVersion: value.version,
           afterValues: safeValues(value), metadata: { operationId: parsed.operationId, changedFields: [...employeeFieldNames] } });
         return { employeeId: value.id, version: value.version, changed: true };
@@ -116,12 +121,15 @@ export function createEmployeesService(store: EmployeesStore, auth: AuthService,
     const parsed = updateInput(input); await auth.checkMutation(request);
     return guarded(request, 'employees.update', 'employees.update', (tx, actor) => writeOperation(
       request, tx, actor, 'employees.update', parsed.operationId,
-      { schemaVersion: parsed.schemaVersion, employeeId: parsed.employeeId, expectedVersion: parsed.expectedVersion, ...parsed.employee }, async () => {
+      { schemaVersion: parsed.schemaVersion, employeeId: parsed.employeeId, expectedVersion: parsed.expectedVersion, ...parsed.employee, ...(parsed.draft ?? {}) }, async () => {
+        await checkFinalDraft(tx, actor.id, parsed.draft, parsed.employeeId, parsed.expectedVersion);
         const before = await employee(tx, parsed.employeeId);
         const changedFields = editableFields.filter(key => before[key] !== parsed.employee[key]);
         const changed = changedFields.length > 0; checkVersion(before, parsed.expectedVersion, changed);
         await references(tx, parsed.employee.branchId, parsed.employee.departmentId, true);
         if (changed && !await tx.updateEmployee(before.id, before.version, parsed.employee, clock())) throw new EmployeesFault('EMPLOYEES_CONFLICT');
+        await consumeFinalDraft(tx, actor.id, parsed.draft);
+        if (parsed.draft) await tx.appendAudit({ ...audit(request, 'employees.drafts.complete', actor, 'success', parsed.draft.draftId), entityVersion: parsed.draft.draftVersion });
         const after = { ...before, ...parsed.employee, version: before.version + Number(changed) };
         await tx.appendAudit({ ...audit(request, changed ? 'employees.update' : 'employees.update.no_change', actor, 'success', before.id),
           entityVersion: after.version, beforeValues: safeValues(before), afterValues: safeValues(after),
@@ -144,6 +152,6 @@ export function createEmployeesService(store: EmployeesStore, auth: AuthService,
         return { employeeId: before.id, version: after.version, changed };
       }), parsed.employeeId);
   }
-  return { list, detail, create, update, changeStatus };
+  return { list, detail, create, update, changeStatus, ...createEmployeeDraftActions(guarded, auth, clock) };
 }
 export type EmployeesService = ReturnType<typeof createEmployeesService>;

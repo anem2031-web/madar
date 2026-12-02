@@ -1,3 +1,4 @@
+import type { EmployeeDraftReference } from './drafts.ts';
 import type { EmployeeFieldKey, employeeFieldDefinitions, employeeFieldSchemaVersion } from './fields.ts';
 
 export const employeeStatuses = ['active', 'inactive'] as const;
@@ -21,9 +22,9 @@ export type EmployeeSummary = Pick<Employee, 'id' | 'version' | 'employeeNumber'
   | 'branchName' | 'branchNameEn' | 'departmentName' | 'departmentNameEn' | 'jobTitle' | 'jobTitleEn' | 'joinedOn' | 'employmentStatus'>;
 export type EmployeeListInput = { q?: string; branchId?: string; departmentId?: string; employmentStatus?: EmployeeStatus; cursor?: string };
 export type EmployeeListResult = { employees: EmployeeSummary[]; nextCursor?: string };
-export type CreateEmployeeInput = { schemaVersion: typeof employeeFieldSchemaVersion; operationId: string; employee: EmployeeFields };
+export type CreateEmployeeInput = { schemaVersion: typeof employeeFieldSchemaVersion; operationId: string; draft?: EmployeeDraftReference; employee: EmployeeFields };
 export type UpdateEmployeeInput = { schemaVersion: typeof employeeFieldSchemaVersion; operationId: string; employeeId: string;
-  expectedVersion: number; employee: EmployeeEditableFields };
+  expectedVersion: number; draft?: EmployeeDraftReference; employee: EmployeeEditableFields };
 export type ChangeEmployeeStatusInput = { schemaVersion: typeof employeeFieldSchemaVersion; operationId: string; employeeId: string;
   expectedVersion: number; employmentStatus: EmployeeStatus };
 export type EmployeeMutationResult = { employeeId: string; version: number; changed: boolean };

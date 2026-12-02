@@ -1,3 +1,4 @@
+import { draftListInput, draftDetailInput, saveDraftInput } from '../modules/employees/drafts-validation.ts';
 import { initTRPC } from '@trpc/server';
 import { AuthFault } from '../modules/auth/errors.ts';
 import { authRoute } from '../modules/auth/routes.ts';
@@ -42,6 +43,9 @@ const t = initTRPC.context<EmployeesContext>().create({
 
 export const appRouter = t.router({
   employees: t.router({
+    draftsList: t.procedure.input(draftListInput).query(({ ctx, input }) => employeesRoute(ctx, (service, request) => service.listDrafts(request, input))),
+    draftsOpen: t.procedure.input(draftDetailInput).query(({ ctx, input }) => employeesRoute(ctx, (service, request) => service.openDraft(request, input))),
+    draftsSave: t.procedure.input(saveDraftInput).mutation(({ ctx, input }) => employeesRoute(ctx, (service, request) => service.saveDraft(request, input))),
     list: t.procedure.input(employeesListInput).query(({ ctx, input }) => employeesRoute(ctx, (service, request) => service.list(request, input))),
     detail: t.procedure.input(employeesDetailInput).query(({ ctx, input }) => employeesRoute(ctx, (service, request) => service.detail(request, input))),
     create: t.procedure.input(employeesCreateInput).mutation(({ ctx, input }) => employeesRoute(ctx, (service, request) => service.create(request, input))),

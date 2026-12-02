@@ -52,7 +52,8 @@ async function fixture() {
     hasIssuances: async () => read(false), insertSeries: businessWrite, updateSeries: businessWrite });
   const auditStore = adapt({ listEvents: async () => read([]), getEvent: async () => read(null),
     deliveryStatus: async () => read({ pending: 0, leased: 0, failed: 0, oldestPendingAt: null, failures: [] }) });
-  const employeesStore = adapt({ listEmployees: async () => read([]), getEmployee: async () => read(null),
+  const employeesStore = adapt({ listEmployeeDrafts: async () => [], getEmployeeDraft: async () => null, insertEmployeeDraft: async () => {}, updateEmployeeDraft: async () => false, consumeEmployeeDraft: async () => false,
+      listEmployees: async () => read([]), getEmployee: async () => read(null),
     getBranch: async () => read({ id: branch.id, nameEn: branch.nameEn }), getDepartment: async () => read(null),
     insertEmployee: businessWrite, updateEmployee: businessWrite, changeEmployeeStatus: businessWrite,
     claimWriteOperation: receipt, completeWriteOperation: receipt, cancelWriteOperation: receipt });

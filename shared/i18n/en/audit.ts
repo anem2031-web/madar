@@ -1,4 +1,9 @@
 export default {
+  employeesDraftsComplete: "Complete draft after final employee save",
+employeesDraftsList: "View own drafts",
+employeesDraftsOpen: "Open employee draft",
+employeesDraftsSave: "Save employee draft",
+employeesDraftsReplay: "Return employee draft save receipt",
   heading: 'Audit log', openAudit: 'Audit log', description: 'Review recorded actions, their results and delivery status.',
   filters: 'Filter the log', from: 'From — Riyadh time', to: 'To — Riyadh time',
   module: 'Module', result: 'Result', actorUserId: 'Acting user ID', all: 'All',

@@ -31,8 +31,8 @@ export function employeeProbationDays(value: string): number | undefined {
   const days = Number(text);
   return Number.isSafeInteger(days) && days <= 4_294_967_295 ? days : undefined;
 }
-export function invalidEmployeeField(draft: EmployeeDraft, creating: boolean): EmployeeFieldKey | undefined {
-  for (const field of employeeFieldKeys) {
+export function invalidEmployeeField(draft: EmployeeDraft, creating: boolean, fields: readonly EmployeeFieldKey[] = employeeFieldKeys): EmployeeFieldKey | undefined {
+  for (const field of fields) {
     if (!creating && field === 'employmentStatus') continue;
     const definition = employeeFieldDefinitions[field], value = draft[field].trim();
     if (!value) { if (definition.required) return field; continue; }

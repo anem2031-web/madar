@@ -1,3 +1,8 @@
+import type { EmployeeDraftReference } from '../../../../shared/employees/drafts.ts';
+import type { OpenEmployeeDraft } from './EmployeeDraftList.tsx';
+import type { EmployeeForeground } from './useEmployees.ts';
+import { useDraftSave } from './useDraftSave.ts';
+import { employeeErrorText } from './locale.ts';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Employee, EmployeeEditableFields, EmployeeFields } from '../../../../shared/employees/contracts.ts';
@@ -12,16 +17,32 @@ import type { EmployeeBranch } from './references.ts';
 import { RequestFailure } from '../../components/feedback/RequestFailure.tsx';
 import type { Language } from '../../i18n/locale.ts';
 
-const groups: EmployeeFieldGroup[] = ['basic', 'employment', 'contact', 'documents', 'payment', 'other'];
+const steps: EmployeeFieldGroup[][] = [['basic', 'contact'], ['employment'], ['documents', 'payment', 'other']];
+const stepTitles = ['stepPersonal', 'stepWork', 'stepDocuments'] as const;
 
 export function EmployeeForm({ employee, branches, referencesAllowed, referencesLoading, referencesFailed, labels, language, disabled, pending,
-  accessHandlers, onCreate, onUpdate, onCancel, onReloadReferences }: {
-  employee?: Employee; branches: EmployeeBranch[]; referencesAllowed: boolean; referencesLoading: boolean; referencesFailed: boolean;
+  accessHandlers, foregroundActions, savedDraft, onCreate, onUpdate, onCancel, onReloadReferences }: {
+  savedDraft?: OpenEmployeeDraft; foregroundActions: EmployeeForeground; employee?: Employee; branches: EmployeeBranch[]; referencesAllowed: boolean; referencesLoading: boolean; referencesFailed: boolean;
   labels: EmployeeLabels; language: Language; disabled: boolean; pending: boolean; accessHandlers: AccessFailureHandlers;
-  onCreate: (fields: EmployeeFields) => Promise<boolean>; onUpdate: (fields: EmployeeEditableFields) => Promise<boolean>; onCancel: () => void;
+  onCreate: (fields: EmployeeFields, draft?: EmployeeDraftReference) => Promise<boolean>; onUpdate: (fields: EmployeeEditableFields, draft?: EmployeeDraftReference) => Promise<boolean>; onCancel: () => void;
   onReloadReferences?: () => void;
 }) {
-  const [draft, setDraft] = useState<EmployeeDraft>(() => employee ? employeeToDraft(employee) : blankEmployeeDraft());
+  const [draft, setDraft] = useState<EmployeeDraft>(() => savedDraft ? savedDraft.draft.fields : employee ? employeeToDraft(employee) : blankEmployeeDraft());
+  const [step, setStep] = useState(savedDraft?.draft.step ?? 0);
+  const [draftId] = useState(() => savedDraft?.draft.id ?? crypto.randomUUID());
+  const [draftVersion, setDraftVersion] = useState(savedDraft?.draft.version ?? 0);
+  const [savedNotice, setSavedNotice] = useState(false);
+  const savedSnapshot = useRef(JSON.stringify([draft, step]));
+  const save = useDraftSave(accessHandlers, foregroundActions);
+  const frozen = disabled || save.pending || save.uncertain;
+  const dirty = JSON.stringify([draft, step]) !== savedSnapshot.current;
+  useEffect(() => { const prevent = (event: BeforeUnloadEvent) => { if (dirty) { event.preventDefault(); event.returnValue = ''; } };
+    window.addEventListener('beforeunload', prevent); return () => window.removeEventListener('beforeunload', prevent); }, [dirty]);
+  async function saveDraft() {
+    const result = await save.save({ schemaVersion: 2, operationId: crypto.randomUUID(), draftId, expectedVersion: draftVersion,
+      employeeId: employee?.id ?? null, baseEmployeeVersion: savedDraft?.draft.baseEmployeeVersion ?? employee?.version ?? null, step, fields: draft });
+    if (result) { setDraftVersion(result.version); savedSnapshot.current = JSON.stringify([draft, step]); setSavedNotice(true); }
+  }
   const [invalid, setInvalid] = useState<EmployeeFieldKey>();
   const heading = useRef<HTMLHeadingElement>(null);
   const departments = useEmployeeDepartments(draft.branchId, referencesAllowed, accessHandlers);
@@ -29,20 +50,30 @@ export function EmployeeForm({ employee, branches, referencesAllowed, references
   const branch = branches.find(value => value.id === draft.branchId), department = choices.find(value => value.id === draft.departmentId);
   const incompleteReference = !!(branch && !branch.nameEn?.trim() || department && !department.nameEn?.trim());
   const legacyIncomplete = !!employee && (missingEmployeeFields(employee).length > 0 || !employee.branchNameEn?.trim() || !employee.departmentNameEn?.trim());
-  const formBlocked = disabled || !referencesAllowed || referencesLoading || referencesFailed || departments.loading || !!departments.error || incompleteReference;
+  const formBlocked = frozen || !!savedDraft?.conflict || !referencesAllowed || referencesLoading || referencesFailed || departments.loading || !!departments.error || incompleteReference;
   useEffect(() => { heading.current?.focus(); }, []);
   function change(field: EmployeeFieldKey, value: string) {
     setDraft(previous => ({ ...previous, [field]: value, ...(field === 'branchId' ? { departmentId: '' } : {}) }));
-    setInvalid(undefined);
+    setInvalid(undefined); setSavedNotice(false);
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); if (formBlocked) return;
-    const field = invalidEmployeeField(draft, !employee) ?? (!branch ? 'branchId' : !department ? 'departmentId' : undefined);
-    if (field) { setInvalid(field); return; }
+    event.preventDefault(); if (frozen) return;
+    const currentFields = employeeFieldKeys.filter(field => steps[step].includes(employeeFieldDefinitions[field].group));
+    const field = invalidEmployeeField(draft, !employee, step === 2 ? employeeFieldKeys : currentFields)
+      ?? (step > 0 && !branch ? 'branchId' : step > 0 && !department ? 'departmentId' : undefined);
+    if (field) {
+      setInvalid(field); setStep(steps.findIndex(groups => groups.includes(employeeFieldDefinitions[field].group)));
+      window.setTimeout(() => document.getElementById('employee-' + field)?.focus(), 0); return;
+    }
+    if (step === 1 && (incompleteReference || !referencesAllowed || referencesLoading || referencesFailed || departments.loading || departments.error)) return;
     setInvalid(undefined);
-    const saved = employee ? await onUpdate(draftEmployeeUpdate(draft)) : await onCreate(draftEmployeeFields(draft));
+    if (step < 2) { setStep(step + 1); setSavedNotice(false); heading.current?.focus(); return; }
+    if (formBlocked) return;
+    const ref = draftVersion ? { draftId, draftVersion } : undefined;
+    const saved = employee ? await onUpdate(draftEmployeeUpdate(draft), ref) : await onCreate(draftEmployeeFields(draft), ref);
     if (saved) onCancel();
   }
+
   const mark = (required: boolean) => <span className="text-xs font-normal text-muted">({required ? labels.required : labels.optional})</span>;
   function fieldControl(field: EmployeeFieldKey) {
     const definition = employeeFieldDefinitions[field];
@@ -78,15 +109,24 @@ export function EmployeeForm({ employee, branches, referencesAllowed, references
           : field === 'fullName' || field === 'jobTitle' || field === 'addressAr' ? 'rtl' : 'auto'} autoComplete="off" />;
     }
     return <label key={field} className="field min-w-0" htmlFor={`employee-${field}`}><span>{labels[field]} {mark(definition.required)}</span>{control}
+      {invalid === field && <span className="text-xs text-red-700">{labels.invalidField}</span>}
       {field === 'annualLeaveOpeningBalance' && <span id="employee-balance-hint" className="field-hint">{labels.balanceHint}</span>}
       {field === 'managerEmployeeNumber' && <span id="employee-manager-hint" className="field-hint">{labels.managerHint}</span>}
       {field === 'probationDays' && <span className="field-hint">{labels.probationHint}</span>}
       {field === 'allowRedirection' && <span id="employee-redirection-hint" className="field-hint">{labels.redirectionHint}</span>}
     </label>;
   }
-  return <form onSubmit={submit} noValidate aria-label={employee ? labels.edit : labels.add} aria-busy={pending}
+  return <form onSubmit={submit} noValidate aria-label={employee ? labels.edit : labels.add} aria-busy={pending || save.pending}
     className="auth-form mt-6 min-w-0 rounded-2xl border border-line bg-slate-50 p-4 sm:p-6">
     <h3 ref={heading} tabIndex={-1} className="text-lg font-bold outline-none">{employee ? labels.edit : labels.add}</h3>
+    <ol aria-label={labels.step} className="grid gap-2 sm:grid-cols-3">{stepTitles.map((title, index) =>
+      <li key={title} aria-current={index === step ? 'step' : undefined} className={index === step ? 'font-bold text-primary' : 'text-muted'}>
+        {index + 1}. {labels[title]}
+      </li>)}</ol><h4 className="font-bold">{labels.step} {step + 1}/3 — {labels[stepTitles[step]]}</h4>
+    {savedDraft?.conflict && <p role="alert" className="feedback feedback-error">{labels.draftConflict}</p>}
+    {savedNotice && <p role="status" className="feedback feedback-success">{labels.draftSaved}</p>}
+    {save.error && <p role="alert" className="feedback feedback-error">{employeeErrorText(save.error, labels)}</p>}
+    {save.uncertain && <p role="status" className="field-hint">{labels.draftRetryHint}</p>}
     <p className="field-hint">{labels.requiredHint}</p><p className="field-hint">{labels.numbersHint}</p>
     {legacyIncomplete && <p className="feedback" role="status">{labels.legacyIncomplete}</p>}
     {!referencesAllowed && <p className="feedback feedback-error" role="alert">{labels.referencesDenied}</p>}
@@ -97,12 +137,16 @@ export function EmployeeForm({ employee, branches, referencesAllowed, references
     {(departments.error || incompleteReference) && referencesAllowed && <button type="button" className="control self-start" disabled={disabled || departments.loading || referencesLoading}
       onClick={() => { onReloadReferences?.(); departments.reload(); }}>{labels.retryReferences}</button>}
     {invalid && <p className="feedback feedback-error" role="alert" id="employee-form-error">{labels.invalidField} {labels[invalid]}</p>}
-    {groups.map(group => <fieldset key={group} disabled={disabled} className="min-w-0 rounded-xl border border-line p-4">
+    {steps[step].map(group => <fieldset key={group} disabled={frozen} className="min-w-0 rounded-xl border border-line p-4">
       <legend className="px-2 font-bold">{labels[group]}</legend><div className="grid min-w-0 gap-5 sm:grid-cols-2">
         {employeeFieldKeys.filter(field => employeeFieldDefinitions[field].group === group && (!employee || field !== 'employmentStatus')).map(fieldControl)}
       </div>
     </fieldset>)}
-    <div className="flex flex-wrap gap-3"><button type="submit" className="primary-button" disabled={formBlocked}>{pending ? labels.working : labels.save}</button>
-      <button type="button" className="control" disabled={pending} onClick={onCancel}>{labels.cancel}</button></div>
+    <div className="flex flex-wrap gap-3">
+      {step > 0 && <button type="button" className="control" disabled={frozen} onClick={() => { setStep(step - 1); setSavedNotice(false); setInvalid(undefined); heading.current?.focus(); }}>{labels.previous}</button>}
+      <button type="submit" className="primary-button" disabled={step === 2 ? formBlocked : frozen}>{pending ? labels.working : step === 2 ? labels.finalSave : labels.next}</button>
+      <button type="button" className="control" disabled={disabled || save.pending} onClick={() => void saveDraft()}>{save.pending ? labels.working : save.uncertain ? labels.draftRetry : labels.saveDraft}</button>
+      <button type="button" className="control" disabled={pending || save.pending} onClick={() => { if (!dirty || window.confirm(labels.confirmCancel)) onCancel(); }}>{labels.cancel}</button>
+    </div>
   </form>;
 }

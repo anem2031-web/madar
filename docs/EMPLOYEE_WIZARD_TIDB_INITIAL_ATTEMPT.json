@@ -1,0 +1,39 @@
+{
+  "database": "madartest",
+  "productionTouched": false,
+  "globalSettingsChanged": false,
+  "startedAt": "2026-12-01T13:35:36.927Z",
+  "migration": {
+    "statements": 5,
+    "hash": "444c68b6e0e75717db9abe5c5d61bdb40953391ab00c2438e2e2161022f02854",
+    "when": 1796131641667,
+    "applied": true
+  },
+  "cleanup": {
+    "counts": {
+      "write_operation_receipts": 0,
+      "users": 0,
+      "user_permission_overrides": 0,
+      "sessions": 2,
+      "roles": 0,
+      "role_permissions": 0,
+      "permissions": 0,
+      "numbering_series": 0,
+      "numbering_issuances": 0,
+      "numbering_counters": 0,
+      "employees": 0,
+      "employee_drafts": 0,
+      "departments": 0,
+      "branches": 0,
+      "auth_throttles": 2,
+      "audit_outbox": 1,
+      "audit_events": 0
+    },
+    "empty": false
+  },
+  "connectionClosed": true,
+  "passed": false,
+  "cases": [],
+  "failure": "AUTH_CSRF",
+  "finishedAt": "2026-12-01T13:35:52.280Z"
+}

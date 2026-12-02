@@ -22,6 +22,20 @@
       "when": 1796119294893,
       "tag": "0002_employee_fields_expansion",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1796131641667,
+      "tag": "0003_employee_drafts",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1796132380516,
+      "tag": "0004_employee_draft_index_cleanup",
+      "breakpoints": true
     }
   ]
 }

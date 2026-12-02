@@ -6,7 +6,7 @@ export type EmployeeLabels = Record<keyof typeof ar, string>;
 export const employeeMessages: Record<Language, EmployeeLabels> = { ar, en };
 export function employeeErrorText(code: string, labels: EmployeeLabels): string {
   const keys: Record<string, keyof EmployeeLabels> = {
-    EMPLOYEES_INVALID_INPUT: 'invalidInput', EMPLOYEES_DUPLICATE_NUMBER: 'duplicateNumber', EMPLOYEES_DUPLICATE_BIOMETRIC: 'duplicateBiometric',
+    EMPLOYEES_DRAFT_CONFLICT: 'draftConflict', EMPLOYEES_DRAFT_NOT_FOUND: 'draftNotFound', EMPLOYEES_INVALID_INPUT: 'invalidInput', EMPLOYEES_DUPLICATE_NUMBER: 'duplicateNumber', EMPLOYEES_DUPLICATE_BIOMETRIC: 'duplicateBiometric',
     EMPLOYEES_BRANCH_NOT_FOUND: 'branchNotFound', EMPLOYEES_DEPARTMENT_NOT_FOUND: 'departmentNotFound', EMPLOYEES_NOT_FOUND: 'notFound',
     EMPLOYEES_CONFLICT: 'conflict', EMPLOYEES_OPERATION_CONFLICT: 'operationConflict', EMPLOYEES_UNAVAILABLE: 'requestFailed',
     EMPLOYEES_UNCERTAIN: 'uncertain', EMPLOYEES_REFRESH_FAILED: 'refreshFailed', AUTH_REQUIRED: 'sessionExpired',

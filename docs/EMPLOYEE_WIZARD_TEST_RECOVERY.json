@@ -1,0 +1,23 @@
+{
+  "database": "madartest",
+  "productionTouched": false,
+  "cause": "Synthetic fixture used hex tokens; authentication requires 43-character base64url tokens. Corrected test generator; no product change.",
+  "cleanup": [
+    {
+      "table": "sessions",
+      "rows": 2
+    },
+    {
+      "table": "auth_throttles",
+      "rows": 2
+    },
+    {
+      "table": "audit_outbox",
+      "rows": 1
+    }
+  ],
+  "guardedTimeWindow": {
+    "from": "2026-12-01 13:35:36.927",
+    "to": "2026-12-01 13:35:52.280"
+  }
+}

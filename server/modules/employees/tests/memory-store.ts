@@ -1,3 +1,4 @@
+import type { SavedEmployeeDraft } from '../../../../shared/employees/drafts.ts';
 import type { Employee } from '../../../../shared/employees/contracts.ts';
 import type { AuthUser } from '../../auth/store.ts';
 import type { Branch, Department } from '../../organization/store.ts';
@@ -10,6 +11,7 @@ export function createMemoryEmployeesStore(initialUsers: AuthUser[] = [], initia
   initialDepartments: Department[] = [], initialEmployees: StoredEmployee[] = []) {
   const organizationStore = createMemoryOrganizationStore(initialUsers, initialBranches, initialDepartments);
   let employees = new Map(initialEmployees.map(row => [row.id, structuredClone(row)]));
+  let drafts = new Map<string, SavedEmployeeDraft>();
   let failWrite = false;
   const normalized = (value: string) => value.trim().toLowerCase();
   const duplicate = (key: string) => Object.assign(new Error(`Duplicate entry for key '${key}'`), { code: 'ER_DUP_ENTRY', errno: 1062 });
@@ -23,7 +25,7 @@ export function createMemoryEmployeesStore(initialUsers: AuthUser[] = [], initia
   const afterWrite = () => { if (failWrite) throw new Error('Synthetic employee write failure.'); };
   const store: EmployeesStore = {
     transaction: work => organizationStore.transaction(async base => {
-      const copy = structuredClone(employees);
+      const copy = structuredClone(employees), draftCopy = structuredClone(drafts);
       const hydrate = async (row: StoredEmployee): Promise<Employee> => {
         const branch = await base.getBranch(row.branchId), department = await base.getDepartment(row.branchId, row.departmentId);
         if (!branch || !department) throw new Error('Synthetic employee references are invalid.');
@@ -32,6 +34,11 @@ export function createMemoryEmployeesStore(initialUsers: AuthUser[] = [], initia
       };
       const tx: EmployeesTransaction = {
         ...base,
+        async listEmployeeDrafts(owner, cursor, create, update) { return [...draftCopy.values()].filter(r => r.ownerUserId === owner && (!cursor || r.id > cursor) && (r.employeeId ? update : create)).sort((a,b) => a.id.localeCompare(b.id)).slice(0,26).map(({fields: _fields, ownerUserId: _owner, ...r}) => r); },
+        async getEmployeeDraft(id, owner) { const r = draftCopy.get(id); return r?.ownerUserId === owner ? structuredClone(r) : null; },
+        async insertEmployeeDraft(row) { if (draftCopy.has(row.id)) throw new Error('Synthetic duplicate draft'); draftCopy.set(row.id, structuredClone(row)); afterWrite(); },
+        async updateEmployeeDraft(row, expected) { const before=draftCopy.get(row.id); if (!before || before.ownerUserId!==row.ownerUserId || before.version!==expected) return false; draftCopy.set(row.id,structuredClone(row)); afterWrite(); return true; },
+        async consumeEmployeeDraft(id, owner, expected) { const r=draftCopy.get(id); if (!r || r.ownerUserId!==owner || r.version!==expected) return false; draftCopy.delete(id); afterWrite(); return true; },
         async listEmployees(input, limit) {
           const rows = [...copy.values()].filter(row => (!input.branchId || row.branchId === input.branchId)
             && (!input.departmentId || row.departmentId === input.departmentId)
@@ -64,14 +71,14 @@ export function createMemoryEmployeesStore(initialUsers: AuthUser[] = [], initia
           copy.set(id, { ...before, employmentStatus, version: before.version + 1 }); afterWrite(); return true;
         },
       };
-      const result = await work(tx); employees = copy; return result;
+      const result = await work(tx); employees = copy; drafts = draftCopy; return result;
     }),
   };
   return { ...store, organizationStore,
     get users() { return organizationStore.users; }, get sessions() { return organizationStore.sessions; },
     get branches() { return organizationStore.branches; }, get departments() { return organizationStore.departments; },
     get events() { return organizationStore.events; }, get receipts() { return organizationStore.receipts; },
-    get employees() { return employees; }, setAuditFailure: organizationStore.setAuditFailure,
+    get drafts() { return drafts; }, get employees() { return employees; }, setAuditFailure: organizationStore.setAuditFailure,
     setReceiptFailure: organizationStore.setReceiptFailure, setBeforeTransaction: organizationStore.setBeforeTransaction,
     setWriteFailure(value: boolean) { failWrite = value; },
   };

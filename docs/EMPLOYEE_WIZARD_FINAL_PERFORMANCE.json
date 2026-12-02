@@ -1,0 +1,92 @@
+{
+  "database": "madartest",
+  "productionTouched": false,
+  "globalSettingsChanged": false,
+  "startedAt": "2026-12-01T13:43:46.591Z",
+  "migration": {
+    "applied": false,
+    "alreadyMatched": true
+  },
+  "totalIndexes": 45,
+  "pageTiming": {
+    "firstPageMs": 997.6811999999991,
+    "nextPageMs": 976.6687999999995,
+    "draftRows": 200,
+    "owners": 2,
+    "clientTimeoutMs": 15000,
+    "notProductionSla": true
+  },
+  "explain": [
+    {
+      "id": "Projection_21",
+      "estRows": "26.00",
+      "task": "root",
+      "access object": "",
+      "operator info": "madartest.employee_drafts.id, madartest.employee_drafts.employee_id, madartest.employee_drafts.base_employee_version, madartest.employee_drafts.step, madartest.employee_drafts.version, madartest.employee_drafts.updated_at"
+    },
+    {
+      "id": "└─IndexLookUp_20",
+      "estRows": "26.00",
+      "task": "root",
+      "access object": "",
+      "operator info": "limit embedded(offset:0, count:26)"
+    },
+    {
+      "id": "  ├─Limit_19(Build)",
+      "estRows": "26.00",
+      "task": "cop[tikv]",
+      "access object": "",
+      "operator info": "offset:?, count:?"
+    },
+    {
+      "id": "  │ └─IndexRangeScan_17",
+      "estRows": "26.00",
+      "task": "cop[tikv]",
+      "access object": "table:employee_drafts, index:ix_employee_drafts_owner_id(owner_user_id, id)",
+      "operator info": "range:(? ?,? +inf], keep order:true, stats:pseudo"
+    },
+    {
+      "id": "  └─TableRowIDScan_18(Probe)",
+      "estRows": "26.00",
+      "task": "cop[tikv]",
+      "access object": "table:employee_drafts",
+      "operator info": "keep order:false, stats:pseudo"
+    }
+  ],
+  "privacy": {
+    "checked": true,
+    "safe": true
+  },
+  "cases": [
+    {
+      "name": "representative_draft_paging_and_explain",
+      "passed": true,
+      "elapsedMs": 23535.711
+    }
+  ],
+  "cleanup": {
+    "counts": {
+      "write_operation_receipts": 0,
+      "users": 0,
+      "user_permission_overrides": 0,
+      "sessions": 0,
+      "roles": 0,
+      "role_permissions": 0,
+      "permissions": 0,
+      "numbering_series": 0,
+      "numbering_issuances": 0,
+      "numbering_counters": 0,
+      "employees": 0,
+      "employee_drafts": 0,
+      "departments": 0,
+      "branches": 0,
+      "auth_throttles": 0,
+      "audit_outbox": 0,
+      "audit_events": 0
+    },
+    "empty": true
+  },
+  "connectionClosed": true,
+  "passed": true,
+  "finishedAt": "2026-12-01T13:44:20.671Z"
+}

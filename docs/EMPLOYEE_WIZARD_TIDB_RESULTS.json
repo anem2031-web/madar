@@ -1,0 +1,108 @@
+{
+  "database": "madartest",
+  "productionTouched": false,
+  "globalSettingsChanged": false,
+  "startedAt": "2026-12-01T13:37:02.056Z",
+  "migration": {
+    "applied": false,
+    "alreadyMatched": true
+  },
+  "explain": [
+    {
+      "id": "Projection_21",
+      "estRows": "0.00",
+      "task": "root",
+      "access object": "",
+      "operator info": "madartest.employee_drafts.id, madartest.employee_drafts.employee_id, madartest.employee_drafts.base_employee_version, madartest.employee_drafts.step, madartest.employee_drafts.version, madartest.employee_drafts.updated_at"
+    },
+    {
+      "id": "└─IndexLookUp_20",
+      "estRows": "0.00",
+      "task": "root",
+      "access object": "",
+      "operator info": "limit embedded(offset:0, count:26)"
+    },
+    {
+      "id": "  ├─Limit_19(Build)",
+      "estRows": "0.01",
+      "task": "cop[tikv]",
+      "access object": "",
+      "operator info": "offset:?, count:?"
+    },
+    {
+      "id": "  │ └─IndexRangeScan_17",
+      "estRows": "0.01",
+      "task": "cop[tikv]",
+      "access object": "table:employee_drafts, index:ix_employee_drafts_owner_id(owner_user_id, id)",
+      "operator info": "range:(? ?,? +inf], keep order:true, stats:pseudo"
+    },
+    {
+      "id": "  └─TableRowIDScan_18(Probe)",
+      "estRows": "0.00",
+      "task": "cop[tikv]",
+      "access object": "table:employee_drafts",
+      "operator info": "keep order:false, stats:pseudo"
+    }
+  ],
+  "privacy": {
+    "checked": true,
+    "safe": true
+  },
+  "cases": [
+    {
+      "name": "partial_save_restore_and_owner_isolation",
+      "passed": true,
+      "elapsedMs": 5574.294
+    },
+    {
+      "name": "ten_same_request_replays_one_receipt",
+      "passed": true,
+      "elapsedMs": 14436.028
+    },
+    {
+      "name": "two_devices_draft_cas",
+      "passed": true,
+      "elapsedMs": 3641.462
+    },
+    {
+      "name": "final_create_consumes_draft_and_lost_reply_replay",
+      "passed": true,
+      "elapsedMs": 3078.177
+    },
+    {
+      "name": "stale_employee_draft_conflict_preserves_actual_data",
+      "passed": true,
+      "elapsedMs": 6907.851
+    },
+    {
+      "name": "representative_draft_paging_and_explain",
+      "passed": true,
+      "elapsedMs": 22961.027
+    }
+  ],
+  "cleanup": {
+    "counts": {
+      "write_operation_receipts": 0,
+      "users": 0,
+      "user_permission_overrides": 0,
+      "sessions": 0,
+      "roles": 0,
+      "role_permissions": 0,
+      "permissions": 0,
+      "numbering_series": 0,
+      "numbering_issuances": 0,
+      "numbering_counters": 0,
+      "employees": 0,
+      "employee_drafts": 0,
+      "departments": 0,
+      "branches": 0,
+      "auth_throttles": 0,
+      "audit_outbox": 0,
+      "audit_events": 0
+    },
+    "empty": true
+  },
+  "connectionClosed": true,
+  "passed": true,
+  "finishedAt": "2026-12-01T13:38:11.302Z"
+}

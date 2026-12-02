@@ -69,7 +69,9 @@ export function createApp({ clientDirectory, pingDatabase, authStore, authConfig
     response.set('Cache-Control', 'no-store');
     next();
   });
-  app.use('/api/trpc', jsonRequestContent, express.json({ limit: '8kb' }), createExpressMiddleware({ router: appRouter, allowBatching: false, createContext: ({ req, res }) => ({ req, res, auth, users, permissionOverrides, organization, numberingSettings, audit, employees, secureCookies }) }));
+  const smallJson = express.json({ limit: '8kb' }), employeeJson = express.json({ limit: '32kb' });
+  app.use('/api/trpc', jsonRequestContent, (req, res, next) =>
+    (['/employees.draftsSave', '/employees.create', '/employees.update'].includes(req.path) ? employeeJson : smallJson)(req, res, next), createExpressMiddleware({ router: appRouter, allowBatching: false, createContext: ({ req, res }) => ({ req, res, auth, users, permissionOverrides, organization, numberingSettings, audit, employees, secureCookies }) }));
 
   if (clientDirectory) {
     for (const path of ['/manifest.webmanifest', '/sw.js', '/offline.html', '/font-license.txt']) {

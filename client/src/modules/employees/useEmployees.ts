@@ -1,3 +1,4 @@
+import type { EmployeeDraftReference } from '../../../../shared/employees/drafts.ts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChangeEmployeeStatusInput, CreateEmployeeInput, Employee, EmployeeEditableFields, EmployeeFields,
   EmployeeListInput, EmployeeMutationResult, EmployeeStatus, EmployeeSummary, UpdateEmployeeInput } from '../../../../shared/employees/contracts.ts';
@@ -16,7 +17,7 @@ type Notice = 'created' | 'updated' | 'statusChanged' | 'unchanged';
 const emptyPage = (): Page => ({ rows: [], history: [] });
 const known = new Set(['EMPLOYEES_INVALID_INPUT', 'EMPLOYEES_DUPLICATE_NUMBER', 'EMPLOYEES_DUPLICATE_BIOMETRIC',
   'EMPLOYEES_BRANCH_NOT_FOUND', 'EMPLOYEES_DEPARTMENT_NOT_FOUND', 'EMPLOYEES_NOT_FOUND', 'EMPLOYEES_CONFLICT', 'EMPLOYEES_OPERATION_CONFLICT',
-  'EMPLOYEES_UNAVAILABLE', 'EMPLOYEES_CLIENT_UPDATE_REQUIRED', 'EMPLOYEES_REFERENCE_INCOMPLETE',
+  'EMPLOYEES_DRAFT_CONFLICT', 'EMPLOYEES_DRAFT_NOT_FOUND', 'EMPLOYEES_UNAVAILABLE', 'EMPLOYEES_CLIENT_UPDATE_REQUIRED', 'EMPLOYEES_REFERENCE_INCOMPLETE',
   'AUTH_REQUIRED', 'AUTH_FORBIDDEN', 'AUTH_CSRF', 'AUTH_RATE_LIMITED', 'AUTH_UNAVAILABLE']);
 function failureCode(error: unknown, write = false) { return readRequestFailure(error, known, write ? 'EMPLOYEES_UNCERTAIN' : 'EMPLOYEES_UNAVAILABLE', write).code; }
 
@@ -151,9 +152,9 @@ export function useEmployees(accessHandlers: AccessFailureHandlers, foregroundAc
       const refreshed = await Promise.all([loadList(filters.current, page.cursor, page.history), id ? loadDetail(id) : Promise.resolve(true)]);
       if (mounted.current && refreshed.every(Boolean)) { setReviewRequired(false); setError(clientUpdateRequired ? 'EMPLOYEES_CLIENT_UPDATE_REQUIRED' : null); }
     },
-    create: (employee: EmployeeFields) => execute({ kind: 'create', input: { schemaVersion: employeeFieldSchemaVersion, operationId: crypto.randomUUID(), employee } }),
-    update: (employee: Employee, fields: EmployeeEditableFields) => execute({ kind: 'update', input: {
-      schemaVersion: employeeFieldSchemaVersion, operationId: crypto.randomUUID(), employeeId: employee.id, expectedVersion: employee.version, employee: fields } }),
+    create: (employee: EmployeeFields, draft?: EmployeeDraftReference) => execute({ kind: 'create', input: { schemaVersion: employeeFieldSchemaVersion, operationId: crypto.randomUUID(), employee, ...(draft ? { draft } : {}) } }),
+    update: (employee: Employee, fields: EmployeeEditableFields, draft?: EmployeeDraftReference) => execute({ kind: 'update', input: {
+      schemaVersion: employeeFieldSchemaVersion, operationId: crypto.randomUUID(), employeeId: employee.id, expectedVersion: employee.version, employee: fields, ...(draft ? { draft } : {}) } }),
     changeStatus: (employee: Employee, employmentStatus: EmployeeStatus) => execute({ kind: 'status', input: {
       schemaVersion: employeeFieldSchemaVersion, operationId: crypto.randomUUID(), employeeId: employee.id, expectedVersion: employee.version, employmentStatus } }),
     retry: () => attemptRef.current ? execute(attemptRef.current, true) : Promise.resolve(false),
