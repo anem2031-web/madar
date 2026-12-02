@@ -1,0 +1,78 @@
+{
+  "database": "madartest",
+  "productionTouched": false,
+  "globalSettingsChanged": false,
+  "startedAt": "2026-12-02T08:48:31.654Z",
+  "preflight": {
+    "tableCount": 17,
+    "migrationCount": 5,
+    "empty": true,
+    "tls": true
+  },
+  "privacy": {
+    "checked": true,
+    "safe": true
+  },
+  "cases": [
+    {
+      "name": "owner_only_and_kind_binding",
+      "passed": true,
+      "elapsedMs": 7232.372
+    },
+    {
+      "name": "ten_same_delete_requests_one_receipt_and_no_resurrection",
+      "passed": true,
+      "elapsedMs": 29190.881
+    },
+    {
+      "name": "stale_version_and_concurrent_save_delete",
+      "passed": true,
+      "elapsedMs": 9486.39
+    },
+    {
+      "name": "edit_draft_delete_never_changes_actual_employee",
+      "passed": true,
+      "elapsedMs": 5976.442
+    },
+    {
+      "name": "final_create_delete_race_has_exactly_one_winner",
+      "passed": true,
+      "elapsedMs": 6030.295
+    },
+    {
+      "name": "audit_failure_rolls_back_delete",
+      "passed": true,
+      "elapsedMs": 7301.537
+    },
+    {
+      "name": "receipt_failure_rolls_back_delete",
+      "passed": true,
+      "elapsedMs": 7421.239
+    }
+  ],
+  "cleanup": {
+    "counts": {
+      "write_operation_receipts": 0,
+      "users": 0,
+      "user_permission_overrides": 0,
+      "sessions": 0,
+      "roles": 0,
+      "role_permissions": 0,
+      "permissions": 0,
+      "numbering_series": 0,
+      "numbering_issuances": 0,
+      "numbering_counters": 0,
+      "employees": 0,
+      "employee_drafts": 0,
+      "departments": 0,
+      "branches": 0,
+      "auth_throttles": 0,
+      "audit_outbox": 0,
+      "audit_events": 0
+    },
+    "empty": true
+  },
+  "connectionClosed": true,
+  "passed": true,
+  "finishedAt": "2026-12-02T08:49:56.177Z"
+}

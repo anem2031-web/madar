@@ -37,7 +37,7 @@ const employeeValueKeys = ['branchId', 'departmentId', 'employmentStatus', 'vers
 const employeeMetadataKeys = ['count', 'changed', 'filterTypes', 'operationId', 'replayed', 'changedFields'];
 const employeeFilterTypes = new Set(['q', 'branchId', 'departmentId', 'employmentStatus']);
 const employeeFieldNames: readonly AuditEmployeeFieldName[] = [...employeeFieldKeys, 'residencyNumber', 'residencyExpiresOn'];
-const employeeActions = new Set(['employees.drafts.complete', 'employees.drafts.list', 'employees.drafts.open', 'employees.drafts.save', 'employees.drafts.save.replay', 'employees.list', 'employees.detail', 'employees.create', 'employees.update', 'employees.change_status',
+const employeeActions = new Set(['employees.drafts.delete', 'employees.drafts.delete.replay', 'employees.drafts.complete', 'employees.drafts.list', 'employees.drafts.open', 'employees.drafts.save', 'employees.drafts.save.replay', 'employees.list', 'employees.detail', 'employees.create', 'employees.update', 'employees.change_status',
   'employees.create.replay', 'employees.update.replay', 'employees.change_status.replay', 'employees.update.no_change', 'employees.change_status.no_change']);
 
 function invalid(): never { throw new AuditEventValidationError(); }

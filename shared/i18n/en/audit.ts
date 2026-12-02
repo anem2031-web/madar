@@ -1,4 +1,5 @@
 export default {
+  employeesDraftsDelete: "Delete employee draft", employeesDraftsDeleteReplay: "Return employee draft deletion receipt",
   employeesDraftsComplete: "Complete draft after final employee save",
 employeesDraftsList: "View own drafts",
 employeesDraftsOpen: "Open employee draft",

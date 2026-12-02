@@ -1,0 +1,23 @@
+{
+  "change": "C-260",
+  "dateRiyadh": "2026-12-02",
+  "status": "local_ready_for_user_deployment",
+  "productionDraftsDeleted": false,
+  "productionDataChanged": false,
+  "schemaChanged": false,
+  "newEnvironmentVariables": false,
+  "newDependencies": false,
+  "unitAndHttp": { "filesPassed": 60, "testsPassed": 443, "newTests": 20 },
+  "finalTextTargetedTests": { "filesPassed": 2, "testsPassed": 13 },
+  "typecheckPassed": true,
+  "verificationScriptTypecheckPassed": true,
+  "build": { "passed": true, "modules": 113, "assets": [
+    { "path": "/assets/index-yA8-o2F_.js", "bytes": 484093, "sha256": "d1852a818c0b9bb2b1280ea04a2d9de519453519bafc339bb7f35ab660619a8f" },
+    { "path": "/assets/index-DAjtWlqx.css", "bytes": 36215, "sha256": "1c5a411b2f3626e33c43873c146df3d2358bc360c13ec013579e452f9d7da54f" }
+  ] },
+  "tidb": { "database": "madartest", "groupsPassed": 7, "report": "EMPLOYEE_DRAFT_DELETE_TIDB_RESULTS.json", "cleanupEmpty": true, "connectionClosed": true, "ddl": false, "newExplainOrProductionLatencyClaim": false },
+  "browser": { "environment": "isolated_local_memory_fixture", "origin": "http://127.0.0.1:4362", "casesPassed": ["cancel_retains_draft_and_restores_focus", "confirm_create_draft_delete", "confirm_update_draft_delete_employee_unchanged", "empty_list_after_last_draft", "arabic_rtl_390", "english_ltr_320", "committed_http_reply_dropped_uncertain_locks_then_explicit_replay"], "lostReply": { "httpRequests": 2, "successfulDeletionEvents": 1, "replayEvents": 1, "remainingDrafts": 2 }, "finalTextOnlyRebuildAfterInteraction": true, "temporaryTabClosed": true, "temporaryServerStopped": true, "temporaryFixtureRemoved": true, "viewportReset": true },
+  "independentReadOnlyReview": "server_and_client_no_actionable_findings",
+  "pending": ["M401-D01_user_deployment_and_assistant_verification", "M401-P02_explicit_user_acceptance"],
+  "existingDeferredUnchanged": ["M306-P02_physical_devices", "D-055_limited_database_account", "D-075_number_issuance_engine"]
+}

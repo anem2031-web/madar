@@ -1,5 +1,5 @@
 import { employeeFieldDefinitions, employeeFieldKeys } from '../../../shared/employees/fields.ts';
-import type { EmployeeDraftReceipt, EmployeeDraftReference, SaveEmployeeDraftInput } from '../../../shared/employees/drafts.ts';
+import type { DeleteEmployeeDraftInput, DeleteEmployeeDraftReceipt, EmployeeDraftReceipt, EmployeeDraftReference, SaveEmployeeDraftInput } from '../../../shared/employees/drafts.ts';
 import { EmployeesFault } from './errors.ts';
 import { identifier } from './validation.ts';
 
@@ -42,4 +42,16 @@ export function saveDraftInput(value: unknown): SaveEmployeeDraftInput {
 export function readDraftReceipt(value: unknown): EmployeeDraftReceipt {
   const row = draftRecord(value, ['draftId', 'version']);
   return { draftId: identifier(row.draftId), version: draftVersion(row.version) };
+}
+function draftKind(value: unknown): 'create' | 'update' { return value === 'create' || value === 'update' ? value : invalid(); }
+export function deleteDraftInput(value: unknown): DeleteEmployeeDraftInput {
+  const row = draftRecord(value, ['schemaVersion', 'operationId', 'draftId', 'expectedVersion', 'kind']);
+  if (row.schemaVersion !== 2) throw new EmployeesFault('EMPLOYEES_CLIENT_UPDATE_REQUIRED');
+  return { schemaVersion: 2, operationId: identifier(row.operationId), draftId: identifier(row.draftId),
+    expectedVersion: draftVersion(row.expectedVersion), kind: draftKind(row.kind) };
+}
+export function readDeleteDraftReceipt(value: unknown): DeleteEmployeeDraftReceipt {
+  const row = draftRecord(value, ['draftId', 'version', 'kind', 'deleted']);
+  if (row.deleted !== true) return invalid();
+  return { draftId: identifier(row.draftId), version: draftVersion(row.version), kind: draftKind(row.kind), deleted: true };
 }

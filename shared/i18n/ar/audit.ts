@@ -1,4 +1,5 @@
 export default {
+  employeesDraftsDelete: "حذف مسودة موظف", employeesDraftsDeleteReplay: "إعادة نتيجة حذف مسودة موظف",
   employeesDraftsComplete: "استهلاك مسودة بعد الحفظ النهائي",
 employeesDraftsList: "استعراض مسوداتي",
 employeesDraftsOpen: "فتح مسودة موظف",

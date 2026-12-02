@@ -7,7 +7,7 @@ import { hasPermission } from '../../core/permissions/guard.ts';
 import { executeWriteOperation, WriteOperationConflict } from '../../core/write-operations/service.ts';
 import type { EmployeesTransaction } from './store.ts';
 import { EmployeesFault } from './errors.ts';
-import { draftDetailInput, draftListInput, readDraftReceipt, saveDraftInput } from './drafts-validation.ts';
+import { deleteDraftInput, draftDetailInput, draftListInput, readDeleteDraftReceipt, readDraftReceipt, saveDraftInput } from './drafts-validation.ts';
 
 export type DraftGuard = <T>(request: AuthRequest, permission: 'employees.read', action: string,
   work: (tx: EmployeesTransaction, actor: AuthUser) => Promise<T>, entityId?: string | null) => Promise<T>;
@@ -34,6 +34,36 @@ export function createEmployeeDraftActions(guarded: DraftGuard, auth: AuthServic
     await auth.authorizeInTransaction(tx, request, permission(employeeId), clock());
   }
   return {
+    async deleteDraft(request: AuthRequest, input: unknown) {
+      const parsed = deleteDraftInput(input); await auth.checkMutation(request);
+      return guarded(request, 'employees.read', 'employees.drafts.delete', async (tx, actor) => {
+        // The kind is bound to the receipt input, then checked against the owned
+        // row on first execution. This permits authorization after deletion too.
+        await auth.authorizeInTransaction(tx, request, parsed.kind === 'create' ? 'employees.create' : 'employees.update', clock());
+        try {
+          const result = await executeWriteOperation(tx, { operationId: parsed.operationId, actorUserId: actor.id,
+            operationCode: 'employees.drafts.delete', input: { ...parsed }, now: clock(), readResponse: readDeleteDraftReceipt,
+            execute: async () => {
+              const row = await tx.getEmployeeDraft(parsed.draftId, actor.id);
+              if (!row) throw new EmployeesFault('EMPLOYEES_DRAFT_NOT_FOUND');
+              if (row.version !== parsed.expectedVersion || (row.employeeId ? 'update' : 'create') !== parsed.kind)
+                throw new EmployeesFault('EMPLOYEES_DRAFT_CONFLICT');
+              if (!await tx.consumeEmployeeDraft(row.id, actor.id, row.version)) throw new Error('Draft deletion could not complete.');
+              await tx.appendAudit(event(request, actor, 'employees.drafts.delete', row));
+              return { draftId: row.id, version: row.version, kind: parsed.kind, deleted: true as const };
+            } });
+          // A receipt never substitutes a different target or kind.
+          if (result.value.draftId !== parsed.draftId || result.value.version !== parsed.expectedVersion || result.value.kind !== parsed.kind)
+            throw new WriteOperationConflict();
+          if (result.replayed) await tx.appendAudit({ ...event(request, actor, 'employees.drafts.delete.replay',
+            { id: result.value.draftId, version: result.value.version }), metadata: { operationId: parsed.operationId, replayed: true } });
+          return result.value;
+        } catch (error) {
+          if (error instanceof WriteOperationConflict) throw new EmployeesFault('EMPLOYEES_OPERATION_CONFLICT');
+          throw error;
+        }
+      }, parsed.draftId);
+    },
     async listDrafts(request: AuthRequest, input: unknown) {
       const parsed = draftListInput(input);
       return guarded(request, 'employees.read', 'employees.drafts.list', async (tx, actor) => {

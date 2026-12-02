@@ -25,13 +25,15 @@ export function EmployeesScreen({ language, permissions, verificationPending, ac
   const employees = useEmployees(accessHandlers, foregroundActions);
   const [editor, setEditor] = useState<Editor | null>(null), [filters, setFilters] = useState<FilterDraft>(blankFilters);
   useEffect(() => { if (employees.accessInvalid) { setEditor(null); setFilters(blankFilters()); } }, [employees.accessInvalid]);
-  const [showDrafts, setShowDrafts] = useState(false);
+  const [showDrafts, setShowDrafts] = useState(false), [draftDeleteLocked, setDraftDeleteLocked] = useState(false);
   const referencesAllowed = permissions.includes('organization.read');
   const branches = useEmployeeBranches(referencesAllowed, accessHandlers);
   const departments = useEmployeeDepartments(filters.branchId, referencesAllowed, accessHandlers);
   const canCreate = permissions.includes('employees.create'), canUpdate = permissions.includes('employees.update'), canStatus = permissions.includes('employees.change_status');
-  const blocked = employees.pending || verificationPending || employees.loading || employees.loadingDetails;
-  const writesBlocked = blocked || employees.reviewRequired || !!employees.retryKind || employees.clientUpdateRequired;
+  const pageBlocked = employees.pending || verificationPending || employees.loading || employees.loadingDetails;
+  const blocked = pageBlocked || draftDeleteLocked;
+  const writeReviewRequired = employees.reviewRequired || !!employees.retryKind || employees.clientUpdateRequired;
+  const writesBlocked = blocked || writeReviewRequired;
   const canRetry = employees.retryKind === 'create' ? canCreate : employees.retryKind === 'update' ? canUpdate : canStatus;
   const begin = (action: Editor) => { employees.clearFeedback(); setEditor(action); };
   function apply(event: FormEvent<HTMLFormElement>) {
@@ -64,7 +66,8 @@ export function EmployeesScreen({ language, permissions, verificationPending, ac
       {canCreate && <button type="button" className="primary-button" disabled={writesBlocked || !!editor} onClick={() => begin({ kind: 'create' })}>{labels.add}</button>}
       {(canCreate || canUpdate) && <button type="button" className="control" disabled={blocked || !!editor} onClick={() => setShowDrafts(value => !value)}>{labels.drafts}</button>}
     </div>
-    {showDrafts && !editor && !employees.accessInvalid && <EmployeeDraftList labels={labels} disabled={writesBlocked} access={accessHandlers} onOpen={value => {
+    {showDrafts && !editor && !employees.accessInvalid && <EmployeeDraftList labels={labels} disabled={pageBlocked || writeReviewRequired} access={accessHandlers}
+      foregroundActions={foregroundActions} canCreate={canCreate} canUpdate={canUpdate} onMutationLockChange={setDraftDeleteLocked} onOpen={value => {
       if (value.draft.employeeId && value.employee && canUpdate) begin({ kind: 'update', employee: { ...value.employee, version: value.draft.baseEmployeeVersion! }, savedDraft: value });
       else if (!value.draft.employeeId && canCreate) begin({ kind: 'create', savedDraft: value });
     }} />}

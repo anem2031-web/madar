@@ -8,6 +8,7 @@ const moduleKeys: Record<string, keyof AuditLabels> = {
   auth: 'moduleAuth', users: 'moduleUsers', permissions: 'modulePermissions', organization: 'moduleOrganization', numbering: 'moduleNumbering', audit: 'moduleAudit', employees: 'moduleEmployees',
 };
 const actionKeys: Record<string, keyof AuditLabels> = {
+  'employees.drafts.delete': 'employeesDraftsDelete', 'employees.drafts.delete.replay': 'employeesDraftsDeleteReplay',
   'auth.login': 'login', 'auth.password_change': 'passwordChange', 'auth.logout': 'logout', 'auth.csrf': 'csrfCheck', 'auth.permission': 'permissionCheck', 'auth.bootstrap_admin': 'bootstrapAdmin', 'auth.admin_recovery': 'adminRecovery',
   'users.list': 'usersList', 'users.roles': 'usersRoles', 'users.create': 'usersCreate', 'users.assign_role': 'usersAssignRole', 'users.disable': 'usersDisable', 'users.reset_password': 'usersResetPassword',
   'permissions.overrides.list': 'overridesList', 'permissions.overrides.detail': 'overridesDetail', 'permissions.overrides.save': 'overridesSave',

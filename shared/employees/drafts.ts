@@ -8,3 +8,6 @@ export type SaveEmployeeDraftInput = { schemaVersion: 2; operationId: string; dr
   employeeId: string | null; baseEmployeeVersion: number | null; step: number; fields: EmployeeDraftFields };
 export type EmployeeDraftReceipt = { draftId: string; version: number };
 export type EmployeeDraftReference = { draftId: string; draftVersion: number };
+export type DeleteEmployeeDraftInput = { schemaVersion: 2; operationId: string; draftId: string;
+  expectedVersion: number; kind: 'create' | 'update' };
+export type DeleteEmployeeDraftReceipt = { draftId: string; version: number; kind: 'create' | 'update'; deleted: true };

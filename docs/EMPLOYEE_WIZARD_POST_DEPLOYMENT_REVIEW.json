@@ -1,0 +1,99 @@
+{
+  "followUp": "C-258",
+  "date": "2026-12-02",
+  "origin": "https://madar-production-da2cd54b.up.railway.app",
+  "publicReads": [
+    {
+      "name": "employees.draftsList",
+      "status": 401,
+      "reason": "AUTH_REQUIRED",
+      "cacheControl": "no-store",
+      "hasResult": false
+    },
+    {
+      "name": "employees.draftsOpen",
+      "status": 401,
+      "reason": "AUTH_REQUIRED",
+      "cacheControl": "no-store",
+      "hasResult": false
+    }
+  ],
+  "assets": [
+    {
+      "name": "index-BgJK99TJ.js",
+      "bytes": 476858,
+      "sha256": "69626e5018fe1f5a5e9f286d6524f0c7e5a301d1e159885357be64caaa5a7b9f"
+    },
+    {
+      "name": "index-CRjOVF9D.css",
+      "bytes": 34002,
+      "sha256": "57a6dcdf2556f1d99d12a697113f75bb0765ec68217026284c60511602dfcda2"
+    }
+  ],
+  "assetsMatchedByFreshFetch": true,
+  "health": {
+    "status": 200,
+    "ready": true
+  },
+  "browser": {
+    "account": "ADMIN",
+    "employeeDirectory": "empty",
+    "draftList": {
+      "loadedRows": 1,
+      "initialEmptyRender": "not final query result; later confirmed one row",
+      "savedStep": 2
+    },
+    "resumedDraft": {
+      "mode": "create",
+      "visibleStep": "3/3",
+      "visibleFields": 15,
+      "groups": [
+        "documents",
+        "payment",
+        "other"
+      ],
+      "cancelWithoutSave": true
+    },
+    "blankForm": {
+      "visibleStep": "1/3",
+      "visibleFields": 12,
+      "nextBlockedOnMissingEmployeeNumber": true,
+      "saveDraftButton": true,
+      "finalSaveButtonAbsent": true
+    },
+    "responsive": [
+      "Arabic390x844 screenshot",
+      "English320x740 screenshot,documentWidth305px"
+    ],
+    "audit": {
+      "eventId": "e91dad86-f50f-44f0-b848-d771fbbd3f6a",
+      "action": "employees.drafts.list",
+      "result": "success",
+      "detailOpened": true,
+      "returnedCount": 1,
+      "delivery": {
+        "pending": 0,
+        "processing": 0,
+        "failed": 0
+      }
+    },
+    "restored": {
+      "path": "/",
+      "language": "ar",
+      "viewport": "default",
+      "account": "ADMIN"
+    }
+  },
+  "productionBusinessWrites": false,
+  "directDatabaseAccess": false,
+  "codeChanged": false,
+  "limitations": [
+    "Production draft save/finalization were not exercised; covered by synthetic memory/HTTP/TiDB verification.",
+    "Actual draft was opened and cancelled without editing, saving or deleting.",
+    "No production employee records existed for editing tests.",
+    "Manual draft deletion is not implemented and requires an approved follow-up scope."
+  ],
+  "pending": [
+    "M401-P02 explicit acceptance or remaining feedback"
+  ]
+}
