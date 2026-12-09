@@ -23,6 +23,7 @@ const paths = {
   permissions: sourcePaths.settings,
   numbering: sourcePaths.file,
   audit: sourcePaths.requests,
+  'leave-center': 'M4 5h16v16H4zM4 9h16M8 3v4m8-4v4m-9 6h3m4 0h3m-10 4h3',
   administration: sourcePaths.settings,
   building: sourcePaths.building,
   menu: sourcePaths.menu,

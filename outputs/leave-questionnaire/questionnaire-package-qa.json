@@ -1,0 +1,19 @@
+{
+  "followUp": "C-266",
+  "dateRiyadh": "2026-12-02",
+  "archive": "outputs/Madar_Leave_Questionnaire_AR.zip",
+  "bytes": 32549,
+  "sha256": "d9ae7deed9d888448a2a45a86f0551492a305678835b797e785658f853bba845",
+  "entries": [
+    "Madar_Leave_Questionnaire_AR/Madar_Leave_Permissions_Questionnaire_AR.html",
+    "Madar_Leave_Questionnaire_AR/START_HERE_AR.txt"
+  ],
+  "htmlSha256": "4acf7ac2220b2888d39133960a3e3dec38478fd59d774aa4344282ba8b581fca",
+  "questionCount": 122,
+  "sectionCount": 16,
+  "zipIntegrityPassed": true,
+  "htmlUnchanged": true,
+  "instructionsUtf8Verified": true,
+  "draftsOrTestAnswersIncluded": false,
+  "productCodeOrDatabaseChanged": false
+}

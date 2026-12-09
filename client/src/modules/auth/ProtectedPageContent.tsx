@@ -7,6 +7,8 @@ import { UsersScreen } from '../users/UsersScreen.tsx';
 import { NumberingScreen } from '../settings/numbering/NumberingScreen.tsx';
 import { AuditScreen } from '../audit/AuditScreen.tsx';
 import { EmployeesScreen } from '../employees/EmployeesScreen.tsx';
+import { LeaveCenterScreen } from '../leave-center/LeaveCenterScreen.tsx';
+import type { LeaveAttemptScope } from '../leave-center/pending-attempt.ts';
 import type { AccessFailureHandlers } from './access-failures.ts';
 
 type PageProps = {
@@ -15,6 +17,7 @@ type PageProps = {
   permissions: readonly string[];
   verifying: boolean;
   accessHandlers: AccessFailureHandlers;
+  leaveAttemptScope: LeaveAttemptScope | null;
   onSelfResetResult: (username: string, password: string) => void;
   foregroundActions: { begin: () => boolean; end: (options?: { skipQueuedRefresh?: boolean }) => void };
 };
@@ -31,5 +34,8 @@ export const protectedPageComponents = {
     accessHandlers={props.accessHandlers} foregroundActions={props.foregroundActions} />,
   audit: (props: PageProps) => <AuditScreen language={props.language} verificationPending={props.verifying} accessHandlers={props.accessHandlers} />,
   employees: (props: PageProps) => <EmployeesScreen language={props.language} permissions={props.permissions} verificationPending={props.verifying}
+    accessHandlers={props.accessHandlers} foregroundActions={props.foregroundActions} />,
+  'leave-center': (props: PageProps) => <LeaveCenterScreen language={props.language} verificationPending={props.verifying}
+    attemptScope={props.leaveAttemptScope}
     accessHandlers={props.accessHandlers} foregroundActions={props.foregroundActions} />,
 } satisfies Record<ProtectedPageId, (props: PageProps) => ReactNode>;

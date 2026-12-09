@@ -19,7 +19,7 @@ function summary(value: StoredAuditSummary): AuditEventSummary {
 function values(input: unknown): AuditValues | null {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
   const row = input as Record<string, unknown>; const result: AuditValues = {};
-  const keys = ['roleId', 'accountStatus', 'mustChangePassword', 'authVersion', 'name', 'nameEn', 'branchId', 'departmentId', 'employmentStatus', 'version', 'code', 'prefix', 'format', 'paddingWidth', 'resetPolicy', 'enabled'] as const;
+  const keys = ['roleId', 'accountStatus', 'mustChangePassword', 'authVersion', 'name', 'nameEn', 'branchId', 'departmentId', 'employmentStatus', 'version', 'code', 'prefix', 'format', 'paddingWidth', 'resetPolicy', 'enabled', 'state', 'policy'] as const;
   for (const key of keys) if (Object.hasOwn(row, key)) Object.assign(result, { [key]: row[key] });
   if (Array.isArray(row.overrides)) result.overrides = row.overrides.map(entry => ({ permissionCode: entry.permissionCode, effect: entry.effect }));
   else if (row.overrides === null) result.overrides = null;

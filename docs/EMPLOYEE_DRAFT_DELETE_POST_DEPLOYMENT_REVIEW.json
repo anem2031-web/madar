@@ -1,0 +1,53 @@
+{
+  "followUp": "C-261",
+  "dateRiyadh": "2026-12-02",
+  "origin": "https://madar-production-da2cd54b.up.railway.app",
+  "status": "deployed_verified_pending_user_acceptance",
+  "publicReport": "EMPLOYEE_DRAFT_DELETE_PUBLIC_DEPLOYMENT_REVIEW.json",
+  "publicVerification": {
+    "assetsMatched": 4,
+    "assets": ["/assets/index-yA8-o2F_.js", "/assets/index-DAjtWlqx.css", "/manifest.webmanifest", "/sw.js"],
+    "healthStatus": 200,
+    "ready": true,
+    "employeesPageStatus": 200,
+    "anonymousReads": "401_AUTH_REQUIRED_no_store_no_result",
+    "anonymousDeletionWithoutCsrf": "403_AUTH_CSRF_no_store_no_result",
+    "deletionGuardInterpretation": "CSRF check precedes authenticated employee guard; rejection matches the existing source and HTTP tests. No authenticated deletion was sent."
+  },
+  "browser": {
+    "method": "CUA_existing_user_session",
+    "tabId": "1",
+    "account": "ADMIN",
+    "role": "system_admin",
+    "loadedScript": "/assets/index-yA8-o2F_.js",
+    "employeeDirectoryObservedRows": 0,
+    "draftListObservedRows": 1,
+    "draftKind": "create",
+    "draftSavedStep": 3,
+    "draftReference": "1c130820-4625-4fd2-af29-9bb2c0456eed",
+    "deleteButtonEnabled": true,
+    "arabic": { "viewportWidth": 390, "documentScrollWidth": 375, "direction": "rtl", "confirmationReadable": true, "initialFocus": "cancel", "cancelButtonUsed": true },
+    "english": { "viewportWidth": 320, "documentScrollWidth": 305, "direction": "ltr", "confirmationReadable": true, "initialFocus": "cancel", "escapeCancelled": true, "focusReturnedToDeleteButton": true },
+    "refreshedDraftListAfterCancellation": true,
+    "sameDraftStillPresent": true,
+    "sameDraftUpdatedAt": "2026-12-02 08:38:37.687 UTC",
+    "permanentDeletionConfirmed": false,
+    "finalState": { "path": "/", "language": "ar", "viewportReset": true, "accountStillAuthenticated": "ADMIN", "confirmationClosed": true }
+  },
+  "productionBusinessWrites": false,
+  "productionDraftsDeleted": false,
+  "productionAccountsChanged": false,
+  "databaseConnectionOrDdl": false,
+  "productCodeChanged": false,
+  "testsOrBuildRepeated": false,
+  "limitations": [
+    "Confirmed deletion, request concurrency, lost replies and rollback were tested on isolated local fixtures and madartest in C-260; they were not injected into production.",
+    "Only ADMIN was needed for this published confirmation UI check; no other user's session or permissions were changed.",
+    "Protected reads and denied requests may create normal audit/security records and session activity. No employee, draft, branch, department or account business data was written.",
+    "Responsive viewport checks are not tests on physical Android or iPhone devices.",
+    "A semantic logo click did not change the URL; pressing Enter on the same link returned to the workspace. No product defect was inferred from the automation action."
+  ],
+  "closed": ["M401-D01"],
+  "pending": ["M401-P02_explicit_user_acceptance"],
+  "existingDeferredUnchanged": ["M306-P02_physical_devices", "D-055_limited_database_account", "D-075_number_issuance_engine"]
+}

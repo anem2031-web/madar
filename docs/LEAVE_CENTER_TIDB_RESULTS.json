@@ -1,0 +1,112 @@
+{
+  "database": "madartest",
+  "productionTouched": false,
+  "globalSettingsChanged": false,
+  "startedAt": "2026-12-09T11:16:25.406Z",
+  "appliedStatements": 5,
+  "migrationHash": "95b3b23f13854767771a4e5b20dc36b8434efe1bb2440dac6db66324251e715e",
+  "migrationWhen": 1796814307411,
+  "phase": "synthetic-fixture-and-cases",
+  "preflight": {
+    "applicationTables": 17,
+    "indexesAndKeys": 45,
+    "foreignKeys": 15,
+    "matchedColumns": 183,
+    "tls": true,
+    "empty": true,
+    "migrationCount": 5,
+    "baseline": true
+  },
+  "schema": {
+    "applicationTables": 18,
+    "indexesAndKeys": 48,
+    "foreignKeys": 17,
+    "matchedColumns": 193
+  },
+  "migrationApplied": true,
+  "historicalMigrationsPreserved": true,
+  "performance": {
+    "sampleDefinitions": 32,
+    "firstPageMs": 1092.412,
+    "secondPageMs": 1023.004,
+    "slaClaimed": false,
+    "explain": {
+      "primaryRangeAccess": true,
+      "operators": [
+        "Limit",
+        "└─TableReader",
+        "  └─Limit",
+        "    └─TableRangeScan"
+      ],
+      "pseudoStatistics": true
+    }
+  },
+  "cases": [
+    {
+      "name": "ten_duplicate_creates_one_definition_and_receipt",
+      "passed": true,
+      "elapsedMs": 12674.038
+    },
+    {
+      "name": "ten_versioned_updates_have_one_winner",
+      "passed": true,
+      "elapsedMs": 13568.45
+    },
+    {
+      "name": "no_op_update_and_permission_checked_before_replay",
+      "passed": true,
+      "elapsedMs": 5660.716
+    },
+    {
+      "name": "audit_failure_rolls_back_business_and_receipt",
+      "passed": true,
+      "elapsedMs": 3068.41
+    },
+    {
+      "name": "receipt_failure_rolls_back_business_and_receipt",
+      "passed": true,
+      "elapsedMs": 3169.273
+    },
+    {
+      "name": "gross_wage_double_deduction_is_saved_only_as_draft_configuration",
+      "passed": true,
+      "elapsedMs": 2702.419
+    },
+    {
+      "name": "list_cursor_has_twenty_five_rows_and_primary_range_access",
+      "passed": true,
+      "elapsedMs": 34827.171
+    }
+  ],
+  "cleanup": {
+    "applicationTables": 18,
+    "indexesAndKeys": 48,
+    "foreignKeys": 17,
+    "matchedColumns": 193,
+    "counts": {
+      "audit_events": 0,
+      "audit_outbox": 0,
+      "auth_throttles": 0,
+      "branches": 0,
+      "departments": 0,
+      "employee_drafts": 0,
+      "employees": 0,
+      "leave_type_definitions": 0,
+      "numbering_counters": 0,
+      "numbering_issuances": 0,
+      "numbering_series": 0,
+      "permissions": 0,
+      "role_permissions": 0,
+      "roles": 0,
+      "sessions": 0,
+      "user_permission_overrides": 0,
+      "users": 0,
+      "write_operation_receipts": 0
+    },
+    "empty": true,
+    "migrationCount": 6
+  },
+  "connectionClosed": true,
+  "passed": true,
+  "finishedAt": "2026-12-09T11:17:57.284Z"
+}

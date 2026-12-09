@@ -1,0 +1,36 @@
+{
+  "checks": [
+    {
+      "name": "five-migration-statements",
+      "passed": true
+    },
+    {
+      "name": "index-before-foreign-key",
+      "passed": true
+    },
+    {
+      "name": "sixteen-separated-user-commands",
+      "passed": true
+    },
+    {
+      "name": "manual-ddl-exact-source",
+      "passed": true
+    },
+    {
+      "name": "local-schema-inventory",
+      "passed": true
+    },
+    {
+      "name": "historical-migration-bytes-preserved",
+      "passed": true
+    },
+    {
+      "name": "no-check-or-global-settings",
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "migrationHash": "95b3b23f13854767771a4e5b20dc36b8434efe1bb2440dac6db66324251e715e",
+  "when": 1796814307411,
+  "productionTouched": false
+}

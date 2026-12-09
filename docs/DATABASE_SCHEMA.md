@@ -1,5 +1,29 @@
 # مخطط قاعدة بيانات مدار
 
+تحقق C-271 لمركزالإجازات: طبق0005 علىmadartest فقط، وطابق193عمودًا و18جدولتطبيق/48مفتاحًاوفهرسًا/17علاقة و6ترحيلات؛ عادتالبيانات0صف وأغلقالاتصال. [التقرير](LEAVE_CENTER_TIDB_RESULTS.json). بصمةSQL95b3b23f13854767771a4e5b20dc36b8434efe1bb2440dac6db66324251e715e وتوقيتjournal1796814307411. بقيالإنتاجيدويًا وفق [الأوامر](LEAVE_CENTER_DEPLOYMENT.md)؛ لاCHECK أوإعدادمثيل أوحساباتإنتاجمتغيرة.
+
+## تعريفات مركز الإجازات — C-270، 2026-12-09
+
+تعريف Drizzle في database/schema/leave-center.ts وتصديره فيindex، والترحيل الجديد0005_leave_type_definitions ولقطته وjournal متزامنة محليًا. لم يطبق على إنتاجmadar. لا تغيير لترحيلات0000–0004 أو إعدادCHECK أو جداول الموظفين. تحفظ السياسات بحالةdraft للإعداد دون تفعيل طلبات أو أرصدة أو خصم. [عقد الدفعة](LEAVE_CENTER_IMPLEMENTATION.md).
+
+| العمود | النوع | الغرض |
+| --- | --- | --- |
+| id | CHAR(36) ASCII/BIN NOT NULL | مرجع داخليUUID؛ ليس رقم مستند صادرًا |
+| name / name_en | VARCHAR(150) UTF8MB4/BIN NOT NULL | الاسم العربي والإنجليزي؛ لا قيد تفرد أسماء غير مطلوب |
+| state | VARCHAR(8) ASCII/BIN NOT NULL | draft فقط في عقد الخادم الحالي |
+| policy_json | JSON NOT NULL | LeavePolicy إصدار1 ذوحقول محددة ومدخلات مطبعة، دون معادلة تنفيذية أو نصوص برمجية |
+| version | INT UNSIGNED NOT NULL DEFAULT1 | منع فقد التعديل المتزامن |
+| created_at / updated_at | DATETIME(3) NOT NULL | وقتUTC عبرالخادم |
+| created_by / updated_by | CHAR(36) ASCII/BIN NOT NULL | منفذ الإنشاء وآخر تعديل |
+
+| المفتاح أو الفهرس | الأعمدة بالترتيب | الغرض والاستعلام |
+| --- | --- | --- |
+| PRIMARY / pk_leave_type_definitions | id | قائمة WHERE id>? ORDER BY id LIMIT26، وفتح/تحديث بمعرف ونسخة |
+| ix_leave_types_created_by | created_by | دعم علاقة المنشئ إلىusers؛ لا فهرسJSON أو بحث غير منفذ |
+| ix_leave_types_updated_by | updated_by | دعم علاقة آخرمنفذ إلىusers |
+
+العلاقتانfk_leave_types_created_by وfk_leave_types_updated_by إلىusers.id بسياساتيON DELETE/UPDATE RESTRICT. يرتبSQL الفهارس قبلالعلاقات لتجنب فهارسTiDB التلقائية المكررة. لاCHECK فيالترحيل؛ تفرض صحةالسياسات والنسخ منالخادم. تُراجع القراءة/المعاملة علىmadartest قبل إعلان تحققها. الجرد المحلي المستهدف18 جدول تطبيق/48 مفتاحًاوفهرسًا/17 علاقة/6ترحيلات؛ حالةالاختبار والتطبيق الفعلي فيتقريرالدفعة عنداكتماله، وليست منجزة منالتصميم.
+
 ## حذف المسودة دون تغيير المخطط — C-260، 2026-12-02
 
 استُخدم جدول `employee_drafts` القائم لحذف المسودة الشخصية عبر `consumeEmployeeDraft` بقيد المعرف والمالك والنسخة، مع `write_operation_receipts` و`audit_outbox` القائمين داخل المعاملة نفسها. لا عمود أو علاقة أو فهرس أو ترحيل جديد، ولا تغيير لتعريفات Drizzle أو SQL أو بصمات الترحيلات الخمسة `0000`–`0004`. تظل البنية المرجعية 17 جدول تطبيق و45 مفتاحًا وفهرسًا و15 علاقة، بخلاف جدول سجل الترحيلات.

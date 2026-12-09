@@ -1,0 +1,122 @@
+{
+  "scope": "C-261_public_post_deployment",
+  "origin": "https://madar-production-da2cd54b.up.railway.app",
+  "startedAt": "2026-12-02T10:52:14.561Z",
+  "authenticationUsed": false,
+  "browserUsed": false,
+  "directDatabaseAccess": false,
+  "productionBusinessWrites": false,
+  "assets": [
+    {
+      "path": "/assets/index-yA8-o2F_.js",
+      "status": 200,
+      "bytes": 484093,
+      "sha256": "d1852a818c0b9bb2b1280ea04a2d9de519453519bafc339bb7f35ab660619a8f",
+      "localBytes": 484093,
+      "localSha256": "d1852a818c0b9bb2b1280ea04a2d9de519453519bafc339bb7f35ab660619a8f",
+      "referencedByIndex": true,
+      "matchesRecorded": true,
+      "matchesLocal": true
+    },
+    {
+      "path": "/assets/index-DAjtWlqx.css",
+      "status": 200,
+      "bytes": 36215,
+      "sha256": "1c5a411b2f3626e33c43873c146df3d2358bc360c13ec013579e452f9d7da54f",
+      "localBytes": 36215,
+      "localSha256": "1c5a411b2f3626e33c43873c146df3d2358bc360c13ec013579e452f9d7da54f",
+      "referencedByIndex": true,
+      "matchesRecorded": true,
+      "matchesLocal": true
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "status": 200,
+      "bytes": 481,
+      "sha256": "51cc08dc2d2b14dd16885ca640ecfdf8399ff33efbb90f1b10ea3ef2723bbb7c",
+      "matchesLocal": true
+    },
+    {
+      "path": "/sw.js",
+      "status": 200,
+      "bytes": 1130,
+      "sha256": "c891864fb35523b8e760807b1775f82dce90738b6dee7b52c1912c4ce2262ce9",
+      "matchesLocal": true
+    }
+  ],
+  "protectedApi": [
+    {
+      "name": "employees.draftsList",
+      "method": "GET",
+      "status": 401,
+      "reason": "AUTH_REQUIRED",
+      "cacheControl": "no-store",
+      "hasResult": false,
+      "requestReferencePresent": true,
+      "location": null,
+      "elapsedMs": 751.286,
+      "passed": true
+    },
+    {
+      "name": "employees.draftsOpen",
+      "method": "GET",
+      "status": 401,
+      "reason": "AUTH_REQUIRED",
+      "cacheControl": "no-store",
+      "hasResult": false,
+      "requestReferencePresent": true,
+      "location": null,
+      "elapsedMs": 786.408,
+      "passed": true
+    },
+    {
+      "name": "employees.draftsDelete",
+      "method": "POST",
+      "status": 403,
+      "reason": "AUTH_CSRF",
+      "cacheControl": "no-store",
+      "hasResult": false,
+      "requestReferencePresent": true,
+      "location": null,
+      "elapsedMs": 1291.694,
+      "passed": true,
+      "strict401ExpectationMet": false,
+      "expectedProtection": {
+        "status": 403,
+        "reason": "AUTH_CSRF",
+        "basis": "server/modules/auth/service.ts checkMutation runs before authenticated employee guard; existing drafts-delete-http test accepts 401 or 403 for anonymous POST"
+      }
+    }
+  ],
+  "index": {
+    "status": 200,
+    "cacheControl": "no-cache",
+    "referencedAssets": [
+      "/assets/index-yA8-o2F_.js",
+      "/assets/index-DAjtWlqx.css"
+    ]
+  },
+  "health": {
+    "status": 200,
+    "ready": true,
+    "publicStatus": {
+      "status": "ready"
+    },
+    "elapsedMs": 393.463
+  },
+  "employeesPage": {
+    "status": 200,
+    "isHtml": true,
+    "referencedCurrentJs": true
+  },
+  "passed": true,
+  "limitations": [
+    "Public HTTP checks only; no authenticated deletion or production draft removal.",
+    "No unit, TiDB concurrency, browser, load, or device tests repeated.",
+    "Elapsed times are single public request observations, not production SLA or p95.",
+    "Account authorization and confirmation UI verification are a separate root browser task."
+  ],
+  "finishedAt": "2026-12-02T10:52:19.977Z",
+  "protectionInterpretation": "Anonymous reads are 401/AUTH_REQUIRED. Anonymous deletion POST without CSRF is rejected earlier with 403/AUTH_CSRF. This matches deployed source and existing HTTP contract; no authorization bypass or deployment mismatch was observed. No extra request was issued to force a 401.",
+  "securitySideEffects": "Denied anonymous POST may append an auth.csrf security event and update its existing throttle counter; no business draft operation or authenticated write was executed."
+}

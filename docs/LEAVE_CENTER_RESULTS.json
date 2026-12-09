@@ -1,0 +1,109 @@
+{
+  "date": "2026-12-09",
+  "scope": "M501-C01",
+  "productionTouched": false,
+  "ddlOnProduction": false,
+  "tests": {
+    "passed": 536,
+    "files": 66,
+    "typecheck": true,
+    "build": true,
+    "buildModules": 122
+  },
+  "browser": {
+    "environment": "isolated-local-memory-http",
+    "origin": "http://127.0.0.1:4365",
+    "syntheticAccount": true,
+    "checks": [
+      "direct-sidebar-link",
+      "name-and-policies-without-classification",
+      "conditional-fields-cleared-when-pay-mode-changes",
+      "inputs-preserved-across-language-change",
+      "lost-committed-response-shows-explicit-retry",
+      "navigation-away-and-back-restores-original-attempt",
+      "new-save-blocked-until-outcome-resolved",
+      "logout-remains-available-during-uncertainty",
+      "original-operation-replayed-without-duplicate",
+      "edit-partial-gross-pay-75-percent",
+      "reload-and-read-saved-definition",
+      "logout-clears-session"
+    ],
+    "widths": [
+      {
+        "width": 390,
+        "clientWidth": 375,
+        "contentWidth": 375,
+        "direction": "rtl",
+        "inputFontSize": "16px"
+      },
+      {
+        "width": 320,
+        "clientWidth": 305,
+        "contentWidth": 305,
+        "direction": "ltr"
+      }
+    ],
+    "stats": {
+      "definitions": 1,
+      "receipts": 2,
+      "createRequests": 2,
+      "droppedResponses": 1,
+      "creations": 1,
+      "replays": 1,
+      "updates": 1
+    },
+    "viewportReset": true,
+    "languageRestored": "ar",
+    "signedOut": true,
+    "tabClosed": true,
+    "limitations": [
+      "No physical Android/iPhone test",
+      "Memory fixture is separate from TiDB verification",
+      "Retry memory lasts through SPA navigation within a trusted session, not closing or fully reloading the application"
+    ]
+  },
+  "tidbReport": "docs/LEAVE_CENTER_TIDB_RESULTS.json",
+  "migrationQa": "docs/LEAVE_CENTER_MIGRATION_QA.json",
+  "assets": [
+    {
+      "path": "dist/client/assets/index-CMkh1DKW.js",
+      "bytes": 518236,
+      "sha256": "1292418081ae49e5553d662cff65c99afcb27197665f4a47a3be665ce5bbf23a"
+    },
+    {
+      "path": "dist/client/assets/index-ffKMTW_M.css",
+      "bytes": 37278,
+      "sha256": "29073cd7e928d1069569d37be8240077f723410b6d45e816e08e982a5c13bb5f"
+    },
+    {
+      "path": "dist/client/sw.js",
+      "bytes": 1147,
+      "sha256": "14257e40205dfdc91871216f6b0caa545e4be3287b81eb5fbbff0dd96cde20dd"
+    },
+    {
+      "path": "dist/client/manifest.webmanifest",
+      "bytes": 481,
+      "sha256": "51cc08dc2d2b14dd16885ca640ecfdf8399ff33efbb90f1b10ea3ef2723bbb7c"
+    }
+  ],
+  "deployment": {
+    "migration": "0005_leave_type_definitions",
+    "hash": "95b3b23f13854767771a4e5b20dc36b8434efe1bb2440dac6db66324251e715e",
+    "when": 1796814307411,
+    "productionApplied": false,
+    "published": false,
+    "accepted": false
+  },
+  "limitations": [
+    "Definitions only: draft; no employee request, balance accrual, or payroll deduction engine",
+    "Worker-cost formula, wage components/day divisor, repetition window, and legal review remain pending",
+    "Vite reports a single 518.23kB minified JS chunk; build succeeds; no performance SLA claimed"
+  ],
+  "cleanup": {
+    "browser": true,
+    "testDatabaseEmpty": true,
+    "testDatabaseConnectionClosed": true,
+    "localServerStopped": true,
+    "temporaryFixtureRemoved": true
+  }
+}

@@ -5,9 +5,12 @@ import type { Language } from '../../i18n/locale.ts';
 export type AuditLabels = Record<keyof typeof ar, string>;
 export const auditMessages: Record<Language, AuditLabels> = { ar, en };
 const moduleKeys: Record<string, keyof AuditLabels> = {
+  leave_center: 'moduleLeaveCenter',
   auth: 'moduleAuth', users: 'moduleUsers', permissions: 'modulePermissions', organization: 'moduleOrganization', numbering: 'moduleNumbering', audit: 'moduleAudit', employees: 'moduleEmployees',
 };
 const actionKeys: Record<string, keyof AuditLabels> = {
+  'leave_center.list': 'leaveCenterList', 'leave_center.detail': 'leaveCenterDetail', 'leave_center.create': 'leaveCenterCreate', 'leave_center.update': 'leaveCenterUpdate',
+  'leave_center.create.replay': 'leaveCenterCreateReplay', 'leave_center.update.replay': 'leaveCenterUpdateReplay',
   'employees.drafts.delete': 'employeesDraftsDelete', 'employees.drafts.delete.replay': 'employeesDraftsDeleteReplay',
   'auth.login': 'login', 'auth.password_change': 'passwordChange', 'auth.logout': 'logout', 'auth.csrf': 'csrfCheck', 'auth.permission': 'permissionCheck', 'auth.bootstrap_admin': 'bootstrapAdmin', 'auth.admin_recovery': 'adminRecovery',
   'users.list': 'usersList', 'users.roles': 'usersRoles', 'users.create': 'usersCreate', 'users.assign_role': 'usersAssignRole', 'users.disable': 'usersDisable', 'users.reset_password': 'usersResetPassword',
@@ -24,6 +27,8 @@ const actionKeys: Record<string, keyof AuditLabels> = {
   'employees.update.no_change': 'employeesUpdateNoChange', 'employees.change_status.no_change': 'employeesChangeStatusNoChange',
 };
 const reasonKeys: Record<string, keyof AuditLabels> = {
+  LEAVE_CENTER_INVALID_INPUT: 'reasonValidation', LEAVE_CENTER_NOT_FOUND: 'reasonNotFound', LEAVE_CENTER_CONFLICT: 'reasonConflict',
+  LEAVE_CENTER_OPERATION_CONFLICT: 'reasonOperationConflict', LEAVE_CENTER_UNAVAILABLE: 'reasonUnavailable',
   invalid_credentials: 'reasonCredentials', csrf_failed: 'reasonCsrf', rate_limited: 'reasonRate', authorized_local_recovery: 'reasonRecovery',
   AUTH_INVALID_CREDENTIALS: 'reasonCredentials', AUTH_REQUIRED: 'reasonSession', AUTH_FORBIDDEN: 'reasonPermission', AUTH_CSRF: 'reasonCsrf', AUTH_RATE_LIMITED: 'reasonRate',
   AUTH_INVALID_INPUT: 'reasonValidation', AUTH_PASSWORD_POLICY: 'reasonValidation', AUTH_PASSWORD_REUSED: 'reasonValidation', AUTH_UNAVAILABLE: 'reasonUnavailable',

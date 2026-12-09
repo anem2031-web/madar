@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { isRequestId } from '../../../shared/errors/contracts.ts';
 
-export const technicalScopes = ['auth', 'users', 'permissions', 'organization', 'numbering', 'audit', 'employees', 'http', 'runtime'] as const;
+export const technicalScopes = ['auth', 'users', 'permissions', 'organization', 'numbering', 'audit', 'employees', 'leave_center', 'http', 'runtime'] as const;
 export const technicalOperations = ['request', 'validation', 'body', 'not-found', 'response', 'delivery', 'startup', 'listen', 'shutdown', 'health'] as const;
 export const technicalCodes = ['AUTH_STORE_FAILURE', 'USERS_STORE_FAILURE', 'OVERRIDES_STORE_FAILURE', 'ORG_STORE_FAILURE', 'NUMBERING_STORE_FAILURE', 'EMPLOYEES_STORE_FAILURE',
-  'AUDIT_STORE_FAILURE', 'HTTP_INVALID_REQUEST', 'HTTP_BODY_TOO_LARGE', 'HTTP_UNSUPPORTED_MEDIA', 'HTTP_NOT_FOUND', 'HTTP_INTERNAL_FAILURE',
+  'AUDIT_STORE_FAILURE', 'LEAVE_CENTER_STORE_FAILURE', 'HTTP_INVALID_REQUEST', 'HTTP_BODY_TOO_LARGE', 'HTTP_UNSUPPORTED_MEDIA', 'HTTP_NOT_FOUND', 'HTTP_INTERNAL_FAILURE',
   'TRPC_INVALID_REQUEST', 'TRPC_NOT_FOUND', 'TRPC_INTERNAL_FAILURE', 'AUDIT_DELIVERY_FAILED', 'RUNTIME_CONFIG_FAILURE', 'RUNTIME_LISTEN_FAILURE',
   'RUNTIME_SHUTDOWN_FAILURE', 'HEALTH_CHECK_FAILURE'] as const;
 type Scope = typeof technicalScopes[number];

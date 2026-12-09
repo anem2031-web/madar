@@ -1,0 +1,76 @@
+{
+  "followUp": "C-264",
+  "dateRiyadh": "2026-12-02",
+  "purpose": "M1-05 requirements collection only",
+  "recipient": "مدير الشؤون الإدارية",
+  "questionCount": 122,
+  "sectionCount": 16,
+  "choicesPerQuestion": 4,
+  "radioCount": 488,
+  "preselectedAnswers": 0,
+  "finalHtml": "outputs/leave-questionnaire/Madar_Leave_Permissions_Questionnaire_AR.html",
+  "finalHtmlSha256": "4acf7ac2220b2888d39133960a3e3dec38478fd59d774aa4344282ba8b581fca",
+  "finalSourceSha256": "b78688f456a6452c2fd88452a228a2a05d93179da73985d5ce6aed4db2ccc373",
+  "markdown": "docs/LEAVE_HR_QUESTIONNAIRE_AR.md",
+  "markdownSha256": "d7f8c9418b581c375626551b77a65552d8841ad65c057084a3ba36d260e1ac1e",
+  "structuralChecks": {
+    "html": true,
+    "markdown": true,
+    "sourceCounts": true
+  },
+  "legalResearch": {
+    "officialOnly": true,
+    "notes": 12,
+    "dateRiyadh": "2026-12-02",
+    "sources": [
+      "https://www.hrsd.gov.sa/sites/default/files/2025-11/labor-law.pdf",
+      "https://www.hrsd.gov.sa/شروط-العمل-وظروفه",
+      "https://www.hrsd.gov.sa/تشغيل-النساء",
+      "https://www.hrsd.gov.sa/sites/default/files/2025-04/اللائحة%20التنفيذية%20لنظام%20العمل%20وملحقاتها.pdf",
+      "https://www.hrsd.gov.sa/الوقاية-من-مخاطر-العمل-والوقاية",
+      "https://www.hrsd.gov.sa/علاقات-العمل"
+    ],
+    "scope": "HRSD current web articles, published consolidated Labour Law 2025-11 and executive regulations 2025-04. Applicability and company policy still require review; not a complete legislative scan for every sector."
+  },
+  "browserVerification": {
+    "method": "CUA",
+    "origin": "http://127.0.0.1:4364",
+    "environment": "isolated questionnaire artifact",
+    "interactionSourceSha256": "9afe3e0d6d97dd1025ce6e50e5a7f1217bc6b01cd7abeedc6351382384f7a409",
+    "casesPassed": [
+      "122 groups and 488 radios, initially zero selected",
+      "Q001 A then B leaves exactly B selected",
+      "optional synthetic note accepted",
+      "export creates draft JSON with source hash",
+      "reload then matching import restores B and note",
+      "Arabic RTL 390 document375 no overflow",
+      "last question and references readable at320 document305"
+    ],
+    "finalRebuildDifference": "Removed one conversational sentence from introduction only; no question, option, ID or HTML behaviour changed. Final structural checks rerun.",
+    "syntheticOnly": true,
+    "testDownloadMovedToQa": true,
+    "temporaryTabClosed": true,
+    "viewportReset": true,
+    "serverStopped": true,
+    "notExercised": [
+      "physical device printing",
+      "invalid-file import UI",
+      "all printer page breaks"
+    ]
+  },
+  "wordDraft": {
+    "status": "archived_not_delivered_unverified",
+    "archive": "outputs/leave-questionnaire/qa/DRAFT_UNVERIFIED_114_QUESTIONS.docx",
+    "reason": "Canonical renderer missing LibreOffice; native Word automation unstable. No DOCX layout or rendering success claimed. Final deliverables are HTML and Markdown.",
+    "legacyDraftQuestions": 114
+  },
+  "productCodeChanged": false,
+  "databaseAccess": false,
+  "sqlOrMigrations": false,
+  "accountsOrPermissionsChanged": false,
+  "deploymentRequired": false,
+  "productTestsRepeated": false,
+  "policyAnswersReceived": false,
+  "policyApproved": false,
+  "pending": "Director answers; review missing/conflicting answers; approve policy and acceptance examples before implementation."
+}

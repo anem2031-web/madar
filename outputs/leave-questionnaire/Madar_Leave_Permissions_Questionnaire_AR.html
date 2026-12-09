@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>استبيان سياسات الإجازات والاستئذانات في مدار</title><style>
+:root { color-scheme:light; font-family:Arial,Tahoma,sans-serif; color:#17202a; background:#f2f4f6; }
+* { box-sizing:border-box; }
+body { margin:0; font-size:17px; line-height:1.7; }
+main { width:min(920px,calc(100% - 32px)); margin:24px auto 60px; padding:32px 42px; background:white; border:1px solid #d8dde2; }
+h1,h2,h3,legend { color:#000; }
+h1 { font-size:29px; line-height:1.45; margin:0 0 8px; }
+h2 { font-size:24px; line-height:1.45; margin:0 0 12px; }
+h3 { font-size:18px; margin:12px 0 4px; }
+p { margin:8px 0 14px; }
+.version,.note,.reference,.small { font-size:14px; color:#47515b; }
+.metadata { display:grid; grid-template-columns:1fr 1fr; gap:14px 20px; margin:20px 0; }
+.metadata label { display:block; font-size:15px; }
+.metadata .wide { grid-column:1 / -1; }
+input[type=text],input[type=date],textarea { display:block; width:100%; font:inherit; font-size:16px; color:#17202a; background:white; border:1px solid #9ba5af; border-radius:5px; padding:8px 10px; margin-top:4px; }
+textarea { resize:vertical; min-height:54px; line-height:1.55; }
+.actions { display:flex; flex-wrap:wrap; gap:10px; margin:18px 0 12px; }
+button,.file-label { font:inherit; font-size:15px; border:1px solid #145e63; border-radius:5px; padding:9px 16px; background:white; color:#145e63; cursor:pointer; text-align:center; }
+button.primary { background:#145e63; color:white; }
+button:focus-visible,input:focus-visible,textarea:focus-visible,.file-label:focus-within { outline:3px solid #548be0; outline-offset:2px; }
+.file-label { display:inline-flex; align-items:center; }
+.file-label input { position:absolute; width:1px; height:1px; overflow:hidden; opacity:0; }
+.status { color:#145e63; min-height:1.7em; margin:4px 0; font-size:15px; }
+.status.error { color:#a72323; }
+.progress { font-weight:bold; }
+.question-section { margin-top:34px; padding-top:22px; border-top:1px solid #cdd4da; }
+fieldset { min-width:0; margin:20px 0 26px; padding:0; border:0; break-inside:avoid; page-break-inside:avoid; }
+legend { float:none; padding:0; margin:0 0 6px; width:100%; font-size:18px; font-weight:bold; line-height:1.6; }
+.qid { display:inline-block; direction:ltr; unicode-bidi:isolate; font-size:13px; font-weight:normal; color:#5b6570; margin-inline-end:9px; }
+.option { display:flex; gap:9px; align-items:flex-start; padding:5px 0; cursor:pointer; }
+.option input { width:20px; height:20px; flex:0 0 20px; margin:5px 0 0; accent-color:#145e63; }
+.option-letter { font-weight:bold; min-width:16px; display:inline-block; }
+.comment-label { display:block; margin-top:8px; font-size:14px; color:#47515b; }
+.print-note { display:none; }
+.reference { margin:0 0 5px; }
+a { color:#145e63; overflow-wrap:anywhere; }
+.legal { margin-top:34px; padding-top:24px; border-top:1px solid #cdd4da; }
+.legal article { break-inside:avoid; page-break-inside:avoid; margin-bottom:20px; }
+.signature { margin-top:30px; }
+.signature p { margin:14px 0; }
+@media(max-width:600px) {
+ body { font-size:16px; }
+ main { width:100%; margin:0; border:0; padding:22px 16px 40px; }
+ h1 { font-size:25px; } h2 { font-size:21px; }
+ .metadata { grid-template-columns:1fr; gap:12px; }
+ .metadata .wide { grid-column:auto; }
+ button,.file-label { flex:1 1 140px; }
+}
+@page { size:Letter portrait; margin:.65in .68in; }
+@media print {
+ :root,body { background:white; color:black; }
+ body { font-size:11.5pt; line-height:1.45; }
+ main { width:auto; margin:0; padding:0; border:0; }
+ h1 { font-size:20pt; } h2 { font-size:15pt; } h3 { font-size:12pt; }
+ .actions,.storage-notice,.status,.progress,.no-print { display:none !important; }
+ .version,.note,.reference,.small { color:#333; font-size:9.5pt; }
+ .metadata { margin:12px 0; gap:8px 18px; }
+ .metadata label { font-size:10pt; }
+ input[type=text],input[type=date],textarea { border:0; border-bottom:1px solid #b8b8b8; border-radius:0; padding:3px 0; font-size:10.5pt; min-height:24px; }
+ textarea { display:none; }
+ .print-note { display:block; white-space:pre-wrap; overflow-wrap:anywhere; min-height:24px; border-bottom:1px solid #b8b8b8; font-size:10.5pt; line-height:1.5; }
+ .question-section { margin-top:20px; padding-top:14px; }
+ h2,h3 { break-after:avoid; page-break-after:avoid; }
+ fieldset { margin:13px 0 17px; }
+ legend { font-size:11.5pt; line-height:1.5; }
+ .option { padding:2px 0; gap:7px; }
+ .option input { width:13px; height:13px; flex-basis:13px; margin-top:3px; accent-color:black; }
+ .qid { font-size:9pt; }
+ .comment-label { font-size:9pt; margin-top:4px; }
+ a { color:black; text-decoration:underline; }
+ .legal { break-before:page; page-break-before:always; }
+ .legal article { margin-bottom:14px; }
+}
+</style></head>
+<body><main><header><h1>استبيان سياسات الإجازات والاستئذانات في مدار</h1><p class="version">الإصدار 1.0 • تاريخ الإعداد 2026-12-02 • 122 سؤالًا في 16 محورًا</p><p>الموجّه إليه مدير الشؤون الإدارية بصفته المجيب الرئيسي والملم بسياسات المنشأة. الغرض جمع قرارات العمل اللازمة لبناء الإجازات والاستئذانات والموافقات في مدار، ثم مراجعتها واعتمادها ضمن M1-05 قبل البرمجة.</p>
+<p>لكل سؤال أربعة خيارات فقط. اختر خيارًا واحدًا ولا توجد إجابات محددة مسبقًا. استخدم الملاحظات الاختيارية لتحديد القيم أو الفئات أو مرجع اللائحة؛ وإذا لم يطابق خيارٌ سياستكم تمامًا فاختر أقرب خيار يحيل إلى التوضيح أو المراجعة واشرح الفرق. عند عدم الانطباق أو عدم القدرة على الاختيار، اترك السؤال دون اختيار واكتب السبب؛ يبقى بندًا مفتوحًا ولا يفترض له قرار.</p>
+<p>أجب عما تريد اعتماده في مدار، مع بيان اختلافه عن الممارسة الحالية في الملاحظات. أي ميزة إضافية أو تكامل أو دور جديد يظهر كخيار يحتاج تحديد نطاق وموافقة لاحقة؛ مجرد اختياره ليس أمر تنفيذ.</p>
+<p>المراجع N01 إلى N12 تشرح حدودًا نظامية مختصرة لتوجيه الأسئلة؛ لا يعرض الاستبيان تخفيض الحقوق كخيار مشروع. المرجعية هي المصادر الرسمية والنظام المنطبق والعقود والمزايا الأفضل، وتراجع الإجابات المتعارضة قبل البناء. راجعت هذه النسخة صفحات الوزارة والنظام المجمّع المنشور 2025 واللائحة المنشورة 2025 حتى تاريخ إعدادها؛ لا تمثل حصرًا لكل قرار خاص بقطاع أو فئة.</p>
+<p>تظل حماية الصلاحيات وسجل القرارات ومنع تكرار الأثر واللغتان متطلبات مدار المعتمدة. لا ترسل بيانات موظفين فعلية أو هويات أو تقارير طبية أو أسرار اتصال ضمن الإجابات؛ استخدم حالات اصطناعية ومراجع السياسات. أثر الرواتب يجمع هنا، وتنفيذه المالي في مرحلة M6 المعتمدة.</p></header>
+<form id="questionnaire" autocomplete="off">
+<section aria-labelledby="metadata-heading"><h2 id="metadata-heading">بيانات مدير الشؤون الإدارية</h2><div class="metadata">
+<label for="manager-name">اسم مدير الشؤون الإدارية<input type="text" id="manager-name" maxlength="120" autocomplete="off"></label>
+<label for="answer-date">تاريخ الإجابة<input type="date" id="answer-date"></label>
+<label for="policy-reference" class="wide">مرجع اللائحة أو السياسة اختياري<input type="text" id="policy-reference" maxlength="250" autocomplete="off"></label></div></section>
+<div class="actions"><button type="button" id="export-answers" class="primary">حفظ ملف الإجابات JSON</button><label class="file-label">تحميل مسودة إجابات JSON<input type="file" id="import-answers" accept=".json,application/json" aria-label="تحميل مسودة إجابات JSON"></label><button type="button" id="print-form">طباعة الاستبيان</button></div>
+<p class="small storage-notice">لا يرسل هذا الملف الإجابات إلى جهة خارجية ولا يحفظها في قاعدة بيانات أو تخزين المتصفح. تبقى في هذه الصفحة إلى أن تحفظ ملف الإجابات؛ قد تفقد التعديلات عند إغلاق الصفحة أو إعادة تحميلها. تحميل مسودة يستبدل الإجابات الظاهرة بعد التحقق من مطابقتها لهذه النسخة. احتفظ بنسختك السابقة أولًا.</p>
+<p id="progress" class="progress" aria-live="polite"></p><p id="status" class="status" role="status" aria-live="polite"></p>
+<section class="question-section" aria-labelledby="section-scope">
+<h2 id="section-scope">نطاق التطبيق ومرجع السياسة</h2>
+<p class="note">يجيب مدير الشؤون الإدارية عن سياسات المنشأة. عند اختيار سياسة أخرى أو وجود اختلاف، يذكر التفاصيل ومرجعها في الملاحظات دون بيانات موظفين فعلية.</p>
+<fieldset id="question-Q001"><legend><span class="qid">Q001</span>ما الإطار النظامي الذي تخضع له الفئات المطلوب إدارتها في مدار؟</legend>
+<p class="reference">مرجع المراجعة <a href="#reference-N01">N01</a></p>
+<label class="option" for="Q001-A"><input type="radio" name="Q001" id="Q001-A" value="A"><span><span class="option-letter">أ</span> نظام العمل السعودي</span></label>
+<label class="option" for="Q001-B"><input type="radio" name="Q001" id="Q001-B" value="B"><span><span class="option-letter">ب</span> لوائح موارد بشرية حكومية</span></label>
+<label class="option" for="Q001-C"><input type="radio" name="Q001" id="Q001-C" value="C"><span><span class="option-letter">ج</span> فئات متعددة تخضع لأنظمة مختلفة ونرفق توزيعها</span></label>
+<label class="option" for="Q001-D"><input type="radio" name="Q001" id="Q001-D" value="D"><span><span class="option-letter">د</span> لم يُحسم ونحتاج تحديد الانطباق قبل البناء</span></label>
+<label class="comment-label" for="note-Q001">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q001" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q001" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q002"><legend><span class="qid">Q002</span>ما مرجع سياسة الإجازات المعتمدة حاليًا؟</legend>
+<label class="option" for="Q002-A"><input type="radio" name="Q002" id="Q002-A" value="A"><span><span class="option-letter">أ</span> لائحة تنظيم عمل معتمدة وسنرفق نسختها ورقم إصدارها</span></label>
+<label class="option" for="Q002-B"><input type="radio" name="Q002" id="Q002-B" value="B"><span><span class="option-letter">ب</span> عقود العمل دون سياسة مستقلة</span></label>
+<label class="option" for="Q002-C"><input type="radio" name="Q002" id="Q002-C" value="C"><span><span class="option-letter">ج</span> لائحة وعقود ومزايا إضافية وسنرفق ترتيب مرجعيتها</span></label>
+<label class="option" for="Q002-D"><input type="radio" name="Q002" id="Q002-D" value="D"><span><span class="option-letter">د</span> لا توجد وثيقة موحدة ونحتاج إعدادها واعتمادها</span></label>
+<label class="comment-label" for="note-Q002">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q002" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q002" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q003"><legend><span class="qid">Q003</span>كيف تختلف سياسة الإجازات بين الموظفين؟</legend>
+<label class="option" for="Q003-A"><input type="radio" name="Q003" id="Q003-A" value="A"><span><span class="option-letter">أ</span> سياسة واحدة لجميع الفئات مع الحقوق النظامية الخاصة</span></label>
+<label class="option" for="Q003-B"><input type="radio" name="Q003" id="Q003-B" value="B"><span><span class="option-letter">ب</span> بحسب نوع العقد أو الفئة الوظيفية</span></label>
+<label class="option" for="Q003-C"><input type="radio" name="Q003" id="Q003-C" value="C"><span><span class="option-letter">ج</span> بحسب العقد والفرع وجدول العمل معًا</span></label>
+<label class="option" for="Q003-D"><input type="radio" name="Q003" id="Q003-D" value="D"><span><span class="option-letter">د</span> اختلافات أخرى سنوضح مصفوفتها في الملاحظات</span></label>
+<label class="comment-label" for="note-Q003">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q003" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q003" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q004"><legend><span class="qid">Q004</span>ما فئات العقود التي تحتاج تغطية في الإصدار الأول؟</legend>
+<label class="option" for="Q004-A"><input type="radio" name="Q004" id="Q004-A" value="A"><span><span class="option-letter">أ</span> دوام كامل فقط</span></label>
+<label class="option" for="Q004-B"><input type="radio" name="Q004" id="Q004-B" value="B"><span><span class="option-letter">ب</span> دوام كامل وجزئي</span></label>
+<label class="option" for="Q004-C"><input type="radio" name="Q004" id="Q004-C" value="C"><span><span class="option-letter">ج</span> تشمل عقودًا مؤقتة أو موسمية أو أنماطًا خاصة</span></label>
+<label class="option" for="Q004-D"><input type="radio" name="Q004" id="Q004-D" value="D"><span><span class="option-letter">د</span> نحتاج حصر العقود أولًا وتحديد القواعد المنطبقة</span></label>
+<label class="comment-label" for="note-Q004">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q004" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q004" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q005"><legend><span class="qid">Q005</span>من يعتمد سياسة الإجازات وأي تعديل عليها داخل المنشأة؟</legend>
+<label class="option" for="Q005-A"><input type="radio" name="Q005" id="Q005-A" value="A"><span><span class="option-letter">أ</span> مدير الشؤون الإدارية بموجب تفويض موثق</span></label>
+<label class="option" for="Q005-B"><input type="radio" name="Q005" id="Q005-B" value="B"><span><span class="option-letter">ب</span> الإدارة العليا بعد مراجعة الشؤون الإدارية</span></label>
+<label class="option" for="Q005-C"><input type="radio" name="Q005" id="Q005-C" value="C"><span><span class="option-letter">ج</span> لجنة أو مسار رسمي سنرفق صلاحياته</span></label>
+<label class="option" for="Q005-D"><input type="radio" name="Q005" id="Q005-D" value="D"><span><span class="option-letter">د</span> لم تحدد جهة الاعتماد بعد</span></label>
+<label class="comment-label" for="note-Q005">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q005" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q005" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q006"><legend><span class="qid">Q006</span>ما معنى تاريخ سريان أي سياسة جديدة مطلوب من مدار؟</legend>
+<label class="option" for="Q006-A"><input type="radio" name="Q006" id="Q006-A" value="A"><span><span class="option-letter">أ</span> تطبق على الطلبات الجديدة من تاريخ محدد</span></label>
+<label class="option" for="Q006-B"><input type="radio" name="Q006" id="Q006-B" value="B"><span><span class="option-letter">ب</span> تطبق على فئات محددة من تاريخ محدد لكل فئة</span></label>
+<label class="option" for="Q006-C"><input type="radio" name="Q006" id="Q006-C" value="C"><span><span class="option-letter">ج</span> تشمل تسويات لحالات قائمة بعد مراجعة واعتماد مستقل</span></label>
+<label class="option" for="Q006-D"><input type="radio" name="Q006" id="Q006-D" value="D"><span><span class="option-letter">د</span> نحتاج حسم قاعدة السريان قبل تنفيذ التغيير</span></label>
+<label class="comment-label" for="note-Q006">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q006" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q006" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q007"><legend><span class="qid">Q007</span>ما نطاق المستخدمين المطلوب في أول تشغيل للإجازات؟</legend>
+<label class="option" for="Q007-A"><input type="radio" name="Q007" id="Q007-A" value="A"><span><span class="option-letter">أ</span> مدير النظام والموارد البشرية فقط كما هو قائم</span></label>
+<label class="option" for="Q007-B"><input type="radio" name="Q007" id="Q007-B" value="B"><span><span class="option-letter">ب</span> مع دور مستقل لمدير الشؤون الإدارية بعد اعتماد نطاقه</span></label>
+<label class="option" for="Q007-C"><input type="radio" name="Q007" id="Q007-C" value="C"><span><span class="option-letter">ج</span> مع مديرين معتمدين للحالات المحددة بعد تصميم أدوارهم</span></label>
+<label class="option" for="Q007-D"><input type="radio" name="Q007" id="Q007-D" value="D"><span><span class="option-letter">د</span> خدمة ذاتية للموظفين مطلوبة لاحقًا وليست تفويض بناء الآن</span></label>
+<label class="comment-label" for="note-Q007">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q007" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q007" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q008"><legend><span class="qid">Q008</span>كيف تحددون معتمد الموظف مع كون رقم المدير المباشر حاليًا رقمًا يدويًا وقد لا يملك حسابًا؟</legend>
+<label class="option" for="Q008-A"><input type="radio" name="Q008" id="Q008-A" value="A"><span><span class="option-letter">أ</span> معتمد موحد من الحسابات الحالية للمنشأة</span></label>
+<label class="option" for="Q008-B"><input type="radio" name="Q008" id="Q008-B" value="B"><span><span class="option-letter">ب</span> إسناد يدوي مخوّل لكل موظف أو مجموعة</span></label>
+<label class="option" for="Q008-C"><input type="radio" name="Q008" id="Q008-C" value="C"><span><span class="option-letter">ج</span> علاقة مستقبلية بحساب مدير بعد اعتماد نطاقها</span></label>
+<label class="option" for="Q008-D"><input type="radio" name="Q008" id="Q008-D" value="D"><span><span class="option-letter">د</span> لم يحسم الربط ولا يعتمد رقم المدير وحده</span></label>
+<label class="comment-label" for="note-Q008">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q008" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q008" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q009"><legend><span class="qid">Q009</span>كيف يوثق سبب الرفض أو التصحيح الاستثنائي أو إلغاء قرار سابق؟</legend>
+<label class="option" for="Q009-A"><input type="radio" name="Q009" id="Q009-A" value="A"><span><span class="option-letter">أ</span> سبب مكتوب إلزامي لكل هذه القرارات</span></label>
+<label class="option" for="Q009-B"><input type="radio" name="Q009" id="Q009-B" value="B"><span><span class="option-letter">ب</span> أسباب مصنفة مع شرح إلزامي للحالات الاستثنائية</span></label>
+<label class="option" for="Q009-C"><input type="radio" name="Q009" id="Q009-C" value="C"><span><span class="option-letter">ج</span> متطلبات مختلفة لكل قرار ونرفق مصفوفتها</span></label>
+<label class="option" for="Q009-D"><input type="radio" name="Q009" id="Q009-D" value="D"><span><span class="option-letter">د</span> نحتاج اعتماد متطلبات تبرير القرارات</span></label>
+<label class="comment-label" for="note-Q009">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q009" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q009" class="print-note" aria-hidden="true"></div></fieldset>
+</section><section class="question-section" aria-labelledby="section-calendar">
+<h2 id="section-calendar">التقويم وجداول العمل والعطلات</h2>
+<p class="note">حساب المدة النظامية يختلف عن لغة الشاشة وشكل عرض التاريخ. تُراجع معاملة كل نوع عند تداخل المناسبات وفق مرجعه النظامي.</p>
+<fieldset id="question-Q010"><legend><span class="qid">Q010</span>ما التقويم المقرر لحساب مدد الحقوق في العقود أو اللائحة؟</legend>
+<p class="reference">مرجع المراجعة <a href="#reference-N01">N01</a></p>
+<label class="option" for="Q010-A"><input type="radio" name="Q010" id="Q010-A" value="A"><span><span class="option-letter">أ</span> هجري وفق المرجع المطبق</span></label>
+<label class="option" for="Q010-B"><input type="radio" name="Q010" id="Q010-B" value="B"><span><span class="option-letter">ب</span> ميلادي منصوص عليه في العقد أو اللائحة</span></label>
+<label class="option" for="Q010-C"><input type="radio" name="Q010" id="Q010-C" value="C"><span><span class="option-letter">ج</span> يختلف بين الفئات وسنرفق المرجع لكل فئة</span></label>
+<label class="option" for="Q010-D"><input type="radio" name="Q010" id="Q010-D" value="D"><span><span class="option-letter">د</span> غير محدد وسنراجعه قبل اعتماد الحساب</span></label>
+<label class="comment-label" for="note-Q010">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q010" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q010" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q011"><legend><span class="qid">Q011</span>كيف يتحدد أسبوع العمل والراحة للموظف؟</legend>
+<label class="option" for="Q011-A"><input type="radio" name="Q011" id="Q011-A" value="A"><span><span class="option-letter">أ</span> أيام ثابتة موحدة للمنشأة</span></label>
+<label class="option" for="Q011-B"><input type="radio" name="Q011" id="Q011-B" value="B"><span><span class="option-letter">ب</span> أيام ثابتة مختلفة حسب الفرع أو الفئة</span></label>
+<label class="option" for="Q011-C"><input type="radio" name="Q011" id="Q011-C" value="C"><span><span class="option-letter">ج</span> جدول متغير لكل موظف أو وردية</span></label>
+<label class="option" for="Q011-D"><input type="radio" name="Q011" id="Q011-D" value="D"><span><span class="option-letter">د</span> نحتاج حصر الجداول وتواريخ سريانها</span></label>
+<label class="comment-label" for="note-Q011">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q011" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q011" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q012"><legend><span class="qid">Q012</span>ما نمط ساعات العمل المطلوب تغطيته؟</legend>
+<label class="option" for="Q012-A"><input type="radio" name="Q012" id="Q012-A" value="A"><span><span class="option-letter">أ</span> فترة يومية واحدة ثابتة</span></label>
+<label class="option" for="Q012-B"><input type="radio" name="Q012" id="Q012-B" value="B"><span><span class="option-letter">ب</span> فترتان أو أكثر مع انقطاع خلال اليوم</span></label>
+<label class="option" for="Q012-C"><input type="radio" name="Q012" id="Q012-C" value="C"><span><span class="option-letter">ج</span> ورديات تشمل عملًا ليليًا أو عبور منتصف الليل</span></label>
+<label class="option" for="Q012-D"><input type="radio" name="Q012" id="Q012-D" value="D"><span><span class="option-letter">د</span> مزيج من الأنماط ونرفق أمثلة لكل نمط</span></label>
+<label class="comment-label" for="note-Q012">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q012" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q012" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q013"><legend><span class="qid">Q013</span>من أين يحصل مدار على جدول الموظف في أول تشغيل؟</legend>
+<label class="option" for="Q013-A"><input type="radio" name="Q013" id="Q013-A" value="A"><span><span class="option-letter">أ</span> إدخال يدوي مخوّل مع تاريخ سريان</span></label>
+<label class="option" for="Q013-B"><input type="radio" name="Q013" id="Q013-B" value="B"><span><span class="option-letter">ب</span> اختيار الموظف من جداول معتمدة ومدخلة مسبقًا</span></label>
+<label class="option" for="Q013-C"><input type="radio" name="Q013" id="Q013-C" value="C"><span><span class="option-letter">ج</span> نحتاج دراسة ربط بنظام حضور في مهمة مستقلة</span></label>
+<label class="option" for="Q013-D"><input type="radio" name="Q013" id="Q013-D" value="D"><span><span class="option-letter">د</span> لم يحسم مصدر الجداول بعد</span></label>
+<label class="comment-label" for="note-Q013">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q013" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q013" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q014"><legend><span class="qid">Q014</span>عند عبور الوردية منتصف الليل، إلى أي يوم تنسب إداريًا؟</legend>
+<label class="option" for="Q014-A"><input type="radio" name="Q014" id="Q014-A" value="A"><span><span class="option-letter">أ</span> يوم بداية الوردية مع حفظ وقت النهاية الحقيقي</span></label>
+<label class="option" for="Q014-B"><input type="radio" name="Q014" id="Q014-B" value="B"><span><span class="option-letter">ب</span> حسب تاريخ كل جزء من الوردية</span></label>
+<label class="option" for="Q014-C"><input type="radio" name="Q014" id="Q014-C" value="C"><span><span class="option-letter">ج</span> حسب جدول الفئة المعتمد وسنرفق مثالًا</span></label>
+<label class="option" for="Q014-D"><input type="radio" name="Q014" id="Q014-D" value="D"><span><span class="option-letter">د</span> لا توجد ورديات ليلية ضمن النطاق الأول</span></label>
+<label class="comment-label" for="note-Q014">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q014" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q014" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q015"><legend><span class="qid">Q015</span>كيف تعتمد تواريخ المناسبات الرسمية والإغلاقات الخاصة؟</legend>
+<p class="reference">مرجع المراجعة <a href="#reference-N09">N09</a></p>
+<label class="option" for="Q015-A"><input type="radio" name="Q015" id="Q015-A" value="A"><span><span class="option-letter">أ</span> قائمة سنوية موثقة يراجعها مخول قبل اعتمادها</span></label>
+<label class="option" for="Q015-B"><input type="radio" name="Q015" id="Q015-B" value="B"><span><span class="option-letter">ب</span> قوائم معتمدة مستقلة بحسب مواقع العمل</span></label>
+<label class="option" for="Q015-C"><input type="radio" name="Q015" id="Q015-C" value="C"><span><span class="option-letter">ج</span> قائمة رسمية مع فصل الإغلاقات الداخلية وأثرها</span></label>
+<label class="option" for="Q015-D"><input type="radio" name="Q015" id="Q015-D" value="D"><span><span class="option-letter">د</span> نحتاج حسم المصدر والمسؤول عن تحديث التقويم</span></label>
+<label class="comment-label" for="note-Q015">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q015" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q015" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q016"><legend><span class="qid">Q016</span>كيف تتعاملون مع تغيير الجدول أو ساعات المواسم بعد اعتماد طلب؟</legend>
+<label class="option" for="Q016-A"><input type="radio" name="Q016" id="Q016-A" value="A"><span><span class="option-letter">أ</span> تبقى حسابات الطلب السابق ويُراجع أي فرق بتسوية</span></label>
+<label class="option" for="Q016-B"><input type="radio" name="Q016" id="Q016-B" value="B"><span><span class="option-letter">ب</span> تعاد المراجعة قبل بداية الإجازة دون تعديل صامت</span></label>
+<label class="option" for="Q016-C"><input type="radio" name="Q016" id="Q016-C" value="C"><span><span class="option-letter">ج</span> تختلف بحسب السبب والفئة ونرفق الحالات</span></label>
+<label class="option" for="Q016-D"><input type="radio" name="Q016" id="Q016-D" value="D"><span><span class="option-letter">د</span> لا توجد قاعدة معتمدة لهذه الحالة</span></label>
+<label class="comment-label" for="note-Q016">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q016" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q016" class="print-note" aria-hidden="true"></div></fieldset>
+</section><section class="question-section" aria-labelledby="section-types">
+<h2 id="section-types">تصنيف الإجازات وخصائص كل نوع</h2>
+<p class="note">هذه أسئلة عن القواعد والبيانات، ولا تعتمد شكلًا جديدًا للسايدبار. تُكرر ملاحظات هذا المحور لكل نوع تختلف خصائصه. حقوق الأنواع النظامية تُراجع من المراجع N02 إلى N11.</p>
+<fieldset id="question-Q017"><legend><span class="qid">Q017</span>ما حصر الأنواع الذي ستزودوننا به ليصبح أساس البناء؟</legend>
+<label class="option" for="Q017-A"><input type="radio" name="Q017" id="Q017-A" value="A"><span><span class="option-letter">أ</span> قائمة الحقوق النظامية المنطبقة فقط</span></label>
+<label class="option" for="Q017-B"><input type="radio" name="Q017" id="Q017-B" value="B"><span><span class="option-letter">ب</span> قائمة نظامية مع مزايا إضافية مكتوبة</span></label>
+<label class="option" for="Q017-C"><input type="radio" name="Q017" id="Q017-C" value="C"><span><span class="option-letter">ج</span> قوائم مختلفة للفئات مع مصفوفة استحقاقها</span></label>
+<label class="option" for="Q017-D"><input type="radio" name="Q017" id="Q017-D" value="D"><span><span class="option-letter">د</span> الحصر غير مكتمل وسنستكمله قبل تصميم الأنواع</span></label>
+<label class="comment-label" for="note-Q017">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q017" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q017" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q018"><legend><span class="qid">Q018</span>كيف توصف أسماء الأنواع بالعربية والإنجليزية؟</legend>
+<label class="option" for="Q018-A"><input type="radio" name="Q018" id="Q018-A" value="A"><span><span class="option-letter">أ</span> اسمان معتمدان لكل نوع سنزودكم بهما</span></label>
+<label class="option" for="Q018-B"><input type="radio" name="Q018" id="Q018-B" value="B"><span><span class="option-letter">ب</span> اسم عربي مع ترجمة تراجعها الشؤون الإدارية</span></label>
+<label class="option" for="Q018-C"><input type="radio" name="Q018" id="Q018-C" value="C"><span><span class="option-letter">ج</span> توجد أسماء داخلية متعددة ونحتاج توحيدها</span></label>
+<label class="option" for="Q018-D"><input type="radio" name="Q018" id="Q018-D" value="D"><span><span class="option-letter">د</span> نحتاج إعداد قائمة الأسماء وترجماتها</span></label>
+<label class="comment-label" for="note-Q018">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q018" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q018" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q019"><legend><span class="qid">Q019</span>كيف تربطون استحقاق نوع الإجازة بالفئات المشمولة؟</legend>
+<label class="option" for="Q019-A"><input type="radio" name="Q019" id="Q019-A" value="A"><span><span class="option-letter">أ</span> وفق الحق النظامي المنطبق دون شروط داخلية إضافية</span></label>
+<label class="option" for="Q019-B"><input type="radio" name="Q019" id="Q019-B" value="B"><span><span class="option-letter">ب</span> وفق الحق النظامي ومزايا عقدية أفضل موثقة</span></label>
+<label class="option" for="Q019-C"><input type="radio" name="Q019" id="Q019-C" value="C"><span><span class="option-letter">ج</span> مصفوفة فئات معتمدة لكل نوع ونرفقها</span></label>
+<label class="option" for="Q019-D"><input type="radio" name="Q019" id="Q019-D" value="D"><span><span class="option-letter">د</span> تحتاج شروط كل نوع مراجعة قبل اعتمادها</span></label>
+<label class="comment-label" for="note-Q019">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q019" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q019" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q020"><legend><span class="qid">Q020</span>كيف يحدد أثر النوع في الرصيد؟</legend>
+<label class="option" for="Q020-A"><input type="radio" name="Q020" id="Q020-A" value="A"><span><span class="option-letter">أ</span> السنوي فقط له رصيد مستقل وتفصل الأنواع الأخرى</span></label>
+<label class="option" for="Q020-B"><input type="radio" name="Q020" id="Q020-B" value="B"><span><span class="option-letter">ب</span> أرصدة مستقلة لعدة أنواع بمراجع معتمدة</span></label>
+<label class="option" for="Q020-C"><input type="radio" name="Q020" id="Q020-C" value="C"><span><span class="option-letter">ج</span> بحسب مصفوفة كل نوع سنرفقها</span></label>
+<label class="option" for="Q020-D"><input type="radio" name="Q020" id="Q020-D" value="D"><span><span class="option-letter">د</span> لم نفصل أثر الرصيد عن أثر الأجر بعد</span></label>
+<label class="comment-label" for="note-Q020">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q020" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q020" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q021"><legend><span class="qid">Q021</span>كيف يحدد أثر النوع في الأجر؟</legend>
+<label class="option" for="Q021-A"><input type="radio" name="Q021" id="Q021-A" value="A"><span><span class="option-letter">أ</span> وفق المعاملة النظامية لكل نوع فقط</span></label>
+<label class="option" for="Q021-B"><input type="radio" name="Q021" id="Q021-B" value="B"><span><span class="option-letter">ب</span> المعاملة النظامية مع مزايا أفضل مكتوبة</span></label>
+<label class="option" for="Q021-C"><input type="radio" name="Q021" id="Q021-C" value="C"><span><span class="option-letter">ج</span> توجد مراحل أجر وسياسات فئوية ونرفق تفاصيلها</span></label>
+<label class="option" for="Q021-D"><input type="radio" name="Q021" id="Q021-D" value="D"><span><span class="option-letter">د</span> نحتاج توثيق المعاملة ومراجعتها قبل ربط الرواتب</span></label>
+<label class="comment-label" for="note-Q021">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q021" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q021" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q022"><legend><span class="qid">Q022</span>عند تعديل قاعدة لنوع سبق استعماله، ما السلوك الإداري المطلوب؟</legend>
+<label class="option" for="Q022-A"><input type="radio" name="Q022" id="Q022-A" value="A"><span><span class="option-letter">أ</span> إصدار جديد للطلبات الجديدة مع حفظ القاعدة السابقة</span></label>
+<label class="option" for="Q022-B"><input type="radio" name="Q022" id="Q022-B" value="B"><span><span class="option-letter">ب</span> إصدار جديد وتسوية محددة للحالات القائمة بعد اعتماد</span></label>
+<label class="option" for="Q022-C"><input type="radio" name="Q022" id="Q022-C" value="C"><span><span class="option-letter">ج</span> تختلف القاعدة بحسب الحالة ونرفقها</span></label>
+<label class="option" for="Q022-D"><input type="radio" name="Q022" id="Q022-D" value="D"><span><span class="option-letter">د</span> يلزم اعتماد سياسة تعديل الأنواع أولًا</span></label>
+<label class="comment-label" for="note-Q022">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q022" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q022" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q023"><legend><span class="qid">Q023</span>ما المرجع الذي يحدد عناصر الأجر الداخلة في أثر كل نوع؟</legend>
+<label class="option" for="Q023-A"><input type="radio" name="Q023" id="Q023-A" value="A"><span><span class="option-letter">أ</span> مرجع نظامي وعقدي معتمد لكل نوع وعناصره</span></label>
+<label class="option" for="Q023-B"><input type="radio" name="Q023" id="Q023-B" value="B"><span><span class="option-letter">ب</span> لائحة مالية مكتوبة سنرفقها للمطابقة النظامية</span></label>
+<label class="option" for="Q023-C"><input type="radio" name="Q023" id="Q023-C" value="C"><span><span class="option-letter">ج</span> تختلف العناصر بحسب الفئة والبدلات ونرفق المصفوفة</span></label>
+<label class="option" for="Q023-D"><input type="radio" name="Q023" id="Q023-D" value="D"><span><span class="option-letter">د</span> لم يحسم أساس الأجر ولا يعتمد الأساسي وحده افتراضيًا</span></label>
+<label class="comment-label" for="note-Q023">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q023" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q023" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q024"><legend><span class="qid">Q024</span>كيف تحدد معادلة أجر اليوم أو الساعة لكل أثر مالي؟</legend>
+<label class="option" for="Q024-A"><input type="radio" name="Q024" id="Q024-A" value="A"><span><span class="option-letter">أ</span> معادلات موثقة بحسب نوع الأجر والحق سنرفقها</span></label>
+<label class="option" for="Q024-B"><input type="radio" name="Q024" id="Q024-B" value="B"><span><span class="option-letter">ب</span> إجراء رواتب قائم يحتاج مراجعة واعتمادًا قبل نقله</span></label>
+<label class="option" for="Q024-C"><input type="radio" name="Q024" id="Q024-C" value="C"><span><span class="option-letter">ج</span> مصفوفة معادلات فئوية مع أمثلة عددية اصطناعية</span></label>
+<label class="option" for="Q024-D"><input type="radio" name="Q024" id="Q024-D" value="D"><span><span class="option-letter">د</span> نحتاج حسم المقسوم والمقسوم عليه والتقريب قبل الحساب</span></label>
+<label class="comment-label" for="note-Q024">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q024" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q024" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q025"><legend><span class="qid">Q025</span>كيف تضبطون مهلة تقديم الطلب مع حفظ أحكام كل حق والحالات العاجلة؟</legend>
+<label class="option" for="Q025-A"><input type="radio" name="Q025" id="Q025-A" value="A"><span><span class="option-letter">أ</span> مهل موثقة تختلف حسب النوع والمرجع</span></label>
+<label class="option" for="Q025-B"><input type="radio" name="Q025" id="Q025-B" value="B"><span><span class="option-letter">ب</span> سياسة داخلية مكتوبة للحالات العادية مع مسار للطارئ</span></label>
+<label class="option" for="Q025-C"><input type="radio" name="Q025" id="Q025-C" value="C"><span><span class="option-letter">ج</span> الطلب المتأخر يعرض للمراجعة المخولة دون رفض صامت</span></label>
+<label class="option" for="Q025-D"><input type="radio" name="Q025" id="Q025-D" value="D"><span><span class="option-letter">د</span> تحتاج المهل والتعامل مع الاستثناءات حسمًا</span></label>
+<label class="comment-label" for="note-Q025">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q025" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q025" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q026"><legend><span class="qid">Q026</span>ما مرجع حدود مدة الطلب الواحد أو تجزئته للأنواع التي تسمح بتنظيمها؟</legend>
+<label class="option" for="Q026-A"><input type="radio" name="Q026" id="Q026-A" value="A"><span><span class="option-letter">أ</span> لا حدود داخلية إضافية فوق المرجع المنطبق</span></label>
+<label class="option" for="Q026-B"><input type="radio" name="Q026" id="Q026-B" value="B"><span><span class="option-letter">ب</span> لائحة معتمدة ومزايا أفضل سنرفقها</span></label>
+<label class="option" for="Q026-C"><input type="radio" name="Q026" id="Q026-C" value="C"><span><span class="option-letter">ج</span> حدود فئوية أو تشغيلية تحتاج مطابقة الحقوق أولًا</span></label>
+<label class="option" for="Q026-D"><input type="radio" name="Q026" id="Q026-D" value="D"><span><span class="option-letter">د</span> لم تحدد الحدود ولا يعمم حد واحد على جميع الأنواع</span></label>
+<label class="comment-label" for="note-Q026">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q026" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q026" class="print-note" aria-hidden="true"></div></fieldset>
+</section><section class="question-section" aria-labelledby="section-annual">
+<h2 id="section-annual">الاستحقاق السنوي وتراكم الرصيد</h2>
+<p class="note">تُطبق حدود الحق النظامي المنطبق أولًا؛ خيارات المزايا الأفضل لا تجيز تخفيض حق أي فئة. يحدد المدير القيم الدقيقة ومرجعها في الملاحظات.</p>
+<fieldset id="question-Q027"><legend><span class="qid">Q027</span>كيف تحددون مدة الاستحقاق السنوي للفئة الخاضعة لنظام العمل؟</legend>
+<p class="reference">مرجع المراجعة <a href="#reference-N02">N02</a></p>
+<label class="option" for="Q027-A"><input type="radio" name="Q027" id="Q027-A" value="A"><span><span class="option-letter">أ</span> الحد النظامي حسب مدة الخدمة</span></label>
+<label class="option" for="Q027-B"><input type="radio" name="Q027" id="Q027-B" value="B"><span><span class="option-letter">ب</span> ميزة موحدة أفضل لجميع الموظفين</span></label>
+<label class="option" for="Q027-C"><input type="radio" name="Q027" id="Q027-C" value="C"><span><span class="option-letter">ج</span> مزايا أفضل مختلفة بحسب العقود الموثقة</span></label>
+<label class="option" for="Q027-D"><input type="radio" name="Q027" id="Q027-D" value="D"><span><span class="option-letter">د</span> نحتاج مطابقة العقود مع الحدود النظامية</span></label>
+<label class="comment-label" for="note-Q027">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q027" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q027" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q028"><legend><span class="qid">Q028</span>ما بداية دورة متابعة الاستحقاق السنوي إداريًا؟</legend>
+<label class="option" for="Q028-A"><input type="radio" name="Q028" id="Q028-A" value="A"><span><span class="option-letter">أ</span> ذكرى مباشرة الموظف</span></label>
+<label class="option" for="Q028-B"><input type="radio" name="Q028" id="Q028-B" value="B"><span><span class="option-letter">ب</span> بداية السنة حسب التقويم المعتمد</span></label>
+<label class="option" for="Q028-C"><input type="radio" name="Q028" id="Q028-C" value="C"><span><span class="option-letter">ج</span> تختلف بحسب الفئة ونرفق قاعدة السنة الجزئية</span></label>
+<label class="option" for="Q028-D"><input type="radio" name="Q028" id="Q028-D" value="D"><span><span class="option-letter">د</span> لم تحسم دورة المتابعة بعد</span></label>
+<label class="comment-label" for="note-Q028">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q028" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q028" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q029"><legend><span class="qid">Q029</span>كيف يضاف الاستحقاق إلى الرصيد مع حفظ الحق النهائي؟</legend>
+<label class="option" for="Q029-A"><input type="radio" name="Q029" id="Q029-A" value="A"><span><span class="option-letter">أ</span> يوميًا بنسبة الخدمة</span></label>
+<label class="option" for="Q029-B"><input type="radio" name="Q029" id="Q029-B" value="B"><span><span class="option-letter">ب</span> شهريًا بنسبة الخدمة</span></label>
+<label class="option" for="Q029-C"><input type="radio" name="Q029" id="Q029-C" value="C"><span><span class="option-letter">ج</span> دفعة دورية مع تسوية دقيقة للسنة الجزئية</span></label>
+<label class="option" for="Q029-D"><input type="radio" name="Q029" id="Q029-D" value="D"><span><span class="option-letter">د</span> صيغة أخرى موثقة أو تحتاج حسمًا</span></label>
+<label class="comment-label" for="note-Q029">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q029" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q029" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q030"><legend><span class="qid">Q030</span>كيف تعالجون بلوغ الموظف مدة خدمة تمنحه استحقاقًا أعلى أثناء الدورة؟</legend>
+<label class="option" for="Q030-A"><input type="radio" name="Q030" id="Q030-A" value="A"><span><span class="option-letter">أ</span> حساب نسبي قبل تاريخ التغير وبعده</span></label>
+<label class="option" for="Q030-B"><input type="radio" name="Q030" id="Q030-B" value="B"><span><span class="option-letter">ب</span> ميزة عقدية أفضل تسري على الدورة كاملة</span></label>
+<label class="option" for="Q030-C"><input type="radio" name="Q030" id="Q030-C" value="C"><span><span class="option-letter">ج</span> قاعدة فئوية معتمدة سنرفق مثالًا عليها</span></label>
+<label class="option" for="Q030-D"><input type="radio" name="Q030" id="Q030-D" value="D"><span><span class="option-letter">د</span> تحتاج هذه الحالة مراجعة واعتمادًا</span></label>
+<label class="comment-label" for="note-Q030">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q030" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q030" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q031"><legend><span class="qid">Q031</span>ما سياسة استخدام رصيد سنوي قبل اكتمال تراكمه؟</legend>
+<label class="option" for="Q031-A"><input type="radio" name="Q031" id="Q031-A" value="A"><span><span class="option-letter">أ</span> المتاح المتراكم فقط مع مراجعة الحالات النظامية</span></label>
+<label class="option" for="Q031-B"><input type="radio" name="Q031" id="Q031-B" value="B"><span><span class="option-letter">ب</span> سلفة رصيد محدودة باعتماد وتوثيق شروطها</span></label>
+<label class="option" for="Q031-C"><input type="radio" name="Q031" id="Q031-C" value="C"><span><span class="option-letter">ج</span> ميزة فئوية أفضل حسب عقد موثق</span></label>
+<label class="option" for="Q031-D"><input type="radio" name="Q031" id="Q031-D" value="D"><span><span class="option-letter">د</span> لم تحسم سياسة سلفة الرصيد</span></label>
+<label class="comment-label" for="note-Q031">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q031" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q031" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q032"><legend><span class="qid">Q032</span>كيف تعالجون تأجيل السنوي أو نقله للدورة التالية؟</legend>
+<p class="reference">مرجع المراجعة <a href="#reference-N02">N02</a></p>
+<label class="option" for="Q032-A"><input type="radio" name="Q032" id="Q032-A" value="A"><span><span class="option-letter">أ</span> المسار النظامي مع توثيق الموافقات والمواعيد</span></label>
+<label class="option" for="Q032-B"><input type="radio" name="Q032" id="Q032-B" value="B"><span><span class="option-letter">ب</span> سياسة مكتوبة تحقق المسار النظامي ومزايا أفضل</span></label>
+<label class="option" for="Q032-C"><input type="radio" name="Q032" id="Q032-C" value="C"><span><span class="option-letter">ج</span> لدينا أرصدة متأخرة تحتاج مراجعة وتسوية منفصلة</span></label>
+<label class="option" for="Q032-D"><input type="radio" name="Q032" id="Q032-D" value="D"><span><span class="option-letter">د</span> نحتاج سياسة للتأجيل والمتابعة قبل البناء</span></label>
+<label class="comment-label" for="note-Q032">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q032" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q032" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q033"><legend><span class="qid">Q033</span>كيف تضبطون الكسور والتقريب في الرصيد؟</legend>
+<label class="option" for="Q033-A"><input type="radio" name="Q033" id="Q033-A" value="A"><span><span class="option-letter">أ</span> حفظ الدقة وإظهار منزلتين دون إسقاط فروق</span></label>
+<label class="option" for="Q033-B"><input type="radio" name="Q033" id="Q033-B" value="B"><span><span class="option-letter">ب</span> تقريب محدد عند الاستهلاك فقط ونرفق قاعدته</span></label>
+<label class="option" for="Q033-C"><input type="radio" name="Q033" id="Q033-C" value="C"><span><span class="option-letter">ج</span> تختلف القاعدة بحسب الوحدة ونرفق أمثلة</span></label>
+<label class="option" for="Q033-D"><input type="radio" name="Q033" id="Q033-D" value="D"><span><span class="option-letter">د</span> نحتاج اعتماد قاعدة التقريب والتسويات</span></label>
+<label class="comment-label" for="note-Q033">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q033" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q033" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q034"><legend><span class="qid">Q034</span>كيف تتعاملون مع الاستحقاق السنوي خلال التجربة، مع فصل تراكم الحق عن موعد التمتع به؟</legend>
+<p class="reference">مرجع المراجعة <a href="#reference-N02">N02</a></p>
+<label class="option" for="Q034-A"><input type="radio" name="Q034" id="Q034-A" value="A"><span><span class="option-letter">أ</span> يتراكم من المباشرة وفق قاعدة الفئة ويراجع التمتع بطلب مستقل</span></label>
+<label class="option" for="Q034-B"><input type="radio" name="Q034" id="Q034-B" value="B"><span><span class="option-letter">ب</span> يتراكم من المباشرة مع ميزة عقدية أفضل موثقة</span></label>
+<label class="option" for="Q034-C"><input type="radio" name="Q034" id="Q034-C" value="C"><span><span class="option-letter">ج</span> تختلف ترتيبات الفئات ونرفق قاعدة التراكم والتمتع ومرجعها</span></label>
+<label class="option" for="Q034-D"><input type="radio" name="Q034" id="Q034-D" value="D"><span><span class="option-letter">د</span> نحتاج مطابقة سياسة التجربة مع النظام قبل اعتماد الحساب</span></label>
+<label class="comment-label" for="note-Q034">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q034" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q034" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q035"><legend><span class="qid">Q035</span>كيف تطبقون أثر دون أجر وتوقف العقد على مدة الخدمة وتراكم السنوي ونهاية العقد المحدد؟</legend>
+<p class="reference">مرجع المراجعة <a href="#reference-N07">N07</a>، <a href="#reference-N09">N09</a></p>
+<label class="option" for="Q035-A"><input type="radio" name="Q035" id="Q035-A" value="A"><span><span class="option-letter">أ</span> الأثر النظامي حيث ينطبق مع توثيق بداية التوقف ونهايته</span></label>
+<label class="option" for="Q035-B"><input type="radio" name="Q035" id="Q035-B" value="B"><span><span class="option-letter">ب</span> توجد اتفاقات مكتوبة ضمن الحدود المسموحة ونرفقها</span></label>
+<label class="option" for="Q035-C"><input type="radio" name="Q035" id="Q035-C" value="C"><span><span class="option-letter">ج</span> تختلف القاعدة بحسب الفئات والاتفاقات ونرفق مصفوفتها</span></label>
+<label class="option" for="Q035-D"><input type="radio" name="Q035" id="Q035-D" value="D"><span><span class="option-letter">د</span> لم تحسم القاعدة وتحتاج مراجعة واعتمادًا قبل الحساب</span></label>
+<label class="comment-label" for="note-Q035">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q035" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q035" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q036"><legend><span class="qid">Q036</span>كيف تثبتون صرف أجر الإجازة السنوية مقدمًا عند انطباق الحق؟</legend>
+<p class="reference">مرجع المراجعة <a href="#reference-N02">N02</a></p>
+<label class="option" for="Q036-A"><input type="radio" name="Q036" id="Q036-A" value="A"><span><span class="option-letter">أ</span> مرجع صرف مستقل قبل بداية الإجازة</span></label>
+<label class="option" for="Q036-B"><input type="radio" name="Q036" id="Q036-B" value="B"><span><span class="option-letter">ب</span> إجراء مع جهة الرواتب يثبت الصرف المقدم وتاريخه</span></label>
+<label class="option" for="Q036-C"><input type="radio" name="Q036" id="Q036-C" value="C"><span><span class="option-letter">ج</span> توجد ميزة أو آلية قائمة نرفقها للمطابقة</span></label>
+<label class="option" for="Q036-D"><input type="radio" name="Q036" id="Q036-D" value="D"><span><span class="option-letter">د</span> نحتاج ضبط إجراء الصرف ولا يفترض انتظار المسير التالي</span></label>
+<label class="comment-label" for="note-Q036">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q036" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q036" class="print-note" aria-hidden="true"></div></fieldset>
+</section><section class="question-section" aria-labelledby="section-opening">
+<h2 id="section-opening">الرصيد الافتتاحي والانتقال من الوضع الحالي</h2>
+<p class="note">حقل الموظف الحالي رصيد افتتاحي يدوي بالأيام. لا يحدد وحده تاريخ السريان أو الرصيد المحجوز أو الموافقات السابقة. تُستخدم أمثلة وهمية فقط.</p>
+<fieldset id="question-Q037"><legend><span class="qid">Q037</span>ما التاريخ الذي تمثل عنده الأرصدة الافتتاحية الموجودة؟</legend>
+<label class="option" for="Q037-A"><input type="radio" name="Q037" id="Q037-A" value="A"><span><span class="option-letter">أ</span> تاريخ تشغيل واحد للمنشأة سنحدده</span></label>
+<label class="option" for="Q037-B"><input type="radio" name="Q037" id="Q037-B" value="B"><span><span class="option-letter">ب</span> تاريخ مستقل لكل موظف محفوظ في مصدر معتمد</span></label>
+<label class="option" for="Q037-C"><input type="radio" name="Q037" id="Q037-C" value="C"><span><span class="option-letter">ج</span> تواريخ متفرقة تحتاج مطابقة قبل التشغيل</span></label>
+<label class="option" for="Q037-D"><input type="radio" name="Q037" id="Q037-D" value="D"><span><span class="option-letter">د</span> لا يوجد تاريخ سريان موثوق بعد</span></label>
+<label class="comment-label" for="note-Q037">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q037" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q037" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q038"><legend><span class="qid">Q038</span>ما معنى الرقم المخزن في رصيد الموظف؟</legend>
+<label class="option" for="Q038-A"><input type="radio" name="Q038" id="Q038-A" value="A"><span><span class="option-letter">أ</span> صافٍ بعد الاستهلاك حتى تاريخ السريان</span></label>
+<label class="option" for="Q038-B"><input type="radio" name="Q038" id="Q038-B" value="B"><span><span class="option-letter">ب</span> إجمالي استحقاق قبل خصم بعض الطلبات</span></label>
+<label class="option" for="Q038-C"><input type="radio" name="Q038" id="Q038-C" value="C"><span><span class="option-letter">ج</span> معانٍ مختلفة أو أرصدة مرحلة ومختلطة تحتاج فصلًا</span></label>
+<label class="option" for="Q038-D"><input type="radio" name="Q038" id="Q038-D" value="D"><span><span class="option-letter">د</span> لم تُراجع دلالة الرصيد الحالي</span></label>
+<label class="comment-label" for="note-Q038">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q038" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q038" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q039"><legend><span class="qid">Q039</span>هل يتضمن الرصيد الافتتاحي طلبات مستقبلية معتمدة أو محجوزة؟</legend>
+<label class="option" for="Q039-A"><input type="radio" name="Q039" id="Q039-A" value="A"><span><span class="option-letter">أ</span> لا يشملها ولها قائمة مستقلة</span></label>
+<label class="option" for="Q039-B"><input type="radio" name="Q039" id="Q039-B" value="B"><span><span class="option-letter">ب</span> يشمل خصم المستقبل ونملك قائمة المطابقة</span></label>
+<label class="option" for="Q039-C"><input type="radio" name="Q039" id="Q039-C" value="C"><span><span class="option-letter">ج</span> بعض الأرصدة يشملها وبعضها لا ويحتاج تسوية</span></label>
+<label class="option" for="Q039-D"><input type="radio" name="Q039" id="Q039-D" value="D"><span><span class="option-letter">د</span> لا توجد معلومة موثوقة عن ذلك</span></label>
+<label class="comment-label" for="note-Q039">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q039" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q039" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q040"><legend><span class="qid">Q040</span>كيف تفسرون أي رصيد افتتاحي سالب؟</legend>
+<label class="option" for="Q040-A"><input type="radio" name="Q040" id="Q040-A" value="A"><span><span class="option-letter">أ</span> سلفة رصيد موثقة ومعتمدة</span></label>
+<label class="option" for="Q040-B"><input type="radio" name="Q040" id="Q040-B" value="B"><span><span class="option-letter">ب</span> فرق تاريخي يحتاج مراجعة</span></label>
+<label class="option" for="Q040-C"><input type="radio" name="Q040" id="Q040-C" value="C"><span><span class="option-letter">ج</span> لا توجد أرصدة سالبة معتمدة</span></label>
+<label class="option" for="Q040-D"><input type="radio" name="Q040" id="Q040-D" value="D"><span><span class="option-letter">د</span> التفسير يختلف ونرفق التصنيف لكل حالة وهمية</span></label>
+<label class="comment-label" for="note-Q040">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q040" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q040" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q041"><legend><span class="qid">Q041</span>كيف تريدون التعامل مع الطلبات السابقة لتاريخ تشغيل مدار؟</legend>
+<label class="option" for="Q041-A"><input type="radio" name="Q041" id="Q041-A" value="A"><span><span class="option-letter">أ</span> ملخصات مرجعية دون إعادة خصم أثر سابق</span></label>
+<label class="option" for="Q041-B"><input type="radio" name="Q041" id="Q041-B" value="B"><span><span class="option-letter">ب</span> سجل تفصيلي بعد مطابقة ما أثر في الرصيد</span></label>
+<label class="option" for="Q041-C"><input type="radio" name="Q041" id="Q041-C" value="C"><span><span class="option-letter">ج</span> تسجيل الطلبات الجارية فقط وتسوية ما قبلها</span></label>
+<label class="option" for="Q041-D"><input type="radio" name="Q041" id="Q041-D" value="D"><span><span class="option-letter">د</span> نحتاج اختيار طريقة الانتقال قبل التنفيذ</span></label>
+<label class="comment-label" for="note-Q041">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q041" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q041" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q042"><legend><span class="qid">Q042</span>كيف سيزود مدير الشؤون الإدارية الفريق بالبيانات الافتتاحية؟</legend>
+<label class="option" for="Q042-A"><input type="radio" name="Q042" id="Q042-A" value="A"><span><span class="option-letter">أ</span> إدخال يدوي بعد المراجعة</span></label>
+<label class="option" for="Q042-B"><input type="radio" name="Q042" id="Q042-B" value="B"><span><span class="option-letter">ب</span> ملف معتمد للمطابقة؛ الاستيراد يتطلب نطاقًا مستقلًا</span></label>
+<label class="option" for="Q042-C"><input type="radio" name="Q042" id="Q042-C" value="C"><span><span class="option-letter">ج</span> بيانات من نظام سابق تحتاج دراسة نقل مستقلة</span></label>
+<label class="option" for="Q042-D"><input type="radio" name="Q042" id="Q042-D" value="D"><span><span class="option-letter">د</span> البيانات غير جاهزة وسنحدد خطة تجهيزها</span></label>
+<label class="comment-label" for="note-Q042">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q042" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q042" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q043"><legend><span class="qid">Q043</span>من يعتمد مطابقة الأرصدة قبل التشغيل؟</legend>
+<label class="option" for="Q043-A"><input type="radio" name="Q043" id="Q043-A" value="A"><span><span class="option-letter">أ</span> مدير الشؤون الإدارية بتفويض موثق</span></label>
+<label class="option" for="Q043-B"><input type="radio" name="Q043" id="Q043-B" value="B"><span><span class="option-letter">ب</span> اعتماد مشترك مع مسؤول المراجعة المالية</span></label>
+<label class="option" for="Q043-C"><input type="radio" name="Q043" id="Q043-C" value="C"><span><span class="option-letter">ج</span> مسار اعتماد رسمي آخر سنرفقه</span></label>
+<label class="option" for="Q043-D"><input type="radio" name="Q043" id="Q043-D" value="D"><span><span class="option-letter">د</span> لا توجد جهة اعتماد محددة بعد</span></label>
+<label class="comment-label" for="note-Q043">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q043" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q043" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q044"><legend><span class="qid">Q044</span>كيف تعالجون طلبات ورصيد موظف تغير فرعه أو تعطلت حالته أو انتهت خدمته؟</legend>
+<label class="option" for="Q044-A"><input type="radio" name="Q044" id="Q044-A" value="A"><span><span class="option-letter">أ</span> مراجعة مخولة لكل حدث مع حفظ الحقوق والسجل والتسوية</span></label>
+<label class="option" for="Q044-B"><input type="radio" name="Q044" id="Q044-B" value="B"><span><span class="option-letter">ب</span> إجراءات مختلفة لكل حدث سنرفقها بمصفوفة</span></label>
+<label class="option" for="Q044-C"><input type="radio" name="Q044" id="Q044-C" value="C"><span><span class="option-letter">ج</span> الممارسة الحالية يدوية وتحتاج تحديد انتقالاتها</span></label>
+<label class="option" for="Q044-D"><input type="radio" name="Q044" id="Q044-D" value="D"><span><span class="option-letter">د</span> لم تحسم الحالات؛ لا تلغى الحقوق أو الطلبات آليًا</span></label>
+<label class="comment-label" for="note-Q044">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q044" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q044" class="print-note" aria-hidden="true"></div></fieldset>
+</section><section class="question-section" aria-labelledby="section-duration">
+<h2 id="section-duration">احتساب المدة والحجز والاستهلاك</h2>
+<p class="note">اختيار معاملة الأيام لنوع معين يخضع لمرجعه النظامي وللمزايا الأفضل المعتمدة. يوضح المدير الأمثلة التي تختلف فيها سياسة المنشأة.</p>
+<fieldset id="question-Q045"><legend><span class="qid">Q045</span>ما مرجع احتساب الأيام لكل نوع؟</legend>
+<label class="option" for="Q045-A"><input type="radio" name="Q045" id="Q045-A" value="A"><span><span class="option-letter">أ</span> الأيام التقويمية حيث يقررها مرجع النوع</span></label>
+<label class="option" for="Q045-B"><input type="radio" name="Q045" id="Q045-B" value="B"><span><span class="option-letter">ب</span> أيام العمل كمزية أفضل للأنواع التي تجيز ذلك</span></label>
+<label class="option" for="Q045-C"><input type="radio" name="Q045" id="Q045-C" value="C"><span><span class="option-letter">ج</span> مصفوفة مختلفة لكل نوع وفئة سنرفقها</span></label>
+<label class="option" for="Q045-D"><input type="radio" name="Q045" id="Q045-D" value="D"><span><span class="option-letter">د</span> نحتاج تحديد المرجع لكل نوع قبل الحساب</span></label>
+<label class="comment-label" for="note-Q045">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q045" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q045" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q046"><legend><span class="qid">Q046</span>كيف تسجلون يوم البداية والنهاية في طلب كامل الأيام؟</legend>
+<label class="option" for="Q046-A"><input type="radio" name="Q046" id="Q046-A" value="A"><span><span class="option-letter">أ</span> كلا اليومين يوم إجازة وموعد العودة منفصل</span></label>
+<label class="option" for="Q046-B"><input type="radio" name="Q046" id="Q046-B" value="B"><span><span class="option-letter">ب</span> نسجل نهاية الإجازة كموعد العودة ونحتاج فصل الحقلين</span></label>
+<label class="option" for="Q046-C"><input type="radio" name="Q046" id="Q046-C" value="C"><span><span class="option-letter">ج</span> تختلف الممارسة بين النماذج ونحتاج توحيدها</span></label>
+<label class="option" for="Q046-D"><input type="radio" name="Q046" id="Q046-D" value="D"><span><span class="option-letter">د</span> يلزم اعتماد تعريف التواريخ أولًا</span></label>
+<label class="comment-label" for="note-Q046">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q046" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q046" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q047"><legend><span class="qid">Q047</span>هل تحتاجون تجزئة الإجازة السنوية إلى جزء من يوم؟</legend>
+<label class="option" for="Q047-A"><input type="radio" name="Q047" id="Q047-A" value="A"><span><span class="option-letter">أ</span> أيام كاملة فقط في الدفعة الأولى</span></label>
+<label class="option" for="Q047-B"><input type="radio" name="Q047" id="Q047-B" value="B"><span><span class="option-letter">ب</span> أنصاف أيام مع قاعدة تحويل موثقة</span></label>
+<label class="option" for="Q047-C"><input type="radio" name="Q047" id="Q047-C" value="C"><span><span class="option-letter">ج</span> أجزاء أدق بحسب جدول الموظف بعد اعتمادها</span></label>
+<label class="option" for="Q047-D"><input type="radio" name="Q047" id="Q047-D" value="D"><span><span class="option-letter">د</span> يؤجل هذا الخيار وتبقى الاستئذانات مستقلة</span></label>
+<label class="comment-label" for="note-Q047">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q047" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q047" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q048"><legend><span class="qid">Q048</span>متى يُحجز أثر الطلب على الرصيد المتاح؟</legend>
+<label class="option" for="Q048-A"><input type="radio" name="Q048" id="Q048-A" value="A"><span><span class="option-letter">أ</span> عند تقديم الطلب مع فصل المحجوز عن المستهلك</span></label>
+<label class="option" for="Q048-B"><input type="radio" name="Q048" id="Q048-B" value="B"><span><span class="option-letter">ب</span> بعد الموافقة الأولية إن وجدت</span></label>
+<label class="option" for="Q048-C"><input type="radio" name="Q048" id="Q048-C" value="C"><span><span class="option-letter">ج</span> عند الاعتماد النهائي فقط مع منع تجاوز الرصيد</span></label>
+<label class="option" for="Q048-D"><input type="radio" name="Q048" id="Q048-D" value="D"><span><span class="option-letter">د</span> قاعدة مختلفة سنوضحها قبل التنفيذ</span></label>
+<label class="comment-label" for="note-Q048">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q048" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q048" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q049"><legend><span class="qid">Q049</span>كيف يُعالج طلب يمتد بين دورتَي استحقاق؟</legend>
+<label class="option" for="Q049-A"><input type="radio" name="Q049" id="Q049-A" value="A"><span><span class="option-letter">أ</span> تقسيم المدة حسب كل دورة وقاعدتها</span></label>
+<label class="option" for="Q049-B"><input type="radio" name="Q049" id="Q049-B" value="B"><span><span class="option-letter">ب</span> ميزة أفضل موثقة تسمح باستخدام رصيد دورة محددة</span></label>
+<label class="option" for="Q049-C"><input type="radio" name="Q049" id="Q049-C" value="C"><span><span class="option-letter">ج</span> يعاد للمراجعة قبل الاعتماد حتى تحديد مصدر الرصيد</span></label>
+<label class="option" for="Q049-D"><input type="radio" name="Q049" id="Q049-D" value="D"><span><span class="option-letter">د</span> نحتاج مثالًا واعتماد قاعدة لهذه الحالة</span></label>
+<label class="comment-label" for="note-Q049">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q049" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q049" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q050"><legend><span class="qid">Q050</span>كيف تعالجون مرضًا مثبتًا أو مناسبة رسمية تداخلت مع السنوي؟</legend>
+<p class="reference">مرجع المراجعة <a href="#reference-N09">N09</a></p>
+<label class="option" for="Q050-A"><input type="radio" name="Q050" id="Q050-A" value="A"><span><span class="option-letter">أ</span> وفق المعاملة النظامية المنطبقة مع حفظ الأثر</span></label>
+<label class="option" for="Q050-B"><input type="radio" name="Q050" id="Q050-B" value="B"><span><span class="option-letter">ب</span> وفق المعاملة النظامية ومزية أفضل موثقة</span></label>
+<label class="option" for="Q050-C"><input type="radio" name="Q050" id="Q050-C" value="C"><span><span class="option-letter">ج</span> توجد حالات تاريخية تحتاج تسوية واعتمادًا</span></label>
+<label class="option" for="Q050-D"><input type="radio" name="Q050" id="Q050-D" value="D"><span><span class="option-letter">د</span> نحتاج توثيق إجراءات الإثبات والتسوية</span></label>
+<label class="comment-label" for="note-Q050">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q050" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q050" class="print-note" aria-hidden="true"></div></fieldset>
+</section><section class="question-section" aria-labelledby="section-special">
+<h2 id="section-special">الإجازات المرتبطة بالمناسبات والدراسة والحج</h2>
+<p class="note">مدد الحقوق وشروطها مثبتة في المراجع النظامية المختصرة، والأسئلة تختار آلية تطبيقها أو المزايا الأفضل؛ لا تختار إسقاط حق منطبق.</p>
+<fieldset id="question-Q051"><legend><span class="qid">Q051</span>كيف تطبقون إجازات الزواج والمولود والوفاة بحسب صلة القرابة؟</legend>
+<p class="reference">مرجع المراجعة <a href="#reference-N04">N04</a></p>
+<label class="option" for="Q051-A"><input type="radio" name="Q051" id="Q051-A" value="A"><span><span class="option-letter">أ</span> القواعد النظامية المنطبقة مع إثبات الواقعة</span></label>
+<label class="option" for="Q051-B"><input type="radio" name="Q051" id="Q051-B" value="B"><span><span class="option-letter">ب</span> مزايا إضافية مكتوبة فوق الحقوق النظامية</span></label>
+<label class="option" for="Q051-C"><input type="radio" name="Q051" id="Q051-C" value="C"><span><span class="option-letter">ج</span> مزايا مختلفة بحسب فئات العقود ونرفقها</span></label>
+<label class="option" for="Q051-D"><input type="radio" name="Q051" id="Q051-D" value="D"><span><span class="option-letter">د</span> نحتاج توثيق الصلات والوثائق وتاريخ الواقعة</span></label>
+<label class="comment-label" for="note-Q051">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q051" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q051" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q052"><legend><span class="qid">Q052</span>كيف توثقون استحقاق إجازة الحج؟</legend>
+<p class="reference">مرجع المراجعة <a href="#reference-N05">N05</a></p>
+<label class="option" for="Q052-A"><input type="radio" name="Q052" id="Q052-A" value="A"><span><span class="option-letter">أ</span> التحقق من الشروط النظامية وحفظ استخدامها مرة واحدة</span></label>
+<label class="option" for="Q052-B"><input type="radio" name="Q052" id="Q052-B" value="B"><span><span class="option-letter">ب</span> القواعد النظامية ومزية إضافية مكتوبة</span></label>
+<label class="option" for="Q052-C"><input type="radio" name="Q052" id="Q052-C" value="C"><span><span class="option-letter">ج</span> لدينا استخدامات تاريخية تحتاج مطابقة</span></label>
+<label class="option" for="Q052-D"><input type="radio" name="Q052" id="Q052-D" value="D"><span><span class="option-letter">د</span> نحتاج تحديد آلية الإثبات والمطابقة</span></label>
+<label class="comment-label" for="note-Q052">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q052" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q052" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q053"><legend><span class="qid">Q053</span>كيف تصنفون إجازة الامتحانات قبل تحديد أجرها ورصيدها؟</legend>
+<p class="reference">مرجع المراجعة <a href="#reference-N06">N06</a></p>
+<label class="option" for="Q053-A"><input type="radio" name="Q053" id="Q053-A" value="A"><span><span class="option-letter">أ</span> نميز موافقة الدراسة والسنة المعادة وتواريخ الامتحان</span></label>
+<label class="option" for="Q053-B"><input type="radio" name="Q053" id="Q053-B" value="B"><span><span class="option-letter">ب</span> لدينا ميزة مكتوبة أفضل في حالات الدراسة</span></label>
+<label class="option" for="Q053-C"><input type="radio" name="Q053" id="Q053-C" value="C"><span><span class="option-letter">ج</span> السياسة تختلف حسب الفئة ونرفقها للمراجعة</span></label>
+<label class="option" for="Q053-D"><input type="radio" name="Q053" id="Q053-D" value="D"><span><span class="option-letter">د</span> نحتاج إعداد مصفوفة الحالات والمستندات</span></label>
+<label class="comment-label" for="note-Q053">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q053" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q053" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q054"><legend><span class="qid">Q054</span>كيف تعتمدون الإجازة دون أجر وآثار مدتها؟</legend>
+<p class="reference">مرجع المراجعة <a href="#reference-N07">N07</a></p>
+<label class="option" for="Q054-A"><input type="radio" name="Q054" id="Q054-A" value="A"><span><span class="option-letter">أ</span> اتفاق موثق يحدد المدة وأثر توقف العقد عند انطباقه</span></label>
+<label class="option" for="Q054-B"><input type="radio" name="Q054" id="Q054-B" value="B"><span><span class="option-letter">ب</span> نموذج اتفاق معتمد وتتبعه الشؤون الإدارية</span></label>
+<label class="option" for="Q054-C"><input type="radio" name="Q054" id="Q054-C" value="C"><span><span class="option-letter">ج</span> الممارسة الحالية تحتاج مطابقة العقود والتسويات</span></label>
+<label class="option" for="Q054-D"><input type="radio" name="Q054" id="Q054-D" value="D"><span><span class="option-letter">د</span> نحتاج إعداد الإجراء قبل السماح بطلبها</span></label>
+<label class="comment-label" for="note-Q054">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q054" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q054" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q055"><legend><span class="qid">Q055</span>هل توجد إجازات إضافية داخلية فوق الحقوق المنطبقة؟</legend>
+<label class="option" for="Q055-A"><input type="radio" name="Q055" id="Q055-A" value="A"><span><span class="option-letter">أ</span> لا توجد مزايا إضافية مكتوبة حاليًا</span></label>
+<label class="option" for="Q055-B"><input type="radio" name="Q055" id="Q055-B" value="B"><span><span class="option-letter">ب</span> توجد إجازة طارئة أو اجتماعية بسياسة سنرفقها</span></label>
+<label class="option" for="Q055-C"><input type="radio" name="Q055" id="Q055-C" value="C"><span><span class="option-letter">ج</span> توجد عدة مزايا ونرفق خصائص كل منها</span></label>
+<label class="option" for="Q055-D"><input type="radio" name="Q055" id="Q055-D" value="D"><span><span class="option-letter">د</span> تحتاج المزايا المقترحة قرارًا مستقلًا قبل البناء</span></label>
+<label class="comment-label" for="note-Q055">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q055" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q055" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q056"><legend><span class="qid">Q056</span>هل تحتاجون إجازة تعويضية مقابل العمل الإضافي في هذه المرحلة؟</legend>
+<p class="reference">مرجع المراجعة <a href="#reference-N10">N10</a></p>
+<label class="option" for="Q056-A"><input type="radio" name="Q056" id="Q056-A" value="A"><span><span class="option-letter">أ</span> ليست ضمن أول دفعة ونكتفي بتسجيل الحاجة</span></label>
+<label class="option" for="Q056-B"><input type="radio" name="Q056" id="Q056-B" value="B"><span><span class="option-letter">ب</span> مطلوبة مع اتفاق العامل والضوابط النظامية</span></label>
+<label class="option" for="Q056-C"><input type="radio" name="Q056" id="Q056-C" value="C"><span><span class="option-letter">ج</span> توجد أرصدة قديمة تحتاج مراجعة مصدرها أولًا</span></label>
+<label class="option" for="Q056-D"><input type="radio" name="Q056" id="Q056-D" value="D"><span><span class="option-letter">د</span> نحتاج دراسة المتطلب وربطه بمرحلة الحضور والرواتب</span></label>
+<label class="comment-label" for="note-Q056">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q056" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q056" class="print-note" aria-hidden="true"></div></fieldset>
+</section><section class="question-section" aria-labelledby="section-health">
+<h2 id="section-health">الإجازات المرضية والأمومة والحالات المحمية</h2>
+<p class="note">يكفي وصف السياسة والإثبات المطلوب؛ لا تُرفق تشخيصات أو تقارير طبية فعلية. الإصابة المهنية لها مسار انطباق وتأمين مستقل عن المرض العادي.</p>
+<fieldset id="question-Q057"><legend><span class="qid">Q057</span>كيف تطبقون مراحل أجر المرضية وتجميع أيامها؟</legend>
+<p class="reference">مرجع المراجعة <a href="#reference-N03">N03</a></p>
+<label class="option" for="Q057-A"><input type="radio" name="Q057" id="Q057-A" value="A"><span><span class="option-letter">أ</span> المراحل النظامية مع دورة تبدأ بأول مرضية</span></label>
+<label class="option" for="Q057-B"><input type="radio" name="Q057" id="Q057-B" value="B"><span><span class="option-letter">ب</span> المراحل النظامية مع ميزة أجور أفضل موثقة</span></label>
+<label class="option" for="Q057-C"><input type="radio" name="Q057" id="Q057-C" value="C"><span><span class="option-letter">ج</span> تختلف المزايا بحسب العقود ونرفقها للمراجعة</span></label>
+<label class="option" for="Q057-D"><input type="radio" name="Q057" id="Q057-D" value="D"><span><span class="option-letter">د</span> نحتاج مطابقة الممارسة الحالية قبل اعتمادها</span></label>
+<label class="comment-label" for="note-Q057">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q057" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q057" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q058"><legend><span class="qid">Q058</span>كيف تثبتون أيام المرضية المستخدمة قبل تشغيل مدار؟</legend>
+<label class="option" for="Q058-A"><input type="radio" name="Q058" id="Q058-A" value="A"><span><span class="option-letter">أ</span> سجل موثق يشمل البداية والأيام ومراحل الأجر</span></label>
+<label class="option" for="Q058-B"><input type="radio" name="Q058" id="Q058-B" value="B"><span><span class="option-letter">ب</span> رصيد إجمالي يحتاج تفصيلًا قبل الحساب</span></label>
+<label class="option" for="Q058-C"><input type="radio" name="Q058" id="Q058-C" value="C"><span><span class="option-letter">ج</span> لا يوجد سجل موثوق وسنعد خطة مطابقة</span></label>
+<label class="option" for="Q058-D"><input type="radio" name="Q058" id="Q058-D" value="D"><span><span class="option-letter">د</span> لا توجد حالات سابقة ضمن النطاق الأول</span></label>
+<label class="comment-label" for="note-Q058">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q058" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q058" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q059"><legend><span class="qid">Q059</span>ما آلية التحقق من إثبات المرضية؟</legend>
+<label class="option" for="Q059-A"><input type="radio" name="Q059" id="Q059-A" value="A"><span><span class="option-letter">أ</span> مراجعة مرجع الإثبات من جهة مخولة دون ربط آلي</span></label>
+<label class="option" for="Q059-B"><input type="radio" name="Q059" id="Q059-B" value="B"><span><span class="option-letter">ب</span> حفظ مرجع وملف الإثبات بعد تحقق مخول</span></label>
+<label class="option" for="Q059-C"><input type="radio" name="Q059" id="Q059-C" value="C"><span><span class="option-letter">ج</span> دراسة ربط تحقق رسمي في مهمة مستقلة</span></label>
+<label class="option" for="Q059-D"><input type="radio" name="Q059" id="Q059-D" value="D"><span><span class="option-letter">د</span> لم تُحدد الجهة وطريقة التحقق بعد</span></label>
+<label class="comment-label" for="note-Q059">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q059" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q059" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q060"><legend><span class="qid">Q060</span>كيف تصنفون الغياب بسبب حادث قبل تحديد أثره المالي؟</legend>
+<p class="reference">مرجع المراجعة <a href="#reference-N11">N11</a></p>
+<label class="option" for="Q060-A"><input type="radio" name="Q060" id="Q060-A" value="A"><span><span class="option-letter">أ</span> نميز الإصابة المهنية عن المرض أو الحادث غير المهني</span></label>
+<label class="option" for="Q060-B"><input type="radio" name="Q060" id="Q060-B" value="B"><span><span class="option-letter">ب</span> توجد جهة مختصة تصنف الحوادث ونحتاج حفظ قرارها</span></label>
+<label class="option" for="Q060-C"><input type="radio" name="Q060" id="Q060-C" value="C"><span><span class="option-letter">ج</span> الممارسة الحالية تخلط الحالات وتحتاج تصحيحًا</span></label>
+<label class="option" for="Q060-D"><input type="radio" name="Q060" id="Q060-D" value="D"><span><span class="option-letter">د</span> لا توجد آلية تصنيف معتمدة بعد</span></label>
+<label class="comment-label" for="note-Q060">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q060" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q060" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q061"><legend><span class="qid">Q061</span>ما مصدر قرار المعاملة المالية للإصابة المهنية؟</legend>
+<p class="reference">مرجع المراجعة <a href="#reference-N11">N11</a></p>
+<label class="option" for="Q061-A"><input type="radio" name="Q061" id="Q061-A" value="A"><span><span class="option-letter">أ</span> قرار التغطية والجهة التأمينية المختصة عند انطباقها</span></label>
+<label class="option" for="Q061-B"><input type="radio" name="Q061" id="Q061-B" value="B"><span><span class="option-letter">ب</span> قرار من الشؤون الإدارية بعد مراجعة النظام المنطبق</span></label>
+<label class="option" for="Q061-C"><input type="radio" name="Q061" id="Q061-C" value="C"><span><span class="option-letter">ج</span> يتغير بحسب الفئة والتغطية ونرفق التصنيف</span></label>
+<label class="option" for="Q061-D"><input type="radio" name="Q061" id="Q061-D" value="D"><span><span class="option-letter">د</span> نحتاج حسم التغطية والجهة المسؤولة أولًا</span></label>
+<label class="comment-label" for="note-Q061">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q061" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q061" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q062"><legend><span class="qid">Q062</span>كيف تطبقون إجازة الوضع والتمديدات وحالة الطفل المحتاج للمرافقة؟</legend>
+<p class="reference">مرجع المراجعة <a href="#reference-N08">N08</a></p>
+<label class="option" for="Q062-A"><input type="radio" name="Q062" id="Q062-A" value="A"><span><span class="option-letter">أ</span> الحقوق النظامية وإثباتاتها المنطبقة</span></label>
+<label class="option" for="Q062-B"><input type="radio" name="Q062" id="Q062-B" value="B"><span><span class="option-letter">ب</span> حقوق نظامية ومزايا مكتوبة أفضل</span></label>
+<label class="option" for="Q062-C"><input type="radio" name="Q062" id="Q062-C" value="C"><span><span class="option-letter">ج</span> نحتاج حفظ الوقائع والتواريخ ثم تحديد الحالة</span></label>
+<label class="option" for="Q062-D"><input type="radio" name="Q062" id="Q062-D" value="D"><span><span class="option-letter">د</span> لا توجد حالات حاليًا وتبقى القاعدة المطلوبة موثقة</span></label>
+<label class="comment-label" for="note-Q062">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q062" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q062" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q063"><legend><span class="qid">Q063</span>كيف تطبقون إجازة وفاة زوج العاملة بحسب الحالة النظامية؟</legend>
+<p class="reference">مرجع المراجعة <a href="#reference-N08">N08</a></p>
+<label class="option" for="Q063-A"><input type="radio" name="Q063" id="Q063-A" value="A"><span><span class="option-letter">أ</span> الحق المنطبق مع حفظ الواقعة والمدة اللازمة فقط</span></label>
+<label class="option" for="Q063-B"><input type="radio" name="Q063" id="Q063-B" value="B"><span><span class="option-letter">ب</span> الحق المنطبق ومزايا مكتوبة أفضل</span></label>
+<label class="option" for="Q063-C"><input type="radio" name="Q063" id="Q063-C" value="C"><span><span class="option-letter">ج</span> نحتاج مراجعة نماذج الإثبات وصلاحية الاطلاع</span></label>
+<label class="option" for="Q063-D"><input type="radio" name="Q063" id="Q063-D" value="D"><span><span class="option-letter">د</span> لا توجد حالة حاليًا وتبقى القاعدة المطلوبة موثقة</span></label>
+<label class="comment-label" for="note-Q063">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q063" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q063" class="print-note" aria-hidden="true"></div></fieldset>
+</section><section class="question-section" aria-labelledby="section-hourly">
+<h2 id="section-hourly">الاستئذانات الشخصية والخروج والعودة</h2>
+<p class="note">تُفصل الاستئذانات الإدارية عن الراحة والرضاعة والبحث عن عمل وغيرها من الحقوق المنطبقة. يُحدد المدير القيم الدقيقة في الملاحظات عند اختلافها عن الخيارات.</p>
+<fieldset id="question-Q064"><legend><span class="qid">Q064</span>ما أشكال الاستئذان الشخصية المطلوبة أولًا؟</legend>
+<label class="option" for="Q064-A"><input type="radio" name="Q064" id="Q064-A" value="A"><span><span class="option-letter">أ</span> خروج مؤقت مع عودة أثناء الدوام</span></label>
+<label class="option" for="Q064-B"><input type="radio" name="Q064" id="Q064-B" value="B"><span><span class="option-letter">ب</span> تأخر أو خروج مبكر فقط</span></label>
+<label class="option" for="Q064-C"><input type="radio" name="Q064" id="Q064-C" value="C"><span><span class="option-letter">ج</span> الخروج المؤقت والتأخر والخروج المبكر معًا</span></label>
+<label class="option" for="Q064-D"><input type="radio" name="Q064" id="Q064-D" value="D"><span><span class="option-letter">د</span> تصنيف آخر سنرفق تفاصيله</span></label>
+<label class="comment-label" for="note-Q064">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q064" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q064" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q065"><legend><span class="qid">Q065</span>ما وحدة متابعة مدة الاستئذان مع حفظ الدقائق الفعلية وعدم افتراض أثر مالي للتقريب؟</legend>
+<label class="option" for="Q065-A"><input type="radio" name="Q065" id="Q065-A" value="A"><span><span class="option-letter">أ</span> الدقيقة الفعلية</span></label>
+<label class="option" for="Q065-B"><input type="radio" name="Q065" id="Q065-B" value="B"><span><span class="option-letter">ب</span> فترات ربع ساعة مع قاعدة تقريب معلنة</span></label>
+<label class="option" for="Q065-C"><input type="radio" name="Q065" id="Q065-C" value="C"><span><span class="option-letter">ج</span> فترات نصف ساعة مع قاعدة تقريب معلنة</span></label>
+<label class="option" for="Q065-D"><input type="radio" name="Q065" id="Q065-D" value="D"><span><span class="option-letter">د</span> تختلف بحسب الفئة ونرفق القاعدة</span></label>
+<label class="comment-label" for="note-Q065">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q065" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q065" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q066"><legend><span class="qid">Q066</span>كيف تقاس مدة الاستئذان المعتمد؟</legend>
+<label class="option" for="Q066-A"><input type="radio" name="Q066" id="Q066-A" value="A"><span><span class="option-letter">أ</span> وقت مخطط يعتمد قبل الخروج فقط</span></label>
+<label class="option" for="Q066-B"><input type="radio" name="Q066" id="Q066-B" value="B"><span><span class="option-letter">ب</span> وقت فعلي يؤكده مخول بعد العودة</span></label>
+<label class="option" for="Q066-C"><input type="radio" name="Q066" id="Q066-C" value="C"><span><span class="option-letter">ج</span> وقت مخطط ثم وقت فعلي وتسوية معتمدة للفروق</span></label>
+<label class="option" for="Q066-D"><input type="radio" name="Q066" id="Q066-D" value="D"><span><span class="option-letter">د</span> تحتاج طريقة القياس والحضور حسمًا</span></label>
+<label class="comment-label" for="note-Q066">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q066" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q066" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q067"><legend><span class="qid">Q067</span>كيف تتعاملون مع استراحة غير مدفوعة ضمن فترة الاستئذان؟</legend>
+<label class="option" for="Q067-A"><input type="radio" name="Q067" id="Q067-A" value="A"><span><span class="option-letter">أ</span> تحتسب دقائق العمل المجدولة المفقودة فقط</span></label>
+<label class="option" for="Q067-B"><input type="radio" name="Q067" id="Q067-B" value="B"><span><span class="option-letter">ب</span> لا توجد فترات استراحة غير مدفوعة داخل الجدول</span></label>
+<label class="option" for="Q067-C"><input type="radio" name="Q067" id="Q067-C" value="C"><span><span class="option-letter">ج</span> تختلف حسب الجدول ونرفق مثالًا</span></label>
+<label class="option" for="Q067-D"><input type="radio" name="Q067" id="Q067-D" value="D"><span><span class="option-letter">د</span> نحتاج توثيق تعريف الوقت المحتسب</span></label>
+<label class="comment-label" for="note-Q067">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q067" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q067" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q068"><legend><span class="qid">Q068</span>هل يوجد حد داخلي للاستئذان الشخصي المدفوع؟</legend>
+<label class="option" for="Q068-A"><input type="radio" name="Q068" id="Q068-A" value="A"><span><span class="option-letter">أ</span> لا يوجد رصيد ثابت؛ كل طلب بمراجعة مخولة</span></label>
+<label class="option" for="Q068-B"><input type="radio" name="Q068" id="Q068-B" value="B"><span><span class="option-letter">ب</span> حد شهري بالدقائق سنذكره ومرجعه</span></label>
+<label class="option" for="Q068-C"><input type="radio" name="Q068" id="Q068-C" value="C"><span><span class="option-letter">ج</span> حد لكل طلب أو فترة أو فئة سنرفق تفاصيله</span></label>
+<label class="option" for="Q068-D"><input type="radio" name="Q068" id="Q068-D" value="D"><span><span class="option-letter">د</span> تحتاج السياسة مراجعة واعتمادًا قبل البناء</span></label>
+<label class="comment-label" for="note-Q068">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q068" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q068" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q069"><legend><span class="qid">Q069</span>ما الإجراء عند تجاوز الحد الداخلي المعتمد للاستئذان الشخصي؟</legend>
+<label class="option" for="Q069-A"><input type="radio" name="Q069" id="Q069-A" value="A"><span><span class="option-letter">أ</span> طلب موافقة استثنائية مستقلة مع بيان أثرها</span></label>
+<label class="option" for="Q069-B"><input type="radio" name="Q069" id="Q069-B" value="B"><span><span class="option-letter">ب</span> التعامل كوقت غير مدفوع وفق قاعدة مكتوبة ومراجعة</span></label>
+<label class="option" for="Q069-C"><input type="radio" name="Q069" id="Q069-C" value="C"><span><span class="option-letter">ج</span> منع الطلب الإلكتروني وإحالته لمراجعة مخولة</span></label>
+<label class="option" for="Q069-D"><input type="radio" name="Q069" id="Q069-D" value="D"><span><span class="option-letter">د</span> لم تحسم آلية التجاوز؛ لا خصم أو جزاء مفترض</span></label>
+<label class="comment-label" for="note-Q069">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q069" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q069" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q070"><legend><span class="qid">Q070</span>كيف ترتبط الاستئذانات الشخصية برصيد الإجازة السنوية؟</legend>
+<label class="option" for="Q070-A"><input type="radio" name="Q070" id="Q070-A" value="A"><span><span class="option-letter">أ</span> مستقلة ولا تحويل تلقائي إلى السنوي</span></label>
+<label class="option" for="Q070-B"><input type="radio" name="Q070" id="Q070-B" value="B"><span><span class="option-letter">ب</span> تحويل بطلب الموظف وموافقة وضوابط مكتوبة</span></label>
+<label class="option" for="Q070-C"><input type="radio" name="Q070" id="Q070-C" value="C"><span><span class="option-letter">ج</span> يوجد رصيد ساعات مستقل بسياسة سنرفقها</span></label>
+<label class="option" for="Q070-D"><input type="radio" name="Q070" id="Q070-D" value="D"><span><span class="option-letter">د</span> لم تُحسم العلاقة بين الرصيدين</span></label>
+<label class="comment-label" for="note-Q070">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q070" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q070" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q071"><legend><span class="qid">Q071</span>ما سياسة الطلب الطارئ أو التسجيل بعد وقوع الاستئذان؟</legend>
+<label class="option" for="Q071-A"><input type="radio" name="Q071" id="Q071-A" value="A"><span><span class="option-letter">أ</span> يسجل كطارئ ثم يراجع خلال مهلة سنحددها</span></label>
+<label class="option" for="Q071-B"><input type="radio" name="Q071" id="Q071-B" value="B"><span><span class="option-letter">ب</span> يسجله مخول مع سبب وتأريخ الواقعة والقرار</span></label>
+<label class="option" for="Q071-C"><input type="radio" name="Q071" id="Q071-C" value="C"><span><span class="option-letter">ج</span> تختلف المهلة حسب السبب ونرفقها</span></label>
+<label class="option" for="Q071-D"><input type="radio" name="Q071" id="Q071-D" value="D"><span><span class="option-letter">د</span> لا يوجد إجراء معتمد للتسجيل المتأخر</span></label>
+<label class="comment-label" for="note-Q071">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q071" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q071" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q072"><legend><span class="qid">Q072</span>إذا تأخر الموظف عن وقت العودة المعتمد، كيف تسوى الزيادة؟</legend>
+<label class="option" for="Q072-A"><input type="radio" name="Q072" id="Q072-A" value="A"><span><span class="option-letter">أ</span> تسجل الفعلي وتطلب تسوية مستقلة للزيادة</span></label>
+<label class="option" for="Q072-B"><input type="radio" name="Q072" id="Q072-B" value="B"><span><span class="option-letter">ب</span> تسجل اختلاف حضور يراجعه مخول دون خصم تلقائي</span></label>
+<label class="option" for="Q072-C"><input type="radio" name="Q072" id="Q072-C" value="C"><span><span class="option-letter">ج</span> تختلف بحسب السبب واللائحة ونرفقها</span></label>
+<label class="option" for="Q072-D"><input type="radio" name="Q072" id="Q072-D" value="D"><span><span class="option-letter">د</span> نحتاج اعتماد معالجة الزيادة أولًا</span></label>
+<label class="comment-label" for="note-Q072">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q072" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q072" class="print-note" aria-hidden="true"></div></fieldset>
+</section><section class="question-section" aria-labelledby="section-protected_time">
+<h2 id="section-protected_time">الحقوق الزمنية الخاصة والتداخل مع الدوام</h2>
+<p class="note">الموافقة الإدارية لا تستبدل الحق النظامي المنطبق. توثق آلية التنظيم والإثبات والمزية الأفضل؛ القواعد المالية الخاصة تراجع قبل احتسابها.</p>
+<fieldset id="question-Q073"><legend><span class="qid">Q073</span>كيف تنظمون فترات الرضاعة عند انطباقها؟</legend>
+<p class="reference">مرجع المراجعة <a href="#reference-N08">N08</a>، <a href="#reference-N09">N09</a></p>
+<label class="option" for="Q073-A"><input type="radio" name="Q073" id="Q073-A" value="A"><span><span class="option-letter">أ</span> فترة يومية واحدة مع إشعار موثق</span></label>
+<label class="option" for="Q073-B"><input type="radio" name="Q073" id="Q073-B" value="B"><span><span class="option-letter">ب</span> فترات موزعة ضمن الحق المنطبق وبإشعار موثق</span></label>
+<label class="option" for="Q073-C"><input type="radio" name="Q073" id="Q073-C" value="C"><span><span class="option-letter">ج</span> تنظيم مختلف بحسب الحالة وفق اللائحة ونرفقه</span></label>
+<label class="option" for="Q073-D"><input type="radio" name="Q073" id="Q073-D" value="D"><span><span class="option-letter">د</span> نحتاج تحديد ترتيب الوقت والإثبات دون إسقاط الحق</span></label>
+<label class="comment-label" for="note-Q073">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q073" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q073" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q074"><legend><span class="qid">Q074</span>كيف تسجلون وقت البحث عن عمل خلال مهلة الإشعار المستحقة نظامًا؟</legend>
+<p class="reference">مرجع المراجعة <a href="#reference-N12">N12</a></p>
+<label class="option" for="Q074-A"><input type="radio" name="Q074" id="Q074-A" value="A"><span><span class="option-letter">أ</span> سجل مستقل للحق المنطبق ومواعيده</span></label>
+<label class="option" for="Q074-B"><input type="radio" name="Q074" id="Q074-B" value="B"><span><span class="option-letter">ب</span> إجراء حالي مكتوب سنرفقه للمطابقة</span></label>
+<label class="option" for="Q074-C"><input type="radio" name="Q074" id="Q074-C" value="C"><span><span class="option-letter">ج</span> الحالات تعالج يدويًا ونحتاج ضبطها في المتطلبات</span></label>
+<label class="option" for="Q074-D"><input type="radio" name="Q074" id="Q074-D" value="D"><span><span class="option-letter">د</span> لا توجد حالات حاليًا مع إبقاء الحق ضمن القواعد</span></label>
+<label class="comment-label" for="note-Q074">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q074" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q074" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q075"><legend><span class="qid">Q075</span>كيف يعالج تداخل استئذان شخصي مع فترة حق نظامي في اليوم نفسه؟</legend>
+<label class="option" for="Q075-A"><input type="radio" name="Q075" id="Q075-A" value="A"><span><span class="option-letter">أ</span> تفصل الفترتان ويحسب التقاطع مرة واحدة</span></label>
+<label class="option" for="Q075-B"><input type="radio" name="Q075" id="Q075-B" value="B"><span><span class="option-letter">ب</span> يراجع مخول التعارض قبل القرار مع حفظ الزمن الفعلي</span></label>
+<label class="option" for="Q075-C"><input type="radio" name="Q075" id="Q075-C" value="C"><span><span class="option-letter">ج</span> توجد قاعدة مكتوبة للفصل ونرفقها</span></label>
+<label class="option" for="Q075-D"><input type="radio" name="Q075" id="Q075-D" value="D"><span><span class="option-letter">د</span> نحتاج اعتماد مثال واضح لهذه الحالة</span></label>
+<label class="comment-label" for="note-Q075">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q075" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q075" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q076"><legend><span class="qid">Q076</span>ما الإجراء عند وجود إجازة يوم كامل واستئذان في اليوم نفسه؟</legend>
+<label class="option" for="Q076-A"><input type="radio" name="Q076" id="Q076-A" value="A"><span><span class="option-letter">أ</span> منع الجمع للوقت نفسه وإظهار التعارض</span></label>
+<label class="option" for="Q076-B"><input type="radio" name="Q076" id="Q076-B" value="B"><span><span class="option-letter">ب</span> إعادة الطلب للتصحيح مع حفظ سجله</span></label>
+<label class="option" for="Q076-C"><input type="radio" name="Q076" id="Q076-C" value="C"><span><span class="option-letter">ج</span> قبول الأجزاء غير المتقاطعة بعد مراجعة وتوثيق</span></label>
+<label class="option" for="Q076-D"><input type="radio" name="Q076" id="Q076-D" value="D"><span><span class="option-letter">د</span> قاعدة أخرى تتطلب توضيحًا واعتمادًا</span></label>
+<label class="comment-label" for="note-Q076">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q076" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q076" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q077"><legend><span class="qid">Q077</span>كيف توثقون تكليفًا رسميًا أو خروجًا لمصلحة العمل؟</legend>
+<label class="option" for="Q077-A"><input type="radio" name="Q077" id="Q077-A" value="A"><span><span class="option-letter">أ</span> تصنيف مستقل لا يستهلك رصيد الاستئذان الشخصي</span></label>
+<label class="option" for="Q077-B"><input type="radio" name="Q077" id="Q077-B" value="B"><span><span class="option-letter">ب</span> مرجع تكليف يؤكد عدم اعتباره غيابًا شخصيًا</span></label>
+<label class="option" for="Q077-C"><input type="radio" name="Q077" id="Q077-C" value="C"><span><span class="option-letter">ج</span> إجراء قائم سنرفقه لتحديد نطاق الربط المطلوب</span></label>
+<label class="option" for="Q077-D"><input type="radio" name="Q077" id="Q077-D" value="D"><span><span class="option-letter">د</span> ليس مطلوبًا في الدفعة الأولى ويُذكر كمعلق</span></label>
+<label class="comment-label" for="note-Q077">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q077" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q077" class="print-note" aria-hidden="true"></div></fieldset>
+</section><section class="question-section" aria-labelledby="section-approvals">
+<h2 id="section-approvals">إدخال الطلبات والصلاحيات ومسار الموافقات</h2>
+<p class="note">يجيب مدير الشؤون الإدارية عن سياسة المنشأة المطلوبة. اختر إجابة واحدة لكل سؤال، واستخدم الملاحظات للأسماء أو التفاصيل. الحسابات الحالية مدير النظام والموارد البشرية فقط؛ اختيار مراجع إضافي يحدد احتياجًا مستقبليًا ولا ينشئ حسابًا أو يمنح صلاحية تلقائيًا.</p>
+<fieldset id="question-Q078"><legend><span class="qid">Q078</span>من تريد أن يُدخل طلب الإجازة أو الاستئذان نيابة عن الموظف في الإصدار الأول؟</legend>
+<label class="option" for="Q078-A"><input type="radio" name="Q078" id="Q078-A" value="A"><span><span class="option-letter">أ</span> الموارد البشرية وحدها</span></label>
+<label class="option" for="Q078-B"><input type="radio" name="Q078" id="Q078-B" value="B"><span><span class="option-letter">ب</span> مدير النظام وحده</span></label>
+<label class="option" for="Q078-C"><input type="radio" name="Q078" id="Q078-C" value="C"><span><span class="option-letter">ج</span> مدير النظام والموارد البشرية كلاهما</span></label>
+<label class="option" for="Q078-D"><input type="radio" name="Q078" id="Q078-D" value="D"><span><span class="option-letter">د</span> سياسة أخرى تُوضح في الملاحظات</span></label>
+<label class="comment-label" for="note-Q078">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q078" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q078" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q079"><legend><span class="qid">Q079</span>أي مسار لاتخاذ القرار يعكس احتياج العمل في البداية؟</legend>
+<label class="option" for="Q079-A"><input type="radio" name="Q079" id="Q079-A" value="A"><span><span class="option-letter">أ</span> اعتماد أو رفض من مدير النظام مباشرة</span></label>
+<label class="option" for="Q079-B"><input type="radio" name="Q079" id="Q079-B" value="B"><span><span class="option-letter">ب</span> مراجعة الموارد البشرية ثم قرار مدير النظام</span></label>
+<label class="option" for="Q079-C"><input type="radio" name="Q079" id="Q079-C" value="C"><span><span class="option-letter">ج</span> مسارات مختلفة حسب نوع الطلب باستخدام الحسابات الحالية فقط، وتُوضح في الملاحظات</span></label>
+<label class="option" for="Q079-D"><input type="radio" name="Q079" id="Q079-D" value="D"><span><span class="option-letter">د</span> مسار يحتاج مراجعًا إضافيًا وحسابات مستقبلية، وتُوضح الحاجة في الملاحظات</span></label>
+<label class="comment-label" for="note-Q079">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q079" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q079" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q080"><legend><span class="qid">Q080</span>ما نطاق الاطلاع المطلوب على طلبات الإجازات والاستئذانات لكل مستخدم مخوّل؟</legend>
+<label class="option" for="Q080-A"><input type="radio" name="Q080" id="Q080-A" value="A"><span><span class="option-letter">أ</span> جميع موظفي المنشأة وفروعها</span></label>
+<label class="option" for="Q080-B"><input type="radio" name="Q080" id="Q080-B" value="B"><span><span class="option-letter">ب</span> موظفو الفروع المحددة للمستخدم فقط</span></label>
+<label class="option" for="Q080-C"><input type="radio" name="Q080" id="Q080-C" value="C"><span><span class="option-letter">ج</span> موظفو الفرق أو الأقسام المحددة للمستخدم فقط</span></label>
+<label class="option" for="Q080-D"><input type="radio" name="Q080" id="Q080-D" value="D"><span><span class="option-letter">د</span> نطاق مختلط لا يطابق الخيارات السابقة، وتُرفق مصفوفته بالملاحظات</span></label>
+<label class="comment-label" for="note-Q080">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q080" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q080" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q081"><legend><span class="qid">Q081</span>عند غياب صاحب صلاحية القرار، كيف تريد تحديد من يتولى طلباته؟</legend>
+<label class="option" for="Q081-A"><input type="radio" name="Q081" id="Q081-A" value="A"><span><span class="option-letter">أ</span> تفويض مؤقت يحدده صاحب الصلاحية ويُعتمد وفق سياسة المنشأة</span></label>
+<label class="option" for="Q081-B"><input type="radio" name="Q081" id="Q081-B" value="B"><span><span class="option-letter">ب</span> بديل ثابت تحدده الإدارة مسبقًا لكل صاحب صلاحية</span></label>
+<label class="option" for="Q081-C"><input type="radio" name="Q081" id="Q081-C" value="C"><span><span class="option-letter">ج</span> تعيين بديل بواسطة مدير آخر مخوّل عند الحاجة لكل حالة</span></label>
+<label class="option" for="Q081-D"><input type="radio" name="Q081" id="Q081-D" value="D"><span><span class="option-letter">د</span> لم يُحسم البديل المطلوب بعد</span></label>
+<label class="comment-label" for="note-Q081">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q081" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q081" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q082"><legend><span class="qid">Q082</span>إذا أدخل مستخدم مخوّل طلبًا لموظف آخر، فهل يجوز له اعتماد الطلب الذي أدخله؟</legend>
+<label class="option" for="Q082-A"><input type="radio" name="Q082" id="Q082-A" value="A"><span><span class="option-letter">أ</span> يجوز إذا كانت لديه صلاحية القرار المناسبة</span></label>
+<label class="option" for="Q082-B"><input type="radio" name="Q082" id="Q082-B" value="B"><span><span class="option-letter">ب</span> يجب أن يتخذ القرار مستخدم آخر مخوّل دائمًا</span></label>
+<label class="option" for="Q082-C"><input type="radio" name="Q082" id="Q082-C" value="C"><span><span class="option-letter">ج</span> تختلف القاعدة حسب نوع الطلب أو مدته، وتُوضح بالملاحظات</span></label>
+<label class="option" for="Q082-D"><input type="radio" name="Q082" id="Q082-D" value="D"><span><span class="option-letter">د</span> تحتاج قاعدة الفصل بين الإدخال والقرار إلى حسم</span></label>
+<label class="comment-label" for="note-Q082">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q082" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q082" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q083"><legend><span class="qid">Q083</span>إذا كان الطلب يخص المستخدم المخوّل نفسه بصفته موظفًا، فمن يتخذ القرار؟</legend>
+<label class="option" for="Q083-A"><input type="radio" name="Q083" id="Q083-A" value="A"><span><span class="option-letter">أ</span> مدير نظام آخر مخوّل، مع منع القرار على الطلب الشخصي</span></label>
+<label class="option" for="Q083-B"><input type="radio" name="Q083" id="Q083-B" value="B"><span><span class="option-letter">ب</span> مستخدم محدد من الموارد البشرية تُعتمد له صلاحية القرار، مع منع القرار على الطلب الشخصي</span></label>
+<label class="option" for="Q083-C"><input type="radio" name="Q083" id="Q083-C" value="C"><span><span class="option-letter">ج</span> مراجع إداري إضافي يحتاج حسابًا وصلاحيات مستقبلية، مع منع القرار على الطلب الشخصي</span></label>
+<label class="option" for="Q083-D"><input type="radio" name="Q083" id="Q083-D" value="D"><span><span class="option-letter">د</span> لم تُحدد جهة القرار على الطلبات الشخصية بعد</span></label>
+<label class="comment-label" for="note-Q083">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q083" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q083" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q084"><legend><span class="qid">Q084</span>إذا تغير المدير أو المعتمد أثناء انتظار طلب، فكيف تريد التعامل مع الطلب القائم؟</legend>
+<label class="option" for="Q084-A"><input type="radio" name="Q084" id="Q084-A" value="A"><span><span class="option-letter">أ</span> يبقى لدى المعتمد الأصلي ما دامت صلاحيته سارية</span></label>
+<label class="option" for="Q084-B"><input type="radio" name="Q084" id="Q084-B" value="B"><span><span class="option-letter">ب</span> يُنقل إلى المعتمد الجديد وفق علاقة معتمدة، مع حفظ مسار المراجعة السابق</span></label>
+<label class="option" for="Q084-C"><input type="radio" name="Q084" id="Q084-C" value="C"><span><span class="option-letter">ج</span> يراجع مدير مخوّل الطلب ويحدد معتمده يدويًا قبل استكماله</span></label>
+<label class="option" for="Q084-D"><input type="radio" name="Q084" id="Q084-D" value="D"><span><span class="option-letter">د</span> سياسة أخرى تُوضح في الملاحظات</span></label>
+<label class="comment-label" for="note-Q084">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q084" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q084" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q085"><legend><span class="qid">Q085</span>كيف تريد التعامل إداريًا مع طلب تأخر اتخاذ القرار عليه؟</legend>
+<label class="option" for="Q085-A"><input type="radio" name="Q085" id="Q085-A" value="A"><span><span class="option-letter">أ</span> عرض مدة الانتظار للمخولين دون تذكير أو تحويل إضافي</span></label>
+<label class="option" for="Q085-B"><input type="radio" name="Q085" id="Q085-B" value="B"><span><span class="option-letter">ب</span> تذكير داخل البرنامج إلى المسؤول نفسه بعد مدة تُحدد بالملاحظات</span></label>
+<label class="option" for="Q085-C"><input type="radio" name="Q085" id="Q085-C" value="C"><span><span class="option-letter">ج</span> تنبيه مدير مخوّل ليقرر إسناد الطلب إلى بديل بعد مدة تُحدد بالملاحظات</span></label>
+<label class="option" for="Q085-D"><input type="radio" name="Q085" id="Q085-D" value="D"><span><span class="option-letter">د</span> لم تُحسم متابعة الطلبات المتأخرة بعد</span></label>
+<label class="comment-label" for="note-Q085">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q085" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q085" class="print-note" aria-hidden="true"></div></fieldset>
+</section><section class="question-section" aria-labelledby="section-lifecycle">
+<h2 id="section-lifecycle">حالات الطلب والتعديل والإلغاء والتعارضات</h2>
+<p class="note">تُراجع الإجابات مع القواعد النظامية الخاصة بكل نوع؛ لا تُستخدم قاعدة تشغيلية عامة لإسقاط حق نظامي. تُكتب في الملاحظات الحالات التي تحتاج استثناءً مشروعًا، وأمثلة بتواريخ وأسماء اصطناعية.</p>
+<fieldset id="question-Q086"><legend><span class="qid">Q086</span>هل تحتاج حفظ طلب غير مكتمل قبل تقديمه رسميًا؟</legend>
+<label class="option" for="Q086-A"><input type="radio" name="Q086" id="Q086-A" value="A"><span><span class="option-letter">أ</span> مسودة شخصية للإجازات والاستئذانات معًا</span></label>
+<label class="option" for="Q086-B"><input type="radio" name="Q086" id="Q086-B" value="B"><span><span class="option-letter">ب</span> مسودة شخصية للإجازات فقط</span></label>
+<label class="option" for="Q086-C"><input type="radio" name="Q086" id="Q086-C" value="C"><span><span class="option-letter">ج</span> لا تُحفظ مسودة؛ يُحفظ الطلب عند اكتماله وتقديمه فقط</span></label>
+<label class="option" for="Q086-D"><input type="radio" name="Q086" id="Q086-D" value="D"><span><span class="option-letter">د</span> يحتاج نطاق المسودات إلى حسم</span></label>
+<label class="comment-label" for="note-Q086">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q086" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q086" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q087"><legend><span class="qid">Q087</span>كيف تريد تعديل الطلب بعد تقديمه وقبل اتخاذ القرار النهائي؟</legend>
+<label class="option" for="Q087-A"><input type="radio" name="Q087" id="Q087-A" value="A"><span><span class="option-letter">أ</span> يسمح لمن أدخله بالتعديل قبل بدء المراجعة فقط</span></label>
+<label class="option" for="Q087-B"><input type="radio" name="Q087" id="Q087-B" value="B"><span><span class="option-letter">ب</span> يُسحب الطلب ثم يقدم طلب بديل، دون تعديل الطلب المقدم نفسه</span></label>
+<label class="option" for="Q087-C"><input type="radio" name="Q087" id="Q087-C" value="C"><span><span class="option-letter">ج</span> تتولى الموارد البشرية التعديل مع إعادة المراجعة من بدايتها</span></label>
+<label class="option" for="Q087-D"><input type="radio" name="Q087" id="Q087-D" value="D"><span><span class="option-letter">د</span> سياسة أخرى تُوضح في الملاحظات</span></label>
+<label class="comment-label" for="note-Q087">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q087" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q087" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q088"><legend><span class="qid">Q088</span>إذا احتاج طلب معتمد إلى تغيير النوع أو المدة قبل بدء الإجازة، فما الإجراء المطلوب؟</legend>
+<label class="option" for="Q088-A"><input type="radio" name="Q088" id="Q088-A" value="A"><span><span class="option-letter">أ</span> طلب تعديل مرتبط بالأصل يعاد اعتماده قبل نفاذ التغيير</span></label>
+<label class="option" for="Q088-B"><input type="radio" name="Q088" id="Q088-B" value="B"><span><span class="option-letter">ب</span> إلغاء الطلب الأصلي وفق الصلاحيات ثم تقديم طلب بديل</span></label>
+<label class="option" for="Q088-C"><input type="radio" name="Q088" id="Q088-C" value="C"><span><span class="option-letter">ج</span> تصحيح إداري مخوّل للأخطاء المثبتة فقط، وبقية التغييرات بطلب جديد</span></label>
+<label class="option" for="Q088-D"><input type="radio" name="Q088" id="Q088-D" value="D"><span><span class="option-letter">د</span> سياسة أخرى تُوضح في الملاحظات</span></label>
+<label class="comment-label" for="note-Q088">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q088" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q088" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q089"><legend><span class="qid">Q089</span>من يقرر إلغاء إجازة معتمدة لم تبدأ بعد، مع مراعاة حقوق الموظف والتزامات المنشأة؟</legend>
+<label class="option" for="Q089-A"><input type="radio" name="Q089" id="Q089-A" value="A"><span><span class="option-letter">أ</span> صاحب القرار الأصلي بعد طلب إلغاء مسجل</span></label>
+<label class="option" for="Q089-B"><input type="radio" name="Q089" id="Q089-B" value="B"><span><span class="option-letter">ب</span> الموارد البشرية تراجع الإلغاء ثم يقرره مدير النظام</span></label>
+<label class="option" for="Q089-C"><input type="radio" name="Q089" id="Q089-C" value="C"><span><span class="option-letter">ج</span> مستخدم موارد بشرية مخوّل بالإلغاء مباشرة وفق سياسة مكتوبة</span></label>
+<label class="option" for="Q089-D"><input type="radio" name="Q089" id="Q089-D" value="D"><span><span class="option-letter">د</span> لم تُحسم جهة الإلغاء بعد</span></label>
+<label class="comment-label" for="note-Q089">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q089" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q089" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q090"><legend><span class="qid">Q090</span>كيف تريد تسجيل العودة المبكرة من إجازة بدأت بالفعل؟</legend>
+<label class="option" for="Q090-A"><input type="radio" name="Q090" id="Q090-A" value="A"><span><span class="option-letter">أ</span> طلب عودة مبكرة مرتبط بالإجازة يحدد التاريخ الفعلي ويعاد اعتماده</span></label>
+<label class="option" for="Q090-B"><input type="radio" name="Q090" id="Q090-B" value="B"><span><span class="option-letter">ب</span> الموارد البشرية تثبت العودة الفعلية ثم تعرض التسوية على صاحب القرار</span></label>
+<label class="option" for="Q090-C"><input type="radio" name="Q090" id="Q090-C" value="C"><span><span class="option-letter">ج</span> تختلف الآلية حسب نوع الإجازة، وتُوضح في الملاحظات</span></label>
+<label class="option" for="Q090-D"><input type="radio" name="Q090" id="Q090-D" value="D"><span><span class="option-letter">د</span> لم تُحسم آلية العودة المبكرة بعد</span></label>
+<label class="comment-label" for="note-Q090">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q090" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q090" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q091"><legend><span class="qid">Q091</span>كيف تريد معالجة تمديد إجازة قائمة عندما يسمح نوعها بذلك؟</legend>
+<label class="option" for="Q091-A"><input type="radio" name="Q091" id="Q091-A" value="A"><span><span class="option-letter">أ</span> طلب تمديد مستقل مرتبط بالطلب الأصلي وله قرار منفصل</span></label>
+<label class="option" for="Q091-B"><input type="radio" name="Q091" id="Q091-B" value="B"><span><span class="option-letter">ب</span> طلب إجازة جديد مستقل مع الإشارة إلى أنه استكمال للفترة السابقة</span></label>
+<label class="option" for="Q091-C"><input type="radio" name="Q091" id="Q091-C" value="C"><span><span class="option-letter">ج</span> تعديل مدة الطلب الأصلي وإعادة اعتماده مع حفظ نسخته السابقة</span></label>
+<label class="option" for="Q091-D"><input type="radio" name="Q091" id="Q091-D" value="D"><span><span class="option-letter">د</span> سياسة أخرى تُوضح في الملاحظات</span></label>
+<label class="comment-label" for="note-Q091">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q091" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q091" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q092"><legend><span class="qid">Q092</span>في الطلبات العادية من النوع نفسه، كيف تريد معالجة فترتين متداخلتين للموظف نفسه عندما لا تنطبق قاعدة نظامية خاصة تقضي بخلاف ذلك؟</legend>
+<label class="option" for="Q092-A"><input type="radio" name="Q092" id="Q092-A" value="A"><span><span class="option-letter">أ</span> منع تقديم فترة تتداخل مع طلب قيد المراجعة أو معتمد</span></label>
+<label class="option" for="Q092-B"><input type="radio" name="Q092" id="Q092-B" value="B"><span><span class="option-letter">ب</span> التنبيه عند التداخل مع طلب قيد المراجعة، والمنع عند التداخل مع طلب معتمد</span></label>
+<label class="option" for="Q092-C"><input type="radio" name="Q092" id="Q092-C" value="C"><span><span class="option-letter">ج</span> إحالة التعارض إلى مراجعة إدارية قبل قبول الفترة أو تصحيح الطلبين</span></label>
+<label class="option" for="Q092-D"><input type="radio" name="Q092" id="Q092-D" value="D"><span><span class="option-letter">د</span> سياسة أخرى تُوضح في الملاحظات</span></label>
+<label class="comment-label" for="note-Q092">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q092" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q092" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q093"><legend><span class="qid">Q093</span>إذا ظهر استئذان يقع بالكامل داخل وقت إجازة يوم كامل معتمدة، فكيف تريد منع احتساب الأثر مرتين؟</legend>
+<label class="option" for="Q093-A"><input type="radio" name="Q093" id="Q093-A" value="A"><span><span class="option-letter">أ</span> منع تسجيل الاستئذان المتداخل وإظهار سبب التعارض</span></label>
+<label class="option" for="Q093-B"><input type="radio" name="Q093" id="Q093-B" value="B"><span><span class="option-letter">ب</span> إتاحة تسجيله كتسوية مخوّلة مرتبطة بتصحيح الإجازة دون أثر مزدوج</span></label>
+<label class="option" for="Q093-C"><input type="radio" name="Q093" id="Q093-C" value="C"><span><span class="option-letter">ج</span> تعليق الطلبين للمراجعة الإدارية وتصحيح التعارض قبل استكمال القرار</span></label>
+<label class="option" for="Q093-D"><input type="radio" name="Q093" id="Q093-D" value="D"><span><span class="option-letter">د</span> سياسة أخرى تُوضح في الملاحظات</span></label>
+<label class="comment-label" for="note-Q093">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q093" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q093" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q094"><legend><span class="qid">Q094</span>ما سياسة إدخال طلب عن فترة سابقة، دون المساس بحق يستلزم معاملة خاصة نظامًا؟</legend>
+<label class="option" for="Q094-A"><input type="radio" name="Q094" id="Q094-A" value="A"><span><span class="option-letter">أ</span> يسمح للمخولين بإدخاله مع السبب والإثبات دون مهلة داخلية إضافية</span></label>
+<label class="option" for="Q094-B"><input type="radio" name="Q094" id="Q094-B" value="B"><span><span class="option-letter">ب</span> يسمح للمخولين ضمن مهلة داخلية تُحدد بالملاحظات، وخارجها مراجعة استثنائية</span></label>
+<label class="option" for="Q094-C"><input type="radio" name="Q094" id="Q094-C" value="C"><span><span class="option-letter">ج</span> يقتصر الإدخال السابق على الموارد البشرية مع سبب وإثبات ومراجعة مستقلة</span></label>
+<label class="option" for="Q094-D"><input type="radio" name="Q094" id="Q094-D" value="D"><span><span class="option-letter">د</span> سياسة أخرى تُوضح في الملاحظات</span></label>
+<label class="comment-label" for="note-Q094">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q094" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q094" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q095"><legend><span class="qid">Q095</span>إذا تغير جدول عمل الموظف بعد اعتماد طلب لم يبدأ، فكيف تريد مراجعة حساب مدته؟</legend>
+<label class="option" for="Q095-A"><input type="radio" name="Q095" id="Q095-A" value="A"><span><span class="option-letter">أ</span> الحفاظ على الحساب المعتمد دون إعادة تلقائية</span></label>
+<label class="option" for="Q095-B"><input type="radio" name="Q095" id="Q095-B" value="B"><span><span class="option-letter">ب</span> إعادة حساب الطلب غير المبدوء وعرض أي فرق لاعتماد جديد قبل تطبيقه</span></label>
+<label class="option" for="Q095-C"><input type="radio" name="Q095" id="Q095-C" value="C"><span><span class="option-letter">ج</span> إحالة الحالة للموارد البشرية لتقرر التسوية وفق سياسة معتمدة</span></label>
+<label class="option" for="Q095-D"><input type="radio" name="Q095" id="Q095-D" value="D"><span><span class="option-letter">د</span> لم تُحسم معاملة تغير الجدول بعد الاعتماد بعد</span></label>
+<label class="comment-label" for="note-Q095">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q095" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q095" class="print-note" aria-hidden="true"></div></fieldset>
+</section><section class="question-section" aria-labelledby="section-payroll_handoff">
+<h2 id="section-payroll_handoff">تسليم أثر الإجازات والاستئذانات إلى الرواتب</h2>
+<p class="note">هذه الأسئلة تحدد البيانات والمسؤوليات والتسويات اللازمة للربط المستقبلي بالرواتب. لا تعتمد نسبة خصم أو معادلة مخالفة للاستحقاق النظامي، ولا تعني تنفيذ حسابات الرواتب ضمن مرحلة الإجازات. الجهة المالية يمكن أن تبقى خارج مدار إلى أن يعتمد نطاق حساباتها وصلاحياتها.</p>
+<fieldset id="question-Q096"><legend><span class="qid">Q096</span>كيف تُجهز رواتب المنشأة حاليًا؟</legend>
+<label class="option" for="Q096-A"><input type="radio" name="Q096" id="Q096-A" value="A"><span><span class="option-letter">أ</span> ملف جداول أو إجراء يدوي داخل المنشأة</span></label>
+<label class="option" for="Q096-B"><input type="radio" name="Q096" id="Q096-B" value="B"><span><span class="option-letter">ب</span> برنامج رواتب قائم مستقل عن مدار</span></label>
+<label class="option" for="Q096-C"><input type="radio" name="Q096" id="Q096-C" value="C"><span><span class="option-letter">ج</span> مزود خارجي يتولى تجهيز الرواتب</span></label>
+<label class="option" for="Q096-D"><input type="radio" name="Q096" id="Q096-D" value="D"><span><span class="option-letter">د</span> لا توجد آلية ثابتة حاليًا أو توجد آلية أخرى تُوضح بالملاحظات</span></label>
+<label class="comment-label" for="note-Q096">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q096" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q096" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q097"><legend><span class="qid">Q097</span>من تعتمد عليه لتأكيد صحة بيانات الإجازات والاستئذانات التي تُسلّم إلى جهة الرواتب؟</legend>
+<label class="option" for="Q097-A"><input type="radio" name="Q097" id="Q097-A" value="A"><span><span class="option-letter">أ</span> مدير الشؤون الإدارية أو من يفوضه ضمن صلاحية معتمدة</span></label>
+<label class="option" for="Q097-B"><input type="radio" name="Q097" id="Q097-B" value="B"><span><span class="option-letter">ب</span> مختص رواتب تحدده الإدارة، ولو كان خارج مستخدمي مدار الحاليين</span></label>
+<label class="option" for="Q097-C"><input type="radio" name="Q097" id="Q097-C" value="C"><span><span class="option-letter">ج</span> مراجعة إدارية ثم مراجعة مختص الرواتب بالتتابع</span></label>
+<label class="option" for="Q097-D"><input type="radio" name="Q097" id="Q097-D" value="D"><span><span class="option-letter">د</span> لم يُحدد مسؤول تأكيد بيانات الرواتب بعد</span></label>
+<label class="comment-label" for="note-Q097">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q097" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q097" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q098"><legend><span class="qid">Q098</span>كيف يُحدد موعد إقفال بيانات الإجازات والاستئذانات لكل مسير رواتب؟</legend>
+<label class="option" for="Q098-A"><input type="radio" name="Q098" id="Q098-A" value="A"><span><span class="option-letter">أ</span> موعد ثابت من كل شهر يُحدد بالملاحظات</span></label>
+<label class="option" for="Q098-B"><input type="radio" name="Q098" id="Q098-B" value="B"><span><span class="option-letter">ب</span> موعد يحدده المسؤول عند فتح كل مسير</span></label>
+<label class="option" for="Q098-C"><input type="radio" name="Q098" id="Q098-C" value="C"><span><span class="option-letter">ج</span> مواعيد مختلفة حسب الفئة أو العقد تُوضح في جدول بالملاحظات</span></label>
+<label class="option" for="Q098-D"><input type="radio" name="Q098" id="Q098-D" value="D"><span><span class="option-letter">د</span> لم تُحسم سياسة الإقفال بعد</span></label>
+<label class="comment-label" for="note-Q098">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q098" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q098" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q099"><legend><span class="qid">Q099</span>ما صورة بيانات الطلب المعتمد التي تحتاجها جهة الرواتب عند الربط لاحقًا؟</legend>
+<label class="option" for="Q099-A"><input type="radio" name="Q099" id="Q099-A" value="A"><span><span class="option-letter">أ</span> الأيام أو الدقائق الفعلية المعتمدة ومرجع الطلب فقط</span></label>
+<label class="option" for="Q099-B"><input type="radio" name="Q099" id="Q099-B" value="B"><span><span class="option-letter">ب</span> المدة ومرجع الطلب ومعاملة الأجر المعتمدة لكل جزء من الفترة، دون مبلغ محسوب</span></label>
+<label class="option" for="Q099-C"><input type="radio" name="Q099" id="Q099-C" value="C"><span><span class="option-letter">ج</span> المدة والمعاملة والمبلغ الذي راجعه مختص الرواتب وفق المعادلة المعتمدة</span></label>
+<label class="option" for="Q099-D"><input type="radio" name="Q099" id="Q099-D" value="D"><span><span class="option-letter">د</span> احتياجات مختلفة حسب النوع تُوضح في مصفوفة بالملاحظات</span></label>
+<label class="comment-label" for="note-Q099">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q099" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q099" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q100"><legend><span class="qid">Q100</span>إذا اعتمد طلب أو تصحيح بعد إقفال المسير، فكيف تُحدد معالجته المالية مع الالتزام بمواعيد الحقوق المستحقة نظامًا؟</legend>
+<label class="option" for="Q100-A"><input type="radio" name="Q100" id="Q100-A" value="A"><span><span class="option-letter">أ</span> تسوية مستقلة في أول مسير يسمح به النظام والسياسة المعتمدة</span></label>
+<label class="option" for="Q100-B"><input type="radio" name="Q100" id="Q100-B" value="B"><span><span class="option-letter">ب</span> إعادة فتح المسير بقرار مالي مخوّل عندما تسمح الإجراءات بذلك</span></label>
+<label class="option" for="Q100-C"><input type="radio" name="Q100" id="Q100-C" value="C"><span><span class="option-letter">ج</span> قرار موثق حسب كل حالة وفق مصفوفة معتمدة للتسويات</span></label>
+<label class="option" for="Q100-D"><input type="radio" name="Q100" id="Q100-D" value="D"><span><span class="option-letter">د</span> تحتاج سياسة المعالجة بعد الإقفال إلى حسم</span></label>
+<label class="comment-label" for="note-Q100">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q100" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q100" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q101"><legend><span class="qid">Q101</span>إذا أُلغي طلب سبق تسليم أثره للرواتب، كيف تريد إثبات ومتابعة التسوية المقابلة؟</legend>
+<label class="option" for="Q101-A"><input type="radio" name="Q101" id="Q101-A" value="A"><span><span class="option-letter">أ</span> سجل تسوية مرتبط بالأصل يراجعه المسؤول الإداري ثم تؤكد جهة الرواتب معالجته</span></label>
+<label class="option" for="Q101-B"><input type="radio" name="Q101" id="Q101-B" value="B"><span><span class="option-letter">ب</span> إشعار تسوية مرتبط بالأصل، مع متابعة جهة الرواتب حتى تأكيد التصحيح</span></label>
+<label class="option" for="Q101-C"><input type="radio" name="Q101" id="Q101-C" value="C"><span><span class="option-letter">ج</span> تسجيل تأكيد التسوية المالية بواسطة الموارد البشرية بعد استلام مستند المعالجة</span></label>
+<label class="option" for="Q101-D"><input type="radio" name="Q101" id="Q101-D" value="D"><span><span class="option-letter">د</span> سياسة أخرى تُوضح في الملاحظات</span></label>
+<label class="comment-label" for="note-Q101">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q101" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q101" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q102"><legend><span class="qid">Q102</span>كيف تريد توثيق أن جهة الرواتب عالجت أثر الطلب في مسير محدد، إضافةً إلى حماية البرنامج من تكرار التنفيذ؟</legend>
+<label class="option" for="Q102-A"><input type="radio" name="Q102" id="Q102-A" value="A"><span><span class="option-letter">أ</span> يسجل المسؤول الإداري مرجع المسير وتأكيد الجهة المختصة</span></label>
+<label class="option" for="Q102-B"><input type="radio" name="Q102" id="Q102-B" value="B"><span><span class="option-letter">ب</span> يؤكد مستخدم رواتب مخوّل المعالجة داخل مدار ضمن نطاق مستقبلي مستقل</span></label>
+<label class="option" for="Q102-C"><input type="radio" name="Q102" id="Q102-C" value="C"><span><span class="option-letter">ج</span> تُطابق النتيجة مع بيان وارد من برنامج الرواتب ضمن ربط مستقبلي مستقل</span></label>
+<label class="option" for="Q102-D"><input type="radio" name="Q102" id="Q102-D" value="D"><span><span class="option-letter">د</span> يُكتفى في البداية بمستند تسليم واستلام موثق ومرجع المسير</span></label>
+<label class="comment-label" for="note-Q102">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q102" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q102" class="print-note" aria-hidden="true"></div></fieldset>
+</section><section class="question-section" aria-labelledby="section-evidence_privacy">
+<h2 id="section-evidence_privacy">الإثباتات والاطلاع على المستندات وحماية البيانات</h2>
+<p class="note">الإجابة عن السياسة والإجراءات فقط. لا ترفق في الاستبيان تقارير طبية أو صور هويات أو بيانات موظفين فعلية. تُراجع ضرورة جمع كل بيان ومدة حفظه وصلاحية الاطلاع عليه قبل التنفيذ.</p>
+<fieldset id="question-Q103"><legend><span class="qid">Q103</span>أي إجراء لتقديم الإثباتات يعكس احتياج المنشأة، مع مراعاة متطلبات كل نوع نظامًا؟</legend>
+<label class="option" for="Q103-A"><input type="radio" name="Q103" id="Q103-A" value="A"><span><span class="option-letter">أ</span> تقديم الإثبات مع تسجيل الطلب لكل نوع يستلزم إثباتًا</span></label>
+<label class="option" for="Q103-B"><input type="radio" name="Q103" id="Q103-B" value="B"><span><span class="option-letter">ب</span> مواعيد مختلفة حسب النوع تُحدد في جدول معتمد بالملاحظات</span></label>
+<label class="option" for="Q103-C"><input type="radio" name="Q103" id="Q103-C" value="C"><span><span class="option-letter">ج</span> تسجيل الطلب أولًا واستكمال الإثبات المطلوب قبل اتخاذ القرار</span></label>
+<label class="option" for="Q103-D"><input type="radio" name="Q103" id="Q103-D" value="D"><span><span class="option-letter">د</span> لا توجد سياسة ثابتة ويحتاج موعد الإثبات إلى حسم</span></label>
+<label class="comment-label" for="note-Q103">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q103" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q103" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q104"><legend><span class="qid">Q104</span>من يحتاج الاطلاع على أصل الإثباتات الحساسة عندما يلزم حفظها؟</legend>
+<label class="option" for="Q104-A"><input type="radio" name="Q104" id="Q104-A" value="A"><span><span class="option-letter">أ</span> الموارد البشرية المخولة فقط، ويظهر للمعتمد ملخص تحقق دون الأصل</span></label>
+<label class="option" for="Q104-B"><input type="radio" name="Q104" id="Q104-B" value="B"><span><span class="option-letter">ب</span> المعتمد المخوّل فقط، وتظهر للموارد البشرية حالة التحقق دون الأصل</span></label>
+<label class="option" for="Q104-C"><input type="radio" name="Q104" id="Q104-C" value="C"><span><span class="option-letter">ج</span> أشخاص محددون بصلاحية مستقلة تُذكر صفاتهم في الملاحظات</span></label>
+<label class="option" for="Q104-D"><input type="radio" name="Q104" id="Q104-D" value="D"><span><span class="option-letter">د</span> لم تُحدد دائرة الاطلاع اللازمة بعد</span></label>
+<label class="comment-label" for="note-Q104">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q104" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q104" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q105"><legend><span class="qid">Q105</span>ما أقل قدر من التفاصيل يحتاجه متخذ القرار عن سبب الطلب، إضافةً إلى البيانات اللازمة نظامًا؟</legend>
+<label class="option" for="Q105-A"><input type="radio" name="Q105" id="Q105-A" value="A"><span><span class="option-letter">أ</span> نوع الطلب والفترة وحالة التحقق من الإثبات فقط</span></label>
+<label class="option" for="Q105-B"><input type="radio" name="Q105" id="Q105-B" value="B"><span><span class="option-letter">ب</span> البيانات السابقة مع سبب إداري مختصر لا يتضمن تفاصيل صحية غير لازمة</span></label>
+<label class="option" for="Q105-C"><input type="radio" name="Q105" id="Q105-C" value="C"><span><span class="option-letter">ج</span> تختلف التفاصيل الضرورية حسب النوع وتُحدد في مصفوفة معتمدة</span></label>
+<label class="option" for="Q105-D"><input type="radio" name="Q105" id="Q105-D" value="D"><span><span class="option-letter">د</span> يحتاج الحد الأدنى للبيانات المطلوبة إلى حسم</span></label>
+<label class="comment-label" for="note-Q105">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q105" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q105" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q106"><legend><span class="qid">Q106</span>ما المرجع الذي سيحدد مدة حفظ الطلبات وإثباتاتها قبل التشغيل؟</legend>
+<label class="option" for="Q106-A"><input type="radio" name="Q106" id="Q106-A" value="A"><span><span class="option-letter">أ</span> جدول حفظ معتمد لدى المنشأة يغطي هذه السجلات بالفعل</span></label>
+<label class="option" for="Q106-B"><input type="radio" name="Q106" id="Q106-B" value="B"><span><span class="option-letter">ب</span> جداول حفظ مختلفة حسب نوع المستند ستُراجع وتُعتمد قبل التشغيل</span></label>
+<label class="option" for="Q106-C"><input type="radio" name="Q106" id="Q106-C" value="C"><span><span class="option-letter">ج</span> تُعد المنشأة سياسة حفظ جديدة وتعرضها على المختص قبل التشغيل</span></label>
+<label class="option" for="Q106-D"><input type="radio" name="Q106" id="Q106-D" value="D"><span><span class="option-letter">د</span> مرجع آخر يُوضح بالملاحظات ويُراجع قبل اعتماده</span></label>
+<label class="comment-label" for="note-Q106">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q106" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q106" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q107"><legend><span class="qid">Q107</span>عند اكتشاف خطأ في إثبات سبق تقديمه، كيف تريد تصحيحه مع حفظ ما يلزم للمراجعة؟</legend>
+<label class="option" for="Q107-A"><input type="radio" name="Q107" id="Q107-A" value="A"><span><span class="option-letter">أ</span> إضافة نسخة مصححة مع إبقاء السابقة ظاهرة للمخولين بمراجعة النسخ</span></label>
+<label class="option" for="Q107-B"><input type="radio" name="Q107" id="Q107-B" value="B"><span><span class="option-letter">ب</span> إظهار النسخة المصححة فقط في الطلب ونقل السابقة إلى أرشيف محمي للمراجعة</span></label>
+<label class="option" for="Q107-C"><input type="radio" name="Q107" id="Q107-C" value="C"><span><span class="option-letter">ج</span> إبطال الإثبات السابق وتقديم إثبات جديد مرتبط به وبسبب التصحيح</span></label>
+<label class="option" for="Q107-D"><input type="radio" name="Q107" id="Q107-D" value="D"><span><span class="option-letter">د</span> سياسة أخرى تُوضح في الملاحظات</span></label>
+<label class="comment-label" for="note-Q107">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q107" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q107" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q108"><legend><span class="qid">Q108</span>ما سياسة تنزيل الإثباتات الأصلية للمستخدمين المخولين؟</legend>
+<label class="option" for="Q108-A"><input type="radio" name="Q108" id="Q108-A" value="A"><span><span class="option-letter">أ</span> عرضها داخل البرنامج دون تنزيل الأصل عبر الواجهة</span></label>
+<label class="option" for="Q108-B"><input type="radio" name="Q108" id="Q108-B" value="B"><span><span class="option-letter">ب</span> تنزيل الملف عند الحاجة بصلاحية مستقلة وتسجيل العملية</span></label>
+<label class="option" for="Q108-C"><input type="radio" name="Q108" id="Q108-C" value="C"><span><span class="option-letter">ج</span> إتاحة نسخة منقحة معتمدة للتنزيل بدل الأصل، ويظل الأصل للعرض المخوّل</span></label>
+<label class="option" for="Q108-D"><input type="radio" name="Q108" id="Q108-D" value="D"><span><span class="option-letter">د</span> سياسة مختلفة حسب النوع تُوضح في الملاحظات</span></label>
+<label class="comment-label" for="note-Q108">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q108" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q108" class="print-note" aria-hidden="true"></div></fieldset>
+</section><section class="question-section" aria-labelledby="section-reports_rollout">
+<h2 id="section-reports_rollout">التقارير وأولوية التسليم وأمثلة القبول</h2>
+<p class="note">حدد ما يلزم لاتخاذ القرار وتشغيل الدفعة الأولى. اختيار تقرير أو تكامل أو حساب مستقبلي يحدد احتياجًا للمراجعة وتقدير النطاق، ولا يعد موافقة تلقائية على إضافته الآن. تُستخدم بيانات اصطناعية في أمثلة الاختبار.</p>
+<fieldset id="question-Q109"><legend><span class="qid">Q109</span>ما مجموعة التقارير التي تحتاجها في أول تشغيل للإجازات والاستئذانات؟</legend>
+<label class="option" for="Q109-A"><input type="radio" name="Q109" id="Q109-A" value="A"><span><span class="option-letter">أ</span> الطلبات وحالاتها وأرصدة الإجازات فقط</span></label>
+<label class="option" for="Q109-B"><input type="radio" name="Q109" id="Q109-B" value="B"><span><span class="option-letter">ب</span> الطلبات والأرصدة مع ملخص دوري للاستئذانات</span></label>
+<label class="option" for="Q109-C"><input type="radio" name="Q109" id="Q109-C" value="C"><span><span class="option-letter">ج</span> التقارير السابقة مع متابعة التسويات والتسليم للرواتب دون احتساب مسير الرواتب</span></label>
+<label class="option" for="Q109-D"><input type="radio" name="Q109" id="Q109-D" value="D"><span><span class="option-letter">د</span> مجموعة مختلفة تُرتب أولوياتها في الملاحظات</span></label>
+<label class="comment-label" for="note-Q109">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q109" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q109" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q110"><legend><span class="qid">Q110</span>ما طريقة عرض التقارير وإخراجها التي تحتاجها في الدفعة الأولى؟</legend>
+<label class="option" for="Q110-A"><input type="radio" name="Q110" id="Q110-A" value="A"><span><span class="option-letter">أ</span> العرض والبحث داخل البرنامج فقط</span></label>
+<label class="option" for="Q110-B"><input type="radio" name="Q110" id="Q110-B" value="B"><span><span class="option-letter">ب</span> العرض داخل البرنامج وتصدير Excel للمخولين</span></label>
+<label class="option" for="Q110-C"><input type="radio" name="Q110" id="Q110-C" value="C"><span><span class="option-letter">ج</span> العرض داخل البرنامج وإخراج PDF للمخولين</span></label>
+<label class="option" for="Q110-D"><input type="radio" name="Q110" id="Q110-D" value="D"><span><span class="option-letter">د</span> العرض داخل البرنامج مع Excel وPDF للمخولين</span></label>
+<label class="comment-label" for="note-Q110">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q110" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q110" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q111"><legend><span class="qid">Q111</span>هل تحتاج قرار إجازة أو استئذان رسميًا قابلًا للطباعة؟</legend>
+<label class="option" for="Q111-A"><input type="radio" name="Q111" id="Q111-A" value="A"><span><span class="option-letter">أ</span> لا يلزم نموذج قرار مطبوع في البداية</span></label>
+<label class="option" for="Q111-B"><input type="radio" name="Q111" id="Q111-B" value="B"><span><span class="option-letter">ب</span> نموذج واحد موحد للإجازات والاستئذانات مع حقول تختلف بحسب النوع</span></label>
+<label class="option" for="Q111-C"><input type="radio" name="Q111" id="Q111-C" value="C"><span><span class="option-letter">ج</span> نموذج مستقل للإجازة وآخر للاستئذان</span></label>
+<label class="option" for="Q111-D"><input type="radio" name="Q111" id="Q111-D" value="D"><span><span class="option-letter">د</span> نماذج متعددة حسب النوع تُوضح مع أمثلة اصطناعية في الملاحظات</span></label>
+<label class="comment-label" for="note-Q111">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q111" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q111" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q112"><legend><span class="qid">Q112</span>كيف تريد إدخال الطلبات القائمة عند بدء تشغيل مدار، بعد مراجعة أثرها على الرصيد الافتتاحي؟</legend>
+<label class="option" for="Q112-A"><input type="radio" name="Q112" id="Q112-A" value="A"><span><span class="option-letter">أ</span> إدخال الطلبات المستقبلية والقائمة فقط، مع إبقاء التاريخ السابق في مرجعه الحالي</span></label>
+<label class="option" for="Q112-B"><input type="radio" name="Q112" id="Q112-B" value="B"><span><span class="option-letter">ب</span> إدخال الطلبات القائمة وتاريخ سابق من تاريخ قطع محدد بالملاحظات</span></label>
+<label class="option" for="Q112-C"><input type="radio" name="Q112" id="Q112-C" value="C"><span><span class="option-letter">ج</span> نقل تاريخ كامل بعد جرد المصدر واعتماد مهمة مستقلة للنقل والمطابقة</span></label>
+<label class="option" for="Q112-D"><input type="radio" name="Q112" id="Q112-D" value="D"><span><span class="option-letter">د</span> يحتاج نطاق البيانات السابقة إلى حسم</span></label>
+<label class="comment-label" for="note-Q112">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q112" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q112" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q113"><legend><span class="qid">Q113</span>كيف تريد أن يبدأ التشغيل الفعلي بعد نجاح الاختبار واعتماد البيانات والسياسات؟</legend>
+<label class="option" for="Q113-A"><input type="radio" name="Q113" id="Q113-A" value="A"><span><span class="option-letter">أ</span> مجموعة موظفين محددة أولًا ثم بقية المنشأة بعد مراجعة النتائج</span></label>
+<label class="option" for="Q113-B"><input type="radio" name="Q113" id="Q113-B" value="B"><span><span class="option-letter">ب</span> قسم أو فريق واحد أولًا ثم بقية المنشأة بعد مراجعة النتائج</span></label>
+<label class="option" for="Q113-C"><input type="radio" name="Q113" id="Q113-C" value="C"><span><span class="option-letter">ج</span> المنشأة كلها في موعد تشغيل واحد معتمد</span></label>
+<label class="option" for="Q113-D"><input type="radio" name="Q113" id="Q113-D" value="D"><span><span class="option-letter">د</span> خطة تشغيل أخرى تُوضح في الملاحظات</span></label>
+<label class="comment-label" for="note-Q113">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q113" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q113" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q114"><legend><span class="qid">Q114</span>كيف تفضل إعداد أمثلة الحساب والقرارات الاصطناعية التي ستعتمد عليها اختبارات القبول؟</legend>
+<label class="option" for="Q114-A"><input type="radio" name="Q114" id="Q114-A" value="A"><span><span class="option-letter">أ</span> أعد الحالات والنتائج المتوقعة بنفسي ثم تراجع فنيًا</span></label>
+<label class="option" for="Q114-B"><input type="radio" name="Q114" id="Q114-B" value="B"><span><span class="option-letter">ب</span> يعد فريق البناء حالات اصطناعية وأراجع النتائج المتوقعة وأعتمدها</span></label>
+<label class="option" for="Q114-C"><input type="radio" name="Q114" id="Q114-C" value="C"><span><span class="option-letter">ج</span> نعد الحالات والنتائج معًا في جلسة عمل مخصصة</span></label>
+<label class="option" for="Q114-D"><input type="radio" name="Q114" id="Q114-D" value="D"><span><span class="option-letter">د</span> أحتاج أولًا نموذجًا توضيحيًا للحالات قبل اختيار طريقة إعدادها</span></label>
+<label class="comment-label" for="note-Q114">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q114" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q114" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q115"><legend><span class="qid">Q115</span>أي مسار وظيفي تعطيه الأولوية كأول جزء كامل قابل للتجربة، بعد استكمال السياسة المنطبقة عليه؟</legend>
+<label class="option" for="Q115-A"><input type="radio" name="Q115" id="Q115-A" value="A"><span><span class="option-letter">أ</span> الإجازة السنوية من الطلب إلى القرار والأثر على الرصيد</span></label>
+<label class="option" for="Q115-B"><input type="radio" name="Q115" id="Q115-B" value="B"><span><span class="option-letter">ب</span> عدة أنواع إجازة من الطلب إلى القرار، وتُحدد الأنواع بالملاحظات</span></label>
+<label class="option" for="Q115-C"><input type="radio" name="Q115" id="Q115-C" value="C"><span><span class="option-letter">ج</span> الاستئذان من الطلب إلى القرار وتسجيل المدة المعتمدة</span></label>
+<label class="option" for="Q115-D"><input type="radio" name="Q115" id="Q115-D" value="D"><span><span class="option-letter">د</span> ترتيب آخر يُوضح بالملاحظات ويُراجع قبل تثبيت خطة التنفيذ</span></label>
+<label class="comment-label" for="note-Q115">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q115" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q115" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q116"><legend><span class="qid">Q116</span>بأي صفة ستقدم إجاباتك النهائية عن سياسة المنشأة في هذا الاستبيان؟</legend>
+<label class="option" for="Q116-A"><input type="radio" name="Q116" id="Q116-A" value="A"><span><span class="option-letter">أ</span> قرارات معتمدة ضمن تفويض إداري قائم، مع إرفاق مرجع التفويض أو اللائحة</span></label>
+<label class="option" for="Q116-B"><input type="radio" name="Q116" id="Q116-B" value="B"><span><span class="option-letter">ب</span> توصيات أرفعها للإدارة لاعتمادها قبل تحويلها إلى متطلبات نهائية</span></label>
+<label class="option" for="Q116-C"><input type="radio" name="Q116" id="Q116-C" value="C"><span><span class="option-letter">ج</span> وصف للإجراء الحالي يحتاج مراجعة واعتمادًا قبل البناء</span></label>
+<label class="option" for="Q116-D"><input type="radio" name="Q116" id="Q116-D" value="D"><span><span class="option-letter">د</span> مزيج يُحدد فيه بالملاحظات ما هو معتمد وما يحتاج قرارًا إضافيًا</span></label>
+<label class="comment-label" for="note-Q116">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q116" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q116" class="print-note" aria-hidden="true"></div></fieldset>
+</section><section class="question-section" aria-labelledby="section-cases">
+<h2 id="section-cases">أمثلة القبول والحساب قبل البناء</h2>
+<p class="note">هذه حالات اصطناعية لتوضيح السياسة، وليست اختبارًا لمعلومات المدير. يشرح في الملاحظات أي نتيجة تعتمد على نوع الإجازة أو الفئة أو الجدول.</p>
+<fieldset id="question-Q117"><legend><span class="qid">Q117</span>رصيد افتراضي 10 أيام وطلب 3 أيام محسوبة تخصم من السنوي وما زال قيد المراجعة؛ ما العرض المطلوب؟</legend>
+<label class="option" for="Q117-A"><input type="radio" name="Q117" id="Q117-A" value="A"><span><span class="option-letter">أ</span> 7 متاحة و3 محجوزة و0 مستهلكة</span></label>
+<label class="option" for="Q117-B"><input type="radio" name="Q117" id="Q117-B" value="B"><span><span class="option-letter">ب</span> 10 متاحة و0 محجوزة و0 مستهلكة حتى الاعتماد</span></label>
+<label class="option" for="Q117-C"><input type="radio" name="Q117" id="Q117-C" value="C"><span><span class="option-letter">ج</span> يتغير بعد موافقة أولية؛ نحددها بالملاحظات</span></label>
+<label class="option" for="Q117-D"><input type="radio" name="Q117" id="Q117-D" value="D"><span><span class="option-letter">د</span> نتيجة أخرى نوضحها مع قاعدة الحجز</span></label>
+<label class="comment-label" for="note-Q117">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q117" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q117" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q118"><legend><span class="qid">Q118</span>طلب سنوي معتمد لم يبدأ ثم أُلغي واعتمد إلغاؤه؛ ما النتيجة المطلوبة؟</legend>
+<label class="option" for="Q118-A"><input type="radio" name="Q118" id="Q118-A" value="A"><span><span class="option-letter">أ</span> إعادة أيام الطلب كاملة إلى مصدرها مع حفظ أثر الإلغاء</span></label>
+<label class="option" for="Q118-B"><input type="radio" name="Q118" id="Q118-B" value="B"><span><span class="option-letter">ب</span> تسوية الرصيد من مخول بعد قرار الإلغاء</span></label>
+<label class="option" for="Q118-C"><input type="radio" name="Q118" id="Q118-C" value="C"><span><span class="option-letter">ج</span> تختلف إذا أُقفل الرصيد أو صُرف الأجر ونرفق الحالة</span></label>
+<label class="option" for="Q118-D"><input type="radio" name="Q118" id="Q118-D" value="D"><span><span class="option-letter">د</span> تحتاج قاعدة الإلغاء المالي والرصيدي حسمًا</span></label>
+<label class="comment-label" for="note-Q118">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q118" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q118" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q119"><legend><span class="qid">Q119</span>استئذان مخطط من 10 إلى 11 والعودة الفعلية 11 و20 دقيقة؛ ما الوقت الذي يراجع؟</legend>
+<label class="option" for="Q119-A"><input type="radio" name="Q119" id="Q119-A" value="A"><span><span class="option-letter">أ</span> 80 دقيقة مع فصل 20 دقيقة زائدة للمراجعة</span></label>
+<label class="option" for="Q119-B"><input type="radio" name="Q119" id="Q119-B" value="B"><span><span class="option-letter">ب</span> 60 دقيقة للطلب و20 دقيقة في تسوية حضور مستقلة</span></label>
+<label class="option" for="Q119-C"><input type="radio" name="Q119" id="Q119-C" value="C"><span><span class="option-letter">ج</span> حسب دقائق العمل المجدولة فقط مع استبعاد الاستراحة</span></label>
+<label class="option" for="Q119-D"><input type="radio" name="Q119" id="Q119-D" value="D"><span><span class="option-letter">د</span> نتيجة أخرى سنوضحها بجدول اصطناعي</span></label>
+<label class="comment-label" for="note-Q119">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q119" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q119" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q120"><legend><span class="qid">Q120</span>وردية افتراضية من 22 إلى 6، واستئذان من 23 و30 إلى 1؛ ما مثال الاحتساب المطلوب توثيقه؟</legend>
+<label class="option" for="Q120-A"><input type="radio" name="Q120" id="Q120-A" value="A"><span><span class="option-letter">أ</span> 90 دقيقة إذا كانت كلها وقت عمل مجدول</span></label>
+<label class="option" for="Q120-B"><input type="radio" name="Q120" id="Q120-B" value="B"><span><span class="option-letter">ب</span> الوقت المخطط مستقل والفعلية تعتمد بعد العودة</span></label>
+<label class="option" for="Q120-C"><input type="radio" name="Q120" id="Q120-C" value="C"><span><span class="option-letter">ج</span> توجد استراحة أو قاعدة جدول تغير النتيجة ونوضحها</span></label>
+<label class="option" for="Q120-D"><input type="radio" name="Q120" id="Q120-D" value="D"><span><span class="option-letter">د</span> هذه الوردية غير منطبقة على نطاقنا الحالي</span></label>
+<label class="comment-label" for="note-Q120">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q120" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q120" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q121"><legend><span class="qid">Q121</span>كيف ستزودوننا بأمثلة الحالات النظامية التي تغير مرحلة الأجر أو تعبر سنة؟</legend>
+<label class="option" for="Q121-A"><input type="radio" name="Q121" id="Q121-A" value="A"><span><span class="option-letter">أ</span> حالات وهمية بتاريخ ورصيد ونتيجة متوقعة وسند</span></label>
+<label class="option" for="Q121-B"><input type="radio" name="Q121" id="Q121-B" value="B"><span><span class="option-letter">ب</span> جداول سياسة مع أمثلة مجهولة الهوية للمراجعة</span></label>
+<label class="option" for="Q121-C"><input type="radio" name="Q121" id="Q121-C" value="C"><span><span class="option-letter">ج</span> سنراجع أمثلة يعدها الفريق ثم نعتمد النتائج</span></label>
+<label class="option" for="Q121-D"><input type="radio" name="Q121" id="Q121-D" value="D"><span><span class="option-letter">د</span> نحتاج جلسة حسم لهذه الأمثلة قبل البرمجة</span></label>
+<label class="comment-label" for="note-Q121">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q121" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q121" class="print-note" aria-hidden="true"></div></fieldset>
+<fieldset id="question-Q122"><legend><span class="qid">Q122</span>ما طريقة إغلاق الإجابات غير المحسومة أو المتعارضة؟</legend>
+<label class="option" for="Q122-A"><input type="radio" name="Q122" id="Q122-A" value="A"><span><span class="option-letter">أ</span> تجميعها وإصدار إجابات مكتوبة معتمدة قبل البناء</span></label>
+<label class="option" for="Q122-B"><input type="radio" name="Q122" id="Q122-B" value="B"><span><span class="option-letter">ب</span> جلسة مراجعة ثم اعتماد محضر بالنتائج</span></label>
+<label class="option" for="Q122-C"><input type="radio" name="Q122" id="Q122-C" value="C"><span><span class="option-letter">ج</span> مرجع رسمي داخلي موثق لكل حالة حسب صاحب الصلاحية</span></label>
+<label class="option" for="Q122-D"><input type="radio" name="Q122" id="Q122-D" value="D"><span><span class="option-letter">د</span> لا توجد آلية اعتماد بعد ونحتاج تحديدها</span></label>
+<label class="comment-label" for="note-Q122">ملاحظات أو رقم الملحق اختياري<textarea id="note-Q122" maxlength="4000" rows="1"></textarea></label><div id="print-note-Q122" class="print-note" aria-hidden="true"></div></fieldset>
+</section>
+</form><section class="legal" aria-labelledby="legal-heading"><h2 id="legal-heading">مراجع المراجعة النظامية</h2><p>تُراجع الإجابات على النص النافذ ونطاق تطبيقه قبل اعتماد السياسة. لا يمثل اختيار إجابة اعتمادًا قانونيًا أو إذنًا بالبرمجة.</p><article id="reference-N01"><h3>N01 انطباق النظام وتقويم المدد</h3><p>تحدد الفئات الخاضعة والحقوق الأفضل قبل اعتماد السياسة. لا تنقص الإجابة حقًا نظاميًا. المادة 10 تقرر الحساب الهجري ما لم ينص العقد أو لائحة تنظيم العمل على خلافه؛ عرض مدار الميلادي لا يحسم تقويم الحقوق. المرجع المادتان 8 و10 والأحكام الخاصة بالفئات.</p><a href="https://www.hrsd.gov.sa/sites/default/files/2025-11/labor-law.pdf" target="_blank" rel="noopener noreferrer">المصدر الرسمي انطباق النظام وتقويم المدد</a></article><article id="reference-N02"><h3>N02 الإجازة السنوية</h3><p>للفئة المنطبقة حد 21 يومًا سنويًا، ويرتفع إلى 30 بعد خمس سنوات متصلة، بأجر مقدم. للتأجيل ضوابط وموافقات وحدود زمنية، ولا يستبدل التمتع ببدل أثناء الخدمة. تسوى المستحقات غير المستخدمة وأجزاء السنة عند المغادرة. المواد 109 إلى 111.</p><a href="https://www.hrsd.gov.sa/شروط-العمل-وظروفه" target="_blank" rel="noopener noreferrer">المصدر الرسمي الإجازة السنوية</a></article><article id="reference-N03"><h3>N03 الإجازة المرضية</h3><p>المرض المثبت يمر بمراحل 30 يومًا بأجر ثم 60 بثلاثة أرباعه ثم 30 دون أجر. دورة السنة تبدأ بأول مرضية، سواء تفرقت الأيام أو اتصلت. المادة 117.</p><a href="https://www.hrsd.gov.sa/شروط-العمل-وظروفه" target="_blank" rel="noopener noreferrer">المصدر الرسمي الإجازة المرضية</a></article><article id="reference-N04"><h3>N04 الزواج والولادة والوفاة</h3><p>خمسة أيام للزواج أو وفاة الزوج أو الأصل أو الفرع؛ وثلاثة للأخ أو الأخت من الواقعة. للمولود ثلاثة خلال سبعة من ولادته. الأجر كامل، مع إمكان طلب الإثبات. المادة 113.</p><a href="https://www.hrsd.gov.sa/شروط-العمل-وظروفه" target="_blank" rel="noopener noreferrer">المصدر الرسمي الزواج والولادة والوفاة</a></article><article id="reference-N05"><h3>N05 الحج</h3><p>من 10 إلى 15 يومًا مدفوعة تشمل الأضحى، مرة بالخدمة لمن لم يحج، بعد سنتين متصلتين. المادة 114.</p><a href="https://www.hrsd.gov.sa/شروط-العمل-وظروفه" target="_blank" rel="noopener noreferrer">المصدر الرسمي الحج</a></article><article id="reference-N06"><h3>N06 الامتحانات</h3><p>تحدد أيام الامتحان الفعلية، وموافقة الدراسة وإعادة السنة معاملة الأجر. بغير الموافقة تستخدم السنوية المتاحة ثم دون أجر. يسبق الطلب الموعد بـ15 يومًا مع ضوابط إثبات. المادة 115.</p><a href="https://www.hrsd.gov.sa/شروط-العمل-وظروفه" target="_blank" rel="noopener noreferrer">المصدر الرسمي الامتحانات</a></article><article id="reference-N07"><h3>N07 دون أجر</h3><p>تتطلب اتفاقًا على المدة؛ يتوقف العقد فيما زاد على 20 يومًا ما لم يتفق خلاف ذلك. المادة 116.</p><a href="https://www.hrsd.gov.sa/شروط-العمل-وظروفه" target="_blank" rel="noopener noreferrer">المصدر الرسمي دون أجر</a></article><article id="reference-N08"><h3>N08 الوضع والرضاعة ووفاة زوج العاملة</h3><p>الوضع 12 أسبوعًا مدفوعة، منها ستة بعده وجوبًا؛ توزيع الباقي يبدأ من أربعة أسابيع قبل موعده المتوقع. للتأخر والتمديد وحالة الطفل المحتاج للمرافقة أحكام مستقلة. الرضاعة حتى ساعة يوميًا مدفوعة فوق الراحة العامة. عدة المسلمة أربعة أشهر وعشرة أيام على الأقل بأجر؛ للحامل تمديد بضوابط. غير المسلمة 15 يومًا مدفوعة. تراجع المواد 151 و154 و160 بتفاصيل الحالات.</p><a href="https://www.hrsd.gov.sa/تشغيل-النساء" target="_blank" rel="noopener noreferrer">المصدر الرسمي الوضع والرضاعة ووفاة زوج العاملة</a></article><article id="reference-N09"><h3>N09 العطلات والتداخل والرضاعة</h3><p>مادة اللائحة 24 تحدد الفطر أربعة أيام من التالي لـ29 رمضان بحسب أم القرى، والأضحى أربعة من عرفة، والوطني يومًا، والتأسيس يوم 22 فبراير. للمناسبة مع الراحة تعويض، ومع السنوي تمديد، ومع المرضي أجر كامل؛ ولا يعوض تداخل الوطني أو التأسيس مع العيدين. مادة 26 توقف السنوي بمرضية مثبتة وتستأنفه بعدها، ولا تعوض راحة داخل المرضية. مادة 31 تنظم الرضاعة حتى 24 شهرًا من الوضع. تراجع تفاصيل الانطباق قبل الحساب.</p><a href="https://www.hrsd.gov.sa/sites/default/files/2025-04/اللائحة%20التنفيذية%20لنظام%20العمل%20وملحقاتها.pdf" target="_blank" rel="noopener noreferrer">المصدر الرسمي العطلات والتداخل والرضاعة</a></article><article id="reference-N10"><h3>N10 التعويض عن العمل الإضافي</h3><p>المادة 107 من النظام والمادة 22 مكرر من اللائحة تنظمان البديل بموافقة العامل؛ لكل ساعة إضافية ما لا يقل عن ساعة ونصف إجازة. للتمتع حد زمني وضوابط وسقف سنوي وتسوية عند ترك العمل؛ تراجع كاملة عند اعتماد هذا النطاق.</p><a href="https://www.hrsd.gov.sa/sites/default/files/2025-04/اللائحة%20التنفيذية%20لنظام%20العمل%20وملحقاتها.pdf" target="_blank" rel="noopener noreferrer">المصدر الرسمي التعويض عن العمل الإضافي</a></article><article id="reference-N11"><h3>N11 الإصابة المهنية</h3><p>يفصل التصنيف المهني عن المرض والحادث غير المهني. مادة 132 تستثني المشمول بفرع الأخطار المهنية من فصل إصابات نظام العمل؛ تحدد التغطية والجهة المختصة قبل احتساب أي مقابل، ولا يقرر اسم النوع المعاملة وحده.</p><a href="https://www.hrsd.gov.sa/الوقاية-من-مخاطر-العمل-والوقاية" target="_blank" rel="noopener noreferrer">المصدر الرسمي الإصابة المهنية</a></article><article id="reference-N12"><h3>N12 وقت البحث عن عمل خلال الإشعار</h3><p>عند انطباق المادة 78 إذا كان الإشعار من صاحب العمل، يوجد حق مدفوع ليوم في الأسبوع أو ثماني ساعات فيه، مع الإشعار والتنظيم الواردين بالمادة. يفصل عن رصيد الاستئذان الشخصي.</p><a href="https://www.hrsd.gov.sa/علاقات-العمل" target="_blank" rel="noopener noreferrer">المصدر الرسمي وقت البحث عن عمل خلال الإشعار</a></article></section>
+<section class="signature"><h2>مراجعة الإجابات واعتمادها</h2><p>أعد الإجابات مدير الشؤون الإدارية الاسم ................................ التاريخ ................................</p><p>راجعها المسؤول المختص الاسم ................................ التاريخ ................................</p><p>اعتمدها صاحب الصلاحية الاسم ................................ التاريخ ................................</p><p class="small">ملف الإجابات المحفوظ مسودة متطلبات. تُحسم الإجابات الناقصة والتعارضات وتُثبت السياسة والأمثلة في خطة مدار قبل البرمجة. اختيار ميزة إضافية يسجل احتياجًا ويحتاج ضبط نطاقه قبل تنفيذها.</p></section>
+</main><script>
+(() => {
+ 'use strict';
+ const META = {"version": "1.0", "sourceSha256": "b78688f456a6452c2fd88452a228a2a05d93179da73985d5ce6aed4db2ccc373", "questionIds": ["Q001", "Q002", "Q003", "Q004", "Q005", "Q006", "Q007", "Q008", "Q009", "Q010", "Q011", "Q012", "Q013", "Q014", "Q015", "Q016", "Q017", "Q018", "Q019", "Q020", "Q021", "Q022", "Q023", "Q024", "Q025", "Q026", "Q027", "Q028", "Q029", "Q030", "Q031", "Q032", "Q033", "Q034", "Q035", "Q036", "Q037", "Q038", "Q039", "Q040", "Q041", "Q042", "Q043", "Q044", "Q045", "Q046", "Q047", "Q048", "Q049", "Q050", "Q051", "Q052", "Q053", "Q054", "Q055", "Q056", "Q057", "Q058", "Q059", "Q060", "Q061", "Q062", "Q063", "Q064", "Q065", "Q066", "Q067", "Q068", "Q069", "Q070", "Q071", "Q072", "Q073", "Q074", "Q075", "Q076", "Q077", "Q078", "Q079", "Q080", "Q081", "Q082", "Q083", "Q084", "Q085", "Q086", "Q087", "Q088", "Q089", "Q090", "Q091", "Q092", "Q093", "Q094", "Q095", "Q096", "Q097", "Q098", "Q099", "Q100", "Q101", "Q102", "Q103", "Q104", "Q105", "Q106", "Q107", "Q108", "Q109", "Q110", "Q111", "Q112", "Q113", "Q114", "Q115", "Q116", "Q117", "Q118", "Q119", "Q120", "Q121", "Q122"]};
+ const form = document.getElementById('questionnaire');
+ const status = document.getElementById('status');
+ const progress = document.getElementById('progress');
+ const choices = new Set(['A','B','C','D']);
+ const ids = new Set(META.questionIds);
+ function message(text,error=false) { status.textContent=text; status.classList.toggle('error',error); }
+ function updateProgress() {
+   const count = form.querySelectorAll('input[type=radio]:checked').length;
+   progress.textContent='أُجيب عن '+count+' من '+META.questionIds.length+' سؤالًا';
+ }
+ function readAnswers() {
+   return META.questionIds.map(id => ({
+     id,
+     choice: form.querySelector('input[name="'+id+'"]:checked')?.value ?? null,
+     note: document.getElementById('note-'+id).value.trim()
+   }));
+ }
+ function showPrintedNote(id) {
+   document.getElementById('print-note-'+id).textContent=document.getElementById('note-'+id).value;
+ }
+ document.getElementById('export-answers').addEventListener('click', () => {
+   const data = {
+     kind:'madar_leave_hr_questionnaire_answers', version:META.version,
+     sourceSha256:META.sourceSha256, status:'draft', exportedAt:new Date().toISOString(),
+     respondent:{name:document.getElementById('manager-name').value.trim(),
+       date:document.getElementById('answer-date').value,
+       policyReference:document.getElementById('policy-reference').value.trim()},
+     answers:readAnswers()
+   };
+   const blob = new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json;charset=utf-8'});
+   const url = URL.createObjectURL(blob);
+   const a = document.createElement('a'); a.href=url;
+   a.download='Madar_Leave_Answers_'+(data.respondent.date || new Date().toISOString().slice(0,10))+'.json';
+   document.body.appendChild(a); a.click(); a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),1000);
+   message('جُهز ملف الإجابات للتنزيل. احتفظ به لاستكمال الإجابات أو تسليمها للمراجعة؛ حالته مسودة.');
+ });
+ function plain(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }
+ function exactKeys(value,allowed) { return plain(value) && Object.keys(value).every(key=>allowed.includes(key)); }
+ function text(value,max) { return typeof value === 'string' && value.length <= max; }
+ function validDate(value) {
+   if (value==='') return true;
+   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+   const date = new Date(value+'T00:00:00Z');
+   return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10)===value;
+ }
+ function validate(data) {
+   if (!exactKeys(data,['kind','version','sourceSha256','status','exportedAt','respondent','answers']) ||
+     data.kind!=='madar_leave_hr_questionnaire_answers' || data.version!==META.version ||
+     data.sourceSha256!==META.sourceSha256 || data.status!=='draft' || !text(data.exportedAt,40) ||
+     !exactKeys(data.respondent,['name','date','policyReference']) || !text(data.respondent.name,120) ||
+     !text(data.respondent.date,10) || !validDate(data.respondent.date) || !text(data.respondent.policyReference,250) ||
+     !Array.isArray(data.answers) || data.answers.length > META.questionIds.length) return false;
+   const seen = new Set();
+   for (const row of data.answers) {
+     if (!exactKeys(row,['id','choice','note']) || !ids.has(row.id) || seen.has(row.id) ||
+       !(row.choice===null || choices.has(row.choice)) || !text(row.note,4000)) return false;
+     seen.add(row.id);
+   }
+   return true;
+ }
+ document.getElementById('import-answers').addEventListener('change', async event => {
+   const file=event.target.files?.[0]; if (!file) return;
+   try {
+     if (file.size>META.questionIds.length*25000+16000) throw new Error('INVALID');
+     const data=JSON.parse(await file.text());
+     if (!validate(data)) throw new Error('INVALID');
+     // Validation is complete before any current response changes. Import is
+     // confined to form values; untrusted strings never become HTML or code.
+     form.querySelectorAll('input[type=radio]').forEach(input=>{input.checked=false;});
+     META.questionIds.forEach(id=>{document.getElementById('note-'+id).value=''; showPrintedNote(id);});
+     document.getElementById('manager-name').value=data.respondent.name;
+     document.getElementById('answer-date').value=data.respondent.date;
+     document.getElementById('policy-reference').value=data.respondent.policyReference;
+     for (const row of data.answers) {
+       if (row.choice!==null) document.getElementById(row.id+'-'+row.choice).checked=true;
+       document.getElementById('note-'+row.id).value=row.note;
+       showPrintedNote(row.id);
+     }
+     updateProgress(); message('تم تحميل مسودة الإجابات المطابقة لهذه النسخة. راجعها ثم احفظ ملفًا جديدًا بعد التعديل.');
+   } catch {
+     message('تعذر تحميل الملف. اختر ملف إجابات JSON محفوظًا من هذه النسخة دون تغيير بنيته. بقيت الإجابات الحالية كما هي.',true);
+   } finally { event.target.value=''; }
+ });
+ form.addEventListener('change', updateProgress);
+ form.addEventListener('input', event=>{
+   if (event.target instanceof HTMLTextAreaElement && event.target.id.startsWith('note-')) showPrintedNote(event.target.id.slice(5));
+ });
+ document.getElementById('print-form').addEventListener('click',()=>window.print());
+ updateProgress();
+})();
+</script></body></html>

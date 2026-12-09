@@ -1,5 +1,7 @@
 import type { AuditEmployeeFieldName } from '../../../shared/audit/contracts.ts';
 import { employeeFieldKeys } from '../../../shared/employees/fields.ts';
+import type { LeavePolicy } from '../../../shared/leave-center/contracts.ts';
+import { safeLeavePolicy } from './leave-policy.ts';
 
 export type AuditValues = Partial<{
   roleId: string | null; accountStatus: 'active' | 'disabled' | null; mustChangePassword: boolean | null;
@@ -7,6 +9,7 @@ export type AuditValues = Partial<{
   employmentStatus: 'active' | 'inactive' | null; version: number | null;
   code: string | null; prefix: string | null; format: string | null; paddingWidth: number | null;
   resetPolicy: 'annual' | 'continuous' | null; enabled: boolean | null;
+  state: 'draft' | null; policy: LeavePolicy | null;
   overrides: { permissionCode: string; effect: 'grant' | 'deny' }[] | null;
 }>;
 export type AuditMetadata = Partial<{
@@ -31,6 +34,8 @@ const eventKeys = ['eventId', 'occurredAt', 'actorUserId', 'actorRoleId', 'actor
 const valueKeys = ['roleId', 'accountStatus', 'mustChangePassword', 'authVersion', 'name', 'branchId', 'version',
   'code', 'prefix', 'format', 'paddingWidth', 'resetPolicy', 'enabled', 'overrides'];
 const organizationValueKeys = [...valueKeys, 'nameEn'];
+const leaveValueKeys = ['name', 'nameEn', 'state', 'policy', 'version'];
+const leaveActions = new Set(['leave_center.list', 'leave_center.detail', 'leave_center.create', 'leave_center.update', 'leave_center.create.replay', 'leave_center.update.replay']);
 const metadataKeys = ['count', 'changed', 'entityType', 'filterTypes', 'source', 'revokedSessions', 'operationId', 'replayed'];
 const filterTypes = new Set(['period', 'actorUserId', 'module', 'result']);
 const employeeValueKeys = ['branchId', 'departmentId', 'employmentStatus', 'version'];
@@ -78,7 +83,7 @@ function timestamp(value: unknown): string {
 }
 function values(input: unknown, module: string): AuditValues | null {
   if (input === null || input === undefined) return null;
-  const value = object(input, module === 'employees' ? employeeValueKeys : module === 'organization' ? organizationValueKeys : valueKeys);
+  const value = object(input, module === 'leave_center' ? leaveValueKeys : module === 'employees' ? employeeValueKeys : module === 'organization' ? organizationValueKeys : valueKeys);
   const result: Record<string, unknown> = {};
   for (const [key, entry] of Object.entries(value)) {
     if (entry === null) { result[key] = null; continue; }
@@ -93,6 +98,8 @@ function values(input: unknown, module: string): AuditValues | null {
     else if (key === 'format') result[key] = text(entry, 100);
     else if (key === 'paddingWidth') result[key] = integer(entry, 1, 255);
     else if (key === 'resetPolicy') result[key] = entry === 'annual' || entry === 'continuous' ? entry : invalid();
+    else if (key === 'state') result[key] = entry === 'draft' ? entry : invalid();
+    else if (key === 'policy') result[key] = safeLeavePolicy(entry, invalid);
     else if (key === 'overrides') {
       if (!Array.isArray(entry) || entry.length > 128) return invalid();
       const seen = new Set<string>();
@@ -144,6 +151,7 @@ export function normalizeAuditEvent(input: unknown): NormalizedAuditEvent {
   const module = safeCode(value.module, 64);
   const action = safeCode(value.action, 96);
   if (module === 'employees' ? !employeeActions.has(action) : action.startsWith('employees.')) return invalid();
+  if (module === 'leave_center' ? !leaveActions.has(action) : action.startsWith('leave_center.')) return invalid();
   const event: NormalizedAuditEvent = {
     eventId: uuid(value.eventId), occurredAt: timestamp(value.occurredAt),
     actorUserId: value.actorUserId == null ? null : uuid(value.actorUserId), actorRoleId: value.actorRoleId == null ? null : uuid(value.actorRoleId),

@@ -13,6 +13,7 @@ import { userMessages } from '../../../client/src/modules/users/locale.ts';
 import { numberingMessages } from '../../../client/src/modules/settings/numbering/locale.ts';
 import { auditMessages } from '../../../client/src/modules/audit/locale.ts';
 import { employeeMessages } from '../../../client/src/modules/employees/locale.ts';
+import { leaveCenterMessages } from '../../../client/src/modules/leave-center/locale.ts';
 import { initialRolePermissions } from '../../../shared/permissions/catalog.ts';
 import { getAllowedLandingPages, registeredPages } from '../../../shared/permissions/pages.ts';
 import type { ProtectedPageId } from '../../../shared/permissions/pages.ts';
@@ -26,6 +27,7 @@ function pageLabels(language: Language) {
     numbering: numberingMessages[language].openNumbering,
     audit: auditMessages[language].openAudit,
     employees: employeeMessages[language].openEmployees,
+    'leave-center': leaveCenterMessages[language].openLeaveCenter,
   } satisfies Record<ProtectedPageId, string>;
 }
 
@@ -78,7 +80,7 @@ test('desktop and drawer root and secondary menus contain exactly the registry d
       const html = renderWorkspace({ language, permissions });
       const navigation = menus(html);
       expect(navigation).toHaveLength(2);
-      const displayOrder = ['/organization', '/employees', '/users', '/permissions', '/settings/numbering', '/audit'];
+      const displayOrder = ['/organization', '/employees', '/leave-center', '/users', '/permissions', '/settings/numbering', '/audit'];
       const shown = [...allowed].sort((a, b) => displayOrder.indexOf(a.path) - displayOrder.indexOf(b.path));
       for (const links of navigation) {
         expect(links.map(link => link.path)).toEqual(['/', ...shown.map(page => page.path)]);
@@ -93,7 +95,8 @@ test('desktop and drawer root and secondary menus contain exactly the registry d
 test('HR, a restricted administrator label and independently granted access use actual permissions only', () => {
   for (const [permissions, roleName, expected] of [
     [initialRolePermissions.hr, 'HR', ['/', '/organization', '/employees']],
-    [initialRolePermissions.system_admin, 'Administrator', ['/', '/organization', '/employees', '/users', '/permissions', '/settings/numbering', '/audit']],
+    [initialRolePermissions.system_admin, 'Administrator', ['/', '/organization', '/employees', '/leave-center', '/users', '/permissions', '/settings/numbering', '/audit']],
+    [['settings.manage'], 'Settings manager', ['/', '/leave-center', '/settings/numbering']],
     [['employees.read'], 'Employee reader', ['/', '/employees']],
     [['audit.read'], messages.ar.adminRole, ['/', '/audit']],
     [['users.manage'], 'Unrecognized historical role', ['/', '/users']],

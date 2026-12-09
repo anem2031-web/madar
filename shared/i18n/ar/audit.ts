@@ -1,4 +1,8 @@
 export default {
+  moduleLeaveCenter: 'مركز الإجازات', leaveCenterList: 'استعراض تعريفات الإجازات', leaveCenterDetail: 'عرض سياسة إجازة',
+  fieldLeaveState: 'حالة تعريف الإجازة', fieldLeavePolicy: 'سياسات الإجازة',
+  leaveCenterCreate: 'إضافة تعريف إجازة', leaveCenterUpdate: 'تعديل سياسة إجازة',
+  leaveCenterCreateReplay: 'إعادة نتيجة إضافة إجازة سابقة', leaveCenterUpdateReplay: 'إعادة نتيجة تعديل سياسة إجازة سابقة',
   employeesDraftsDelete: "حذف مسودة موظف", employeesDraftsDeleteReplay: "إعادة نتيجة حذف مسودة موظف",
   employeesDraftsComplete: "استهلاك مسودة بعد الحفظ النهائي",
 employeesDraftsList: "استعراض مسوداتي",

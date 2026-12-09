@@ -1,4 +1,8 @@
 export default {
+  moduleLeaveCenter: 'Leave center', leaveCenterList: 'View leave definitions', leaveCenterDetail: 'View leave policy',
+  fieldLeaveState: 'Leave definition state', fieldLeavePolicy: 'Leave policies',
+  leaveCenterCreate: 'Create leave definition', leaveCenterUpdate: 'Update leave policy',
+  leaveCenterCreateReplay: 'Return previous leave creation result', leaveCenterUpdateReplay: 'Return previous leave policy update result',
   employeesDraftsDelete: "Delete employee draft", employeesDraftsDeleteReplay: "Return employee draft deletion receipt",
   employeesDraftsComplete: "Complete draft after final employee save",
 employeesDraftsList: "View own drafts",

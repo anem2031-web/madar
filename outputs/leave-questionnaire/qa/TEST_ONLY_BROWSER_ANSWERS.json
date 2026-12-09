@@ -1,0 +1,624 @@
+{
+  "kind": "madar_leave_hr_questionnaire_answers",
+  "version": "1.0",
+  "sourceSha256": "9afe3e0d6d97dd1025ce6e50e5a7f1217bc6b01cd7abeedc6351382384f7a409",
+  "status": "draft",
+  "exportedAt": "2026-12-02T11:54:08.304Z",
+  "respondent": {
+    "name": "",
+    "date": "",
+    "policyReference": ""
+  },
+  "answers": [
+    {
+      "id": "Q001",
+      "choice": "B",
+      "note": "ملاحظة اختبار اصطناعية وليست سياسة منشأة"
+    },
+    {
+      "id": "Q002",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q003",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q004",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q005",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q006",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q007",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q008",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q009",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q010",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q011",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q012",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q013",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q014",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q015",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q016",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q017",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q018",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q019",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q020",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q021",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q022",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q023",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q024",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q025",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q026",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q027",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q028",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q029",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q030",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q031",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q032",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q033",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q034",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q035",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q036",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q037",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q038",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q039",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q040",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q041",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q042",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q043",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q044",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q045",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q046",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q047",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q048",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q049",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q050",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q051",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q052",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q053",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q054",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q055",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q056",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q057",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q058",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q059",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q060",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q061",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q062",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q063",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q064",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q065",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q066",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q067",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q068",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q069",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q070",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q071",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q072",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q073",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q074",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q075",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q076",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q077",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q078",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q079",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q080",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q081",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q082",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q083",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q084",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q085",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q086",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q087",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q088",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q089",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q090",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q091",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q092",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q093",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q094",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q095",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q096",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q097",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q098",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q099",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q100",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q101",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q102",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q103",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q104",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q105",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q106",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q107",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q108",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q109",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q110",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q111",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q112",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q113",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q114",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q115",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q116",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q117",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q118",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q119",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q120",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q121",
+      "choice": null,
+      "note": ""
+    },
+    {
+      "id": "Q122",
+      "choice": null,
+      "note": ""
+    }
+  ]
+}

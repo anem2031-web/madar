@@ -28,6 +28,8 @@ export const registeredPages = [
     permissionMode: 'all', requiredPermissions: ['audit.read'], landingPriority: 50 },
   { id: 'employees', path: '/employees', kind: 'protected', layout: 'workspace', enabled: true,
     permissionMode: 'all', requiredPermissions: ['employees.read'], landingPriority: 60 },
+  { id: 'leave-center', path: '/leave-center', kind: 'protected', layout: 'workspace', enabled: true,
+    permissionMode: 'all', requiredPermissions: ['settings.manage'], landingPriority: 70 },
 ] as const satisfies readonly PageDefinition[];
 
 export type RegisteredPage = typeof registeredPages[number];

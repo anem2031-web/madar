@@ -1,0 +1,26 @@
+{
+  "source": "outputs/leave-questionnaire/questionnaire.json",
+  "sourceSha256": "b78688f456a6452c2fd88452a228a2a05d93179da73985d5ce6aed4db2ccc373",
+  "html": "outputs/leave-questionnaire/Madar_Leave_Permissions_Questionnaire_AR.html",
+  "htmlSha256": "4acf7ac2220b2888d39133960a3e3dec38478fd59d774aa4344282ba8b581fca",
+  "questionCount": 122,
+  "sectionCount": 16,
+  "radioCount": 488,
+  "radioGroups": 122,
+  "exactlyFourOptionsPerQuestion": true,
+  "singleSelectionNativeRadioGroups": true,
+  "preselectedAnswers": 0,
+  "externalAssets": [],
+  "networkOrStorageCode": false,
+  "exportFormat": {
+    "kind": "madar_leave_hr_questionnaire_answers",
+    "status": "draft",
+    "version": "1.0",
+    "sourceHashRequired": true
+  },
+  "staticValidationPassed": true,
+  "browserVerification": {
+    "report": "docs/LEAVE_QUESTIONNAIRE_VERIFICATION.json",
+    "passedWithinRecordedScope": true
+  }
+}

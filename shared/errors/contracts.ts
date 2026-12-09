@@ -9,6 +9,8 @@ export const organizationErrorCodes = ['ORG_INVALID_INPUT', 'ORG_BRANCH_NOT_FOUN
 export const numberingErrorCodes = ['NUMBERING_INVALID_INPUT', 'NUMBERING_INVALID_PREFIX', 'NUMBERING_DUPLICATE_CODE', 'NUMBERING_DUPLICATE_PREFIX',
   'NUMBERING_NOT_FOUND', 'NUMBERING_CONFLICT', 'NUMBERING_LOCKED', 'NUMBERING_UNAVAILABLE'] as const;
 export const auditErrorCodes = ['AUDIT_INVALID_INPUT', 'AUDIT_NOT_FOUND', 'AUDIT_UNAVAILABLE'] as const;
+export const leaveCenterErrorCodes = ['LEAVE_CENTER_INVALID_INPUT', 'LEAVE_CENTER_NOT_FOUND', 'LEAVE_CENTER_CONFLICT',
+  'LEAVE_CENTER_OPERATION_CONFLICT', 'LEAVE_CENTER_UNAVAILABLE'] as const;
 export const employeesErrorCodes = ['EMPLOYEES_INVALID_INPUT', 'EMPLOYEES_DUPLICATE_NUMBER', 'EMPLOYEES_DUPLICATE_BIOMETRIC',
   'EMPLOYEES_BRANCH_NOT_FOUND', 'EMPLOYEES_DEPARTMENT_NOT_FOUND', 'EMPLOYEES_NOT_FOUND', 'EMPLOYEES_CONFLICT',
   'EMPLOYEES_DRAFT_NOT_FOUND', 'EMPLOYEES_DRAFT_CONFLICT', 'EMPLOYEES_OPERATION_CONFLICT', 'EMPLOYEES_CLIENT_UPDATE_REQUIRED', 'EMPLOYEES_REFERENCE_INCOMPLETE', 'EMPLOYEES_UNAVAILABLE'] as const;
@@ -18,7 +20,7 @@ export const genericErrorCodes = ['PARSE_ERROR', 'BAD_REQUEST', 'PAYLOAD_TOO_LAR
   'NOT_IMPLEMENTED', 'BAD_GATEWAY', 'GATEWAY_TIMEOUT', 'PAYMENT_REQUIRED', 'PRECONDITION_FAILED', 'UNPROCESSABLE_CONTENT',
   'PRECONDITION_REQUIRED', 'CLIENT_CLOSED_REQUEST'] as const;
 export const publicErrorCodes = [...authErrorCodes, ...usersErrorCodes, ...overridesErrorCodes, ...organizationErrorCodes,
-  ...numberingErrorCodes, ...auditErrorCodes, ...employeesErrorCodes, ...genericErrorCodes] as const;
+  ...numberingErrorCodes, ...auditErrorCodes, ...leaveCenterErrorCodes, ...employeesErrorCodes, ...genericErrorCodes] as const;
 export type PublicErrorCode = typeof publicErrorCodes[number];
 export type GenericErrorCode = typeof genericErrorCodes[number];
 export type PublicErrorMessageKey = 'invalidRequest' | 'requestTooLarge' | 'unsupportedMediaType' | 'notFound' | 'methodNotAllowed'

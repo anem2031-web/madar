@@ -34,7 +34,7 @@ export type AuthAudit = {
   actorUserId: string | null;
   actorRoleId: string | null;
   actorRoleCode: string | null;
-  module: 'auth' | 'users' | 'permissions' | 'organization' | 'numbering' | 'audit' | 'employees';
+  module: 'auth' | 'users' | 'permissions' | 'organization' | 'numbering' | 'audit' | 'employees' | 'leave_center';
   action: string;
   entityId: string | null;
   entityVersion?: number;
@@ -42,10 +42,10 @@ export type AuthAudit = {
   result: 'success' | 'denied' | 'failed';
   reasonCode: string | null;
   beforeValues?: Partial<{ roleId: string; accountStatus: string; mustChangePassword: boolean; authVersion: number; name: string; nameEn: string | null; branchId: string; departmentId: string; employmentStatus: EmployeeStatus; version: number;
-    code: string; prefix: string; format: string; paddingWidth: number; resetPolicy: 'annual' | 'continuous'; enabled: boolean;
+    code: string; prefix: string; format: string; paddingWidth: number; resetPolicy: 'annual' | 'continuous'; enabled: boolean; state: 'draft'; policy: import('../../../shared/leave-center/contracts.ts').LeavePolicy;
     overrides: { permissionCode: string; effect: 'grant' | 'deny' }[] }>;
   afterValues?: Partial<{ roleId: string; accountStatus: string; mustChangePassword: boolean; authVersion: number; name: string; nameEn: string | null; branchId: string; departmentId: string; employmentStatus: EmployeeStatus; version: number;
-    code: string; prefix: string; format: string; paddingWidth: number; resetPolicy: 'annual' | 'continuous'; enabled: boolean;
+    code: string; prefix: string; format: string; paddingWidth: number; resetPolicy: 'annual' | 'continuous'; enabled: boolean; state: 'draft'; policy: import('../../../shared/leave-center/contracts.ts').LeavePolicy;
     overrides: { permissionCode: string; effect: 'grant' | 'deny' }[] }>;
   metadata?: { count?: number; changed?: boolean; entityType?: 'branch' | 'department'; filterTypes?: string[];
     operationId?: string; replayed?: boolean; changedFields?: (keyof EmployeeFields)[] };

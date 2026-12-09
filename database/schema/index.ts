@@ -8,3 +8,4 @@ export { permissions, rolePermissions, roles } from './permissions.ts';
 export { writeOperationReceipts } from './write-operations.ts';
 
 export { employeeDrafts } from './employee-drafts.ts';
+export { leaveTypeDefinitions } from './leave-center.ts';

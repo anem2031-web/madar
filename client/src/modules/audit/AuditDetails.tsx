@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import type { AuditEventDetail, AuditMetadata, AuditValues } from '../../../../shared/audit/contracts.ts';
 import type { EmployeeFields } from '../../../../shared/employees/contracts.ts';
 import { employeeMessages } from '../employees/locale.ts';
+import { leaveCenterMessages } from '../leave-center/locale.ts';
+import { LeavePolicySummary } from '../leave-center/LeavePolicySummary.tsx';
 import { isPermissionCode } from '../../../../shared/permissions/catalog.ts';
 import { numberingFormat } from '../../../../shared/numbering/settings.ts';
 import type { Language } from '../../i18n/locale.ts';
@@ -30,6 +32,8 @@ function ValueRows({ values, language, labels }: { values: AuditValues | null; l
   add('authVersion', 'fieldAuthVersion', numericValue(values.authVersion, language, labels));
   add('name', 'fieldName', textValue(values.name, labels));
   add('nameEn', 'fieldNameEn', textValue(values.nameEn, labels));
+  add('state', 'fieldLeaveState', values.state === 'draft' ? leaveCenterMessages[language].draft : labels.notRecorded);
+  add('policy', 'fieldLeavePolicy', values.policy ? <LeavePolicySummary policy={values.policy} language={language} /> : labels.notRecorded);
   add('branchId', 'fieldBranchId', <Identifier value={values.branchId} labels={labels} />);
   add('departmentId', 'fieldDepartmentId', <Identifier value={values.departmentId} labels={labels} />);
   add('employmentStatus', 'fieldEmploymentStatus', values.employmentStatus === 'active' ? labels.active : values.employmentStatus === 'inactive' ? labels.inactive : labels.notRecorded);

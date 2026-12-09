@@ -9,6 +9,7 @@ import { createOrganizationStore } from './modules/organization/repository.ts';
 import { createNumberingSettingsStore } from './core/numbering/repository.ts';
 import { createAuditStore } from './core/audit/repository.ts';
 import { createEmployeesStore } from './modules/employees/repository.ts';
+import { createLeaveCenterStore } from './modules/leave-center/repository.ts';
 import { createAuditDeliveryStore } from './core/audit/delivery-repository.ts';
 import { createAuditDispatcher } from './core/audit/dispatcher.ts';
 import { logTechnicalFailure } from './core/errors/technical-log.ts';
@@ -30,6 +31,7 @@ try {
     numberingSettingsStore: database ? createNumberingSettingsStore(database) : undefined,
     auditStore: database ? createAuditStore(database) : undefined,
     employeesStore: database ? createEmployeesStore(database) : undefined,
+    leaveCenterStore: database ? createLeaveCenterStore(database) : undefined,
   });
   const listener = server.listen(config.port, config.host);
   listener.once('listening', () => {

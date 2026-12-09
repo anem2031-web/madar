@@ -16,18 +16,22 @@ import { AuditFault } from '../core/audit/errors.ts';
 import { auditRoute } from '../core/audit/router.ts';
 import { EmployeesFault } from '../modules/employees/errors.ts';
 import { employeesRoute } from '../modules/employees/routes.ts';
-import type { EmployeesContext } from '../modules/employees/routes.ts';
+import type { LeaveCenterContext } from '../modules/leave-center/routes.ts';
+import { leaveCenterRoute } from '../modules/leave-center/routes.ts';
+import { LeaveCenterFault } from '../modules/leave-center/errors.ts';
+import { listInput as leaveCenterListInput, detailInput as leaveCenterDetailInput,
+  createInput as leaveCenterCreateInput, updateInput as leaveCenterUpdateInput } from '../modules/leave-center/validation.ts';
 import { listInput as employeesListInput, detailInput as employeesDetailInput, createInput as employeesCreateInput,
   updateInput as employeesUpdateInput, changeStatusInput as employeesChangeStatusInput } from '../modules/employees/validation.ts';
 import { listInput as auditListInput, detailInput as auditDetailInput } from '../core/audit/validation.ts';
 import { createInput as numberingCreateInput, listInput as numberingListInput, updateInput as numberingUpdateInput } from '../core/numbering/validation.ts';
 import { createBranchInput, createDepartmentInput, listBranchesInput, listDepartmentsInput, renameBranchInput, renameDepartmentInput } from '../modules/organization/validation.ts';
 import { detailInput as overridesDetailInput, listInput as overridesListInput, saveInput as overridesSaveInput } from '../modules/permission-overrides/validation.ts';
-import { auditErrorCodes, authErrorCodes, employeesErrorCodes, numberingErrorCodes, organizationErrorCodes, overridesErrorCodes, usersErrorCodes } from '../../shared/errors/contracts.ts';
+import { auditErrorCodes, authErrorCodes, employeesErrorCodes, leaveCenterErrorCodes, numberingErrorCodes, organizationErrorCodes, overridesErrorCodes, usersErrorCodes } from '../../shared/errors/contracts.ts';
 import { formatPublicTRPCError, knownReason } from '../core/errors/public-error.ts';
 import { currentRequestId, requestIdFor } from '../core/errors/request-context.ts';
 
-const t = initTRPC.context<EmployeesContext>().create({
+const t = initTRPC.context<LeaveCenterContext>().create({
   errorFormatter({ shape, error, ctx }) {
     const reason = error.cause instanceof AuthFault ? knownReason(error.cause, authErrorCodes)
       : error.cause instanceof UsersFault ? knownReason(error.cause, usersErrorCodes)
@@ -35,13 +39,20 @@ const t = initTRPC.context<EmployeesContext>().create({
       : error.cause instanceof OrganizationFault ? knownReason(error.cause, organizationErrorCodes)
       : error.cause instanceof NumberingFault ? knownReason(error.cause, numberingErrorCodes)
       : error.cause instanceof AuditFault ? knownReason(error.cause, auditErrorCodes)
-      : error.cause instanceof EmployeesFault ? knownReason(error.cause, employeesErrorCodes) : undefined;
+      : error.cause instanceof EmployeesFault ? knownReason(error.cause, employeesErrorCodes)
+      : error.cause instanceof LeaveCenterFault ? knownReason(error.cause, leaveCenterErrorCodes) : undefined;
     return formatPublicTRPCError({ shape, error, reason,
       requestId: ctx ? requestIdFor(ctx.req, ctx.res) : currentRequestId() });
   },
 });
 
 export const appRouter = t.router({
+  leaveCenter: t.router({
+    list: t.procedure.input(leaveCenterListInput).query(({ ctx, input }) => leaveCenterRoute(ctx, (service, request) => service.list(request, input))),
+    detail: t.procedure.input(leaveCenterDetailInput).query(({ ctx, input }) => leaveCenterRoute(ctx, (service, request) => service.detail(request, input))),
+    create: t.procedure.input(leaveCenterCreateInput).mutation(({ ctx, input }) => leaveCenterRoute(ctx, (service, request) => service.create(request, input))),
+    update: t.procedure.input(leaveCenterUpdateInput).mutation(({ ctx, input }) => leaveCenterRoute(ctx, (service, request) => service.update(request, input))),
+  }),
   employees: t.router({
     draftsDelete: t.procedure.input(deleteDraftInput).mutation(({ ctx, input }) => employeesRoute(ctx, (service, request) => service.deleteDraft(request, input))),
     draftsList: t.procedure.input(draftListInput).query(({ ctx, input }) => employeesRoute(ctx, (service, request) => service.listDrafts(request, input))),
