@@ -4,6 +4,7 @@ import { trpc } from '../../lib/trpc.ts';
 import { readRequestFailure } from '../../lib/request-failure.ts';
 import type { AccessFailureHandlers } from '../auth/access-failures.ts';
 import type { EmployeeForeground } from './useEmployees.ts';
+import { employeeFieldSchemaVersion } from '../../../../shared/employees/fields.ts';
 
 const known = new Set(['AUTH_REQUIRED', 'AUTH_FORBIDDEN', 'AUTH_CSRF', 'AUTH_RATE_LIMITED', 'AUTH_UNAVAILABLE',
   'EMPLOYEES_DRAFT_CONFLICT', 'EMPLOYEES_DRAFT_NOT_FOUND', 'EMPLOYEES_INVALID_INPUT', 'EMPLOYEES_OPERATION_CONFLICT',
@@ -50,7 +51,7 @@ export function useDraftDelete(accessHandlers: AccessFailureHandlers, foreground
     pending, uncertain, error, needsReload,
     remove: (draft: EmployeeDraftSummary) => {
       if (attempt.current || busy.current || needsReload) return Promise.resolve(false);
-      return execute({ schemaVersion: 2, operationId: crypto.randomUUID(), draftId: draft.id,
+      return execute({ schemaVersion: employeeFieldSchemaVersion, operationId: crypto.randomUUID(), draftId: draft.id,
         expectedVersion: draft.version, kind: draft.employeeId ? 'update' : 'create' });
     },
     retry: () => attempt.current ? execute(attempt.current) : Promise.resolve(false),

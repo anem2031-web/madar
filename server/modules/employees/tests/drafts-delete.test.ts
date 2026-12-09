@@ -30,10 +30,10 @@ async function fixture() {
   const request = await login(owner.username), otherRequest = await login(other.username);
   const fields = () => employeeFields(branch.id, department.id);
   async function saved(employeeId: string | null = null, baseEmployeeVersion: number | null = null) {
-    const input = { schemaVersion: 2 as const, operationId: randomUUID(), draftId: randomUUID(), expectedVersion: 0,
+    const input = { schemaVersion: 3 as const, operationId: randomUUID(), draftId: randomUUID(), expectedVersion: 0,
       employeeId, baseEmployeeVersion, step: 1, fields: { ...blankEmployeeDraft(), fullName: 'PRIVATE_DELETE_FIXTURE', email: 'partial@' } };
     await service.saveDraft(request, input);
-    return { input, deletion: { schemaVersion: 2 as const, operationId: randomUUID(), draftId: input.draftId,
+    return { input, deletion: { schemaVersion: 3 as const, operationId: randomUUID(), draftId: input.draftId,
       expectedVersion: 1, kind: employeeId ? 'update' as const : 'create' as const } };
   }
   return { owner, other, request, otherRequest, store, service, fields, saved };
@@ -62,7 +62,7 @@ test('another administrator cannot delete or replay the owner deletion receipt',
 
 test('delete of an edit draft preserves employee values, version, references and unrelated receipts', async () => {
   const f = await fixture();
-  const employee = await f.service.create(f.request, { schemaVersion: 2, operationId: randomUUID(), employee: f.fields() });
+  const employee = await f.service.create(f.request, { schemaVersion: 3, operationId: randomUUID(), employee: f.fields() });
   const before = structuredClone(f.store.employees.get(employee.employeeId));
   const branchBefore = structuredClone([...f.store.branches]), departmentBefore = structuredClone([...f.store.departments]);
   const draft = await f.saved(employee.employeeId, employee.version);
@@ -86,7 +86,7 @@ test('initial deletion needs read permission as well as the matching creation or
   await expect(f.service.deleteDraft(f.request, creationDraft.deletion)).rejects.toMatchObject({ reason: 'AUTH_FORBIDDEN' });
   expect(f.store.drafts.has(creationDraft.input.draftId)).toBe(true);
   f.store.users.get(f.owner.id)!.overrides = [];
-  const employee = await f.service.create(f.request, { schemaVersion: 2, operationId: randomUUID(), employee: f.fields() });
+  const employee = await f.service.create(f.request, { schemaVersion: 3, operationId: randomUUID(), employee: f.fields() });
   const editDraft = await f.saved(employee.employeeId, 1);
   f.store.users.get(f.owner.id)!.rolePermissions = ['employees.read', 'employees.create'];
   await expect(f.service.deleteDraft(f.request, editDraft.deletion)).rejects.toMatchObject({ reason: 'AUTH_FORBIDDEN' });
@@ -99,7 +99,7 @@ test('read and type permissions are checked again before returning a receipt aft
     f.store.users.get(f.owner.id)!.overrides = [{ permissionCode, effect: 'deny' }];
     await expect(f.service.deleteDraft(f.request, draft.deletion)).rejects.toMatchObject({ reason: 'AUTH_FORBIDDEN' });
   }
-  const f = await fixture(), employee = await f.service.create(f.request, { schemaVersion: 2, operationId: randomUUID(), employee: f.fields() });
+  const f = await fixture(), employee = await f.service.create(f.request, { schemaVersion: 3, operationId: randomUUID(), employee: f.fields() });
   const draft = await f.saved(employee.employeeId, 1); await f.service.deleteDraft(f.request, draft.deletion);
   f.store.users.get(f.owner.id)!.rolePermissions = ['employees.read', 'employees.create'];
   await expect(f.service.deleteDraft(f.request, draft.deletion)).rejects.toMatchObject({ reason: 'AUTH_FORBIDDEN' });
@@ -140,7 +140,7 @@ test('save versus delete and final create versus delete each have one winner and
   expect(results.filter(r => r.status === 'fulfilled')).toHaveLength(1);
   expect(f.store.drafts.get(draft.input.draftId)?.version).toBe(2);
   const next = await f.saved();
-  const finalize = { schemaVersion: 2 as const, operationId: randomUUID(), employee: f.fields(), draft: { draftId: next.input.draftId, draftVersion: 1 } };
+  const finalize = { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields(), draft: { draftId: next.input.draftId, draftVersion: 1 } };
   const race = await Promise.allSettled([f.service.create(f.request, finalize), f.service.deleteDraft(f.request, next.deletion)]);
   expect(race.filter(r => r.status === 'fulfilled')).toHaveLength(1); expect(f.store.drafts.has(next.input.draftId)).toBe(false);
   expect(f.store.employees.size).toBe(1);
@@ -157,7 +157,7 @@ test('a deletion that wins before save or finalization cannot resurrect a draft 
   const next = await f.saved();
   const finalizedRace = await Promise.allSettled([
     f.service.deleteDraft(f.request, next.deletion),
-    f.service.create(f.request, { schemaVersion: 2, operationId: randomUUID(), employee: f.fields(),
+    f.service.create(f.request, { schemaVersion: 3, operationId: randomUUID(), employee: f.fields(),
       draft: { draftId: next.input.draftId, draftVersion: 1 } }),
   ]);
   expect(finalizedRace[0].status).toBe('fulfilled'); expect(finalizedRace[1].status).toBe('rejected');

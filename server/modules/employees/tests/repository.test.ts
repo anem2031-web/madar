@@ -40,6 +40,9 @@ test('detail reads the approved fields only and locks employee plus matching dep
   expect(query.sql).toContain('`employees`.`id` = ?'); expect(query.sql).toContain('for update');
   expect(query.sql).toContain('`employees`.`passport_number`'); expect(query.sql).not.toContain('employee_number_key');
   expect(query.sql).not.toMatch(/created_at|updated_at/); expect(query.params).toEqual(['employee-id', 1]);
+  for (const column of ['medical_insurance_annual_cost', 'end_of_service_annual_cost', 'residency_annual_cost', 'housing_daily_cost', 'social_insurance_daily_cost']) {
+    expect(query.sql).toContain('`employees`.`' + column + '`');
+  }
 });
 
 test('general update and status use independent compare-and-swap statements and never modify generated keys', async () => {

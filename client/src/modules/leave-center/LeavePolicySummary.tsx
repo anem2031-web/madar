@@ -23,6 +23,9 @@ export function LeavePolicySummary({ policy, language }: { policy: LeavePolicy; 
       <div><dt>{labels.evidence}</dt><dd>{policy.requiresEvidence ? labels.yes : labels.no}</dd></div>
       <div><dt>{labels.approval}</dt><dd>{policy.requiresApproval ? labels.yes : labels.no}</dd></div>
     </dl>
+    {policy.payMode === 'deduction' && (policy.includeWorkerCosts || policy.repeatIncludeWorkerCosts) && <div className="mt-5 min-w-0 rounded-xl border border-line p-4">
+      <p className="field-hint">{labels.costsHint}</p><p className="field-hint mt-2">{labels.costsFormula}</p><p className="field-hint mt-2">{labels.costsIncompleteHint}</p>
+    </div>}
     {policy.payMode === 'deduction' && policy.repetitionNotes && <div className="mt-5"><h4 className="text-sm font-semibold">{labels.repetitionNotes}</h4><p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7" dir="auto">{policy.repetitionNotes}</p></div>}
     {policy.notes && <div className="mt-5"><h4 className="text-sm font-semibold">{labels.notes}</h4><p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7" dir="auto">{policy.notes}</p></div>}
   </div>;

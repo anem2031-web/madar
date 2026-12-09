@@ -7,7 +7,7 @@ import { hasPermission } from '../../core/permissions/guard.ts';
 import { executeWriteOperation, WriteOperationConflict } from '../../core/write-operations/service.ts';
 import type { EmployeesTransaction } from './store.ts';
 import { EmployeesFault } from './errors.ts';
-import { deleteDraftInput, draftDetailInput, draftListInput, readDeleteDraftReceipt, readDraftReceipt, saveDraftInput } from './drafts-validation.ts';
+import { deleteDraftInput, draftDetailInput, draftListInput, readDeleteDraftReceipt, readDraftReceipt, readStoredDraftFields, saveDraftInput } from './drafts-validation.ts';
 
 export type DraftGuard = <T>(request: AuthRequest, permission: 'employees.read', action: string,
   work: (tx: EmployeesTransaction, actor: AuthUser) => Promise<T>, entityId?: string | null) => Promise<T>;
@@ -84,7 +84,7 @@ export function createEmployeeDraftActions(guarded: DraftGuard, auth: AuthServic
         const conflict = !!row.employeeId && (!employee || employee.version !== row.baseEmployeeVersion);
         await tx.appendAudit(event(request, actor, 'employees.drafts.open', row));
         const { ownerUserId: _owner, ...draft } = row;
-        return { draft, employee, conflict };
+        return { draft: { ...draft, fields: readStoredDraftFields(draft.fields) }, employee, conflict };
       }, parsed.draftId);
     },
     async saveDraft(request: AuthRequest, input: unknown) {
@@ -93,7 +93,7 @@ export function createEmployeeDraftActions(guarded: DraftGuard, auth: AuthServic
         await authorize(tx, request, parsed.employeeId);
         try {
           const result = await executeWriteOperation(tx, { operationId: parsed.operationId, actorUserId: actor.id,
-            operationCode: 'employees.drafts.save', input: { schemaVersion: 2, draftId: parsed.draftId, expectedVersion: parsed.expectedVersion,
+            operationCode: 'employees.drafts.save', input: { schemaVersion: parsed.schemaVersion, draftId: parsed.draftId, expectedVersion: parsed.expectedVersion,
               employeeId: parsed.employeeId, baseEmployeeVersion: parsed.baseEmployeeVersion, step: parsed.step, ...parsed.fields },
             now: clock(), readResponse: readDraftReceipt, execute: async () => {
               const before = await tx.getEmployeeDraft(parsed.draftId, actor.id);

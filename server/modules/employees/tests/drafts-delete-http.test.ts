@@ -58,10 +58,10 @@ async function fixture() {
     return { response, body };
   }
   await send('auth.session'); expect((await send('auth.login', { username: actor.username, password }, true)).response.status).toBe(200);
-  const saved = { schemaVersion: 2 as const, operationId: randomUUID(), draftId: randomUUID(), expectedVersion: 0,
+  const saved = { schemaVersion: 3 as const, operationId: randomUUID(), draftId: randomUUID(), expectedVersion: 0,
     employeeId: null, baseEmployeeVersion: null, step: 0, fields: { ...blankEmployeeDraft(), fullName: 'HTTP_PRIVATE_DELETE_DRAFT' } };
   expect((await send('employees.draftsSave', saved, true)).response.status).toBe(200);
-  const deletion = { schemaVersion: 2 as const, operationId: randomUUID(), draftId: saved.draftId, expectedVersion: 1, kind: 'create' as const };
+  const deletion = { schemaVersion: 3 as const, operationId: randomUUID(), draftId: saved.draftId, expectedVersion: 1, kind: 'create' as const };
   return { actor, store, origin, send, saved, deletion, credentials: () => ({ cookie, csrf }),
     setDrop: () => { drop = true; }, getDropped: () => dropped };
 }

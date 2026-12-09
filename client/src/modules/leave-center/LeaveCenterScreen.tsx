@@ -28,9 +28,10 @@ export function LeavePolicyDetails({ definition, language }: { definition: Leave
     <LeavePolicySummary policy={definition.policy} language={language} />
   </section>;
 }
-export function LeaveCenterScreen({ language, verificationPending, accessHandlers, foregroundActions, attemptScope }: {
+export function LeaveCenterScreen({ language, verificationPending, accessHandlers, foregroundActions, attemptScope, permissions = [] }: {
   language: Language; verificationPending: boolean; accessHandlers: AccessFailureHandlers;
   attemptScope: LeaveAttemptScope | null;
+  permissions?: readonly string[];
   foregroundActions: { begin: () => boolean; end: (options?: { skipQueuedRefresh?: boolean }) => void };
 }) {
   const labels = leaveCenterMessages[language], center = useLeaveCenter(accessHandlers, foregroundActions, attemptScope);
@@ -64,6 +65,7 @@ export function LeaveCenterScreen({ language, verificationPending, accessHandler
       </section>
       <div className="min-w-0">
         {editor ? <LeavePolicyForm key={editor === 'create' ? 'create' : `${editor.id}:${editor.version}`} definition={editor === 'create' ? undefined : editor} labels={labels}
+          workerPreview={{ language, accessHandlers, allowed: permissions.includes('employees.read') }}
           disabled={writesBlocked} pending={center.pending} onCancel={() => setEditor(null)} onSave={async fields => {
             const saved = editor === 'create' ? await center.create(fields) : await center.update(editor, fields);
             if (saved) setEditor(null); return saved;

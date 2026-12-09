@@ -36,6 +36,7 @@ export const protectedPageComponents = {
   employees: (props: PageProps) => <EmployeesScreen language={props.language} permissions={props.permissions} verificationPending={props.verifying}
     accessHandlers={props.accessHandlers} foregroundActions={props.foregroundActions} />,
   'leave-center': (props: PageProps) => <LeaveCenterScreen language={props.language} verificationPending={props.verifying}
+    permissions={props.permissions}
     attemptScope={props.leaveAttemptScope}
     accessHandlers={props.accessHandlers} foregroundActions={props.foregroundActions} />,
 } satisfies Record<ProtectedPageId, (props: PageProps) => ReactNode>;

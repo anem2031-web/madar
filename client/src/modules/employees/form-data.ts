@@ -2,6 +2,7 @@ import type { Employee, EmployeeEditableFields, EmployeeFields } from '../../../
 import { employeeFieldDefinitions, employeeFieldKeys } from '../../../../shared/employees/fields.ts';
 import type { EmployeeFieldKey } from '../../../../shared/employees/fields.ts';
 import type { Language } from '../../i18n/locale.ts';
+import { normalizeWorkerCostAmount } from '../../../../shared/employees/operating-costs.ts';
 
 export type EmployeeDraft = Record<EmployeeFieldKey, string>;
 export const employeeFieldOrder = employeeFieldKeys;
@@ -31,6 +32,9 @@ export function employeeProbationDays(value: string): number | undefined {
   const days = Number(text);
   return Number.isSafeInteger(days) && days <= 4_294_967_295 ? days : undefined;
 }
+export function employeeMoney(value: string): string | undefined {
+  try { return normalizeWorkerCostAmount(value) ?? undefined; } catch { return undefined; }
+}
 export function invalidEmployeeField(draft: EmployeeDraft, creating: boolean, fields: readonly EmployeeFieldKey[] = employeeFieldKeys): EmployeeFieldKey | undefined {
   for (const field of fields) {
     if (!creating && field === 'employmentStatus') continue;
@@ -41,6 +45,7 @@ export function invalidEmployeeField(draft: EmployeeDraft, creating: boolean, fi
     if (definition.kind === 'date' && !validEmployeeDate(value)) return field;
     if (definition.kind === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(value)) return field;
     if (definition.kind === 'decimal' && employeeDecimal(value) === undefined) return field;
+    if (definition.kind === 'money' && employeeMoney(value) === undefined) return field;
     if (definition.kind === 'integer' && employeeProbationDays(value) === undefined) return field;
     if (definition.kind === 'boolean' && value !== 'true' && value !== 'false') return field;
     if (definition.kind === 'status' && value !== 'active' && value !== 'inactive') return field;
@@ -54,6 +59,7 @@ export function draftEmployeeFields(draft: EmployeeDraft): EmployeeFields {
     if (definition.kind === 'boolean') return [field, text === 'true'];
     if (definition.kind === 'integer') return [field, employeeProbationDays(text)];
     if (definition.kind === 'decimal') return [field, employeeDecimal(text)];
+    if (definition.kind === 'money') return [field, employeeMoney(text)];
     return [field, text];
   })) as EmployeeFields;
 }

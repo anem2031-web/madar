@@ -2,6 +2,9 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { emptyLeavePolicy } from '../../../../shared/leave-center/contracts.ts';
 import type { LeaveDurationUnit, LeavePayMode, LeavePolicy, LeaveTypeDefinition, LeaveTypeFields } from '../../../../shared/leave-center/contracts.ts';
+import { LeaveWorkerCostPreview } from './LeaveWorkerCostPreview.tsx';
+import type { Language } from '../../i18n/locale.ts';
+import type { AccessFailureHandlers } from '../auth/access-failures.ts';
 import type { LeaveCenterLabels } from './locale.ts';
 
 type Validation = 'invalidNames' | 'invalidDuration' | 'invalidEntitlement' | 'invalidPercentage' | 'invalidNotes';
@@ -23,9 +26,10 @@ export function leaveFormValidation(fields: LeaveTypeFields): Validation | null 
 }
 function nullable(value: string) { return value.trim() || null; }
 
-export function LeavePolicyForm({ definition, labels, disabled, pending, onCancel, onSave }: {
+export function LeavePolicyForm({ definition, labels, disabled, pending, onCancel, onSave, workerPreview }: {
   definition?: LeaveTypeDefinition; labels: LeaveCenterLabels; disabled: boolean; pending: boolean;
   onCancel: () => void; onSave: (fields: LeaveTypeFields) => Promise<boolean>;
+  workerPreview?: { language: Language; accessHandlers: AccessFailureHandlers; allowed: boolean };
 }) {
   const [name, setName] = useState(definition?.name ?? '');
   const [nameEn, setNameEn] = useState(definition?.nameEn ?? '');
@@ -84,6 +88,9 @@ export function LeavePolicyForm({ definition, labels, disabled, pending, onCance
         })}
         {policy.repeatDeductionPercentage !== null && <label className="flex items-start gap-3 text-sm leading-7"><input type="checkbox" className="mt-2 shrink-0" checked={policy.repeatIncludeWorkerCosts} onChange={event => set('repeatIncludeWorkerCosts', event.target.checked)} /><span>{labels.costRepeat}</span></label>}
         <p className="field-hint">{labels.costsHint}</p>
+        <p className="field-hint">{labels.costsFormula}</p>
+        <p className="field-hint">{labels.costsIncompleteHint}</p>
+        {workerPreview && <LeaveWorkerCostPreview {...workerPreview} policy={policy} labels={labels} />}
         <label className="field" htmlFor="leave-repetition-notes"><span>{labels.repetitionNotes}</span><textarea className="w-full min-w-0 resize-y rounded-[9px] border border-line bg-paper px-[9px] py-[7px] text-[length:var(--type-field)] leading-normal max-sm:text-base disabled:bg-surface" id="leave-repetition-notes" name="leave-repetition-notes" dir="auto" rows={2} maxLength={400} value={policy.repetitionNotes} aria-describedby="leave-repetition-hint" onChange={event => set('repetitionNotes', event.target.value)} /></label>
         <p id="leave-repetition-hint" className="field-hint">{labels.repetitionHint}</p>
       </div>}

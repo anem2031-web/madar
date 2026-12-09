@@ -1,0 +1,102 @@
+{
+  "database": "madartest",
+  "productionTouched": false,
+  "globalSettingsChanged": false,
+  "startedAt": "2026-12-09T12:46:52.466Z",
+  "appliedStatements": 5,
+  "migrationHash": "b9b9595deeaf6f7a6ba8fd524b8032660ebd98b3b849319679ca218b868e26e5",
+  "migrationWhen": 1796820080623,
+  "testUrlDerivedBeforeConnection": true,
+  "phase": "synthetic-fixture-and-cases",
+  "preflight": {
+    "applicationTables": 18,
+    "indexesAndKeys": 48,
+    "foreignKeys": 17,
+    "matchedColumns": 193,
+    "tls": true,
+    "empty": true,
+    "migrationCount": 6,
+    "baseline": true
+  },
+  "schema": {
+    "applicationTables": 18,
+    "indexesAndKeys": 48,
+    "foreignKeys": 17,
+    "matchedColumns": 198
+  },
+  "migrationApplied": true,
+  "historicalMigrationsPreserved": true,
+  "cleanup": {
+    "applicationTables": 18,
+    "indexesAndKeys": 48,
+    "foreignKeys": 17,
+    "matchedColumns": 198,
+    "counts": {
+      "audit_events": 0,
+      "audit_outbox": 0,
+      "auth_throttles": 0,
+      "branches": 0,
+      "departments": 0,
+      "employee_drafts": 0,
+      "employees": 0,
+      "leave_type_definitions": 0,
+      "numbering_counters": 0,
+      "numbering_issuances": 0,
+      "numbering_series": 0,
+      "permissions": 0,
+      "role_permissions": 0,
+      "roles": 0,
+      "sessions": 0,
+      "user_permission_overrides": 0,
+      "users": 0,
+      "write_operation_receipts": 0
+    },
+    "empty": true,
+    "migrationCount": 7
+  },
+  "connectionClosed": true,
+  "passed": true,
+  "cases": [
+    {
+      "name": "money_round_trip_and_ten_duplicate_creates",
+      "passed": true,
+      "elapsedMs": 10577.836
+    },
+    {
+      "name": "nullable_costs_are_unknown_and_zero_is_explicit",
+      "passed": true,
+      "elapsedMs": 2490.402
+    },
+    {
+      "name": "cost_update_compare_and_swap_replay_and_no_op",
+      "passed": true,
+      "elapsedMs": 6710.1
+    },
+    {
+      "name": "legacy_draft_opens_with_five_empty_cost_fields_without_rewrite",
+      "passed": true,
+      "elapsedMs": 5400.68
+    },
+    {
+      "name": "current_permission_is_checked_before_read_and_receipt_replay",
+      "passed": true,
+      "elapsedMs": 2032.943
+    },
+    {
+      "name": "audit_failure_rolls_back_cost_update_and_receipt",
+      "passed": true,
+      "elapsedMs": 3259.113
+    },
+    {
+      "name": "receipt_failure_rolls_back_cost_update_and_receipt",
+      "passed": true,
+      "elapsedMs": 3416.664
+    },
+    {
+      "name": "audit_and_receipts_do_not_copy_employee_financial_or_personal_values",
+      "passed": true,
+      "elapsedMs": 223.456
+    }
+  ],
+  "finishedAt": "2026-12-09T12:47:42.527Z"
+}

@@ -6,7 +6,7 @@ import { employeeErrorText } from './locale.ts';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Employee, EmployeeEditableFields, EmployeeFields } from '../../../../shared/employees/contracts.ts';
-import { employeeFieldDefinitions, employeeFieldKeys } from '../../../../shared/employees/fields.ts';
+import { employeeFieldDefinitions, employeeFieldKeys, employeeFieldSchemaVersion } from '../../../../shared/employees/fields.ts';
 import type { EmployeeFieldGroup, EmployeeFieldKey } from '../../../../shared/employees/fields.ts';
 import type { AccessFailureHandlers } from '../auth/access-failures.ts';
 import type { EmployeeLabels } from './locale.ts';
@@ -16,8 +16,9 @@ import { useEmployeeDepartments } from './references.ts';
 import type { EmployeeBranch } from './references.ts';
 import { RequestFailure } from '../../components/feedback/RequestFailure.tsx';
 import type { Language } from '../../i18n/locale.ts';
+import { WorkerOperatingCostSummary } from './WorkerOperatingCostSummary.tsx';
 
-const steps: EmployeeFieldGroup[][] = [['basic', 'contact'], ['employment'], ['documents', 'payment', 'other']];
+const steps: EmployeeFieldGroup[][] = [['basic', 'contact'], ['employment'], ['documents', 'payment', 'workerCosts', 'other']];
 const stepTitles = ['stepPersonal', 'stepWork', 'stepDocuments'] as const;
 
 export function EmployeeForm({ employee, branches, referencesAllowed, referencesLoading, referencesFailed, labels, language, disabled, pending,
@@ -39,7 +40,7 @@ export function EmployeeForm({ employee, branches, referencesAllowed, references
   useEffect(() => { const prevent = (event: BeforeUnloadEvent) => { if (dirty) { event.preventDefault(); event.returnValue = ''; } };
     window.addEventListener('beforeunload', prevent); return () => window.removeEventListener('beforeunload', prevent); }, [dirty]);
   async function saveDraft() {
-    const result = await save.save({ schemaVersion: 2, operationId: crypto.randomUUID(), draftId, expectedVersion: draftVersion,
+    const result = await save.save({ schemaVersion: employeeFieldSchemaVersion, operationId: crypto.randomUUID(), draftId, expectedVersion: draftVersion,
       employeeId: employee?.id ?? null, baseEmployeeVersion: savedDraft?.draft.baseEmployeeVersion ?? employee?.version ?? null, step, fields: draft });
     if (result) { setDraftVersion(result.version); savedSnapshot.current = JSON.stringify([draft, step]); setSavedNotice(true); }
   }
@@ -78,7 +79,8 @@ export function EmployeeForm({ employee, branches, referencesAllowed, references
   function fieldControl(field: EmployeeFieldKey) {
     const definition = employeeFieldDefinitions[field];
     const describedBy = invalid === field ? 'employee-form-error' : field === 'annualLeaveOpeningBalance' ? 'employee-balance-hint'
-      : field === 'managerEmployeeNumber' ? 'employee-manager-hint' : field === 'allowRedirection' ? 'employee-redirection-hint' : undefined;
+      : field === 'managerEmployeeNumber' ? 'employee-manager-hint' : field === 'allowRedirection' ? 'employee-redirection-hint'
+      : field === 'endOfServiceAnnualCost' ? 'employee-end-of-service-cost-hint' : definition.group === 'workerCosts' ? 'employee-worker-costs-hint' : undefined;
     const common = { id: `employee-${field}`, name: field, value: draft[field], required: definition.required,
       'aria-invalid': invalid === field || undefined, 'aria-describedby': describedBy,
       onChange: (event: { target: { value: string } }) => change(field, event.target.value) };
@@ -103,9 +105,9 @@ export function EmployeeForm({ employee, branches, referencesAllowed, references
       control = <input {...common} type="date" lang={language === 'ar' ? 'ar-u-ca-gregory' : 'en-u-ca-gregory'} dir="ltr" min="1000-01-01" max="9999-12-31" />;
     } else {
       control = <input {...common} type={definition.kind === 'email' ? 'email' : field === 'mobile' ? 'tel' : 'text'}
-        inputMode={definition.kind === 'integer' ? 'numeric' : definition.kind === 'decimal' ? 'decimal' : undefined}
-        maxLength={definition.kind === 'decimal' ? 32 : definition.kind === 'integer' ? 10 : undefined}
-        dir={field.endsWith('En') || field === 'email' || field === 'iban' || definition.kind === 'decimal' || definition.kind === 'integer' ? 'ltr'
+        inputMode={definition.kind === 'integer' ? 'numeric' : definition.kind === 'decimal' || definition.kind === 'money' ? 'decimal' : undefined}
+        maxLength={definition.kind === 'decimal' || definition.kind === 'money' ? 32 : definition.kind === 'integer' ? 10 : undefined}
+        dir={field.endsWith('En') || field === 'email' || field === 'iban' || definition.kind === 'decimal' || definition.kind === 'money' || definition.kind === 'integer' ? 'ltr'
           : field === 'fullName' || field === 'jobTitle' || field === 'addressAr' ? 'rtl' : 'auto'} autoComplete="off" />;
     }
     return <label key={field} className="field min-w-0" htmlFor={`employee-${field}`}><span>{labels[field]} {mark(definition.required)}</span>{control}
@@ -114,6 +116,7 @@ export function EmployeeForm({ employee, branches, referencesAllowed, references
       {field === 'managerEmployeeNumber' && <span id="employee-manager-hint" className="field-hint">{labels.managerHint}</span>}
       {field === 'probationDays' && <span className="field-hint">{labels.probationHint}</span>}
       {field === 'allowRedirection' && <span id="employee-redirection-hint" className="field-hint">{labels.redirectionHint}</span>}
+      {field === 'endOfServiceAnnualCost' && <span id="employee-end-of-service-cost-hint" className="field-hint">{labels.workerCostsYearHint}</span>}
     </label>;
   }
   return <form onSubmit={submit} noValidate aria-label={employee ? labels.edit : labels.add} aria-busy={pending || save.pending}
@@ -138,9 +141,12 @@ export function EmployeeForm({ employee, branches, referencesAllowed, references
       onClick={() => { onReloadReferences?.(); departments.reload(); }}>{labels.retryReferences}</button>}
     {invalid && <p className="feedback feedback-error" role="alert" id="employee-form-error">{labels.invalidField} {labels[invalid]}</p>}
     {steps[step].map(group => <fieldset key={group} disabled={frozen} className="min-w-0 rounded-xl border border-line p-4">
-      <legend className="px-2 font-bold">{labels[group]}</legend><div className="grid min-w-0 gap-5 sm:grid-cols-2">
+      <legend className="px-2 font-bold">{labels[group]}</legend>
+      {group === 'workerCosts' && <p id="employee-worker-costs-hint" className="field-hint mb-4">{labels.workerCostsHint}</p>}
+      <div className="grid min-w-0 gap-5 sm:grid-cols-2">
         {employeeFieldKeys.filter(field => employeeFieldDefinitions[field].group === group && (!employee || field !== 'employmentStatus')).map(fieldControl)}
       </div>
+      {group === 'workerCosts' && <WorkerOperatingCostSummary fields={draft} labels={labels} idPrefix="employee-form" />}
     </fieldset>)}
     <div className="flex flex-wrap gap-3">
       {step > 0 && <button type="button" className="control" disabled={frozen} onClick={() => { setStep(step - 1); setSavedNotice(false); setInvalid(undefined); heading.current?.focus(); }}>{labels.previous}</button>}

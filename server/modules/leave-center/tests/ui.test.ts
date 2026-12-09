@@ -10,6 +10,7 @@ import { emptyLeavePolicy } from '../../../../shared/leave-center/contracts.ts';
 import type { LeavePolicy, LeaveTypeDefinition, LeaveTypeFields } from '../../../../shared/leave-center/contracts.ts';
 import type { AuditEventDetail } from '../../../../shared/audit/contracts.ts';
 import { createLeaveAttemptMemory } from '../../../../client/src/modules/leave-center/pending-attempt.ts';
+import { LeaveWorkerCostAmounts, LeaveWorkerCostPreview } from '../../../../client/src/modules/leave-center/LeaveWorkerCostPreview.tsx';
 
 const fixture = vi.hoisted(() => ({ state: {} as Record<string, unknown> }));
 vi.mock('../../../../client/src/modules/leave-center/useLeaveCenter.ts', () => ({ useLeaveCenter: () => fixture.state }));
@@ -53,6 +54,36 @@ test('partial pay and total deduction expose distinct conditional fields and exp
     expect(deduction).toContain(labels.deductionHint); expect(deduction).toContain(labels.costFirst);
     expect(deduction).toContain(labels.costRepeat); expect(deduction).toContain('value="200"');
     expect(deduction).toContain('Review the period'); expect(deduction).toContain(labels.costsHint);
+    expect(deduction).toContain(labels.costsFormula); expect(deduction).toContain(labels.costsIncompleteHint);
+  }
+});
+
+test('employee cost preview uses employee viewing permission and does not select or load an employee automatically', () => {
+  const policy = definition({ payMode: 'deduction', payPercentage: '200', includeWorkerCosts: true }).policy;
+  for (const language of ['ar', 'en'] as const) {
+    const labels = leaveCenterMessages[language];
+    const denied = renderToStaticMarkup(createElement(LeaveWorkerCostPreview, { policy, language, labels, accessHandlers, allowed: false }));
+    expect(denied).toContain(labels.costsPreviewDenied); expect(denied).not.toContain('<input'); expect(denied).not.toContain('<select');
+    const allowed = renderToStaticMarkup(createElement(LeaveWorkerCostPreview, { policy, language, labels, accessHandlers, allowed: true }));
+    expect(allowed).toContain(labels.costsPreviewHint); expect(allowed).toContain(labels.costsSearch);
+    expect(allowed).not.toContain('<select'); expect(allowed).not.toContain(labels.costsPreviewInitial);
+    expect(allowed).not.toContain('name="employeeId"'); expect(allowed).not.toContain('name="dailyCost"');
+  }
+});
+
+test('preview adds the daily cost independently from the wage percentage and preserves excluded and incomplete states', () => {
+  const employee = { medicalInsuranceAnnualCost: '365.00', endOfServiceAnnualCost: '730.00', residencyAnnualCost: '1095.00', housingDailyCost: '4.00', socialInsuranceDailyCost: '5.00' };
+  const policy = definition({ payMode: 'deduction', payPercentage: '200', repeatDeductionPercentage: '200', includeWorkerCosts: true, repeatIncludeWorkerCosts: true }).policy;
+  for (const language of ['ar', 'en'] as const) {
+    const labels = leaveCenterMessages[language];
+    const value = renderToStaticMarkup(createElement(LeaveWorkerCostAmounts, { policy, employee, labels }));
+    expect(value.match(/>15\.00</g)).toHaveLength(2); expect(value).not.toContain('>30.00<');
+    const excluded = renderToStaticMarkup(createElement(LeaveWorkerCostAmounts, { policy: { ...policy, includeWorkerCosts: false, repeatIncludeWorkerCosts: false }, employee: {}, labels }));
+    expect(excluded).toContain(labels.costsExcluded); expect(excluded).not.toContain(labels.costsMissing);
+    const incomplete = renderToStaticMarkup(createElement(LeaveWorkerCostAmounts, { policy, employee: {}, labels }));
+    expect(incomplete).toContain(labels.costsMissing); expect(incomplete).not.toContain('>0.00<');
+    const unsetRepeat = renderToStaticMarkup(createElement(LeaveWorkerCostAmounts, { policy: { ...policy, repeatDeductionPercentage: null }, employee, labels }));
+    expect(unsetRepeat).toContain(labels.costsNotConfigured);
   }
 });
 

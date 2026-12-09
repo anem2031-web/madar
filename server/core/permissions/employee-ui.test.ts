@@ -9,6 +9,8 @@ import { EmployeesScreen } from '../../../client/src/modules/employees/Employees
 import { employeeErrorText, employeeMessages } from '../../../client/src/modules/employees/locale.ts';
 import { blankEmployeeDraft, draftEmployeeFields, draftEmployeeUpdate, employeeDateLabel, employeeDecimal, employeeProbationDays,
   employeeToDraft, invalidEmployeeField, missingEmployeeFields, validEmployeeDate } from '../../../client/src/modules/employees/form-data.ts';
+import { workerOperatingCostFields } from '../../../shared/employees/operating-costs.ts';
+import { WorkerOperatingCostSummary } from '../../../client/src/modules/employees/WorkerOperatingCostSummary.tsx';
 
 const fixture = vi.hoisted(() => ({ state: {} as Record<string, unknown>, branchNameEn: 'Synthetic branch' as string | null }));
 vi.mock('../../../client/src/modules/employees/useEmployees.ts', () => ({ useEmployees: () => fixture.state }));
@@ -26,6 +28,7 @@ const employee = (): Employee => ({
   socialInsuranceNumber: null, drivingLicenseNumber: null, drivingLicenseExpiresOn: null, identityVersion: '1', probationDays: 0,
   destinationCountry: null, rentalContractNumber: null, extensionNumber: null, allowRedirection: false, bankName: null, iban: 'PRIVATE-IBAN',
   paymentMethod: null, companyCode: 'COMPANY', team: null, insuranceOccupation: null, employeeReference: null,
+  medicalInsuranceAnnualCost: null, endOfServiceAnnualCost: null, residencyAnnualCost: null, housingDailyCost: null, socialInsuranceDailyCost: null,
 });
 const required: EmployeeFieldKey[] = ['employeeNumber', 'fullName', 'fullNameEn', 'branchId', 'departmentId', 'jobTitle', 'jobTitleEn', 'contractType',
   'nationality', 'email', 'mobile', 'identityNumber', 'identityExpiresOn', 'gender', 'maritalStatus', 'addressAr', 'addressEn', 'joinedOn',
@@ -110,7 +113,7 @@ test('three bilingual steps partition all fields, keep required flags, and show 
       const editing = renderToStaticMarkup(createElement(EmployeeForm, { ...formProps(language), employee: employee(), savedDraft }));
       expect(editing).not.toContain('name="employmentStatus"');
     }
-    expect(all).toHaveLength(42); expect(new Set(all).size).toBe(42); expect(requiredNames.sort()).toEqual([...required].sort());
+    expect(all).toHaveLength(47); expect(new Set(all).size).toBe(47); expect(requiredNames.sort()).toEqual([...required].sort());
   }
 });
 
@@ -122,15 +125,58 @@ test('incomplete references explain completion but do not block saving a partial
   expect(employeeErrorText('EMPLOYEES_DRAFT_CONFLICT', employeeMessages.ar)).toBe(employeeMessages.ar.draftConflict);
 });
 
-test('details expose forty-four logical values, preserve zero/false and isolate private identifiers', () => {
+test('details expose forty-nine logical values, preserve zero/false and isolate private identifiers', () => {
   for (const language of ['ar', 'en'] as const) {
     const html = renderToStaticMarkup(createElement(EmployeeDetails, { employee: employee(), language, labels: employeeMessages[language] }));
-    expect(html.match(/<dt /g)).toHaveLength(44); expect(html).toContain('0007A'); expect(html).toContain('PRIVATE-IDENTITY');
+    expect(html.match(/<dt /g)).toHaveLength(49); expect(html).toContain('0007A'); expect(html).toContain('PRIVATE-IDENTITY');
     expect(html).toContain('PRIVATE-PASSPORT'); expect(html).toContain(employeeMessages[language].employmentStatus);
     expect(html).toContain('<bdi dir="ltr">test@example.invalid</bdi>'); expect(html).toContain('<bdi dir="ltr">0</bdi>');
     expect(html).toContain(employeeMessages[language].no); expect(html).toContain('0.00');
     expect(html).toContain(employeeMessages[language].branchEnglishName); expect(html).toContain(employeeMessages[language].departmentEnglishName);
   }
+});
+
+test('operating cost inputs remain optional and round-trip exact decimal strings without borrowing the insurance number', () => {
+  const draft = employeeToDraft(employee()); draft.socialInsuranceNumber = '000Insurance';
+  for (const field of workerOperatingCostFields) {
+    expect(draft[field]).toBe(''); expect(draftEmployeeFields(draft)[field]).toBeNull();
+    draft[field] = '0'; expect(draftEmployeeFields(draft)[field]).toBe('0.00');
+    for (const value of ['-1', '1.234', '10000000000', '1e2', 'NaN']) {
+      draft[field] = value; expect(invalidEmployeeField(draft, true)).toBe(field);
+    }
+    draft[field] = '9999999999.99'; expect(invalidEmployeeField(draft, true)).toBeUndefined();
+    expect(draftEmployeeFields(draft)[field]).toBe('9999999999.99'); draft[field] = '';
+  }
+  expect(draftEmployeeFields(draft).socialInsuranceNumber).toBe('000Insurance');
+});
+
+test('the third step shows distinct annual and daily costs with a read-only calculated total in both languages', () => {
+  const costs = { medicalInsuranceAnnualCost: '365.00', endOfServiceAnnualCost: '730.00', residencyAnnualCost: '1095.00', housingDailyCost: '4.00', socialInsuranceDailyCost: '5.00' };
+  for (const language of ['ar', 'en'] as const) {
+    const labels = employeeMessages[language], record = { ...employee(), ...costs };
+    const savedDraft = { draft: { id: 'cost-draft', employeeId: null, baseEmployeeVersion: null, step: 2, version: 1, updatedAt: '', fields: employeeToDraft(record) }, employee: null, conflict: false };
+    const html = renderToStaticMarkup(createElement(EmployeeForm, { ...formProps(language), savedDraft }));
+    expect(html).toContain(labels.workerCosts); expect(html).toContain(labels.workerCostsFormula); expect(html).toContain(labels.workerCostsYearHint);
+    expect(html).toContain('<bdi dir="ltr">15.00</bdi>'); expect(html).toContain('<output ');
+    expect(html).not.toContain('name="dailyOperatingCost"');
+    for (const field of workerOperatingCostFields) {
+      const control = new RegExp(`<input[^>]+id="employee-${field}"[^>]*>`).exec(html)?.[0];
+      expect(control).toContain('inputMode="decimal"'); expect(control).toContain('dir="ltr"'); expect(control).not.toContain('required=""');
+    }
+    const details = renderToStaticMarkup(createElement(EmployeeDetails, { employee: record, language, labels }));
+    expect(details).toContain(labels.dailyOperatingCost); expect(details).toContain('<bdi dir="ltr">15.00</bdi>');
+    expect(details).not.toContain(labels.workerCostsIncomplete);
+  }
+});
+
+test('blank costs and invalid drafts never show a misleading zero daily total', () => {
+  const labels = employeeMessages.en;
+  const empty = renderToStaticMarkup(createElement(WorkerOperatingCostSummary, { fields: {}, labels, idPrefix: 'empty-costs' }));
+  expect(empty).toContain(labels.workerCostsIncomplete); expect(empty).not.toContain('<bdi dir="ltr">0.00</bdi>');
+  const invalid = renderToStaticMarkup(createElement(WorkerOperatingCostSummary, { fields: { medicalInsuranceAnnualCost: '-1' }, labels, idPrefix: 'invalid-costs' }));
+  expect(invalid).toContain(labels.workerCostsInvalid);
+  const zero = Object.fromEntries(workerOperatingCostFields.map(field => [field, '0.00']));
+  expect(renderToStaticMarkup(createElement(WorkerOperatingCostSummary, { fields: zero, labels, idPrefix: 'zero-costs' }))).toContain('<bdi dir="ltr">0.00</bdi>');
 });
 
 test('directory selects names by interface language without leaking private identity, contact or bank fields', () => {

@@ -68,16 +68,16 @@ test('employee HTTP APIs enforce authentication, status permission, strict data 
   const f = await fixture();
   const denied = await f.send('employees.list', {}, false, true);
   expect(denied.response.status).toBe(401); expect(denied.body).not.toHaveProperty('result'); expect(denied.response.headers.get('location')).toBeNull();
-  const input = { schemaVersion: 2 as const, operationId: randomUUID(), employee: f.fields({ passportNumber: 'PrivateHttpPassportValue' }) };
+  const input = { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields({ passportNumber: 'PrivateHttpPassportValue' }) };
   const created = await f.send('employees.create', input, true);
   expect(created.response.status).toBe(200); expect(created.response.headers.get('cache-control')).toBe('no-store');
   expect(Object.keys(created.body.result.data).sort()).toEqual(['changed', 'employeeId', 'version']);
   const id = created.body.result.data.employeeId;
   expect((await f.send('employees.detail', { employeeId: id })).body.result.data.employee.passportNumber).toBe('PrivateHttpPassportValue');
-  const update = await f.send('employees.update', { schemaVersion: 2 as const, operationId: randomUUID(), employeeId: id, expectedVersion: 1, employee: f.fields({ employmentStatus: 'inactive' }) }, true);
+  const update = await f.send('employees.update', { schemaVersion: 3 as const, operationId: randomUUID(), employeeId: id, expectedVersion: 1, employee: f.fields({ employmentStatus: 'inactive' }) }, true);
   expect(update.response.status).toBe(400); expect(update.body.error.message).toBe('EMPLOYEES_INVALID_INPUT');
   f.store.users.get(f.actor.id)!.overrides = [{ permissionCode: 'employees.change_status', effect: 'deny' }];
-  const rejected = await f.send('employees.changeStatus', { schemaVersion: 2 as const, operationId: randomUUID(), employeeId: id, expectedVersion: 1, employmentStatus: 'inactive' }, true);
+  const rejected = await f.send('employees.changeStatus', { schemaVersion: 3 as const, operationId: randomUUID(), employeeId: id, expectedVersion: 1, employmentStatus: 'inactive' }, true);
   expect(rejected.response.status).toBe(403); expect(rejected.body.error.message).toBe('AUTH_FORBIDDEN');
   expect(rejected.response.headers.get('x-request-id')).toBe(rejected.body.error.data.requestId);
   expect(f.store.employees.get(id)!.employmentStatus).toBe('active');
@@ -91,13 +91,13 @@ test('old clients receive a safe update-required error and missing bilingual ref
   expect(old.response.status).toBe(400); expect(old.body.error.message).toBe('EMPLOYEES_CLIENT_UPDATE_REQUIRED');
   expect(old.body).not.toHaveProperty('result'); expect(old.response.headers.get('x-request-id')).toBe(old.body.error.data.requestId);
   f.store.branches.values().next().value!.nameEn = null;
-  const missing = await f.send('employees.create', { schemaVersion: 2, operationId: randomUUID(), employee: f.fields() }, true);
+  const missing = await f.send('employees.create', { schemaVersion: 3, operationId: randomUUID(), employee: f.fields() }, true);
   expect(missing.response.status).toBe(400); expect(missing.body.error.message).toBe('EMPLOYEES_REFERENCE_INCOMPLETE');
   expect(f.store.employees.size).toBe(0); expect(f.store.receipts.size).toBe(0);
 });
 
 test('concurrent duplicate HTTP attempts and a dropped committed response preserve one employee and result reference', async () => {
-  const f = await fixture(), input = { schemaVersion: 2 as const, operationId: randomUUID(), employee: f.fields() };
+  const f = await fixture(), input = { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields() };
   f.setDrop();
   const { cookie, csrf } = f.credentials(); const body = JSON.stringify(input);
   const status = await new Promise<number>(resolve => {
@@ -116,13 +116,13 @@ test('concurrent duplicate HTTP attempts and a dropped committed response preser
 });
 
 test('duplicate conflicts and audit failure retain safe HTTP codes, references and atomic outcomes', async () => {
-  const f = await fixture(); await f.send('employees.create', { schemaVersion: 2 as const, operationId: randomUUID(), employee: f.fields() }, true);
-  const duplicate = await f.send('employees.create', { schemaVersion: 2 as const, operationId: randomUUID(), employee: f.fields({ employeeNumber: ' 000abc ' }) }, true);
+  const f = await fixture(); await f.send('employees.create', { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields() }, true);
+  const duplicate = await f.send('employees.create', { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields({ employeeNumber: ' 000abc ' }) }, true);
   expect(duplicate.response.status).toBe(409); expect(duplicate.body.error.message).toBe('EMPLOYEES_DUPLICATE_NUMBER');
   expect(JSON.stringify(duplicate.body)).not.toMatch(/ER_DUP_ENTRY|Duplicate entry|000abc|insert into/i);
   vi.spyOn(console, 'error').mockImplementation(() => {});
   f.store.setAuditFailure(true);
-  const failed = await f.send('employees.create', { schemaVersion: 2 as const, operationId: randomUUID(), employee: f.fields({ employeeNumber: '0002' }) }, true);
+  const failed = await f.send('employees.create', { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields({ employeeNumber: '0002' }) }, true);
   expect(failed.response.status).toBe(503); expect(failed.body.error.message).toBe('EMPLOYEES_UNAVAILABLE');
   expect(f.store.employees.size).toBe(1); expect(f.store.receipts.size).toBe(1);
 });
@@ -142,7 +142,7 @@ test('employee admission failure stays a safe503 across each central capacity co
 });
 
 test('draft HTTP routes enforce session, CSRF, fresh permission and safe private summaries', async () => {
-  const f = await fixture(), input = { schemaVersion: 2, operationId: randomUUID(), draftId: randomUUID(), expectedVersion: 0,
+  const f = await fixture(), input = { schemaVersion: 3, operationId: randomUUID(), draftId: randomUUID(), expectedVersion: 0,
     employeeId: null, baseEmployeeVersion: null, step: 0, fields: { ...blankEmployeeDraft(), fullName: 'PrivateDraftOnly', email: 'partial@' } };
   expect((await f.send('employees.draftsList', {}, false, true)).response.status).toBe(401);
   expect((await f.send('employees.draftsOpen', { draftId: input.draftId }, false, true)).response.status).toBe(401);
@@ -160,7 +160,7 @@ test('draft HTTP routes enforce session, CSRF, fresh permission and safe private
 });
 
 test('draft HTTP size budget supports multibyte fields and final lost response consumes only once', async () => {
-  const f = await fixture(), draft = { schemaVersion: 2, operationId: randomUUID(), draftId: randomUUID(), expectedVersion: 0,
+  const f = await fixture(), draft = { schemaVersion: 3, operationId: randomUUID(), draftId: randomUUID(), expectedVersion: 0,
     employeeId: null, baseEmployeeVersion: null, step: 2, fields: blankEmployeeDraft() };
   for (const key of employeeFieldKeys) {
     const definition = employeeFieldDefinitions[key];
@@ -169,7 +169,7 @@ test('draft HTTP size budget supports multibyte fields and final lost response c
   expect(Buffer.byteLength(JSON.stringify(draft))).toBeGreaterThan(8 * 1024);
   expect((await f.send('employees.draftsSave', draft, true)).response.status).toBe(200);
   expect((await f.send('employees.draftsSave', { ...draft, fields: { ...draft.fields, fullName: 'x'.repeat(40_000) } }, true)).response.status).toBe(413);
-  const input = { schemaVersion: 2, operationId: randomUUID(), employee: f.fields(), draft: { draftId: draft.draftId, draftVersion: 1 } };
+  const input = { schemaVersion: 3, operationId: randomUUID(), employee: f.fields(), draft: { draftId: draft.draftId, draftVersion: 1 } };
   f.setDrop(); await expect(f.send('employees.create', input, true)).rejects.toBeDefined();
   expect(f.store.drafts.size).toBe(0); expect(f.store.employees.size).toBe(1);
   expect((await f.send('employees.create', input, true)).response.status).toBe(200); expect(f.store.employees.size).toBe(1);

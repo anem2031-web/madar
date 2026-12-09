@@ -7,20 +7,20 @@ import { employeeFields } from './fields.ts';
 
 const required = employeeFields(randomUUID(), randomUUID(), { employeeNumber: ' 00Ab ', fullName: ' اسم موظف ',
   jobTitle: ' Operations ', joinedOn: '2024-02-29' });
-const create = (employee: unknown = required) => ({ schemaVersion: 2 as const, operationId: randomUUID(), employee });
+const create = (employee: unknown = required) => ({ schemaVersion: 3 as const, operationId: randomUUID(), employee });
 const editable = () => { const { employmentStatus: _status, ...employee } = required; return employee; };
 
 test('employee validation preserves identifiers and absent optional values without inventing required data', () => {
   const parsed = createInput(create());
   expect(parsed.employee).toEqual({ ...required, employeeNumber: '00Ab', fullName: 'اسم موظف', jobTitle: 'Operations' });
-  expect(Object.keys(parsed.employee)).toHaveLength(42);
+  expect(Object.keys(parsed.employee)).toHaveLength(47);
   expect(createInput(create({ ...required, biometricNumber: '   ', passportExpiresOn: ' ' })).employee.biometricNumber).toBeNull();
   expect(createInput(create({ ...required, joinedOn: '2999-01-01', identityExpiresOn: '2001-01-01' })).employee.joinedOn).toBe('2999-01-01');
   const omitted = { ...required } as Record<string, unknown>;
   for (const key of ['passportNumber', 'passportExpiresOn', 'socialInsuranceNumber', 'drivingLicenseNumber', 'drivingLicenseExpiresOn',
     'probationDays', 'destinationCountry', 'rentalContractNumber', 'extensionNumber', 'allowRedirection', 'bankName', 'iban', 'paymentMethod',
     'team', 'insuranceOccupation', 'employeeReference', 'biometricNumber']) delete omitted[key];
-  expect(Object.values(createInput(create(omitted)).employee).filter(value => value === null)).toHaveLength(17);
+  expect(Object.values(createInput(create(omitted)).employee).filter(value => value === null)).toHaveLength(22);
 });
 
 test.each(['employeeNumber', 'fullName', 'fullNameEn', 'branchId', 'departmentId', 'jobTitle', 'jobTitleEn', 'contractType', 'nationality',
@@ -57,9 +57,22 @@ test('probation days and redirection keep zero, false and null distinct without 
   for (const allowRedirection of [0, 1, 'true', 'false']) expect(() => createInput(create({ ...required, allowRedirection }))).toThrow();
 });
 
+test('worker costs preserve optional unknowns, explicit zero and exact two-decimal nonnegative amounts', () => {
+  const employee = createInput(create({ ...required, medicalInsuranceAnnualCost: ' 0003650 ', endOfServiceAnnualCost: '1.25',
+    residencyAnnualCost: '9999999999.99', housingDailyCost: '0', socialInsuranceDailyCost: null })).employee;
+  expect(employee).toMatchObject({ medicalInsuranceAnnualCost: '3650.00', endOfServiceAnnualCost: '1.25',
+    residencyAnnualCost: '9999999999.99', housingDailyCost: '0.00', socialInsuranceDailyCost: null });
+  expect(createInput(create({ ...required, housingDailyCost: '   ' })).employee.housingDailyCost).toBeNull();
+  for (const field of ['medicalInsuranceAnnualCost', 'endOfServiceAnnualCost', 'residencyAnnualCost', 'housingDailyCost', 'socialInsuranceDailyCost']) {
+    for (const amount of [-1, 'NaN', 'Infinity', '-0.01', '10000000000', '0.001', '1e2', '+1', '1,25']) {
+      expect(() => createInput(create({ ...required, [field]: amount }))).toThrow('EMPLOYEES_INVALID_INPUT');
+    }
+  }
+});
+
 test('old or mismatched field schema is refused for every mutation, and removed identity aliases are not write fields', () => {
   const operationId = randomUUID(), employeeId = randomUUID();
-  for (const schemaVersion of [undefined, 1, '2', 3]) {
+  for (const schemaVersion of [undefined, 1, 2, '3', 4]) {
     expect(() => createInput({ schemaVersion, operationId, employee: required })).toThrow('EMPLOYEES_CLIENT_UPDATE_REQUIRED');
     expect(() => updateInput({ schemaVersion, operationId, employeeId, expectedVersion: 1, employee: editable() })).toThrow('EMPLOYEES_CLIENT_UPDATE_REQUIRED');
     expect(() => changeStatusInput({ schemaVersion, operationId, employeeId, expectedVersion: 1, employmentStatus: 'active' })).toThrow('EMPLOYEES_CLIENT_UPDATE_REQUIRED');
@@ -69,12 +82,12 @@ test('old or mismatched field schema is refused for every mutation, and removed 
 
 test('update cannot accept status or technical fields and status has an independent strict input', () => {
   const operationId = randomUUID(), employeeId = randomUUID();
-  expect(updateInput({ schemaVersion: 2, operationId, employeeId, expectedVersion: 1, employee: editable() }).employee).not.toHaveProperty('employmentStatus');
+  expect(updateInput({ schemaVersion: 3, operationId, employeeId, expectedVersion: 1, employee: editable() }).employee).not.toHaveProperty('employmentStatus');
   for (const extra of [{ employmentStatus: 'inactive' }, { version: 9 }, { id: randomUUID() }]) {
-    expect(() => updateInput({ schemaVersion: 2, operationId, employeeId, expectedVersion: 1, employee: { ...editable(), ...extra } })).toThrow();
+    expect(() => updateInput({ schemaVersion: 3, operationId, employeeId, expectedVersion: 1, employee: { ...editable(), ...extra } })).toThrow();
   }
-  expect(changeStatusInput({ schemaVersion: 2, operationId, employeeId, expectedVersion: 2, employmentStatus: 'inactive' }).employmentStatus).toBe('inactive');
-  expect(() => changeStatusInput({ schemaVersion: 2, operationId, employeeId, expectedVersion: 0, employmentStatus: 'active' })).toThrow();
+  expect(changeStatusInput({ schemaVersion: 3, operationId, employeeId, expectedVersion: 2, employmentStatus: 'inactive' }).employmentStatus).toBe('inactive');
+  expect(() => changeStatusInput({ schemaVersion: 3, operationId, employeeId, expectedVersion: 0, employmentStatus: 'active' })).toThrow();
   expect(() => detailInput({ employeeId, scope: 'all' })).toThrow();
 });
 

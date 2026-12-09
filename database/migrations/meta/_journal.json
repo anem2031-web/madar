@@ -43,6 +43,13 @@
       "when": 1796814307411,
       "tag": "0005_leave_type_definitions",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1796820080623,
+      "tag": "0006_employee_operating_costs",
+      "breakpoints": true
     }
   ]
 }

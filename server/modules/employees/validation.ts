@@ -1,6 +1,7 @@
 import { draftReference } from './drafts-validation.ts';
 import type { ChangeEmployeeStatusInput, CreateEmployeeInput, EmployeeEditableFields, EmployeeFields, EmployeeListInput, EmployeeStatus, UpdateEmployeeInput } from '../../../shared/employees/contracts.ts';
 import { employeeFieldDefinitions, employeeFieldKeys, employeeFieldSchemaVersion } from '../../../shared/employees/fields.ts';
+import { normalizeWorkerCostAmount } from '../../../shared/employees/operating-costs.ts';
 import { EmployeesFault } from './errors.ts';
 
 const invalid = (): never => { throw new EmployeesFault('EMPLOYEES_INVALID_INPUT'); };
@@ -71,6 +72,10 @@ function fields(input: unknown, creating: boolean): EmployeeEditableFields | Emp
       case 'status': result[key] = status(raw); break;
       case 'date': result[key] = date(raw, !definition.required); break;
       case 'decimal': result[key] = decimalDays(raw); break;
+      case 'money':
+        try { result[key] = normalizeWorkerCostAmount(raw); }
+        catch { return invalid(); }
+        break;
       case 'integer':
         if (typeof raw !== 'number' || !Number.isSafeInteger(raw) || raw < 0 || raw > 4_294_967_295) return invalid();
         result[key] = raw; break;

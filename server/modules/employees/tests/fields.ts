@@ -11,6 +11,7 @@ export function employeeFields(branchId: string, departmentId: string, changes: 
     drivingLicenseNumber: null, drivingLicenseExpiresOn: null, identityVersion: '1', probationDays: null, destinationCountry: null,
     rentalContractNumber: null, extensionNumber: null, allowRedirection: null, bankName: null, iban: null, paymentMethod: null,
     companyCode: 'Company-01', team: null, insuranceOccupation: null, employeeReference: null, biometricNumber: null,
+    medicalInsuranceAnnualCost: null, endOfServiceAnnualCost: null, residencyAnnualCost: null, housingDailyCost: null, socialInsuranceDailyCost: null,
     employmentStatus: 'active', ...changes,
   };
 }

@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-09",
+  "timezone": "Asia/Riyadh",
+  "decision": "D-101",
+  "followup": "C-276",
+  "question": "هل تعتمد الدفعة الأولى من المركز لننتقل إلى الخطوة التالية حسب الخطة؟",
+  "userResponse": "نعم",
+  "acceptedDelivery": "M501-C01",
+  "acceptanceTask": "M501-P01",
+  "acceptanceTaskClosed": true,
+  "scope": "Published leave definition center: direct names and policies without classification, with create/update/read, permissions, audit, replay protection and the documented C-271/C-275 verification limits",
+  "migrationCompleted": "C-274",
+  "deploymentVerificationCompleted": "C-275",
+  "financialPolicyApprovedByThisResponse": false,
+  "requestBalancePayrollEngineImplemented": false,
+  "next": "Complete M1-05 calculation and approval requirements before the next implementation contract",
+  "firstUnansweredCalculationQuestion": "كيف تحسب المنشأة تكاليف العامل لليوم الواحد؟ اذكر المعادلة أو مثالًا رقميًا والبنود الداخلة فيها.",
+  "applicationOrDatabaseChanged": false,
+  "testsRepeated": false
+}

@@ -1,4 +1,4 @@
-export const employeeFieldSchemaVersion = 2 as const;
+export const employeeFieldSchemaVersion = 3 as const;
 
 // Required flags apply to new writes. A migration may leave existing rows
 // incomplete until their owner supplies the missing values through the app.
@@ -44,6 +44,11 @@ export const employeeFieldDefinitions = {
   insuranceOccupation: { kind: 'text', required: false, max: 150, group: 'employment' },
   employeeReference: { kind: 'text', required: false, max: 64, group: 'other' },
   biometricNumber: { kind: 'text', required: false, max: 64, group: 'employment' },
+  medicalInsuranceAnnualCost: { kind: 'money', required: false, group: 'workerCosts' },
+  endOfServiceAnnualCost: { kind: 'money', required: false, group: 'workerCosts' },
+  residencyAnnualCost: { kind: 'money', required: false, group: 'workerCosts' },
+  housingDailyCost: { kind: 'money', required: false, group: 'workerCosts' },
+  socialInsuranceDailyCost: { kind: 'money', required: false, group: 'workerCosts' },
   employmentStatus: { kind: 'status', required: true, group: 'employment' },
 } as const;
 

@@ -1,0 +1,155 @@
+{
+  "reviewDate": "2026-12-09",
+  "timezone": "Asia/Riyadh",
+  "startedAt": "2026-12-09T11:57:24.874Z",
+  "origin": "https://madar-production-da2cd54b.up.railway.app",
+  "method": "Unauthenticated public GET requests with Node fetch; no environment configuration, cookies, login, database connection or POST",
+  "scope": "M501-DEP01-public",
+  "applicationCodeChanged": false,
+  "productionBusinessDataWritten": false,
+  "deploymentConfirmed": true,
+  "passed": true,
+  "checks": {
+    "page": {
+      "path": "/leave-center",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 641,
+      "sha256": "e0f30b7136aea1c4a905be97dabf7a9580f7a82f3c3bfcb3d229ec1a73cd7d0c",
+      "localBytes": 641,
+      "localSha256": "e0f30b7136aea1c4a905be97dabf7a9580f7a82f3c3bfcb3d229ec1a73cd7d0c",
+      "localMatch": true,
+      "jsLinks": [
+        "/assets/index-CMkh1DKW.js"
+      ],
+      "cssLinks": [
+        "/assets/index-ffKMTW_M.css"
+      ],
+      "expectedJsPath": "/assets/index-CMkh1DKW.js",
+      "expectedCssPath": "/assets/index-ffKMTW_M.css",
+      "assetLinksMatch": true,
+      "passed": true
+    },
+    "assets": [
+      {
+        "path": "/assets/index-CMkh1DKW.js",
+        "status": 200,
+        "contentType": "text/javascript; charset=utf-8",
+        "cacheControl": "public, max-age=31536000, immutable",
+        "expected": {
+          "bytes": 518236,
+          "sha256": "1292418081ae49e5553d662cff65c99afcb27197665f4a47a3be665ce5bbf23a"
+        },
+        "local": {
+          "bytes": 518236,
+          "sha256": "1292418081ae49e5553d662cff65c99afcb27197665f4a47a3be665ce5bbf23a"
+        },
+        "published": {
+          "bytes": 518236,
+          "sha256": "1292418081ae49e5553d662cff65c99afcb27197665f4a47a3be665ce5bbf23a"
+        },
+        "passed": true
+      },
+      {
+        "path": "/assets/index-ffKMTW_M.css",
+        "status": 200,
+        "contentType": "text/css; charset=utf-8",
+        "cacheControl": "public, max-age=31536000, immutable",
+        "expected": {
+          "bytes": 37278,
+          "sha256": "29073cd7e928d1069569d37be8240077f723410b6d45e816e08e982a5c13bb5f"
+        },
+        "local": {
+          "bytes": 37278,
+          "sha256": "29073cd7e928d1069569d37be8240077f723410b6d45e816e08e982a5c13bb5f"
+        },
+        "published": {
+          "bytes": 37278,
+          "sha256": "29073cd7e928d1069569d37be8240077f723410b6d45e816e08e982a5c13bb5f"
+        },
+        "passed": true
+      },
+      {
+        "path": "/sw.js",
+        "status": 200,
+        "contentType": "text/javascript; charset=utf-8",
+        "cacheControl": "no-cache",
+        "expected": {
+          "bytes": 1147,
+          "sha256": "14257e40205dfdc91871216f6b0caa545e4be3287b81eb5fbbff0dd96cde20dd"
+        },
+        "local": {
+          "bytes": 1147,
+          "sha256": "14257e40205dfdc91871216f6b0caa545e4be3287b81eb5fbbff0dd96cde20dd"
+        },
+        "published": {
+          "bytes": 1147,
+          "sha256": "14257e40205dfdc91871216f6b0caa545e4be3287b81eb5fbbff0dd96cde20dd"
+        },
+        "passed": true
+      },
+      {
+        "path": "/manifest.webmanifest",
+        "status": 200,
+        "contentType": "application/manifest+json; charset=utf-8",
+        "cacheControl": "no-cache",
+        "expected": {
+          "bytes": 481,
+          "sha256": "51cc08dc2d2b14dd16885ca640ecfdf8399ff33efbb90f1b10ea3ef2723bbb7c"
+        },
+        "local": {
+          "bytes": 481,
+          "sha256": "51cc08dc2d2b14dd16885ca640ecfdf8399ff33efbb90f1b10ea3ef2723bbb7c"
+        },
+        "published": {
+          "bytes": 481,
+          "sha256": "51cc08dc2d2b14dd16885ca640ecfdf8399ff33efbb90f1b10ea3ef2723bbb7c"
+        },
+        "passed": true
+      }
+    ],
+    "health": {
+      "path": "/health",
+      "status": 200,
+      "cacheControl": "no-store",
+      "state": "ready",
+      "passed": true
+    },
+    "unauthenticatedReads": [
+      {
+        "route": "leaveCenter.list",
+        "method": "GET",
+        "status": 401,
+        "cacheControl": "no-store",
+        "code": "AUTH_REQUIRED",
+        "messageKey": "sessionExpired",
+        "requestId": "a6cdc110-6654-4e6b-b418-1eb61bc770de",
+        "requestIdMatches": true,
+        "noResult": true,
+        "noRedirect": true,
+        "interpretation": "Unauthenticated read denied",
+        "passed": true
+      },
+      {
+        "route": "leaveCenter.detail",
+        "method": "GET",
+        "status": 401,
+        "cacheControl": "no-store",
+        "code": "AUTH_REQUIRED",
+        "messageKey": "sessionExpired",
+        "requestId": "030f0603-72d7-4f9d-bb4e-14ec725bbe05",
+        "requestIdMatches": true,
+        "noResult": true,
+        "noRedirect": true,
+        "interpretation": "Unauthenticated read denied",
+        "passed": true
+      }
+    ]
+  },
+  "limitations": [
+    "Public checks only; authenticated ADMIN browser validation and user acceptance remain separate.",
+    "A 503 response would not establish the unauthenticated authorization decision.",
+    "Ordinary security audit records may be appended by the server for denied reads."
+  ],
+  "finishedAt": "2026-12-09T11:57:27.134Z"
+}

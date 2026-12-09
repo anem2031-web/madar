@@ -48,6 +48,12 @@ export const employees = mysqlTable('employees', {
   team: unicodeText('team', { length: 150 }),
   insuranceOccupation: unicodeText('insurance_occupation', { length: 150 }),
   employeeReference: unicodeText('employee_reference', { length: 64 }),
+  // Optional inputs preserve unknown costs on existing employee records.
+  medicalInsuranceAnnualCost: decimal('medical_insurance_annual_cost', { precision: 12, scale: 2 }),
+  endOfServiceAnnualCost: decimal('end_of_service_annual_cost', { precision: 12, scale: 2 }),
+  residencyAnnualCost: decimal('residency_annual_cost', { precision: 12, scale: 2 }),
+  housingDailyCost: decimal('housing_daily_cost', { precision: 12, scale: 2 }),
+  socialInsuranceDailyCost: decimal('social_insurance_daily_cost', { precision: 12, scale: 2 }),
   employeeNumberKey: normalizedKey('employee_number_key', 'employee_number').notNull(),
   biometricNumberKey: normalizedKey('biometric_number_key', 'biometric_number'),
   createdAt: utcTimestamp('created_at').notNull(),

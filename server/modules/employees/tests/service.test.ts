@@ -35,24 +35,52 @@ function fixture(options: { read?: boolean; temporary?: boolean; seed?: number; 
   return { actor, branch, second, department, otherDepartment, fields, editable, store, auth, service, login, clock, advance: (ms: number) => { now += ms; } };
 }
 
+test('worker costs persist exactly with employee CAS, safe audit and replay authorization', async () => {
+  const f = fixture(), request = await f.login();
+  const fields = f.fields({ medicalInsuranceAnnualCost: '3650', endOfServiceAnnualCost: '7300', residencyAnnualCost: '3650',
+    housingDailyCost: '20.50', socialInsuranceDailyCost: '0' });
+  const created = await f.service.create(request, { schemaVersion: 3, operationId: randomUUID(), employee: fields });
+  expect((await f.service.detail(request, { employeeId: created.employeeId })).employee).toMatchObject({
+    medicalInsuranceAnnualCost: '3650.00', endOfServiceAnnualCost: '7300.00', residencyAnnualCost: '3650.00',
+    housingDailyCost: '20.50', socialInsuranceDailyCost: '0.00',
+  });
+  expect(f.store.events.find(event => event.action === 'employees.create')?.metadata?.changedFields).toEqual(expect.arrayContaining([
+    'medicalInsuranceAnnualCost', 'endOfServiceAnnualCost', 'residencyAnnualCost', 'housingDailyCost', 'socialInsuranceDailyCost',
+  ]));
+  const update = { schemaVersion: 3 as const, operationId: randomUUID(), employeeId: created.employeeId, expectedVersion: 1,
+    employee: { ...f.editable(fields), housingDailyCost: '21.00', socialInsuranceDailyCost: null } };
+  const result = await f.service.update(request, update);
+  expect(result).toEqual({ employeeId: created.employeeId, version: 2, changed: true });
+  expect(await f.service.update(request, update)).toEqual(result);
+  const changed = f.store.events.find(event => event.action === 'employees.update')!;
+  expect(changed.metadata?.changedFields).toEqual(['housingDailyCost', 'socialInsuranceDailyCost']);
+  expect(JSON.stringify([...f.store.receipts.values()].map(receipt => receipt.response))).not.toContain('21.00');
+  expect(JSON.stringify(f.store.events)).not.toContain('3650.00');
+  await expect(f.service.update(request, { ...update, employee: { ...update.employee, housingDailyCost: '22' } }))
+    .rejects.toMatchObject({ reason: 'EMPLOYEES_OPERATION_CONFLICT' });
+  f.store.users.get(f.actor.id)!.overrides = [{ permissionCode: 'employees.update', effect: 'deny' }];
+  await expect(f.service.update(request, update)).rejects.toMatchObject({ reason: 'AUTH_FORBIDDEN' });
+  expect(f.store.employees.get(created.employeeId)?.housingDailyCost).toBe('21.00');
+});
+
 test('HR can create, list, read, edit and change status using the four independent permissions', async () => {
   const f = fixture({ hr: true }), request = await f.login();
-  const created = await f.service.create(request, { schemaVersion: 2 as const, operationId: randomUUID(), employee: f.fields() });
+  const created = await f.service.create(request, { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields() });
   expect(Object.keys(created).sort()).toEqual(['changed', 'employeeId', 'version']);
   expect((await f.service.list(request)).employees[0]).not.toHaveProperty('passportNumber');
   expect((await f.service.detail(request, { employeeId: created.employeeId })).employee).toMatchObject({ employeeNumber: '00Ab', version: 1, branchName: f.branch.name });
-  const updated = await f.service.update(request, { schemaVersion: 2 as const, operationId: randomUUID(), employeeId: created.employeeId, expectedVersion: 1,
+  const updated = await f.service.update(request, { schemaVersion: 3 as const, operationId: randomUUID(), employeeId: created.employeeId, expectedVersion: 1,
     employee: f.editable(f.fields({ fullName: 'اسم محدث' })) });
   expect(updated).toEqual({ employeeId: created.employeeId, version: 2, changed: true });
-  expect(await f.service.changeStatus(request, { schemaVersion: 2 as const, operationId: randomUUID(), employeeId: created.employeeId, expectedVersion: 2, employmentStatus: 'inactive' }))
+  expect(await f.service.changeStatus(request, { schemaVersion: 3 as const, operationId: randomUUID(), employeeId: created.employeeId, expectedVersion: 2, employmentStatus: 'inactive' }))
     .toEqual({ employeeId: created.employeeId, version: 3, changed: true });
   expect(f.store.employees.get(created.employeeId)).toMatchObject({ employeeNumber: '00Ab', fullName: 'اسم محدث', employmentStatus: 'inactive' });
 });
 
 test('write permissions without employees.read return only references and never grant list or detail access', async () => {
   const f = fixture({ read: false }), request = await f.login();
-  const created = await f.service.create(request, { schemaVersion: 2 as const, operationId: randomUUID(), employee: f.fields({ passportNumber: 'PrivateGovRecordValue' }) });
-  const result = await f.service.update(request, { schemaVersion: 2 as const, operationId: randomUUID(), employeeId: created.employeeId, expectedVersion: 1,
+  const created = await f.service.create(request, { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields({ passportNumber: 'PrivateGovRecordValue' }) });
+  const result = await f.service.update(request, { schemaVersion: 3 as const, operationId: randomUUID(), employeeId: created.employeeId, expectedVersion: 1,
     employee: f.editable(f.fields({ fullName: 'Hidden new name', passportNumber: 'PrivateGovRecordValue' })) });
   expect(result).toEqual({ employeeId: created.employeeId, version: 2, changed: true });
   await expect(f.service.list(request)).rejects.toMatchObject({ reason: 'AUTH_FORBIDDEN' });
@@ -62,9 +90,9 @@ test('write permissions without employees.read return only references and never 
 
 test('special denial overrides administrator grants and is rechecked before replaying a successful receipt', async () => {
   const f = fixture(), request = await f.login(), operationId = randomUUID(), employee = f.fields();
-  await f.service.create(request, { schemaVersion: 2 as const, operationId, employee });
+  await f.service.create(request, { schemaVersion: 3 as const, operationId, employee });
   f.store.users.get(f.actor.id)!.overrides = [{ permissionCode: 'employees.create', effect: 'deny' }];
-  await expect(f.service.create(request, { schemaVersion: 2 as const, operationId, employee })).rejects.toMatchObject({ reason: 'AUTH_FORBIDDEN' });
+  await expect(f.service.create(request, { schemaVersion: 3 as const, operationId, employee })).rejects.toMatchObject({ reason: 'AUTH_FORBIDDEN' });
   expect(f.store.events.filter(row => row.action === 'employees.create.replay')).toHaveLength(0);
   expect(f.store.employees.size).toBe(1); expect(f.store.receipts.size).toBe(1);
 });
@@ -84,9 +112,9 @@ test('anonymous, temporary, expired and revoked sessions cannot read employee da
 
 test('branch and department must match and invalid references leave no employee or receipt', async () => {
   const f = fixture(), request = await f.login();
-  await expect(f.service.create(request, { schemaVersion: 2 as const, operationId: randomUUID(), employee: f.fields({ departmentId: f.otherDepartment.id }) }))
+  await expect(f.service.create(request, { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields({ departmentId: f.otherDepartment.id }) }))
     .rejects.toMatchObject({ reason: 'EMPLOYEES_DEPARTMENT_NOT_FOUND' });
-  await expect(f.service.create(request, { schemaVersion: 2 as const, operationId: randomUUID(), employee: f.fields({ branchId: randomUUID() }) }))
+  await expect(f.service.create(request, { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields({ branchId: randomUUID() }) }))
     .rejects.toMatchObject({ reason: 'EMPLOYEES_BRANCH_NOT_FOUND' });
   expect(f.store.employees.size).toBe(0); expect(f.store.receipts.size).toBe(0);
 });
@@ -95,11 +123,11 @@ test('legacy reference names stay readable but employee data writes require comp
   const f = fixture(), request = await f.login();
   f.store.branches.get(f.branch.id)!.nameEn = null;
   expect((await f.service.list(request, { branchId: f.branch.id })).employees).toEqual([]);
-  await expect(f.service.create(request, { schemaVersion: 2, operationId: randomUUID(), employee: f.fields() }))
+  await expect(f.service.create(request, { schemaVersion: 3, operationId: randomUUID(), employee: f.fields() }))
     .rejects.toMatchObject({ reason: 'EMPLOYEES_REFERENCE_INCOMPLETE' });
   f.store.branches.get(f.branch.id)!.nameEn = 'Completed branch';
   f.store.departments.get(f.department.id)!.nameEn = null;
-  await expect(f.service.create(request, { schemaVersion: 2, operationId: randomUUID(), employee: f.fields() }))
+  await expect(f.service.create(request, { schemaVersion: 3, operationId: randomUUID(), employee: f.fields() }))
     .rejects.toMatchObject({ reason: 'EMPLOYEES_REFERENCE_INCOMPLETE' });
   expect(f.store.employees.size).toBe(0); expect(f.store.receipts.size).toBe(0);
 });
@@ -110,11 +138,11 @@ test('legacy incomplete employee is read without fabrication and status does not
   const read = (await f.service.detail(request, { employeeId: row.id })).employee;
   expect(read).toMatchObject({ fullNameEn: null, mobile: null, identityNumber: null, annualLeaveOpeningBalance: null });
   expect((await f.service.list(request)).employees[0].fullNameEn).toBeNull();
-  await f.service.changeStatus(request, { schemaVersion: 2, operationId: randomUUID(), employeeId: row.id, expectedVersion: 1, employmentStatus: 'inactive' });
+  await f.service.changeStatus(request, { schemaVersion: 3, operationId: randomUUID(), employeeId: row.id, expectedVersion: 1, employmentStatus: 'inactive' });
   expect(f.store.employees.get(row.id)).toMatchObject({ fullNameEn: null, mobile: null, annualLeaveOpeningBalance: null, employmentStatus: 'inactive', version: 2 });
-  await expect(f.service.update(request, { schemaVersion: 2, operationId: randomUUID(), employeeId: row.id, expectedVersion: 2,
+  await expect(f.service.update(request, { schemaVersion: 3, operationId: randomUUID(), employeeId: row.id, expectedVersion: 2,
     employee: { ...f.editable(f.fields()), mobile: null } as unknown as EmployeeEditableFields })).rejects.toMatchObject({ reason: 'EMPLOYEES_INVALID_INPUT' });
-  const completed = await f.service.update(request, { schemaVersion: 2, operationId: randomUUID(), employeeId: row.id, expectedVersion: 2,
+  const completed = await f.service.update(request, { schemaVersion: 3, operationId: randomUUID(), employeeId: row.id, expectedVersion: 2,
     employee: f.editable(f.fields({ employeeNumber: row.employeeNumber })) });
   expect(completed).toEqual({ employeeId: row.id, version: 3, changed: true });
   expect(f.store.employees.get(row.id)).toMatchObject({ fullNameEn: 'Synthetic employee', annualLeaveOpeningBalance: '0.00', employmentStatus: 'inactive' });
@@ -122,13 +150,13 @@ test('legacy incomplete employee is read without fabrication and status does not
 
 test('employee numbers and nonempty biometric numbers stay unique across branches and inactive employees', async () => {
   const f = fixture(), request = await f.login();
-  await f.service.create(request, { schemaVersion: 2 as const, operationId: randomUUID(), employee: f.fields({ employmentStatus: 'inactive', biometricNumber: '00X' }) });
-  await expect(f.service.create(request, { schemaVersion: 2 as const, operationId: randomUUID(), employee: f.fields({ employeeNumber: ' 00aB ', branchId: f.second.id, departmentId: f.otherDepartment.id }) }))
+  await f.service.create(request, { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields({ employmentStatus: 'inactive', biometricNumber: '00X' }) });
+  await expect(f.service.create(request, { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields({ employeeNumber: ' 00aB ', branchId: f.second.id, departmentId: f.otherDepartment.id }) }))
     .rejects.toMatchObject({ reason: 'EMPLOYEES_DUPLICATE_NUMBER' });
-  await expect(f.service.create(request, { schemaVersion: 2 as const, operationId: randomUUID(), employee: f.fields({ employeeNumber: '002', biometricNumber: ' 00x ' }) }))
+  await expect(f.service.create(request, { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields({ employeeNumber: '002', biometricNumber: ' 00x ' }) }))
     .rejects.toMatchObject({ reason: 'EMPLOYEES_DUPLICATE_BIOMETRIC' });
-  await f.service.create(request, { schemaVersion: 2 as const, operationId: randomUUID(), employee: f.fields({ employeeNumber: '0002' }) });
-  await f.service.create(request, { schemaVersion: 2 as const, operationId: randomUUID(), employee: f.fields({ employeeNumber: '2' }) });
+  await f.service.create(request, { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields({ employeeNumber: '0002' }) });
+  await f.service.create(request, { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields({ employeeNumber: '2' }) });
   expect(f.store.employees.size).toBe(3); expect(f.store.receipts.size).toBe(3);
   expect([...f.store.employees.values()].filter(value => value.biometricNumber === null)).toHaveLength(2);
 });
@@ -159,7 +187,7 @@ test('directory cursor uses the database-supplied key bytes and never returns it
 });
 
 test('same-key concurrent create produces one employee and receipt; explicit lost-result retry returns the same reference', async () => {
-  const f = fixture(), request = await f.login(), input = { schemaVersion: 2 as const, operationId: randomUUID(), employee: f.fields() };
+  const f = fixture(), request = await f.login(), input = { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields() };
   const results = await Promise.all(Array.from({ length: 10 }, () => f.service.create({ ...request, requestId: randomUUID() }, input)));
   expect(results.every(value => JSON.stringify(value) === JSON.stringify(results[0]))).toBe(true);
   expect(f.store.employees.size).toBe(1); expect(f.store.receipts.size).toBe(1);
@@ -171,7 +199,7 @@ test('same-key concurrent create produces one employee and receipt; explicit los
 });
 
 test('an operation identifier cannot be replayed by another authorized actor', async () => {
-  const f = fixture(), request = await f.login(), input = { schemaVersion: 2 as const, operationId: randomUUID(), employee: f.fields() };
+  const f = fixture(), request = await f.login(), input = { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields() };
   await f.service.create(request, input);
   const other = { ...f.actor, id: randomUUID(), username: 'OTHER_ACTOR' }; f.store.users.set(other.id, other);
   await expect(f.service.create(await f.login(other.username), input)).rejects.toMatchObject({ reason: 'EMPLOYEES_OPERATION_CONFLICT' });
@@ -180,23 +208,23 @@ test('an operation identifier cannot be replayed by another authorized actor', a
 
 test('concurrent edits from one version have one winner and cannot overwrite status through the general update', async () => {
   const f = fixture(), request = await f.login();
-  const created = await f.service.create(request, { schemaVersion: 2 as const, operationId: randomUUID(), employee: f.fields() });
-  const results = await Promise.allSettled(['One', 'Two'].map(fullName => f.service.update(request, { schemaVersion: 2 as const, operationId: randomUUID(), employeeId: created.employeeId,
+  const created = await f.service.create(request, { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields() });
+  const results = await Promise.allSettled(['One', 'Two'].map(fullName => f.service.update(request, { schemaVersion: 3 as const, operationId: randomUUID(), employeeId: created.employeeId,
     expectedVersion: 1, employee: f.editable(f.fields({ fullName })) })));
   expect(results.filter(row => row.status === 'fulfilled')).toHaveLength(1);
   expect(results.find(row => row.status === 'rejected')).toMatchObject({ reason: { reason: 'EMPLOYEES_CONFLICT' } });
   expect(f.store.employees.get(created.employeeId)!.version).toBe(2);
-  await expect(f.service.update(request, { schemaVersion: 2 as const, operationId: randomUUID(), employeeId: created.employeeId, expectedVersion: 2,
+  await expect(f.service.update(request, { schemaVersion: 3 as const, operationId: randomUUID(), employeeId: created.employeeId, expectedVersion: 2,
     employee: f.fields({ employmentStatus: 'inactive' }) })).rejects.toMatchObject({ reason: 'EMPLOYEES_INVALID_INPUT' });
   expect(f.store.employees.get(created.employeeId)!.employmentStatus).toBe('active');
 });
 
 test('unchanged edits and states preserve version and record no new state transition; replay remains idempotent', async () => {
   const f = fixture(), request = await f.login(), fields = f.fields();
-  const created = await f.service.create(request, { schemaVersion: 2 as const, operationId: randomUUID(), employee: fields });
-  expect(await f.service.update(request, { schemaVersion: 2 as const, operationId: randomUUID(), employeeId: created.employeeId, expectedVersion: 1, employee: f.editable(fields) }))
+  const created = await f.service.create(request, { schemaVersion: 3 as const, operationId: randomUUID(), employee: fields });
+  expect(await f.service.update(request, { schemaVersion: 3 as const, operationId: randomUUID(), employeeId: created.employeeId, expectedVersion: 1, employee: f.editable(fields) }))
     .toEqual({ employeeId: created.employeeId, version: 1, changed: false });
-  const statusInput = { schemaVersion: 2 as const, operationId: randomUUID(), employeeId: created.employeeId, expectedVersion: 1, employmentStatus: 'active' as const };
+  const statusInput = { schemaVersion: 3 as const, operationId: randomUUID(), employeeId: created.employeeId, expectedVersion: 1, employmentStatus: 'active' as const };
   expect(await f.service.changeStatus(request, statusInput)).toEqual({ employeeId: created.employeeId, version: 1, changed: false });
   await f.service.changeStatus(request, statusInput);
   expect(f.store.events.filter(row => row.action === 'employees.change_status')).toHaveLength(0);
@@ -207,16 +235,16 @@ test('unchanged edits and states preserve version and record no new state transi
 
 test('status permission is independent of read and update, and a denied status operation leaves no receipt', async () => {
   const f = fixture(), request = await f.login();
-  const created = await f.service.create(request, { schemaVersion: 2 as const, operationId: randomUUID(), employee: f.fields() });
+  const created = await f.service.create(request, { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields() });
   f.store.users.get(f.actor.id)!.overrides = [{ permissionCode: 'employees.change_status', effect: 'deny' }];
   const operationId = randomUUID();
-  await expect(f.service.changeStatus(request, { schemaVersion: 2 as const, operationId, employeeId: created.employeeId, expectedVersion: 1, employmentStatus: 'inactive' }))
+  await expect(f.service.changeStatus(request, { schemaVersion: 3 as const, operationId, employeeId: created.employeeId, expectedVersion: 1, employmentStatus: 'inactive' }))
     .rejects.toMatchObject({ reason: 'AUTH_FORBIDDEN' });
   expect(f.store.receipts.has(operationId)).toBe(false); expect(f.store.employees.get(created.employeeId)!.employmentStatus).toBe('active');
 });
 
 test.each(['audit', 'receipt', 'write'] as const)('%s failure rolls back employee, receipt and success event; same attempt succeeds after recovery', async fault => {
-  const f = fixture(), request = await f.login(), input = { schemaVersion: 2 as const, operationId: randomUUID(), employee: f.fields() };
+  const f = fixture(), request = await f.login(), input = { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields() };
   const setter = fault === 'audit' ? f.store.setAuditFailure : fault === 'receipt' ? f.store.setReceiptFailure : f.store.setWriteFailure;
   setter(true); await expect(f.service.create(request, input)).rejects.toThrow();
   expect(f.store.employees.size).toBe(0); expect(f.store.receipts.size).toBe(0);
@@ -228,7 +256,7 @@ test.each(['audit', 'receipt', 'write'] as const)('%s failure rolls back employe
 test('read requires a durable audit and employee values never enter audit or receipts', async () => {
   const f = fixture(), request = await f.login();
   const secret = 'PrivateGovRecordValue';
-  const result = await f.service.create(request, { schemaVersion: 2 as const, operationId: randomUUID(), employee: f.fields({ fullName: secret, identityNumber: secret,
+  const result = await f.service.create(request, { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields({ fullName: secret, identityNumber: secret,
     biometricNumber: secret, passportNumber: secret, mobile: secret, email: 'PrivateGovRecordValue@example.test', fullNameEn: secret,
     addressAr: secret, addressEn: secret, bankName: secret, iban: secret, companyCode: secret, identityVersion: secret,
     managerEmployeeNumber: secret, rentalContractNumber: secret, employeeReference: secret, socialInsuranceNumber: secret,
@@ -240,10 +268,10 @@ test('read requires a durable audit and employee values never enter audit or rec
 });
 
 test('new field edits are persisted, audited only by name, hashed for replay and canonicalized before no-change', async () => {
-  const f = fixture(), request = await f.login(), created = await f.service.create(request, { schemaVersion: 2, operationId: randomUUID(), employee: f.fields() });
+  const f = fixture(), request = await f.login(), created = await f.service.create(request, { schemaVersion: 3, operationId: randomUUID(), employee: f.fields() });
   const fields = f.fields({ fullNameEn: 'Updated English name', annualLeaveOpeningBalance: '-0001.5', probationDays: 0,
     allowRedirection: false, iban: 'Sensitive sample IBAN', passportExpiresOn: '2030-02-28', companyCode: 'Updated-company' });
-  const operationId = randomUUID(), input = { schemaVersion: 2 as const, operationId, employeeId: created.employeeId, expectedVersion: 1, employee: f.editable(fields) };
+  const operationId = randomUUID(), input = { schemaVersion: 3 as const, operationId, employeeId: created.employeeId, expectedVersion: 1, employee: f.editable(fields) };
   const result = await f.service.update(request, input);
   expect(result.version).toBe(2);
   expect(f.store.employees.get(created.employeeId)).toMatchObject({ annualLeaveOpeningBalance: '-1.50', probationDays: 0, allowRedirection: false,

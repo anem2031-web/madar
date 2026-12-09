@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-09",
+  "scope": "M501-DEP01",
+  "publicReview": "docs/LEAVE_CENTER_PUBLIC_DEPLOYMENT_REVIEW.json",
+  "deploymentConfirmed": true,
+  "browser": {
+    "browserId": "2",
+    "existingTabId": "2",
+    "path": "/leave-center",
+    "account": "ADMIN",
+    "role": "system_admin",
+    "directSidebarLink": true,
+    "pageLoaded": true,
+    "listEmptyAtObservation": true,
+    "singleFormWithoutClassification": true,
+    "salaryAndRepetitionControlsVisible": true,
+    "grossDoubleDeductionExplanationVisible": true,
+    "preparationOnlyNoticeVisible": true,
+    "responsiveArabic": {
+      "width": 390,
+      "clientWidth": 375,
+      "contentWidth": 375,
+      "direction": "rtl",
+      "inputFontSize": "16px"
+    },
+    "existingUnsavedForm": true,
+    "fieldsFilledOrSelectedByAssistant": false,
+    "saveOrCancelPressed": false,
+    "originalTabReloadedOrNavigated": false,
+    "originalLanguageChanged": false,
+    "viewportReset": true
+  },
+  "audit": {
+    "temporaryTabId": "4",
+    "account": "ADMIN",
+    "module": "leave_center",
+    "successfulListEventId": "5cfda8a1-3f98-4e25-a615-b0929ca025eb",
+    "successfulListRequestId": "a18cd1e5-425c-4b86-b10f-a5cb7cb0ae02",
+    "detailOpened": true,
+    "translatedModuleAndAction": true,
+    "listCount": 0,
+    "beforeAndAfterValuesAbsentForList": true,
+    "deliveryAtObservation": { "pending": 0, "leased": 0, "failed": 0 },
+    "unauthenticatedDeniedEventsObserved": true,
+    "temporaryTabClosed": true
+  },
+  "productionBusinessRecordsWritten": false,
+  "accountsOrPermissionsChanged": false,
+  "ddlOrCheckChanged": false,
+  "applicationCodeChanged": false,
+  "productOrTidbTestsRepeated": false,
+  "ordinaryAuditAndSecurityEventsMayBeWritten": true,
+  "limitations": [
+    "No production definition was created, updated or deleted by the assistant",
+    "No populated leave definition or edit-before/after policy event was verified in production",
+    "English 320 and write/replay flows were verified locally in C-271, not repeated on the user's unsaved production form",
+    "The user's existing form and authenticated tab were left in place; no forced cancellation, navigation or logout",
+    "Physical Android/iPhone testing remains deferred",
+    "Deployment verification is separate from explicit user acceptance"
+  ],
+  "deploymentReviewClosed": true,
+  "userAcceptance": "pending"
+}

@@ -1,0 +1,146 @@
+{
+  "verifiedOn": "2026-12-09",
+  "batch": "M501-C02",
+  "decision": "D-104",
+  "productionMigrationApplied": false,
+  "productDataWrittenInProduction": false,
+  "tests": {
+    "command": "npm.cmd test -- --reporter=dot",
+    "passed": 567,
+    "files": 67,
+    "exitCode": 0
+  },
+  "build": {
+    "command": "npm.cmd run build",
+    "typecheckPassed": true,
+    "modules": 126,
+    "exitCode": 0,
+    "warning": "Single JS bundle exceeds 500 kB; build passed. No performance SLA inferred.",
+    "assets": [
+      {
+        "path": "/assets/index-CTQ27LAP.js",
+        "bytes": 533578,
+        "sha256": "670ee3800d2ac5098137f0fc977e127709e6606168c000ee2235d4db3f092e14"
+      },
+      {
+        "path": "/assets/index-ffKMTW_M.css",
+        "bytes": 37278,
+        "sha256": "29073cd7e928d1069569d37be8240077f723410b6d45e816e08e982a5c13bb5f"
+      },
+      {
+        "path": "/sw.js",
+        "bytes": 1147,
+        "sha256": "14257e40205dfdc91871216f6b0caa545e4be3287b81eb5fbbff0dd96cde20dd"
+      },
+      {
+        "path": "/manifest.webmanifest",
+        "bytes": 481,
+        "sha256": "51cc08dc2d2b14dd16885ca640ecfdf8399ff33efbb90f1b10ea3ef2723bbb7c"
+      }
+    ]
+  },
+  "tidb": {
+    "report": "WORKER_OPERATING_COST_TIDB_RESULTS.json",
+    "passed": true,
+    "groups": 8,
+    "database": "madartest",
+    "migrationApplied": "0006_employee_operating_costs",
+    "applicationTables": 18,
+    "indexesAndKeys": 48,
+    "foreignKeys": 17,
+    "columns": 198,
+    "ledgerEntries": 7,
+    "cleanupAll18TablesEmpty": true,
+    "connectionClosed": true
+  },
+  "browser": {
+    "environment": "Isolated HTTP server 127.0.0.1:4366 with in-memory stores; no production cookies or business data",
+    "profileDailyCostBefore": "55.00",
+    "blankNotZero": true,
+    "negativeShowsInvalid": true,
+    "editedDailyCost": "57.50",
+    "draftSavedAndReloaded": true,
+    "finalSaveAndDraftConsumed": true,
+    "leavePreviewInitialAt200Percent": "57.50",
+    "repeatFlagIndependent": true,
+    "repeatEnabledAt200Percent": "57.50",
+    "incompleteEmployeeShowsNoAmount": true,
+    "previewEmployeeNotRestoredAfterPolicySave": true,
+    "syntheticFixtureAtEnd": {
+      "employeeCount": 2,
+      "draftCount": 0,
+      "leaveTypeCount": 1,
+      "completeCost": "12.50",
+      "employeeWriteEvents": 1,
+      "piiInReceipts": false
+    },
+    "viewports": [
+      {
+        "language": "ar",
+        "width": 390,
+        "clientWidth": 375,
+        "scrollWidth": 375,
+        "dir": "rtl",
+        "inputFont": "16px"
+      },
+      {
+        "language": "en",
+        "width": 320,
+        "clientWidth": 305,
+        "scrollWidth": 305,
+        "dir": "ltr",
+        "inputFont": "16px"
+      }
+    ],
+    "accountSignedOut": true,
+    "tabClosed": true,
+    "viewportReset": true,
+    "userProductionFormUntouched": true,
+    "serverStopped": true,
+    "fixtureFileRemoved": true
+  },
+  "migrations": [
+    {
+      "tag": "0000_initial_foundation",
+      "when": 1795360011508,
+      "sha256": "28613c7d87709947e45105ac0489c2ff99d1e5beae4009dca9cb7b0c3f4541c8"
+    },
+    {
+      "tag": "0001_write_operation_receipts",
+      "when": 1795605194621,
+      "sha256": "0c6666805e703a5b659f642ae1b1fc1bc294f68b36aa77b58e20e171ce70b927"
+    },
+    {
+      "tag": "0002_employee_fields_expansion",
+      "when": 1796119294893,
+      "sha256": "8b33d941550b2d3957ce209ee798367e6b34f2e2c6d565468dcef92efbaa2b01"
+    },
+    {
+      "tag": "0003_employee_drafts",
+      "when": 1796131641667,
+      "sha256": "444c68b6e0e75717db9abe5c5d61bdb40953391ab00c2438e2e2161022f02854"
+    },
+    {
+      "tag": "0004_employee_draft_index_cleanup",
+      "when": 1796132380516,
+      "sha256": "da2f887694b6f050d0ff984f5848018f02302bd2e6a4cea0e60cff0131f01a5e"
+    },
+    {
+      "tag": "0005_leave_type_definitions",
+      "when": 1796814307411,
+      "sha256": "95b3b23f13854767771a4e5b20dc36b8434efe1bb2440dac6db66324251e715e"
+    },
+    {
+      "tag": "0006_employee_operating_costs",
+      "when": 1796820080623,
+      "sha256": "b9b9595deeaf6f7a6ba8fd524b8032660ebd98b3b849319679ca218b868e26e5"
+    }
+  ],
+  "limits": [
+    "No payroll deduction or employee leave-request engine is activated.",
+    "No statutory permission to deduct employer costs is inferred.",
+    "No browser fault-injection or permission-revocation race was performed in this batch; source/HTTP/service checks cover guards.",
+    "Mobile viewport checks do not replace deferred Android/iPhone device tests.",
+    "Production migration, deployment verification, and acceptance remain separate tasks."
+  ]
+}

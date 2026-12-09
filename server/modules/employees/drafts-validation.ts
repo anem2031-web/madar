@@ -1,4 +1,6 @@
-import { employeeFieldDefinitions, employeeFieldKeys } from '../../../shared/employees/fields.ts';
+import { employeeFieldDefinitions, employeeFieldKeys, employeeFieldSchemaVersion } from '../../../shared/employees/fields.ts';
+import { workerOperatingCostFields } from '../../../shared/employees/operating-costs.ts';
+import type { EmployeeDraftFields } from '../../../shared/employees/drafts.ts';
 import type { DeleteEmployeeDraftInput, DeleteEmployeeDraftReceipt, EmployeeDraftReceipt, EmployeeDraftReference, SaveEmployeeDraftInput } from '../../../shared/employees/drafts.ts';
 import { EmployeesFault } from './errors.ts';
 import { identifier } from './validation.ts';
@@ -22,9 +24,20 @@ export function draftReference(value: unknown): EmployeeDraftReference {
   const row = draftRecord(value, ['draftId', 'draftVersion']);
   return { draftId: identifier(row.draftId), draftVersion: draftVersion(row.draftVersion) };
 }
+/** Expand the previous saved draft shape on read without rewriting its data. */
+export function readStoredDraftFields(value: unknown): EmployeeDraftFields {
+  const added = new Set<string>(workerOperatingCostFields);
+  const data = draftRecord(value, employeeFieldKeys.filter(key => !added.has(key)), [...workerOperatingCostFields]);
+  return Object.fromEntries(employeeFieldKeys.map(key => {
+    const definition = employeeFieldDefinitions[key], text = Object.hasOwn(data, key) ? data[key] : added.has(key) ? '' : undefined;
+    const maximum = 'max' in definition ? definition.max : 64;
+    if (typeof text !== 'string' || text.length > maximum * 2 || Array.from(text).length > maximum || /[\u0000-\u001f\u007f]/u.test(text)) return invalid();
+    return [key, text];
+  })) as EmployeeDraftFields;
+}
 export function saveDraftInput(value: unknown): SaveEmployeeDraftInput {
   const row = draftRecord(value, ['schemaVersion', 'operationId', 'draftId', 'expectedVersion', 'employeeId', 'baseEmployeeVersion', 'step', 'fields']);
-  if (row.schemaVersion !== 2) throw new EmployeesFault('EMPLOYEES_CLIENT_UPDATE_REQUIRED');
+  if (row.schemaVersion !== employeeFieldSchemaVersion) throw new EmployeesFault('EMPLOYEES_CLIENT_UPDATE_REQUIRED');
   if (typeof row.step !== 'number' || !Number.isInteger(row.step) || row.step < 0 || row.step > 2) return invalid();
   const data = draftRecord(row.fields, [...employeeFieldKeys]);
   const fields = Object.fromEntries(employeeFieldKeys.map(key => {
@@ -35,7 +48,7 @@ export function saveDraftInput(value: unknown): SaveEmployeeDraftInput {
   })) as SaveEmployeeDraftInput['fields'];
   const employeeId = row.employeeId === null ? null : identifier(row.employeeId);
   if ((employeeId === null) !== (row.baseEmployeeVersion === null)) return invalid();
-  return { schemaVersion: 2, operationId: identifier(row.operationId), draftId: identifier(row.draftId),
+  return { schemaVersion: employeeFieldSchemaVersion, operationId: identifier(row.operationId), draftId: identifier(row.draftId),
     expectedVersion: draftVersion(row.expectedVersion, true), employeeId,
     baseEmployeeVersion: employeeId ? draftVersion(row.baseEmployeeVersion) : null, step: row.step, fields };
 }
@@ -46,8 +59,8 @@ export function readDraftReceipt(value: unknown): EmployeeDraftReceipt {
 function draftKind(value: unknown): 'create' | 'update' { return value === 'create' || value === 'update' ? value : invalid(); }
 export function deleteDraftInput(value: unknown): DeleteEmployeeDraftInput {
   const row = draftRecord(value, ['schemaVersion', 'operationId', 'draftId', 'expectedVersion', 'kind']);
-  if (row.schemaVersion !== 2) throw new EmployeesFault('EMPLOYEES_CLIENT_UPDATE_REQUIRED');
-  return { schemaVersion: 2, operationId: identifier(row.operationId), draftId: identifier(row.draftId),
+  if (row.schemaVersion !== employeeFieldSchemaVersion) throw new EmployeesFault('EMPLOYEES_CLIENT_UPDATE_REQUIRED');
+  return { schemaVersion: employeeFieldSchemaVersion, operationId: identifier(row.operationId), draftId: identifier(row.draftId),
     expectedVersion: draftVersion(row.expectedVersion), kind: draftKind(row.kind) };
 }
 export function readDeleteDraftReceipt(value: unknown): DeleteEmployeeDraftReceipt {
