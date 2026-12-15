@@ -100,7 +100,7 @@ test('time settings filters and detail responses retain only permitted time snap
   const f = fixture(); const request = await f.login();
   const correction = memoryAuditEvent({ module: 'time_settings', action: 'time_settings.correct',
     beforeValues: { calendarKind: 'gregorian', startMinute: 270, effectiveDate: '2026-11-20', version: 1 },
-    afterValues: { calendarKind: 'hijri', startMinute: 0, effectiveDate: '2026-11-20', version: 2 },
+    afterValues: { calendarKind: 'hijri', startMinute: 0, endMinute: 120, effectiveDate: '2026-11-20', version: 2 },
     metadata: { operationId: randomUUID(), replayed: false } });
   f.store.seedEvents([memoryAuditEvent(), correction]);
   const result = await f.audit.list(request, { ...period, module: 'time_settings' });

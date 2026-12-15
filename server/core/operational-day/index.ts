@@ -25,10 +25,10 @@ function boundary(date: string, minute: number): string {
   return stamp;
 }
 
-/** [start, end). On the first covered date, there is no previous closing time. */
-export function dayWindow(date: string, previousMinute: number | null, startMinute: number): TimeWindow {
-  const tomorrow = shiftDate(date, 1);
-  const start = boundary(date, previousMinute ?? startMinute);
-  const end = boundary(tomorrow, startMinute);
+/** [start, end). Equal times cover a full day. Only legacy rows inherit the prior closing clock. */
+export function dayWindow(date: string, previousMinute: number | null, startMinute: number, endMinute: number | null = null): TimeWindow {
+  const start = boundary(date, endMinute === null ? previousMinute ?? startMinute : startMinute);
+  const endDate = endMinute !== null && endMinute > startMinute ? date : shiftDate(date, 1);
+  const end = boundary(endDate, endMinute ?? startMinute);
   return { start, end, minutes: (Date.parse(end) - Date.parse(start)) / 60_000 };
 }

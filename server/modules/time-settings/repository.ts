@@ -19,8 +19,10 @@ function validRevision(revision: number) {
 
 function readVersion(row: typeof versions.$inferSelect): TimeVersion {
   try {
-    const { calendarKind, inputCalendar, inputDate, startMinute, basisRef } = row;
-    const fields = previewInput({ calendarKind, inputCalendar, inputDate, startMinute, basisRef, basisVerified: false });
+    const { calendarKind, inputCalendar, inputDate, startMinute, endMinute, basisRef } = row;
+    // Only a stored NULL is legacy. Validate its implicit end but preserve the marker for historical calculations.
+    const fields = previewInput({ calendarKind, inputCalendar, inputDate, startMinute,
+      endMinute: endMinute === null ? startMinute : endMinute, basisRef, basisVerified: false });
     if (!validRevision(row.revision) || !isRequestId(row.id) || !isRequestId(row.createdBy)
         || (row.supersedesId !== null && (!isRequestId(row.supersedesId) || row.id === row.supersedesId))
         || row.timeZone !== 'Asia/Riyadh' || basisRef !== fields.basisRef || (calendarKind === 'gregorian' && !basisRef)
@@ -104,6 +106,9 @@ function timeSettingsTransaction(tx: DatabaseTransaction): TimeSettingsTransacti
         ({ ...readVersion(row), createdByName, superseded: successorId !== null }));
     },
     async insertVersion(value) {
+      if (value.endMinute === null || !Number.isInteger(value.endMinute) || value.endMinute < 0 || value.endMinute >= 1440) {
+        throw new Error('An explicit operational day end is required.');
+      }
       try {
         await tx.insert(versions).values({ ...value, createdAt: sqlUtc(new Date(value.createdAt)) });
         return true;

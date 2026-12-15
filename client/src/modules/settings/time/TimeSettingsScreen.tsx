@@ -4,9 +4,9 @@ import { RequestFailure } from '../../../components/feedback/RequestFailure.tsx'
 import type { Language } from '../../../i18n/locale.ts';
 import { timeFailure, timeSettingsMessages } from './locale.ts';
 import type { TimeLabels } from './locale.ts';
-import { clock, editDraft, newDraft, previewFields } from './editor.ts';
+import { draftTimes, editDraft, newDraft, previewFields } from './editor.ts';
 import type { Draft } from './editor.ts';
-import { Bounds, DualDate, Period, Policy, TimeBoundaries } from './TimeBoundaries.tsx';
+import { Bounds, DualDate, duration, Period, Policy, SchedulePeriod, TimeBoundaries } from './TimeBoundaries.tsx';
 import { useTimeSettings } from './useTimeSettings.ts';
 import type { TimeActions } from './useTimeSettings.ts';
 
@@ -19,6 +19,7 @@ function Summary({ current, labels }: { current: TimeCurrent; labels: TimeLabels
       <h3 className="mb-2 text-brand">{labels.currentTitle}</h3>
       {current.current ? <>
         <Policy policy={current.current} labels={labels} />
+        {current.outsideWorkday && <p className="mt-2 text-muted" role="status">{labels.outsideWorkday}</p>}
         {current.window && <p className="mt-2 text-muted">{labels.workday} · <Bounds window={current.window} labels={labels} /></p>}
       </> : <p>{current.next ? labels.noCurrent : labels.empty}</p>}
     </section>
@@ -73,6 +74,7 @@ function Editor({ state, current, language, disabled }: PanelProps & { current: 
   const labels = timeSettingsMessages[language];
   const [edited, setDraft] = useState<Draft | null>(null);
   const draft = edited ?? newDraft(current.current);
+  const times = draftTimes(draft);
   const firstField = useRef<HTMLFieldSetElement>(null);
   const fields = previewFields(draft);
   function change(patch: Partial<Draft>) {
@@ -93,9 +95,22 @@ function Editor({ state, current, language, disabled }: PanelProps & { current: 
     <form autoComplete="off" noValidate onSubmit={event => { event.preventDefault(); if (fields && !disabled && !state.review) void state.preview(fields); }}>
       <fieldset disabled={disabled} className="grid min-w-0 gap-4 md:grid-cols-2" ref={firstField}>
         <Calendar title={labels.calendar} value={draft.calendarKind} labels={labels} onChange={calendarKind => change({ calendarKind })} />
-        <label className="field">{labels.start}
-          <input required type="time" dir="ltr" step="60" value={draft.time} onChange={event => change({ time: event.target.value })} />
-        </label>
+        <div className="min-w-0">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3">
+            <label className="field">{labels.start}
+              <input required type="time" dir="ltr" step="60" value={draft.time} aria-describedby="workday-duration"
+                onChange={event => change({ time: event.target.value })} />
+            </label>
+            <label className="field">{labels.end}
+              <input required type="time" dir="ltr" step="60" value={draft.endTime} aria-describedby="workday-duration"
+                onChange={event => change({ endTime: event.target.value })} />
+            </label>
+          </div>
+          <p className="field-hint mt-2" id="workday-duration" aria-live="polite">
+            {times && <>{times.nextDay ? labels.nextDay : labels.sameDay} · {labels.length} {duration(times.minutes, language)}</>}
+          </p>
+          {times && times.minutes < 1440 && <p className="field-hint mt-1">{labels.gap}</p>}
+        </div>
         <Calendar title={labels.entryCalendar} value={draft.inputCalendar} labels={labels} onChange={inputCalendar => change({ inputCalendar })} />
         {draft.inputCalendar === 'gregorian' ? <label className="field">{labels.date}
           <input required type="date" dir="ltr" value={draft.inputDate} min={current.minEffectiveDate} max={current.maxEffectiveDate}
@@ -143,7 +158,7 @@ function History({ state, language, disabled }: PanelProps) {
             <div>
               <p>{labels.version} <bdi dir="ltr">{version.revision}</bdi> · <span className={'status-badge ' + (version.status === 'current' ? 'status-active' : 'status-disabled')}>{labels[version.status]}</span></p>
               <p>{labels.date} · <bdi dir="ltr">{version.effectiveDate}</bdi> {labels.gregorian}</p>
-              <p>{labels[version.calendarKind]} · <bdi dir="ltr">{clock(version.startMinute)}</bdi></p>
+              <p><SchedulePeriod policy={version} labels={labels} /></p>
             </div>
             <div className="min-w-0 [overflow-wrap:anywhere]">
               <p>{labels.by} · <bdi>{version.createdByName}</bdi></p>

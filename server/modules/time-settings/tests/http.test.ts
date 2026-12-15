@@ -102,7 +102,7 @@ function expectSafeError(result: { response: Response; body: any }, status: numb
 
 
 const original: TimeFields = { calendarKind: 'hijri', inputDate: '2026-11-01', inputCalendar: 'gregorian',
-  startMinute: 270, basisRef: null, basisVerified: false };
+  startMinute: 270, endMinute: 270, basisRef: null, basisVerified: false };
 type Client = Awaited<ReturnType<Awaited<ReturnType<typeof fixture>>['client']>>;
 async function review(client: Client, fields: TimeFields = original) {
   const response = await client.mutate('timeSettings.preview', fields);
@@ -179,29 +179,29 @@ test('first setup, backdating across a scheduled change, same-date corrections a
   expect(empty.body.result.data).toMatchObject({ revision: 0, workday: null, next: null, current: null, initialHistory: null });
   expect(f.store.events.filter(row => row.requestId === empty.response.headers.get('x-request-id')))
     .toMatchObject([{ action: 'time_settings.current', result: 'success' }]);
-  const future = await save(user, { ...original, inputDate: '2099-01-01', startMinute: 300 });
+  const future = await save(user, { ...original, inputDate: '2099-01-01', startMinute: 300, endMinute: 300 });
   const pending = (await user.query('timeSettings.current')).body.result.data;
   expect(pending).toMatchObject({ workday: null, next: { id: future.id }, current: null,
     initialHistory: { atRevision: 1, versions: [{ id: future.id, status: 'scheduled' }] } });
   const first = await review(user);
   expect(first.preview.nextBoundary?.before.minutes).toBe(1440);
-  expect(first.preview.nextBoundary?.after.minutes).toBe(1470);
+  expect(first.preview.nextBoundary?.after.minutes).toBe(1440);
   expect(f.store.versions).toHaveLength(1);
   expect((await user.mutate('timeSettings.save', first.input)).response.status).toBe(200);
-  const transition = { ...original, startMinute: 300, inputDate: '2026-11-20' };
+  const transition = { ...original, startMinute: 300, endMinute: 300, inputDate: '2026-11-20' };
   const { preview, input } = await review(user, transition);
-  expect(preview.days.map(row => row.after?.minutes)).toEqual([1440, 1470, 1440]);
-  expect(preview.days[1]?.after?.start).toBe('2026-11-20T04:30+03:00');
+  expect(preview.days.map(row => row.after?.minutes)).toEqual([1440, 1440, 1440]);
+  expect(preview.days[1]?.after?.start).toBe('2026-11-20T05:00+03:00');
   expect(preview.days[1]?.after?.end).toBe('2026-11-21T05:00+03:00');
   const saved = (await user.mutate('timeSettings.save', input)).body.result.data;
   const hijri = { ...transition, inputCalendar: 'hijri' as const, inputDate: preview.hijri };
   expect((await review(user, hijri)).preview.blocked).toBe('unchanged');
-  const correction = await review(user, { ...hijri, startMinute: 240 });
+  const correction = await review(user, { ...hijri, endMinute: 240 });
   expect(correction.input.supersedesId).toBe(saved.id);
   expectSafeError(await user.mutate('timeSettings.save', { ...correction.input, supersedesId: null }), 409, 'TIME_SETTINGS_CONFLICT');
   expect((await user.mutate('timeSettings.save', correction.input)).response.status).toBe(200);
-  expect((await user.query('timeSettings.detail', { revision: 3 })).body.result.data.window.minutes).toBe(1470);
-  expect((await user.query('timeSettings.detail', { revision: 4 })).body.result.data.window.minutes).toBe(1410);
+  expect((await user.query('timeSettings.detail', { revision: 3 })).body.result.data.window.minutes).toBe(1440);
+  expect((await user.query('timeSettings.detail', { revision: 4 })).body.result.data.window.minutes).toBe(1380);
   const page = (await user.query('timeSettings.history', {})).body.result.data;
   expect(page.versions.map((row: { status: string }) => row.status)).toEqual(['current', 'superseded', 'previous', 'scheduled']);
   const transaction = vi.spyOn(f.store, 'transaction');
@@ -213,12 +213,13 @@ test('first setup, backdating across a scheduled change, same-date corrections a
     { action: 'time_settings.history', result: 'success', metadata: { count: 4 } },
   ]);
   expect(f.store.events.find(row => row.action === 'time_settings.correct' && row.result === 'success'))
-    .toMatchObject({ beforeValues: { startMinute: 300 }, afterValues: { startMinute: 240 } });
+    .toMatchObject({ beforeValues: { startMinute: 300, endMinute: 300 }, afterValues: { startMinute: 300, endMinute: 240 } });
 });
 
 test('invalid dates, clock fields, extra parameters, missing evidence and tampering cannot activate settings', async () => {
   const f = await fixture(), user = await f.client('MANAGER');
   for (const patch of [{ inputDate: '2025-02-29' }, { startMinute: 1440 }, { startMinute: -1 }, { startMinute: 1.5 },
+    { endMinute: 1440 }, { endMinute: -1 }, { endMinute: 1.5 }, { endMinute: '02:00' }, { endMinute: null }, { endMinute: undefined },
     { timeZone: 'UTC' }, { inputDate: '2026-11-31' }, { inputDate: '2026-02-00' }, { basisVerified: true }]) {
     expectSafeError(await user.mutate('timeSettings.preview', { ...original, ...patch }), 400, 'TIME_SETTINGS_INVALID_INPUT');
   }
@@ -232,10 +233,44 @@ test('invalid dates, clock fields, extra parameters, missing evidence and tamper
   const verified = { ...proposal, basisVerified: true };
   const { input } = await review(user, verified);
   expectSafeError(await user.mutate('timeSettings.save', { ...input, startMinute: 1 }), 409, 'TIME_SETTINGS_CONFLICT');
+  expectSafeError(await user.mutate('timeSettings.save', { ...input, endMinute: 1 }), 409, 'TIME_SETTINGS_CONFLICT');
   expect(f.store.receipts.size).toBe(0);
   await save(user, verified);
   expect(f.store.versions[0]?.startMinute).toBe(0);
   expect(JSON.stringify(f.store.events)).not.toContain(proposal.basisRef);
+});
+
+test('the server blocks overlaps on either side and preserves the effective version during a review gap', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-03T03:00:00+03:00'));
+  const f = await fixture(), user = await f.client('MANAGER');
+  await save(user);
+  await save(user, { ...original, inputDate: '2027-02-01', startMinute: 270, endMinute: 120 });
+  for (const fields of [
+    { ...original, inputDate: '2026-12-02', startMinute: 240, endMinute: 120 },
+    { ...original, inputDate: '2026-12-02', startMinute: 300, endMinute: 271 },
+    { ...original, inputDate: '2027-01-31', startMinute: 300, endMinute: 271 },
+  ]) {
+    const { input, preview } = await review(user, fields);
+    expect(preview.blocked).toBe('overlap');
+    expectSafeError(await user.mutate('timeSettings.save', input), 409, 'TIME_SETTINGS_CONFLICT');
+  }
+  expect(f.store.receipts.size).toBe(2);
+  expect(f.store.versions).toHaveLength(2);
+  const { input } = await review(user, { ...original, inputDate: '2026-12-02', endMinute: 120 });
+  expect((await user.mutate('timeSettings.save', input)).response.status).toBe(200);
+  expectSafeError(await user.mutate('timeSettings.save', { ...input, endMinute: 121 }), 409, 'TIME_SETTINGS_OPERATION_CONFLICT');
+  const opened = (await user.query('timeSettings.current')).body.result.data;
+  expect(opened).toMatchObject({ current: { revision: 3, endMinute: 120 }, outsideWorkday: true, workday: null,
+    window: null, nextBoundaryAt: '2026-12-03T04:30+03:00', next: { revision: 2 } });
+  expect(opened.initialHistory.versions.map((v: { status: string }) => v.status)).toEqual(['current','scheduled','previous']);
+  vi.setSystemTime(new Date('2026-12-03T04:30:00+03:00'));
+  // The 90-minute gap exceeds the session's inactivity limit.
+  expectSafeError(await user.query('timeSettings.current'), 401, 'AUTH_REQUIRED');
+  const returning = await f.client('MANAGER');
+  expect((await returning.query('timeSettings.current')).body.result.data).toMatchObject({
+    workday: '2026-12-03', outsideWorkday: false, window: { minutes: 1290 }, nextBoundaryAt: '2026-12-04T02:00+03:00',
+  });
 });
 
 test('ten concurrent identical retries, lost reply, stale revision and receipt mismatch', async () => {

@@ -28,10 +28,10 @@ test('replay details retain their attempt reference in LTR and use translated me
   }
 });
 
-test('time settings display calendar, Riyadh workday start and Gregorian effective date before and after corrections', () => {
+test('time corrections display the recorded end in Riyadh time without inventing one for a legacy version', () => {
   const correction: AuditEventDetail = { ...event, module: 'time_settings', action: 'time_settings.correct',
     beforeValues: { calendarKind: 'gregorian', startMinute: 270, effectiveDate: '2026-11-20', version: 1 },
-    afterValues: { calendarKind: 'hijri', startMinute: 0, effectiveDate: '2026-11-20', version: 2 },
+    afterValues: { calendarKind: 'hijri', startMinute: 0, endMinute: 120, effectiveDate: '2026-11-20', version: 2 },
     metadata: { operationId, replayed: false } };
   for (const language of ['ar', 'en'] as const) {
     const labels = auditMessages[language];
@@ -39,7 +39,8 @@ test('time settings display calendar, Riyadh workday start and Gregorian effecti
     for (const text of [labels.timeSettingsCorrect, labels.fieldStartMinute, labels.gregorianCalendar, labels.hijriCalendar, labels.fieldEffectiveDate]) {
       expect(html).toContain(text);
     }
-    for (const value of ['04:30', '00:00', '2026-11-20']) expect(html).toContain('<bdi dir="ltr">' + value + '</bdi>');
+    expect(html.split(labels.fieldEndMinute)).toHaveLength(2);
+    for (const value of ['04:30', '00:00', '02:00', '2026-11-20']) expect(html).toContain('<bdi dir="ltr">' + value + '</bdi>');
     expect(html).not.toContain(correction.action);
   }
 });

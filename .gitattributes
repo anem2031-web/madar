@@ -4,3 +4,4 @@
 /database/migrations/0003_employee_drafts.sql text eol=lf
 /database/migrations/0004_employee_draft_index_cleanup.sql text eol=lf
 /database/migrations/0007_operational_day_versions.sql text eol=lf
+/database/migrations/0008_operational_day_end.sql text eol=lf

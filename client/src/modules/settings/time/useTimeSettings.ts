@@ -7,7 +7,7 @@ import { trpc } from '../../../lib/trpc.ts';
 import { readRequestFailure, requestReference } from '../../../lib/request-failure.ts';
 import { useRequestFailure } from '../../../lib/useRequestFailure.ts';
 import type { AccessFailureHandlers } from '../../auth/access-failures.ts';
-import { clock, prepareSave } from './editor.ts';
+import { prepareSave } from './editor.ts';
 import type { Review } from './editor.ts';
 
 // AuthScreen owns this memory for one signed-in settings manager. Never persist the reference in browser storage.
@@ -24,10 +24,9 @@ const known = new Set<string>([...timeSettingsErrorCodes, 'AUTH_REQUIRED', 'AUTH
 // Compare with the server clock, never the device's local date or time zone.
 export function refreshDelay(snapshot: Snapshot, review: Review | null, elapsed: number) {
   const { value } = snapshot;
-  const next = value.window?.end ?? (value.next ? value.next.effectiveDate + 'T' + clock(value.next.startMinute) + '+03:00' : null);
   const server = Date.parse(value.serverNow);
   const transition = review?.preview.days.find(day => day.date === review.preview.gregorian);
-  const boundaries = [next, transition?.before?.start, transition?.before?.end, transition?.after?.start, transition?.after?.end]
+  const boundaries = [value.nextBoundaryAt, transition?.before?.start, transition?.before?.end, transition?.after?.start, transition?.after?.end]
     .map(stamp => stamp ? Date.parse(stamp) : NaN).filter(at => at > server);
   return boundaries.length ? Math.min(...boundaries) - server - elapsed : null;
 }

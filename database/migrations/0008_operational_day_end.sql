@@ -1,0 +1,1 @@
+ALTER TABLE `operational_day_versions` ADD `end_minute` smallint unsigned;

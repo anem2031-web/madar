@@ -9,8 +9,8 @@ import { memoryAuditEvent } from './memory-store.ts';
 function event() {
   return memoryAuditEvent({
     module: 'time_settings', action: 'time_settings.correct',
-    beforeValues: { calendarKind: 'gregorian', startMinute: 0, effectiveDate: '2024-02-29', version: 1 },
-    afterValues: { calendarKind: 'hijri', startMinute: 1439, effectiveDate: '2024-02-29', version: 2 },
+    beforeValues: { calendarKind: 'gregorian', startMinute: 0, endMinute: 1439, effectiveDate: '2024-02-29', version: 1 },
+    afterValues: { calendarKind: 'hijri', startMinute: 1439, endMinute: 0, effectiveDate: '2024-02-29', version: 2 },
     metadata: { operationId: randomUUID(), replayed: false },
   });
 }
@@ -37,6 +37,7 @@ test('time audit accepts only civil dates and permitted settings without contrac
   for (const unsafe of [
     { basisRef: 'private' }, { previewHash: 'private' }, { name: 'private' }, { calendarKind: 'civil' },
     { startMinute: -1 }, { startMinute: 1440 }, { startMinute: 1.5 }, { startMinute: null }, { version: 0 },
+    { endMinute: -1 }, { endMinute: 1440 }, { endMinute: 1.5 }, { endMinute: null }, { endMinute: '120' },
     { effectiveDate: '2026-02-29' }, { effectiveDate: '2026-12-01T00:00:00Z' }, { effectiveDate: '2026-2-3' },
   ]) {
     for (const key of ['beforeValues', 'afterValues']) {

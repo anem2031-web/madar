@@ -1,9 +1,9 @@
-/** Optional, rollback-only probe for an empty madartest already migrated to 0007. Never run by startup or Vitest. */
+/** Optional, rollback-only probe for an empty madartest already migrated to 0008. Never run by startup or Vitest. */
 import { createHash, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
-import snapshot from '../database/migrations/meta/0007_snapshot.json' with { type: 'json' };
+import snapshot from '../database/migrations/meta/0008_snapshot.json' with { type: 'json' };
 import journal from '../database/migrations/meta/_journal.json' with { type: 'json' };
 import { operationalDayVersions, roles, users } from '../database/schema/index.ts';
 import { openDatabase } from '../server/core/database/connection.ts';
@@ -32,7 +32,7 @@ async function preflight(tx: DatabaseTransaction) {
   check((await rows(tx, sql`SELECT DATABASE() AS db`))[0]?.db === 'madartest', 'TEST_DATABASE_ONLY');
   check((await rows(tx, sql`SHOW STATUS LIKE 'Ssl_cipher'`)).some(row => typeof row.Value === 'string' && row.Value), 'TLS_REQUIRED');
   const actual = await rows(tx, sql`SELECT hash, created_at FROM madartest.__drizzle_migrations ORDER BY created_at, id`);
-  check(actual.length === 8 && journal.entries.length === 8, 'MIGRATION_COUNT');
+  check(actual.length === 9 && journal.entries.length === 9, 'MIGRATION_COUNT');
   for (const [i, entry] of journal.entries.entries()) {
     check(entry.idx === i && /^\d{4}_[a-z_]+$/.test(entry.tag), 'MIGRATION_TAG');
     const bytes = await readFile(new URL('../database/migrations/' + entry.tag + '.sql', import.meta.url));
@@ -46,7 +46,7 @@ async function preflight(tx: DatabaseTransaction) {
   const columns = await rows(tx, sql`SELECT COLUMN_NAME AS col, COLUMN_TYPE AS kind, IS_NULLABLE AS nullable,
     COLLATION_NAME AS collation_name, COLUMN_DEFAULT AS value_default, EXTRA AS extra FROM information_schema.COLUMNS
     WHERE TABLE_SCHEMA='madartest' AND TABLE_NAME='operational_day_versions'`);
-  check(columns.length === 13, 'COLUMN_COUNT');
+  check(columns.length === 14, 'COLUMN_COUNT');
   for (const col of Object.values(table.columns)) {
     const value = columns.find(r => r.col === col.name);
     const kind = String(value?.kind).toLowerCase().replace(/^(smallint|int)\(\d+\)/, '$1');
@@ -85,12 +85,12 @@ async function exercise(connection: DatabaseConnection, tx: DatabaseTransaction)
     mustChangePassword: true, createdAt: stamp, updatedAt: stamp });
   const originals: TimeVersion[] = Array.from({ length: 900 }, (_, i) => {
     const date = shiftDate('2025-01-01', i);
-    return { id: randomUUID(), revision: i + 1, effectiveDate: date, startMinute: 270, timeZone: 'Asia/Riyadh',
+    return { id: randomUUID(), revision: i + 1, effectiveDate: date, startMinute: 270, endMinute: null, timeZone: 'Asia/Riyadh',
       calendarKind: 'hijri', inputCalendar: 'gregorian', inputDate: date, conversionVersion,
       basisRef: null, supersedesId: null, createdBy, createdAt: now.toISOString() };
   });
   const corrections = originals.slice(0, 100).map((row, i) =>
-    ({ ...row, id: randomUUID(), revision: 901 + i, supersedesId: row.id, startMinute: 300 }));
+    ({ ...row, id: randomUUID(), revision: 901 + i, supersedesId: row.id, startMinute: 300, endMinute: 120 }));
   const fixture = [...originals, ...corrections.slice(0, 99)].map(v => ({ ...v, createdAt: stamp }));
   for (let i = 0; i < fixture.length; i += 100) await tx.insert(operationalDayVersions).values(fixture.slice(i, i + 100));
 
@@ -102,11 +102,13 @@ async function exercise(connection: DatabaseConnection, tx: DatabaseTransaction)
     for (const rev of [999, 1000]) {
       const expected = rev === 999 ? originals[99] : corrections[99];
       const current = await repo.getEffectiveVersion(date, rev);
-      check(current?.id === expected.id && current.createdAt === expected.createdAt, 'EFFECTIVE_VERSION');
-      check((await repo.getNextVersion(previous, rev))?.id === expected.id, 'NEXT_VERSION');
+      check(current?.id === expected.id && current.createdAt === expected.createdAt
+        && current.endMinute === expected.endMinute, 'EFFECTIVE_VERSION');
+      const next = await repo.getNextVersion(previous, rev);
+      check(next?.id === expected.id && next.endMinute === expected.endMinute, 'NEXT_VERSION');
       const entries = await repo.listVersions(101, 26, rev);
       check(entries.length === 26 && entries[0].id === originals[99].id && entries[0].createdByName === username
-        && entries[0].superseded === (rev === 1000), 'HISTORY');
+        && entries[0].endMinute === null && entries[0].superseded === (rev === 1000), 'HISTORY');
     }
   });
   const queries = timeSettingsQueries(tx);

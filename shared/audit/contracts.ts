@@ -16,7 +16,7 @@ type AuditValueFields = {
   name: string; nameEn: string; branchId: string; departmentId: string; employmentStatus: EmployeeStatus; version: number; code: string; prefix: string; format: string; paddingWidth: number;
   resetPolicy: 'annual' | 'continuous'; enabled: boolean;
   state: 'draft'; policy: LeavePolicy;
-  calendarKind: CalendarKind; startMinute: number; effectiveDate: string;
+  calendarKind: CalendarKind; startMinute: number; endMinute: number; effectiveDate: string;
   overrides: { permissionCode: string; effect: 'grant' | 'deny' }[];
 };
 export type AuditValues = { [Key in keyof AuditValueFields]?: AuditValueFields[Key] | null };

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { CalendarKind, TimeWindow } from '../../../../../shared/time-settings/contracts.ts';
+import type { TimeVersion, TimeWindow } from '../../../../../shared/time-settings/contracts.ts';
 import type { Language } from '../../../i18n/locale.ts';
 import type { TimeLabels } from './locale.ts';
 import { timeSettingsMessages } from './locale.ts';
@@ -10,11 +10,16 @@ export function Period({ from, to, labels }: { from: string; to: string; labels:
   return <span><bdi dir="ltr">{from}</bdi> {labels.until} <bdi dir="ltr">{to}</bdi></span>;
 }
 
-export function Policy({ policy, labels }: {
-  policy: { calendarKind: CalendarKind; startMinute: number; basisRef: string | null } | null; labels: TimeLabels;
-}) {
+type Schedule = Pick<TimeVersion, 'calendarKind' | 'startMinute' | 'endMinute'>;
+export function SchedulePeriod({ policy, labels }: { policy: Schedule; labels: TimeLabels }) {
+  const end = policy.endMinute ?? policy.startMinute;
+  return <span>{labels[policy.calendarKind]} · <Period from={clock(policy.startMinute)} to={clock(end)} labels={labels} />{' '}
+    ({end <= policy.startMinute ? labels.nextDay : labels.sameDay})</span>;
+}
+
+export function Policy({ policy, labels }: { policy: (Schedule & { basisRef: string | null }) | null; labels: TimeLabels }) {
   return policy ? <>
-    <span>{labels[policy.calendarKind]} · <bdi dir="ltr">{clock(policy.startMinute)}</bdi></span>
+    <SchedulePeriod policy={policy} labels={labels} />
     {policy.basisRef && <span className="field-hint block [overflow-wrap:anywhere]">{labels.basis} · <bdi>{policy.basisRef}</bdi></span>}
   </> : <span className="text-muted">{labels.notCovered}</span>;
 }
@@ -33,7 +38,7 @@ export function Bounds({ window, labels }: { window: TimeWindow | null; labels: 
     : <span className="text-muted">{labels.notCovered}</span>;
 }
 
-function duration(minutes: number, language: Language) {
+export function duration(minutes: number, language: Language) {
   const hours = Math.floor(minutes / 60), rest = minutes % 60;
   const parts = [];
   if (hours) parts.push(new Intl.NumberFormat(language, { style: 'unit', unit: 'hour', unitDisplay: 'long' }).format(hours));
@@ -53,21 +58,20 @@ export function TimeBoundaries({ review, language, disabled, saving, onEdit, onC
   const previousStart = transition?.before?.start;
   const first = transition?.after;
   const rows = nextBoundary && !days.some(day => day.date === nextBoundary.date) ? [...days, nextBoundary] : days;
-  const end = rows.find(day => day.date === preview.next?.effectiveDate)?.after?.start;
-  const warnings = rows.filter(day => day.date >= gregorian && day.after && day.after.minutes !== 1440
-    && (day.date === gregorian || day.before?.minutes !== day.after.minutes));
+  const nextStart = rows.find(day => day.date === preview.next?.effectiveDate)?.after?.start;
   return <section className="mt-6 grid min-w-0 gap-4 border-t border-line pt-5 text-sm leading-7" aria-labelledby="impact-heading">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h3 id="impact-heading" tabIndex={-1}>{labels.preview} · {labels[preview.timing]}</h3>
       <DualDate dates={preview} labels={labels} />
     </div>
+    {blocked === 'overlap' && <p role="alert" className="rounded-xl bg-amber-50 p-3 text-amber-950">{labels.overlap}</p>}
     <dl className="grid min-w-0 gap-4 rounded-xl border border-line bg-brand/5 p-4 sm:grid-cols-2">
       <div><dt className="field-hint">{labels.before}</dt><dd><Policy policy={before} labels={labels} /></dd></div>
       <div><dt className="field-hint">{labels.after}</dt><dd><Policy policy={fields} labels={labels} /></dd></div>
       {previousStart && first && previousStart !== first.start &&
         <div><dt className="field-hint">{labels.previousStart}</dt><dd><bdi dir="ltr">{stamp(previousStart)}</bdi></dd></div>}
       {first && <div><dt className="field-hint">{labels.starts}</dt><dd><bdi dir="ltr">{stamp(first.start)}</bdi></dd></div>}
-      {end && <div><dt className="field-hint">{labels.ends}</dt><dd><bdi dir="ltr">{stamp(end)}</bdi></dd></div>}
+      {nextStart && <div><dt className="field-hint">{labels.nextStart}</dt><dd><bdi dir="ltr">{stamp(nextStart)}</bdi></dd></div>}
       {oldMonth && <div><dt className="field-hint">{labels.previousMonth}</dt><dd><Period from={oldMonth.first} to={oldMonth.last} labels={labels} /></dd></div>}
       <div><dt className="field-hint">{labels.newMonth}</dt><dd><Period from={newMonth.first} to={newMonth.last} labels={labels} /></dd></div>
     </dl>
@@ -93,10 +97,9 @@ export function TimeBoundaries({ review, language, disabled, saving, onEdit, onC
       </li>)}
     </ol>
     <p className="text-muted">{labels.noEffects}</p>
-    {warnings.map(day => <p key={day.date} role="note" className="rounded-xl bg-amber-50 p-3 text-amber-950">
-      {labels.transition} <bdi dir="ltr">{day.date}</bdi> · {duration(day.after!.minutes, language)}
-    </p>)}
-    {blocked && <p role="status" className="rounded-xl bg-surface p-3">{blocked === 'basis' ? labels.awaitingBasis : labels.unchanged}</p>}
+    {(blocked === 'basis' || blocked === 'unchanged') && <p role="status" className="rounded-xl bg-surface p-3">
+      {blocked === 'basis' ? labels.awaitingBasis : labels.unchanged}
+    </p>}
     {supersedesId && !blocked && <label className="flex items-start gap-3">
       <input type="checkbox" className="mt-1 size-5 shrink-0 accent-brand" disabled={disabled} checked={confirmed}
         onChange={event => setConfirmed(event.target.checked)} />

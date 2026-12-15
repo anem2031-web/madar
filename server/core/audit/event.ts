@@ -29,7 +29,7 @@ const leaveValueKeys = ['name', 'nameEn', 'state', 'policy', 'version'];
 const leaveActions = new Set(['leave_center.list', 'leave_center.detail', 'leave_center.create', 'leave_center.update', 'leave_center.create.replay', 'leave_center.update.replay']);
 const timeActions = new Set(['time_settings.current', 'time_settings.history', 'time_settings.detail', 'time_settings.preview',
   'time_settings.save', 'time_settings.correct', 'time_settings.save.replay']);
-const timeValueKeys = ['calendarKind', 'startMinute', 'effectiveDate', 'version'];
+const timeValueKeys = ['calendarKind', 'startMinute', 'endMinute', 'effectiveDate', 'version'];
 const timeMetadataKeys = ['count', 'operationId', 'replayed'];
 const metadataKeys = ['count', 'changed', 'entityType', 'filterTypes', 'source', 'revokedSessions', 'operationId', 'replayed'];
 const filterTypes = new Set(['period', 'actorUserId', 'module', 'result']);
@@ -84,6 +84,7 @@ function values(input: unknown, module: string): AuditValues | null {
     const result: AuditValues = {};
     if (Object.hasOwn(row, 'calendarKind')) result.calendarKind = row.calendarKind === 'gregorian' || row.calendarKind === 'hijri' ? row.calendarKind : invalid();
     if (Object.hasOwn(row, 'startMinute')) result.startMinute = integer(row.startMinute, 0, 1439);
+    if (Object.hasOwn(row, 'endMinute')) result.endMinute = integer(row.endMinute, 0, 1439);
     if (Object.hasOwn(row, 'version')) result.version = integer(row.version, 1);
     if (Object.hasOwn(row, 'effectiveDate')) {
       if (typeof row.effectiveDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(row.effectiveDate)) return invalid();

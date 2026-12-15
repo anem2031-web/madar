@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { TimeCurrent, TimeFields, TimeHistory, TimeHistoryInput, TimeSaveInput, TimeSaveResult, TimeVersion } from '../../../shared/time-settings/contracts.ts';
-import { calendarDates, conversionVersion, dayWindow } from '../../core/operational-day/index.ts';
-import { currentSettings, preceding, resolveWorkday } from '../../core/operational-day/timeline.ts';
+import { calendarDates, conversionVersion } from '../../core/operational-day/index.ts';
+import { currentSettings, preceding, resolveWorkday, versionWindow } from '../../core/operational-day/timeline.ts';
 import { executeWriteOperation, WriteOperationConflict } from '../../core/write-operations/service.ts';
 import { AuthFault } from '../auth/errors.ts';
 import type { AuthRequest, AuthService } from '../auth/service.ts';
@@ -15,8 +15,8 @@ import { isTimeVersionConflict } from './repository.ts';
 const maximumVersion = 4_294_967_295;
 export function createTimeSettingsService(store: TimeSettingsStore, auth: AuthService, secret: string, options: { now?: () => Date } = {}) {
   const clock = options.now ?? (() => new Date());
-  const values = ({ calendarKind, startMinute, effectiveDate, revision }: TimeVersion) =>
-    ({ calendarKind, startMinute, effectiveDate, version: revision });
+  const values = ({ calendarKind, startMinute, endMinute, effectiveDate, revision }: TimeVersion) =>
+    ({ calendarKind, startMinute, ...(endMinute === null ? {} : { endMinute }), effectiveDate, version: revision });
   function audit(request: AuthRequest, action: string, actor: AuthUser | null, result: 'success' | 'denied',
     entityId: string | null = null, reasonCode: string | null = null, operationId?: string): AuthAudit {
     return { eventId: randomUUID(), occurredAt: clock(), actorUserId: actor?.id ?? null, actorRoleId: actor?.roleId ?? null,
@@ -40,10 +40,10 @@ export function createTimeSettingsService(store: TimeSettingsStore, auth: AuthSe
   }
 
   function historyPage(rows: Awaited<ReturnType<TimeSettingsTransaction['listVersions']>>,
-    { revision, current, workday }: Pick<TimeCurrent, 'revision' | 'current' | 'workday'>): TimeHistory {
+    { revision, current }: Pick<TimeCurrent, 'revision' | 'current'>): TimeHistory {
     const versions: TimeHistory['versions'] = rows.slice(0, 25).map(({ superseded, ...row }) => ({
       ...row, status: superseded ? 'superseded' : current?.id === row.id ? 'current'
-        : !workday || row.effectiveDate > workday ? 'scheduled' : 'previous',
+        : !current || row.effectiveDate > current.effectiveDate ? 'scheduled' : 'previous',
     }));
     return { versions, atRevision: revision, ...(rows.length > 25 ? { nextCursor: versions[24]!.revision } : {}) };
   }
@@ -90,7 +90,7 @@ export function createTimeSettingsService(store: TimeSettingsStore, auth: AuthSe
       if (!row || row.revision !== revision) throw new TimeSettingsFault('TIME_SETTINGS_INVALID_INPUT');
       const { superseded: _superseded, createdByName: _creator, ...version } = row;
       const previous = await preceding(tx, version.effectiveDate, version, revision);
-      const window = dayWindow(version.effectiveDate, previous?.startMinute ?? null, version.startMinute);
+      const window = versionWindow(version.effectiveDate, previous, version);
       const dates = calendarDates(version.inputCalendar, version.inputDate);
       await tx.appendAudit({ ...audit(request, 'time_settings.detail', actor, 'success', version.id), entityVersion: revision });
       return { version, window, ...dates };
@@ -151,7 +151,7 @@ export function createTimeSettingsService(store: TimeSettingsStore, auth: AuthSe
               const value: TimeVersion = {
                 id: randomUUID(), revision: revision + 1, effectiveDate: effect.gregorian, timeZone: 'Asia/Riyadh',
                 inputCalendar: fields.inputCalendar, inputDate: fields.inputDate, calendarKind: fields.calendarKind,
-                startMinute: fields.startMinute, basisRef: fields.basisRef, supersedesId, conversionVersion,
+                startMinute: fields.startMinute, endMinute: fields.endMinute, basisRef: fields.basisRef, supersedesId, conversionVersion,
                 createdAt: clock().toISOString(), createdBy: actor.id,
               };
               if (!await tx.insertVersion(value)) throw new TimeSettingsFault('TIME_SETTINGS_CONFLICT');

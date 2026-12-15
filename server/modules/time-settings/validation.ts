@@ -2,7 +2,7 @@ import { isRequestId } from '../../../shared/errors/contracts.ts';
 import type { TimeFields, TimeHistoryInput, TimeSaveInput, TimeSaveResult } from '../../../shared/time-settings/contracts.ts';
 import { TimeSettingsFault } from './errors.ts';
 
-const fieldKeys = ['calendarKind', 'inputCalendar', 'inputDate', 'startMinute', 'basisRef', 'basisVerified'];
+const fieldKeys = ['calendarKind', 'inputCalendar', 'inputDate', 'startMinute', 'endMinute', 'basisRef', 'basisVerified'];
 function invalid(): never { throw new TimeSettingsFault('TIME_SETTINGS_INVALID_INPUT'); }
 function record(input: unknown, keys: string[], optional = false) {
   if (!input || typeof input !== 'object' || Array.isArray(input)
@@ -22,16 +22,19 @@ export function historyInput(input: unknown): TimeHistoryInput {
 export function revisionInput(input: unknown) {
   return { revision: revision(record(input, ['revision']).revision) };
 }
-function fields({ calendarKind, inputCalendar, inputDate, startMinute, basisRef, basisVerified }: Record<string, unknown>): TimeFields {
+function minute(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < 1440;
+}
+function fields({ calendarKind, inputCalendar, inputDate, startMinute, endMinute, basisRef, basisVerified }: Record<string, unknown>): TimeFields {
   if ((calendarKind !== 'gregorian' && calendarKind !== 'hijri') || (inputCalendar !== 'gregorian' && inputCalendar !== 'hijri')
       || typeof inputDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(inputDate)
-      || typeof startMinute !== 'number' || !Number.isInteger(startMinute) || startMinute < 0 || startMinute >= 1440
+      || !minute(startMinute) || !minute(endMinute)
       || typeof basisVerified !== 'boolean'
       || (basisRef !== null && (typeof basisRef !== 'string' || Array.from(basisRef).length > 160
         || /[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(basisRef)))
       || (calendarKind === 'hijri' && (basisRef || basisVerified))) invalid();
   const reference = basisRef && /[\p{L}\p{N}]/u.test(basisRef) ? basisRef.trim() : null;
-  return { calendarKind, inputCalendar, inputDate, startMinute, basisRef: reference, basisVerified };
+  return { calendarKind, inputCalendar, inputDate, startMinute, endMinute, basisRef: reference, basisVerified };
 }
 export function previewInput(input: unknown) { return fields(record(input, fieldKeys)); }
 export function saveInput(input: unknown): TimeSaveInput {

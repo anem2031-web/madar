@@ -5,6 +5,7 @@ export type Draft = {
   inputCalendar: CalendarKind;
   inputDate: string;
   time: string;
+  endTime: string;
   basisRef: string;
   basisVerified: boolean;
 };
@@ -15,9 +16,11 @@ export function clock(minute: number) {
 
 // A proposed time is not an effective date or a verified legal basis.
 export function newDraft(current: TimeVersion | null): Draft {
+  const startMinute = current?.startMinute ?? 270;
   return {
     calendarKind: current?.calendarKind ?? 'hijri', inputCalendar: 'gregorian', inputDate: '',
-    time: clock(current?.startMinute ?? 270), basisRef: current?.basisRef ?? '', basisVerified: false,
+    time: clock(startMinute), endTime: clock(current?.endMinute ?? startMinute),
+    basisRef: current?.basisRef ?? '', basisVerified: false,
   };
 }
 
@@ -28,13 +31,26 @@ export function editDraft(draft: Draft, patch: Partial<Draft>): Draft {
   return changed;
 }
 
+function minuteOfDay(time: string) {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return null;
+  const [hours, minutes] = time.split(':').map(Number);
+  return hours * 60 + minutes;
+}
+
+export function draftTimes(draft: Draft) {
+  const startMinute = minuteOfDay(draft.time), endMinute = minuteOfDay(draft.endTime);
+  if (startMinute === null || endMinute === null) return null;
+  const nextDay = endMinute <= startMinute;
+  return { startMinute, endMinute, nextDay, minutes: endMinute - startMinute + (nextDay ? 1440 : 0) };
+}
+
 export function previewFields(draft: Draft): TimeFields | null {
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(draft.time) || !/^\d{4}-\d{2}-\d{2}$/.test(draft.inputDate)) return null;
-  const [hours, minutes] = draft.time.split(':').map(Number);
+  const times = draftTimes(draft);
+  if (!times || !/^\d{4}-\d{2}-\d{2}$/.test(draft.inputDate)) return null;
   const basisRef = draft.calendarKind === 'gregorian' ? draft.basisRef.trim() || null : null;
   return {
     calendarKind: draft.calendarKind, inputCalendar: draft.inputCalendar, inputDate: draft.inputDate,
-    startMinute: hours * 60 + minutes, basisRef, basisVerified: !!basisRef && draft.basisVerified,
+    startMinute: times.startMinute, endMinute: times.endMinute, basisRef, basisVerified: !!basisRef && draft.basisVerified,
   };
 }
 

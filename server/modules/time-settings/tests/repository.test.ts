@@ -66,12 +66,12 @@ test('a fresh time write locks only the session and user, and checks revocation 
 });
 
 const version = (): TimeVersion => ({
-  id: randomUUID(), revision: 3, effectiveDate: '2026-11-20', startMinute: 270, timeZone: 'Asia/Riyadh',
+  id: randomUUID(), revision: 3, effectiveDate: '2026-11-20', startMinute: 270, endMinute: 120, timeZone: 'Asia/Riyadh',
   calendarKind: 'gregorian', inputCalendar: 'gregorian', inputDate: '2026-11-20', conversionVersion,
   basisRef: 'مرجع تجريبي', supersedesId: randomUUID(), createdBy: randomUUID(), createdAt: '2026-12-15T12:15:02.123Z',
 });
 const driverRow = (v: TimeVersion) => [v.id, v.revision, v.effectiveDate, v.startMinute, v.timeZone, v.calendarKind,
-  v.inputCalendar, v.inputDate, v.conversionVersion, v.basisRef, v.supersedesId, '2026-12-15 12:15:02.123', v.createdBy];
+  v.inputCalendar, v.inputDate, v.conversionVersion, v.basisRef, v.supersedesId, '2026-12-15 12:15:02.123', v.createdBy, v.endMinute];
 
 test('an unconfigured timeline has revision zero, no neighbors and no inserted defaults', async () => {
   const f = recording(() => []);
@@ -100,7 +100,7 @@ test('neighbor searches cap every level at the requested snapshot, choosing the 
 });
 
 test('one keyset query returns author and supersession at the same historical revision', async () => {
-  const v = version(), older = { ...v, revision: 1, id: v.supersedesId!, supersedesId: null };
+  const v = version(), older = { ...v, revision: 1, id: v.supersedesId!, supersedesId: null, endMinute: null };
   const f = recording(() => [[...driverRow(v), 'Creator', null], [...driverRow(older), 'Other', v.id]]);
   expect(await f.store.transaction(tx => tx.listVersions(5, 26, 8))).toEqual([
     { ...v, createdByName: 'Creator', superseded: false }, { ...older, createdByName: 'Other', superseded: true },
@@ -113,7 +113,19 @@ test('one keyset query returns author and supersession at the same historical re
   expect(list.sql).not.toMatch(/offset|count\(|password_hash/i);
 });
 
-test.each([{ startMinute: 1440 }, { revision: 0 }, { inputDate: '2026-11-19' }, { basisRef: null },
+test.each([null, 0, 270, 1439])('preserves the exact stored end including legacy NULL (%s)', async endMinute => {
+  const row = { ...version(), endMinute }, f = recording(() => [driverRow(row)]);
+  expect(await f.store.transaction(tx => tx.getEffectiveVersion(row.effectiveDate, 3))).toEqual(row);
+});
+
+test.each([null, -1, 1.5, 1440])('requires a valid explicit end on new writes (%s)', async endMinute => {
+  const f = recording();
+  await expect(f.store.transaction(tx => tx.insertVersion({ ...version(), endMinute }))).rejects.toThrow();
+  expect(f.calls.map(call => call.sql)).toEqual(['begin', 'rollback']);
+});
+
+test.each([{ startMinute: 1440 }, { endMinute: 1440 }, { endMinute: -1 }, { endMinute: 1.5 },
+  { revision: 0 }, { inputDate: '2026-11-19' }, { basisRef: null },
   { conversionVersion: 'unknown-reference' }])('invalid stored values fail closed (%j)', async patch => {
   const f = recording(() => [driverRow({ ...version(), ...patch })]);
   await expect(f.store.transaction(tx => tx.getEffectiveVersion('2026-12-01', 5))).rejects.toThrow();
@@ -152,8 +164,9 @@ test('unknown duplicate errors propagate and cannot commit the enclosing operati
   expect(isTimeVersionConflict(cycle)).toBe(false);
 });
 
+const source = (file: string) => readFileSync(new URL('../../../../database/migrations/' + file, import.meta.url), 'utf8');
+
 test('migration 0007 only adds the timeline and builds supporting indexes before foreign keys', () => {
-  const source = (file: string) => readFileSync(new URL('../../../../database/migrations/' + file, import.meta.url), 'utf8');
   const previous = JSON.parse(source('meta/0006_snapshot.json'));
   const snapshot = JSON.parse(source('meta/0007_snapshot.json'));
   const { operational_day_versions: added, ...existing } = snapshot.tables;
@@ -171,4 +184,21 @@ test('migration 0007 only adds the timeline and builds supporting indexes before
   expect(createHash('sha256').update(sql).digest('hex')).toBe('47e475e1d15ac097a79720d148a448bf963cc49c686ec2659bf96808d0a1f6be');
   expect(sql.split('--> statement-breakpoint').map(part => part.trim().split(' ').slice(0, 2).join(' ')))
     .toEqual(['CREATE TABLE', 'CREATE INDEX', 'CREATE INDEX', 'ALTER TABLE', 'ALTER TABLE']);
+});
+
+test('migration 0008 adds only the nullable end minute without rewriting historical versions', () => {
+  const previous = JSON.parse(source('meta/0007_snapshot.json'));
+  const snapshot = JSON.parse(source('meta/0008_snapshot.json'));
+  expect(snapshot.id).not.toBe(previous.id);
+  expect(snapshot.prevId).toBe(previous.id);
+  const { end_minute: added, ...existing } = snapshot.tables.operational_day_versions.columns;
+  expect(added).toEqual({ name: 'end_minute', type: 'smallint unsigned', primaryKey: false,
+    notNull: false, autoincrement: false });
+  snapshot.tables.operational_day_versions.columns = existing;
+  expect(snapshot.tables).toEqual(previous.tables);
+  const entry = JSON.parse(source('meta/_journal.json')).entries[8];
+  expect(entry).toMatchObject({ idx: 8, tag: '0008_operational_day_end', when: 1797340800932 });
+  const sql = source(entry.tag + '.sql');
+  expect(sql.trim()).toBe('ALTER TABLE `operational_day_versions` ADD `end_minute` smallint unsigned;');
+  expect(createHash('sha256').update(sql).digest('hex')).toBe('d4299a4ab84f5a89418667e5bff13003c2b5b82bcb56fab1e7535314e8c8726c');
 });

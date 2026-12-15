@@ -4,10 +4,13 @@ export type TimeFields = {
   inputCalendar: CalendarKind;
   inputDate: string;
   startMinute: number;
+  endMinute: number;
   basisRef: string | null;
   basisVerified: boolean;
 };
-export type TimeVersion = Omit<TimeFields, 'basisVerified'> & {
+export type TimeVersion = Omit<TimeFields, 'basisVerified' | 'endMinute'> & {
+  // Only versions written before independent end times have a null end.
+  endMinute: number | null;
   id: string;
   revision: number;
   effectiveDate: string;
@@ -23,6 +26,8 @@ export type TimeCurrent = {
   serverNow: string;
   workday: string | null;
   window: TimeWindow | null;
+  outsideWorkday: boolean;
+  nextBoundaryAt: string | null;
   current: TimeVersion | null;
   next: TimeVersion | null;
   revision: number;
@@ -45,7 +50,7 @@ export type TimePreview = {
   oldMonth: {first: string; last: string} | null;
   newMonth: {first: string; last: string};
   timing: 'past' | 'today' | 'future';
-  blocked: 'basis' | 'unchanged' | null;
+  blocked: 'basis' | 'unchanged' | 'overlap' | null;
   expectedRevision: number;
   previewHash: string;
   supersedesId: string | null;

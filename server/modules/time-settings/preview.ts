@@ -1,14 +1,9 @@
 import { createHmac } from 'node:crypto';
 import type { TimeFields, TimePreview } from '../../../shared/time-settings/contracts.ts';
-import { calendarDates, CalendarError, conversionVersion, dayWindow, maxEffectiveDate, minEffectiveDate,
+import { calendarDates, CalendarError, conversionVersion, maxEffectiveDate, minEffectiveDate,
   monthBounds, shiftDate } from '../../core/operational-day/index.ts';
-import { preceding, type TimelineReader } from '../../core/operational-day/timeline.ts';
+import { preceding, versionWindow, type TimelineReader } from '../../core/operational-day/timeline.ts';
 import { TimeSettingsFault } from './errors.ts';
-
-type Setting = Pick<TimeFields, 'startMinute'> | null;
-function windowFor(date: string, prior: Setting, own: Setting) {
-  return own ? dayWindow(date, prior?.startMinute ?? null, own.startMinute) : null;
-}
 
 export async function createPreview(reader: TimelineReader, input: TimeFields, revision: number,
   actorId: string, secret: string, now: Date): Promise<TimePreview> {
@@ -22,21 +17,27 @@ export async function createPreview(reader: TimelineReader, input: TimeFields, r
     const earlier = await preceding(reader, previous, prior, revision);
     const next = revision ? await reader.getNextVersion(day, revision) : null;
     const consecutive = next?.effectiveDate === following;
-    const unchanged = windowFor(previous, earlier, prior);
-    const transition = dayWindow(day, prior?.startMinute ?? null, input.startMinute);
-    const original = windowFor(day, prior, before);
+    const unchanged = prior ? versionWindow(previous, earlier, prior) : null;
+    const transition = versionWindow(day, prior, input);
+    const original = before ? versionWindow(day, prior, before) : null;
     const supersedesId = before?.effectiveDate === day ? before.id : null;
     const days = [
       { date: previous, before: unchanged, after: unchanged },
       { date: day, before: original, after: transition },
-      { date: following, before: windowFor(following, before, consecutive ? next : before),
-        after: windowFor(following, input, consecutive ? next : input) },
+      { date: following, before: consecutive ? versionWindow(following, before, next)
+        : before ? versionWindow(following, before, before) : null,
+        after: versionWindow(following, input, consecutive ? next : input) },
     ];
     const nextBoundary = next && !consecutive ? {
       date: next.effectiveDate,
-      before: dayWindow(next.effectiveDate, before?.startMinute ?? null, next.startMinute),
-      after: dayWindow(next.effectiveDate, input.startMinute, next.startMinute),
+      before: versionWindow(next.effectiveDate, before, next),
+      after: versionWindow(next.effectiveDate, input, next),
     } : null;
+    // Within one version each daily window lasts at most 24 hours. Check
+    // both edges of its entire effective interval, including distant changes.
+    const overlapsPrevious = unchanged && Date.parse(unchanged.end) > Date.parse(transition.start);
+    const overlapsNext = next && Date.parse(versionWindow(shiftDate(next.effectiveDate, -1), input, input).end)
+      > Date.parse(versionWindow(next.effectiveDate, input, next).start);
     const oldMonth = prior ? monthBounds(prior.calendarKind, previous) : null;
     if (oldMonth && prior) {
       if (oldMonth.first < prior.effectiveDate) oldMonth.first = prior.effectiveDate;
@@ -55,13 +56,15 @@ export async function createPreview(reader: TimelineReader, input: TimeFields, r
       ...dates, before, next, days, nextBoundary, supersedesId, expectedRevision: revision,
       oldMonth, newMonth,
       timing: nowMs < start ? 'future' : nowMs >= end ? 'past' : 'today',
-      blocked: input.calendarKind === 'gregorian' && (!input.basisRef || !input.basisVerified) ? 'basis'
+      blocked: overlapsPrevious || overlapsNext ? 'overlap'
+        : input.calendarKind === 'gregorian' && (!input.basisRef || !input.basisVerified) ? 'basis'
         : supersedesId && before?.calendarKind === input.calendarKind && before.startMinute === input.startMinute
-          && before.basisRef === input.basisRef ? 'unchanged' : null,
+          && (before.endMinute ?? before.startMinute) === input.endMinute && before.basisRef === input.basisRef
+          && original?.start === transition.start ? 'unchanged' : null,
     };
     // Bind the decision to the exact preview, never to a volatile clock tick or the client clock.
     const previewHash = createHmac('sha256', secret).update(JSON.stringify([
-      'time-settings-v1', 'Asia/Riyadh', conversionVersion, actorId, input, result, crossed,
+      'time-settings-v2', 'Asia/Riyadh', conversionVersion, actorId, input, result, crossed,
     ])).digest('hex');
     return { ...result, previewHash };
   } catch (error) {

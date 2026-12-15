@@ -1,0 +1,117 @@
+{
+  "task": "M501-T02",
+  "reference": "C-385",
+  "date": "2026-12-15",
+  "localRevision": "a46d78c",
+  "scope": "Deployed revision through migration 0007. Public checks and pre-login browser state in C-385, followed by authenticated browser checks in C-386. Excludes local D-199 changes.",
+  "publicGetChecks": {
+    "startedAt": "2026-12-15T13:11:35.362Z",
+    "origin": "https://madar-production-da2cd54b.up.railway.app",
+    "assets": [
+      {
+        "path": "/settings/time",
+        "status": 200,
+        "bytes": 641,
+        "sha256": "7685c9b5939f3cdb72775b3ba358b90ee6e462dff0354b6c8a777b4e31b17d7a",
+        "matchesLocal": true,
+        "ms": 250
+      },
+      {
+        "path": "/sw.js",
+        "status": 200,
+        "bytes": 1165,
+        "sha256": "c61f27c454b8be696e304bf093920e5a8fd29702804f750eca6524f53e4e9b85",
+        "matchesLocal": true,
+        "ms": 269
+      },
+      {
+        "path": "/manifest.webmanifest",
+        "status": 200,
+        "bytes": 481,
+        "sha256": "51cc08dc2d2b14dd16885ca640ecfdf8399ff33efbb90f1b10ea3ef2723bbb7c",
+        "matchesLocal": true,
+        "ms": 247
+      },
+      {
+        "path": "/offline.html",
+        "status": 200,
+        "bytes": 1071,
+        "sha256": "46c9f3bc49b5256202b9cce47946f33c01de12bf8eb584f7270dac0dd1555f10",
+        "matchesLocal": true,
+        "ms": 707
+      },
+      {
+        "path": "/assets/almarai-arabic-400-BFOw1b4Z.woff2",
+        "status": 200,
+        "bytes": 31672,
+        "sha256": "530903c9168cfc13d3ef363b71c042d5c887476c4454a91223309465ae89c87f",
+        "matchesLocal": true,
+        "ms": 450
+      },
+      {
+        "path": "/assets/almarai-latin-400-vHk6bQw7.woff2",
+        "status": 200,
+        "bytes": 17468,
+        "sha256": "6f289856f002502ea9cc6aa85c2fd509f8aa6c3a17b5adf08f2ccc148cfeea4f",
+        "matchesLocal": true,
+        "ms": 357
+      },
+      {
+        "path": "/assets/index-CnrUwj1Y.css",
+        "status": 200,
+        "bytes": 39318,
+        "sha256": "198b95a0e9605cbde17c61be2921dc561bcac945a12f1d0c00d289e8d8994c6d",
+        "matchesLocal": true,
+        "ms": 310
+      },
+      {
+        "path": "/assets/index-DtOKxAVI.js",
+        "status": 200,
+        "bytes": 565185,
+        "sha256": "041f0d953fe531011aa8156ed35713d9686d167df1686c19981b8bf6829441b8",
+        "matchesLocal": true,
+        "ms": 769
+      }
+    ],
+    "health": {
+      "status": 200,
+      "ready": true,
+      "ms": 749
+    },
+    "unauthenticatedCurrent": {
+      "status": 401,
+      "rejected": true,
+      "cache": "no-store",
+      "ms": 819
+    },
+    "passed": true,
+    "finishedAt": "2026-12-15T13:11:40.345Z"
+  },
+  "beforeLogin": {
+    "route": "/settings/time",
+    "loginRequired": true,
+    "canPreview": false,
+    "saved": false,
+    "authenticatedPerformanceMeasured": false
+  },
+  "authenticatedReview": {
+    "reference": "C-386",
+    "route": "/settings/time",
+    "role": "admin",
+    "canPreview": true,
+    "languages": ["ar", "en"],
+    "viewportWidths": [1280, 390],
+    "horizontalOverflow": false,
+    "sidebarKeyboardNavigation": true,
+    "measurementScope": "Browser action to visible result, including automation, network and session verification on reload. Not server-only or load-test percentiles.",
+    "reloadToSettingsStateMs": [2988, 3039],
+    "previews": [
+      { "gregorian": "2026-11-20", "ummAlQura": "1448-06-10", "ms": 1283 },
+      { "gregorian": "2026-12-02", "start": "04:30", "endNextDay": "04:30", "ms": 1279 },
+      { "gregorian": "2026-12-02", "start": "05:00", "endNextDay": "05:00", "ms": 1520 }
+    ],
+    "gregorianSaveWithoutBasisAvailable": false,
+    "saved": false,
+    "stillUnconfiguredAfterCancelAndReload": true
+  }
+}

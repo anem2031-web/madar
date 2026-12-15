@@ -17,6 +17,8 @@ export const operationalDayVersions = mysqlTable('operational_day_versions', {
   supersedesId: identifier('supersedes_id'),
   createdAt: utcTimestamp('created_at').notNull(),
   createdBy: identifier('created_by').notNull(),
+  // NULL preserves the implicit next-day boundary of versions written before 0008.
+  endMinute: smallint('end_minute', { unsigned: true }),
 }, table => [
   primaryKey({ name: 'pk_operational_day_versions', columns: [table.id] }),
   // Appending expectedRevision + 1 serializes the entire organization's timeline, including its first save.
