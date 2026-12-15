@@ -1,0 +1,188 @@
+{
+  "task": "M501-T02",
+  "decision": "D-198",
+  "verification": "C-384",
+  "date": "2026-12-15",
+  "mode": "apply",
+  "database": "madar",
+  "otherDatabasesTouched": false,
+  "globalSettingsChanged": false,
+  "checkSettingChanged": false,
+  "employeeDataRead": false,
+  "employeeDataWritten": false,
+  "settingsVersionsCreated": 0,
+  "preflight": {
+    "checkedAt": "2026-12-15T12:58:17.682Z",
+    "status": "ready",
+    "inventory": {
+      "applicationTables": 18,
+      "indexesAndKeys": 48,
+      "foreignKeys": 17,
+      "matchedColumns": 198,
+      "migrations": 7
+    },
+    "tls": true,
+    "closed": true,
+    "finishedAt": "2026-12-15T12:58:19.508Z"
+  },
+  "application": {
+    "database": "madar",
+    "checkedAt": "2026-12-15T12:59:20.170Z",
+    "ddl": [
+      {
+        "order": 1,
+        "operation": "CREATE TABLE",
+        "table": "madar.operational_day_versions"
+      },
+      {
+        "order": 2,
+        "operation": "CREATE INDEX",
+        "table": "madar.operational_day_versions"
+      },
+      {
+        "order": 3,
+        "operation": "CREATE INDEX",
+        "table": "madar.operational_day_versions"
+      },
+      {
+        "order": 4,
+        "operation": "ALTER TABLE",
+        "table": "madar.operational_day_versions"
+      },
+      {
+        "order": 5,
+        "operation": "ALTER TABLE",
+        "table": "madar.operational_day_versions"
+      }
+    ],
+    "tls": true,
+    "before": {
+      "applicationTables": 18,
+      "indexesAndKeys": 48,
+      "foreignKeys": 17,
+      "matchedColumns": 198,
+      "migrations": 7
+    },
+    "previousSchemaHash": "a7fe2abf327649ce4d0c9dfc70e1640688da6cc57df24315334e82c589696dd9",
+    "previousLedgerHash": "98929740b699e017fd94ec9d6f8d1426656ffd58012275e6a73106a2b5104a4a",
+    "previousEntriesMatched": true,
+    "parentRevision": {
+      "id": "30006",
+      "hash": "b9b9595deeaf6f7a6ba8fd524b8032660ebd98b3b849319679ca218b868e26e5",
+      "created_at": 1796820080623
+    },
+    "target": {
+      "tag": "0007_operational_day_versions",
+      "hash": "47e475e1d15ac097a79720d148a448bf963cc49c686ec2659bf96808d0a1f6be",
+      "created_at": 1797332477238
+    },
+    "beforeSchemaHash": "a7fe2abf327649ce4d0c9dfc70e1640688da6cc57df24315334e82c589696dd9",
+    "beforeLedgerHash": "98929740b699e017fd94ec9d6f8d1426656ffd58012275e6a73106a2b5104a4a",
+    "status": "applied",
+    "phase": "final_verification",
+    "indexesReadyBeforeForeignKeys": true,
+    "after": {
+      "applicationTables": 19,
+      "indexesAndKeys": 53,
+      "foreignKeys": 19,
+      "matchedColumns": 211
+    },
+    "existingStructurePreserved": true,
+    "newTable": {
+      "columns": 13,
+      "keys": [
+        "PRIMARY",
+        "ix_operational_day_versions_creator",
+        "ix_operational_day_versions_effective",
+        "uq_operational_day_versions_revision",
+        "uq_operational_day_versions_supersedes"
+      ],
+      "relations": [
+        {
+          "name": "fk_operational_day_versions_creator",
+          "from": "created_by",
+          "to": "users.id",
+          "onUpdate": "RESTRICT",
+          "onDelete": "RESTRICT"
+        },
+        {
+          "name": "fk_operational_day_versions_previous",
+          "from": "supersedes_id",
+          "to": "operational_day_versions.id",
+          "onUpdate": "RESTRICT",
+          "onDelete": "RESTRICT"
+        }
+      ],
+      "rows": 0
+    },
+    "recorded": 1,
+    "final": {
+      "applicationTables": 19,
+      "indexesAndKeys": 53,
+      "foreignKeys": 19,
+      "matchedColumns": 211,
+      "migrations": 8
+    },
+    "finalSchemaHash": "b2d2e48755f0e6d2ce6c7f88227a4dc789d37ec947b956effb229d75c22cdd6b",
+    "finalLedgerHash": "377105fd625eb550e80af6b2dce299122645c74565f6facc016f279c84d47b30",
+    "applied": {
+      "id": "30007",
+      "hash": "47e475e1d15ac097a79720d148a448bf963cc49c686ec2659bf96808d0a1f6be",
+      "created_at": 1797332477238
+    },
+    "previousLedgerPreserved": true,
+    "closed": true,
+    "finishedAt": "2026-12-15T12:59:27.061Z"
+  },
+  "independentReadOnlyCheck": {
+    "checkedAt": "2026-12-15T12:59:34.586Z",
+    "database": "madar",
+    "tls": true,
+    "inventory": {
+      "applicationTables": 19,
+      "indexesAndKeys": 53,
+      "foreignKeys": 19,
+      "matchedColumns": 211,
+      "migrations": 8
+    },
+    "ledgerEntry": {
+      "id": "30007",
+      "hash": "47e475e1d15ac097a79720d148a448bf963cc49c686ec2659bf96808d0a1f6be",
+      "created_at": 1797332477238
+    },
+    "table": {
+      "columns": 13,
+      "keys": [
+        "PRIMARY",
+        "ix_operational_day_versions_creator",
+        "ix_operational_day_versions_effective",
+        "uq_operational_day_versions_revision",
+        "uq_operational_day_versions_supersedes"
+      ],
+      "relations": [
+        {
+          "name": "fk_operational_day_versions_creator",
+          "from": "created_by",
+          "to": "users.id",
+          "onUpdate": "RESTRICT",
+          "onDelete": "RESTRICT"
+        },
+        {
+          "name": "fk_operational_day_versions_previous",
+          "from": "supersedes_id",
+          "to": "operational_day_versions.id",
+          "onUpdate": "RESTRICT",
+          "onDelete": "RESTRICT"
+        }
+      ],
+      "rows": 0
+    },
+    "priorSchemaHash": "a7fe2abf327649ce4d0c9dfc70e1640688da6cc57df24315334e82c589696dd9",
+    "priorLedgerHash": "98929740b699e017fd94ec9d6f8d1426656ffd58012275e6a73106a2b5104a4a",
+    "schemaHash": "b2d2e48755f0e6d2ce6c7f88227a4dc789d37ec947b956effb229d75c22cdd6b",
+    "ledgerHash": "377105fd625eb550e80af6b2dce299122645c74565f6facc016f279c84d47b30",
+    "status": "already_applied",
+    "closed": true,
+    "finishedAt": "2026-12-15T12:59:38.602Z"
+  }
+}

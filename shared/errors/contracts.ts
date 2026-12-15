@@ -9,6 +9,8 @@ export const organizationErrorCodes = ['ORG_INVALID_INPUT', 'ORG_BRANCH_NOT_FOUN
 export const numberingErrorCodes = ['NUMBERING_INVALID_INPUT', 'NUMBERING_INVALID_PREFIX', 'NUMBERING_DUPLICATE_CODE', 'NUMBERING_DUPLICATE_PREFIX',
   'NUMBERING_NOT_FOUND', 'NUMBERING_CONFLICT', 'NUMBERING_LOCKED', 'NUMBERING_UNAVAILABLE'] as const;
 export const auditErrorCodes = ['AUDIT_INVALID_INPUT', 'AUDIT_NOT_FOUND', 'AUDIT_UNAVAILABLE'] as const;
+export const timeSettingsErrorCodes = ['TIME_SETTINGS_INVALID_INPUT', 'TIME_SETTINGS_UNSUPPORTED_DATE', 'TIME_SETTINGS_BASIS_REQUIRED',
+  'TIME_SETTINGS_CONFLICT', 'TIME_SETTINGS_OPERATION_CONFLICT', 'TIME_SETTINGS_UNAVAILABLE'] as const;
 export const leaveCenterErrorCodes = ['LEAVE_CENTER_INVALID_INPUT', 'LEAVE_CENTER_NOT_FOUND', 'LEAVE_CENTER_CONFLICT',
   'LEAVE_CENTER_OPERATION_CONFLICT', 'LEAVE_CENTER_UNAVAILABLE'] as const;
 export const employeesErrorCodes = ['EMPLOYEES_INVALID_INPUT', 'EMPLOYEES_DUPLICATE_NUMBER', 'EMPLOYEES_DUPLICATE_BIOMETRIC',
@@ -20,7 +22,7 @@ export const genericErrorCodes = ['PARSE_ERROR', 'BAD_REQUEST', 'PAYLOAD_TOO_LAR
   'NOT_IMPLEMENTED', 'BAD_GATEWAY', 'GATEWAY_TIMEOUT', 'PAYMENT_REQUIRED', 'PRECONDITION_FAILED', 'UNPROCESSABLE_CONTENT',
   'PRECONDITION_REQUIRED', 'CLIENT_CLOSED_REQUEST'] as const;
 export const publicErrorCodes = [...authErrorCodes, ...usersErrorCodes, ...overridesErrorCodes, ...organizationErrorCodes,
-  ...numberingErrorCodes, ...auditErrorCodes, ...leaveCenterErrorCodes, ...employeesErrorCodes, ...genericErrorCodes] as const;
+  ...numberingErrorCodes, ...auditErrorCodes, ...leaveCenterErrorCodes, ...timeSettingsErrorCodes, ...employeesErrorCodes, ...genericErrorCodes] as const;
 export type PublicErrorCode = typeof publicErrorCodes[number];
 export type GenericErrorCode = typeof genericErrorCodes[number];
 export type PublicErrorMessageKey = 'invalidRequest' | 'requestTooLarge' | 'unsupportedMediaType' | 'notFound' | 'methodNotAllowed'
@@ -44,6 +46,7 @@ export function messageKeyFor(code: PublicErrorCode): PublicErrorMessageKey {
   if (code === 'NOT_FOUND' || code.endsWith('_NOT_FOUND')) return 'notFound';
   if (code === 'CONFLICT' || code.endsWith('_CONFLICT') || code.includes('_DUPLICATE_') || code === 'NUMBERING_LOCKED' || code === 'USERS_ALREADY_DISABLED') return 'conflict';
   if (code === 'SERVICE_UNAVAILABLE' || code.endsWith('_UNAVAILABLE') || code === 'BAD_GATEWAY' || code === 'GATEWAY_TIMEOUT') return 'serviceUnavailable';
+  if (code === 'TIME_SETTINGS_UNSUPPORTED_DATE' || code === 'TIME_SETTINGS_BASIS_REQUIRED') return 'invalidRequest';
   if (code === 'PARSE_ERROR' || code === 'BAD_REQUEST' || code.endsWith('_INVALID_INPUT') || code === 'NUMBERING_INVALID_PREFIX' || code === 'ORG_CLIENT_UPDATE_REQUIRED'
     || code === 'EMPLOYEES_CLIENT_UPDATE_REQUIRED' || code === 'EMPLOYEES_REFERENCE_INCOMPLETE'
     || code === 'PRECONDITION_FAILED' || code === 'UNPROCESSABLE_CONTENT' || code === 'PRECONDITION_REQUIRED') return 'invalidRequest';

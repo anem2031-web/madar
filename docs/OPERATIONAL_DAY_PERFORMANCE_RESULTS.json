@@ -1,0 +1,963 @@
+{
+  "task": "M501-T02",
+  "decision": "D-197",
+  "check": "C-383",
+  "date": "2026-12-15",
+  "database": "madartest",
+  "productionAccess": false,
+  "appliedMigrations": [],
+  "baselineReport": "OPERATIONAL_DAY_TEST_RESULTS.json",
+  "method": {
+    "scope": "Local service through TiDB Cloud, synthetic data, no HTTP, browser or Railway time. The clock for the measured rounds starts after session setup.",
+    "counts": "10 concurrent calls per round, 10 sequential successful writes. The setup diagnostic and initial lock trace are separate from complete rounds.",
+    "quantiles": "Nearest rank per success/rejection group, in milliseconds. p95 of 10 observations is the maximum.",
+    "queryStats": "Statement groups, with [count, medianMs, maxMs]. lease+begin includes connection acquisition and transaction start. Timings include transport.",
+    "status": "Functional assertions only. Timing targets are evaluated separately for each nonempty group.",
+    "targetsMs": {
+      "readAndPreviewP95": 1500,
+      "normalSaveP95": 3000
+    },
+    "effectCheckpoint": "After both concurrent save rounds and before the 10 sequential saves. viewPairs counts requests with separate current and history audit rows."
+  },
+  "runs": [
+    {
+      "stage": "initialLockTrace",
+      "checkedAt": "2026-12-15T12:33:57.833Z",
+      "tls": true,
+      "before": {
+        "applicationTables": 19,
+        "indexesAndKeys": 53,
+        "foreignKeys": 19,
+        "matchedColumns": 211,
+        "migrations": 8
+      },
+      "empty": true,
+      "fixture": {
+        "concurrentClients": 10,
+        "versions": 1000,
+        "corrections": 100
+      },
+      "phase": "completed",
+      "status": "passed",
+      "timings": {
+        "history": {
+          "success": {
+            "n": 10,
+            "p50Ms": 5094,
+            "p95Ms": 9723
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "sameOperation": {
+          "success": {
+            "n": 10,
+            "p50Ms": 5259,
+            "p95Ms": 9716
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        }
+      },
+      "queryStats": {
+        "history": {
+          "lease+begin": [10, 119, 135],
+          "select:sessions:lock": [10, 111, 116],
+          "select:users:lock": [10, 111, 115],
+          "select:roles:lock": [10, 3775, 8432],
+          "select:role_permissions:lock": [10, 112, 118],
+          "select:user_permission_overrides:lock": [10, 112, 127],
+          "select:operational_day_versions": [40, 111, 172],
+          "insert:audit_outbox": [10, 109, 120],
+          "commit": [10, 116, 121]
+        },
+        "prepare": {
+          "lease+begin": [1, 107, 107],
+          "select:sessions:lock": [1, 108, 108],
+          "select:users:lock": [1, 116, 116],
+          "select:roles:lock": [1, 107, 107],
+          "select:role_permissions:lock": [1, 114, 114],
+          "select:user_permission_overrides:lock": [1, 113, 113],
+          "select:operational_day_versions": [3, 112, 118],
+          "insert:audit_outbox": [1, 107, 107],
+          "commit": [1, 119, 119]
+        },
+        "sameOperation": {
+          "lease+begin": [10, 108, 117],
+          "select:sessions:lock": [10, 4251, 8697],
+          "select:users:lock": [10, 111, 123],
+          "select:roles:lock": [10, 107, 121],
+          "select:role_permissions:lock": [10, 113, 119],
+          "select:user_permission_overrides:lock": [10, 114, 120],
+          "insert:write_operation_receipts": [10, 108, 111],
+          "select:write_operation_receipts:lock": [10, 107, 117],
+          "select:operational_day_versions": [3, 112, 114],
+          "insert:operational_day_versions": [1, 105, 105],
+          "insert:audit_outbox": [10, 108, 112],
+          "update:write_operation_receipts": [1, 103, 103],
+          "commit": [10, 115, 121]
+        }
+      },
+      "cleaned": true,
+      "closed": true
+    },
+    {
+      "stage": "intermediateProfile",
+      "checkedAt": "2026-12-15T12:37:22.591Z",
+      "tls": true,
+      "before": {
+        "applicationTables": 19,
+        "indexesAndKeys": 53,
+        "foreignKeys": 19,
+        "matchedColumns": 211,
+        "migrations": 8
+      },
+      "empty": true,
+      "fixture": {
+        "concurrentClients": 10,
+        "versions": 1000,
+        "corrections": 100
+      },
+      "phase": "completed",
+      "status": "passed",
+      "timings": {
+        "current": {
+          "success": {
+            "n": 10,
+            "p50Ms": 1221,
+            "p95Ms": 1243
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "history": {
+          "success": {
+            "n": 10,
+            "p50Ms": 967,
+            "p95Ms": 977
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "detail": {
+          "success": {
+            "n": 10,
+            "p50Ms": 728,
+            "p95Ms": 744
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "preview": {
+          "success": {
+            "n": 10,
+            "p50Ms": 801,
+            "p95Ms": 836
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "sameOperation": {
+          "success": {
+            "n": 10,
+            "p50Ms": 2263,
+            "p95Ms": 2282
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "freshPreview": {
+          "success": {
+            "n": 10,
+            "p50Ms": 792,
+            "p95Ms": 808
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "competing": {
+          "success": {
+            "n": 1,
+            "p50Ms": 1504,
+            "p95Ms": 1504
+          },
+          "rejected": {
+            "n": 9,
+            "p50Ms": 1861,
+            "p95Ms": 1872
+          },
+          "reasons": {
+            "TIME_SETTINGS_CONFLICT": 9
+          }
+        }
+      },
+      "singleSaves": {
+        "n": 10,
+        "p50Ms": 1712,
+        "p95Ms": 1781
+      },
+      "effects": {
+        "versions": 1002,
+        "receipts": 2,
+        "writes": 2,
+        "replays": 9
+      },
+      "queryStats": {
+        "current": {
+          "lease+begin": [10, 108, 111],
+          "select:sessions": [10, 172, 221],
+          "select:operational_day_versions": [50, 113, 161],
+          "insert:audit_outbox": [20, 107, 111],
+          "commit": [10, 113, 118]
+        },
+        "history": {
+          "lease+begin": [10, 108, 111],
+          "select:sessions": [10, 136, 140],
+          "select:operational_day_versions": [40, 111, 175],
+          "insert:audit_outbox": [10, 107, 113],
+          "commit": [10, 113, 117]
+        },
+        "detail": {
+          "lease+begin": [10, 108, 110],
+          "select:sessions": [10, 131, 132],
+          "select:operational_day_versions": [20, 115, 156],
+          "insert:audit_outbox": [10, 106, 110],
+          "commit": [10, 113, 129]
+        },
+        "preview": {
+          "lease+begin": [10, 108, 110],
+          "select:sessions": [10, 142, 153],
+          "select:operational_day_versions": [30, 109, 117],
+          "insert:audit_outbox": [10, 108, 114],
+          "commit": [10, 114, 121]
+        },
+        "sameOperation": {
+          "lease+begin": [10, 108, 113],
+          "select:sessions": [10, 200, 206],
+          "select:write_operation_receipts": [10, 107, 109],
+          "insert:write_operation_receipts": [1, 114, 114],
+          "select:write_operation_receipts:lock": [1, 114, 114],
+          "select:sessions:lock": [1, 121, 121],
+          "select:roles": [1, 116, 116],
+          "select:operational_day_versions": [3, 115, 123],
+          "insert:operational_day_versions": [1, 109, 109],
+          "insert:audit_outbox": [10, 107, 120],
+          "update:write_operation_receipts": [1, 108, 108],
+          "commit": [10, 113, 119]
+        },
+        "freshPreview": {
+          "lease+begin": [10, 107, 111],
+          "select:sessions": [10, 130, 142],
+          "select:operational_day_versions": [30, 109, 114],
+          "insert:audit_outbox": [10, 107, 109],
+          "commit": [10, 113, 121]
+        },
+        "competing": {
+          "lease+begin": [10, 108, 110],
+          "select:sessions": [10, 128, 131],
+          "select:write_operation_receipts": [10, 106, 108],
+          "insert:write_operation_receipts": [10, 110, 121],
+          "select:write_operation_receipts:lock": [10, 105, 107],
+          "select:sessions:lock": [10, 122, 131],
+          "select:roles": [10, 116, 136],
+          "select:operational_day_versions": [30, 108, 113],
+          "insert:operational_day_versions": [10, 394, 441],
+          "insert:audit_outbox": [10, 107, 111],
+          "update:write_operation_receipts": [1, 102, 102],
+          "commit": [10, 113, 118],
+          "delete:write_operation_receipts": [9, 107, 108]
+        },
+        "singleSaves": {
+          "lease+begin": [20, 109, 117],
+          "select:sessions": [20, 131, 164],
+          "select:operational_day_versions": [78, 112, 212],
+          "insert:audit_outbox": [20, 109, 115],
+          "commit": [20, 116, 137],
+          "select:write_operation_receipts": [10, 110, 122],
+          "insert:write_operation_receipts": [10, 112, 116],
+          "select:write_operation_receipts:lock": [10, 108, 115],
+          "select:sessions:lock": [10, 122, 133],
+          "select:roles": [10, 117, 123],
+          "insert:operational_day_versions": [10, 110, 117],
+          "update:write_operation_receipts": [10, 108, 114]
+        }
+      },
+      "cleaned": true,
+      "closed": true
+    },
+    {
+      "stage": "intermediate",
+      "checkedAt": "2026-12-15T12:41:34.733Z",
+      "tls": true,
+      "before": {
+        "applicationTables": 19,
+        "indexesAndKeys": 53,
+        "foreignKeys": 19,
+        "matchedColumns": 211,
+        "migrations": 8
+      },
+      "empty": true,
+      "fixture": {
+        "concurrentClients": 10,
+        "versions": 1000,
+        "corrections": 100
+      },
+      "phase": "completed",
+      "status": "passed",
+      "timings": {
+        "current": {
+          "success": {
+            "n": 10,
+            "p50Ms": 1348,
+            "p95Ms": 1532
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "history": {
+          "success": {
+            "n": 10,
+            "p50Ms": 1230,
+            "p95Ms": 1467
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "detail": {
+          "success": {
+            "n": 10,
+            "p50Ms": 757,
+            "p95Ms": 794
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "preview": {
+          "success": {
+            "n": 10,
+            "p50Ms": 780,
+            "p95Ms": 797
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "sameOperation": {
+          "success": {
+            "n": 10,
+            "p50Ms": 2174,
+            "p95Ms": 2199
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "freshPreview": {
+          "success": {
+            "n": 10,
+            "p50Ms": 815,
+            "p95Ms": 829
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "competing": {
+          "success": {
+            "n": 1,
+            "p50Ms": 1571,
+            "p95Ms": 1571
+          },
+          "rejected": {
+            "n": 9,
+            "p50Ms": 1927,
+            "p95Ms": 1943
+          },
+          "reasons": {
+            "TIME_SETTINGS_CONFLICT": 9
+          }
+        }
+      },
+      "singleSaves": {
+        "n": 10,
+        "p50Ms": 1731,
+        "p95Ms": 1937
+      },
+      "effects": {
+        "versions": 1002,
+        "receipts": 2,
+        "writes": 2,
+        "replays": 9
+      },
+      "cleaned": true,
+      "closed": true
+    },
+    {
+      "stage": "sessionSetupFailure",
+      "checkedAt": "2026-12-15T12:44:10.316Z",
+      "tls": true,
+      "before": {
+        "applicationTables": 19,
+        "indexesAndKeys": 53,
+        "foreignKeys": 19,
+        "matchedColumns": 211,
+        "migrations": 8
+      },
+      "empty": true,
+      "fixture": {
+        "concurrentClients": 10,
+        "versions": 1000,
+        "corrections": 100
+      },
+      "phase": "requests",
+      "status": "failed",
+      "failure": "SESSION_SETUP",
+      "queryStats": {},
+      "cleaned": true,
+      "closed": true
+    },
+    {
+      "stage": "finalProfile",
+      "checkedAt": "2026-12-15T12:45:47.230Z",
+      "tls": true,
+      "before": {
+        "applicationTables": 19,
+        "indexesAndKeys": 53,
+        "foreignKeys": 19,
+        "matchedColumns": 211,
+        "migrations": 8
+      },
+      "empty": true,
+      "fixture": {
+        "concurrentClients": 10,
+        "versions": 1000,
+        "corrections": 100
+      },
+      "phase": "completed",
+      "status": "passed",
+      "timings": {
+        "current": {
+          "success": {
+            "n": 10,
+            "p50Ms": 1025,
+            "p95Ms": 1056
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "history": {
+          "success": {
+            "n": 10,
+            "p50Ms": 951,
+            "p95Ms": 965
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "detail": {
+          "success": {
+            "n": 10,
+            "p50Ms": 1658,
+            "p95Ms": 2122
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "preview": {
+          "success": {
+            "n": 10,
+            "p50Ms": 805,
+            "p95Ms": 1046
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "sameOperation": {
+          "success": {
+            "n": 10,
+            "p50Ms": 3383,
+            "p95Ms": 3829
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "freshPreview": {
+          "success": {
+            "n": 10,
+            "p50Ms": 1924,
+            "p95Ms": 5392
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "competing": {
+          "success": {
+            "n": 1,
+            "p50Ms": 6003,
+            "p95Ms": 6003
+          },
+          "rejected": {
+            "n": 9,
+            "p50Ms": 6383,
+            "p95Ms": 9410
+          },
+          "reasons": {
+            "TIME_SETTINGS_CONFLICT": 9
+          }
+        }
+      },
+      "singleSaves": {
+        "n": 10,
+        "p50Ms": 1691,
+        "p95Ms": 1790
+      },
+      "effects": {
+        "versions": 1002,
+        "receipts": 2,
+        "writes": 2,
+        "replays": 9,
+        "viewPairs": 10
+      },
+      "queryStats": {
+        "current": {
+          "lease+begin": [10, 114, 117],
+          "select:sessions": [10, 146, 153],
+          "select:operational_day_versions": [40, 117, 207],
+          "insert:audit_outbox": [10, 108, 124],
+          "commit": [10, 115, 123]
+        },
+        "history": {
+          "lease+begin": [10, 113, 114],
+          "select:sessions": [10, 183, 186],
+          "select:operational_day_versions": [30, 128, 167],
+          "insert:audit_outbox": [10, 119, 124],
+          "commit": [10, 125, 135]
+        },
+        "detail": {
+          "lease+begin": [10, 122, 131],
+          "select:sessions": [10, 229, 706],
+          "select:operational_day_versions": [20, 407, 923],
+          "insert:audit_outbox": [10, 106, 111],
+          "commit": [10, 113, 348]
+        },
+        "preview": {
+          "lease+begin": [10, 107, 110],
+          "select:sessions": [10, 142, 144],
+          "select:operational_day_versions": [30, 109, 350],
+          "insert:audit_outbox": [10, 107, 118],
+          "commit": [10, 113, 120]
+        },
+        "sameOperation": {
+          "lease+begin": [10, 116, 582],
+          "select:sessions": [10, 208, 437],
+          "select:write_operation_receipts": [10, 108, 560],
+          "insert:write_operation_receipts": [1, 363, 363],
+          "select:write_operation_receipts:lock": [1, 106, 106],
+          "select:sessions:lock": [1, 132, 132],
+          "select:roles": [1, 117, 117],
+          "select:operational_day_versions": [3, 111, 111],
+          "insert:operational_day_versions": [1, 107, 107],
+          "insert:audit_outbox": [10, 109, 339],
+          "update:write_operation_receipts": [1, 328, 328],
+          "commit": [10, 118, 345]
+        },
+        "freshPreview": {
+          "lease+begin": [10, 112, 116],
+          "select:sessions": [10, 206, 451],
+          "select:operational_day_versions": [30, 119, 3862],
+          "insert:audit_outbox": [10, 108, 3747],
+          "commit": [10, 340, 416]
+        },
+        "competing": {
+          "lease+begin": [10, 110, 6483],
+          "select:sessions": [10, 141, 977],
+          "select:write_operation_receipts": [10, 336, 566],
+          "insert:write_operation_receipts": [10, 118, 7375],
+          "select:write_operation_receipts:lock": [10, 117, 2272],
+          "select:sessions:lock": [10, 138, 1882],
+          "select:roles": [10, 117, 584],
+          "select:operational_day_versions": [30, 115, 792],
+          "insert:operational_day_versions": [10, 2819, 3675],
+          "insert:audit_outbox": [10, 106, 126],
+          "update:write_operation_receipts": [1, 333, 333],
+          "commit": [10, 118, 135],
+          "delete:write_operation_receipts": [9, 106, 108]
+        },
+        "singleSaves": {
+          "lease+begin": [20, 106, 120],
+          "select:sessions": [20, 122, 173],
+          "select:operational_day_versions": [78, 109, 209],
+          "insert:audit_outbox": [20, 107, 138],
+          "commit": [20, 117, 153],
+          "select:write_operation_receipts": [10, 105, 112],
+          "insert:write_operation_receipts": [10, 113, 207],
+          "select:write_operation_receipts:lock": [10, 105, 137],
+          "select:sessions:lock": [10, 121, 143],
+          "select:roles": [10, 115, 125],
+          "insert:operational_day_versions": [10, 107, 113],
+          "update:write_operation_receipts": [10, 105, 115]
+        }
+      },
+      "cleaned": true,
+      "closed": true
+    },
+    {
+      "stage": "finalRun1",
+      "checkedAt": "2026-12-15T12:46:58.965Z",
+      "tls": true,
+      "before": {
+        "applicationTables": 19,
+        "indexesAndKeys": 53,
+        "foreignKeys": 19,
+        "matchedColumns": 211,
+        "migrations": 8
+      },
+      "empty": true,
+      "fixture": {
+        "concurrentClients": 10,
+        "versions": 1000,
+        "corrections": 100
+      },
+      "phase": "completed",
+      "status": "passed",
+      "timings": {
+        "current": {
+          "success": {
+            "n": 10,
+            "p50Ms": 1069,
+            "p95Ms": 1130
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "history": {
+          "success": {
+            "n": 10,
+            "p50Ms": 950,
+            "p95Ms": 984
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "detail": {
+          "success": {
+            "n": 10,
+            "p50Ms": 735,
+            "p95Ms": 748
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "preview": {
+          "success": {
+            "n": 10,
+            "p50Ms": 858,
+            "p95Ms": 899
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "sameOperation": {
+          "success": {
+            "n": 10,
+            "p50Ms": 2192,
+            "p95Ms": 2201
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "freshPreview": {
+          "success": {
+            "n": 10,
+            "p50Ms": 788,
+            "p95Ms": 807
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "competing": {
+          "success": {
+            "n": 1,
+            "p50Ms": 1568,
+            "p95Ms": 1568
+          },
+          "rejected": {
+            "n": 9,
+            "p50Ms": 1931,
+            "p95Ms": 1948
+          },
+          "reasons": {
+            "TIME_SETTINGS_CONFLICT": 9
+          }
+        }
+      },
+      "singleSaves": {
+        "n": 10,
+        "p50Ms": 1705,
+        "p95Ms": 2003
+      },
+      "effects": {
+        "versions": 1002,
+        "receipts": 2,
+        "writes": 2,
+        "replays": 9,
+        "viewPairs": 10
+      },
+      "cleaned": true,
+      "closed": true
+    },
+    {
+      "stage": "finalRun2",
+      "checkedAt": "2026-12-15T12:47:54.018Z",
+      "tls": true,
+      "before": {
+        "applicationTables": 19,
+        "indexesAndKeys": 53,
+        "foreignKeys": 19,
+        "matchedColumns": 211,
+        "migrations": 8
+      },
+      "empty": true,
+      "fixture": {
+        "concurrentClients": 10,
+        "versions": 1000,
+        "corrections": 100
+      },
+      "phase": "completed",
+      "status": "passed",
+      "timings": {
+        "current": {
+          "success": {
+            "n": 10,
+            "p50Ms": 996,
+            "p95Ms": 1085
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "history": {
+          "success": {
+            "n": 10,
+            "p50Ms": 913,
+            "p95Ms": 945
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "detail": {
+          "success": {
+            "n": 10,
+            "p50Ms": 755,
+            "p95Ms": 806
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "preview": {
+          "success": {
+            "n": 10,
+            "p50Ms": 825,
+            "p95Ms": 865
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "sameOperation": {
+          "success": {
+            "n": 10,
+            "p50Ms": 2209,
+            "p95Ms": 2228
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "freshPreview": {
+          "success": {
+            "n": 10,
+            "p50Ms": 833,
+            "p95Ms": 864
+          },
+          "rejected": {
+            "n": 0,
+            "p50Ms": null,
+            "p95Ms": null
+          },
+          "reasons": {}
+        },
+        "competing": {
+          "success": {
+            "n": 1,
+            "p50Ms": 1569,
+            "p95Ms": 1569
+          },
+          "rejected": {
+            "n": 9,
+            "p50Ms": 1942,
+            "p95Ms": 1958
+          },
+          "reasons": {
+            "TIME_SETTINGS_CONFLICT": 9
+          }
+        }
+      },
+      "singleSaves": {
+        "n": 10,
+        "p50Ms": 1969,
+        "p95Ms": 2634
+      },
+      "effects": {
+        "versions": 1002,
+        "receipts": 2,
+        "writes": 2,
+        "replays": 9,
+        "viewPairs": 10
+      },
+      "cleaned": true,
+      "closed": true
+    }
+  ],
+  "independentFinalInspection": {
+    "database": "madartest",
+    "checkedAt": "2026-12-15T12:48:46.280Z",
+    "ddl": [],
+    "tls": true,
+    "before": {
+      "applicationTables": 19,
+      "indexesAndKeys": 53,
+      "foreignKeys": 19,
+      "matchedColumns": 211,
+      "migrations": 8
+    },
+    "previousSchemaHash": "a294ec5030c52f17a8fc2d6688deceec1bbcbe66d09711255d470244bcb8e6d7",
+    "previousLedgerHash": "ca9a250a12763b74ada55928a8001455bfe697abe6d89848514484ecf4d1b7f5",
+    "empty": true,
+    "status": "already_applied",
+    "applied": {
+      "id": "8",
+      "hash": "47e475e1d15ac097a79720d148a448bf963cc49c686ec2659bf96808d0a1f6be",
+      "created_at": 1797332477238
+    },
+    "closed": true
+  }
+}

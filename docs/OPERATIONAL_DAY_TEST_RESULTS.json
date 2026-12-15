@@ -1,0 +1,389 @@
+{
+  "change": "C-382",
+  "task": "M501-T02",
+  "database": "madartest",
+  "productionTouched": false,
+  "instanceSettingsChanged": false,
+  "preflight": {
+    "database": "madartest",
+    "checkedAt": "2026-12-15T12:21:07.963Z",
+    "ddl": [],
+    "tls": true,
+    "before": {
+      "applicationTables": 18,
+      "indexesAndKeys": 48,
+      "foreignKeys": 17,
+      "matchedColumns": 198,
+      "migrations": 7
+    },
+    "previousSchemaHash": "a294ec5030c52f17a8fc2d6688deceec1bbcbe66d09711255d470244bcb8e6d7",
+    "previousLedgerHash": "ca9a250a12763b74ada55928a8001455bfe697abe6d89848514484ecf4d1b7f5",
+    "empty": true,
+    "status": "ready",
+    "closed": true
+  },
+  "application": {
+    "database": "madartest",
+    "checkedAt": "2026-12-15T12:21:23.480Z",
+    "ddl": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "tls": true,
+    "before": {
+      "applicationTables": 18,
+      "indexesAndKeys": 48,
+      "foreignKeys": 17,
+      "matchedColumns": 198,
+      "migrations": 7
+    },
+    "previousSchemaHash": "a294ec5030c52f17a8fc2d6688deceec1bbcbe66d09711255d470244bcb8e6d7",
+    "previousLedgerHash": "ca9a250a12763b74ada55928a8001455bfe697abe6d89848514484ecf4d1b7f5",
+    "empty": true,
+    "status": "applied",
+    "phase": "complete",
+    "after": {
+      "applicationTables": 19,
+      "indexesAndKeys": 53,
+      "foreignKeys": 19,
+      "matchedColumns": 211,
+      "migrations": 8
+    },
+    "applied": {
+      "id": "8",
+      "hash": "47e475e1d15ac097a79720d148a448bf963cc49c686ec2659bf96808d0a1f6be",
+      "created_at": 1797332477238
+    },
+    "originalStructureAndLedgerPreserved": true,
+    "closed": true
+  },
+  "rollbackProbe": {
+    "passed": true,
+    "syntheticVersions": 1000,
+    "corrections": 100,
+    "rolledBack": true,
+    "plans": {
+      "latest": [
+        {
+          "operator": "Limit_14",
+          "access": ""
+        },
+        {
+          "operator": "└─UnionScan_22",
+          "access": ""
+        },
+        {
+          "operator": "  └─IndexReader_24",
+          "access": ""
+        },
+        {
+          "operator": "    └─IndexFullScan_23",
+          "access": "table:operational_day_versions, index:uq_operational_day_versions_revision(revision)"
+        }
+      ],
+      "effective": [
+        {
+          "operator": "Limit_15",
+          "access": ""
+        },
+        {
+          "operator": "└─UnionScan_21",
+          "access": ""
+        },
+        {
+          "operator": "  └─IndexLookUp_25",
+          "access": ""
+        },
+        {
+          "operator": "    ├─Selection_24(Build)",
+          "access": ""
+        },
+        {
+          "operator": "    │ └─IndexRangeScan_22",
+          "access": "table:operational_day_versions, index:ix_operational_day_versions_effective(effective_date, revision)"
+        },
+        {
+          "operator": "    └─TableRowIDScan_23(Probe)",
+          "access": "table:operational_day_versions"
+        }
+      ],
+      "next": [
+        {
+          "operator": "Limit_40",
+          "access": ""
+        },
+        {
+          "operator": "└─UnionScan_45",
+          "access": ""
+        },
+        {
+          "operator": "  └─IndexLookUp_48",
+          "access": ""
+        },
+        {
+          "operator": "    ├─IndexRangeScan_46(Build)",
+          "access": "table:operational_day_versions, index:ix_operational_day_versions_effective(effective_date, revision)"
+        },
+        {
+          "operator": "    └─TableRowIDScan_47(Probe)",
+          "access": "table:operational_day_versions"
+        }
+      ],
+      "history": [
+        {
+          "operator": "IndexJoin_95",
+          "access": ""
+        },
+        {
+          "operator": "├─Limit_104(Build)",
+          "access": ""
+        },
+        {
+          "operator": "│ └─IndexJoin_70",
+          "access": ""
+        },
+        {
+          "operator": "│   ├─UnionScan_73(Build)",
+          "access": ""
+        },
+        {
+          "operator": "│   │ └─IndexLookUp_76",
+          "access": ""
+        },
+        {
+          "operator": "│   │   ├─IndexRangeScan_74(Build)",
+          "access": "table:operational_day_versions, index:uq_operational_day_versions_revision(revision)"
+        },
+        {
+          "operator": "│   │   └─TableRowIDScan_75(Probe)",
+          "access": "table:operational_day_versions"
+        },
+        {
+          "operator": "│   └─UnionScan_69(Probe)",
+          "access": ""
+        },
+        {
+          "operator": "│     └─TableReader_68",
+          "access": ""
+        },
+        {
+          "operator": "│       └─TableRangeScan_67",
+          "access": "table:users"
+        },
+        {
+          "operator": "└─UnionScan_94(Probe)",
+          "access": ""
+        },
+        {
+          "operator": "  └─IndexLookUp_93",
+          "access": ""
+        },
+        {
+          "operator": "    ├─Selection_91(Build)",
+          "access": ""
+        },
+        {
+          "operator": "    │ └─IndexRangeScan_89",
+          "access": "table:successor, index:uq_operational_day_versions_supersedes(supersedes_id)"
+        },
+        {
+          "operator": "    └─Selection_92(Probe)",
+          "access": ""
+        },
+        {
+          "operator": "      └─TableRowIDScan_90",
+          "access": "table:successor"
+        }
+      ]
+    }
+  },
+  "serviceCheck": {
+    "database": "madartest",
+    "checkedAt": "2026-12-15T12:23:27.144Z",
+    "ddl": [],
+    "tls": true,
+    "before": {
+      "applicationTables": 19,
+      "indexesAndKeys": 53,
+      "foreignKeys": 19,
+      "matchedColumns": 211,
+      "migrations": 8
+    },
+    "previousSchemaHash": "a294ec5030c52f17a8fc2d6688deceec1bbcbe66d09711255d470244bcb8e6d7",
+    "previousLedgerHash": "ca9a250a12763b74ada55928a8001455bfe697abe6d89848514484ecf4d1b7f5",
+    "empty": true,
+    "fixture": {
+      "concurrentClients": 10,
+      "versions": 1000,
+      "corrections": 100
+    },
+    "phase": "completed",
+    "timings": {
+      "current": {
+        "success": {
+          "n": 10,
+          "p50Ms": 9606,
+          "p95Ms": 17098
+        },
+        "rejected": {
+          "n": 0,
+          "p50Ms": null,
+          "p95Ms": null
+        },
+        "reasons": {}
+      },
+      "history": {
+        "success": {
+          "n": 10,
+          "p50Ms": 11602,
+          "p95Ms": 24683
+        },
+        "rejected": {
+          "n": 0,
+          "p50Ms": null,
+          "p95Ms": null
+        },
+        "reasons": {}
+      },
+      "detail": {
+        "success": {
+          "n": 10,
+          "p50Ms": 6046,
+          "p95Ms": 14543
+        },
+        "rejected": {
+          "n": 0,
+          "p50Ms": null,
+          "p95Ms": null
+        },
+        "reasons": {}
+      },
+      "preview": {
+        "success": {
+          "n": 10,
+          "p50Ms": 7668,
+          "p95Ms": 14439
+        },
+        "rejected": {
+          "n": 0,
+          "p50Ms": null,
+          "p95Ms": null
+        },
+        "reasons": {}
+      },
+      "sameOperation": {
+        "success": {
+          "n": 10,
+          "p50Ms": 13521,
+          "p95Ms": 42401
+        },
+        "rejected": {
+          "n": 0,
+          "p50Ms": null,
+          "p95Ms": null
+        },
+        "reasons": {}
+      },
+      "freshPreview": {
+        "success": {
+          "n": 10,
+          "p50Ms": 7562,
+          "p95Ms": 12473
+        },
+        "rejected": {
+          "n": 0,
+          "p50Ms": null,
+          "p95Ms": null
+        },
+        "reasons": {}
+      },
+      "competing": {
+        "success": {
+          "n": 1,
+          "p50Ms": 1644,
+          "p95Ms": 1644
+        },
+        "rejected": {
+          "n": 9,
+          "p50Ms": 7876,
+          "p95Ms": 12846
+        },
+        "reasons": {
+          "TIME_SETTINGS_CONFLICT": 9
+        }
+      }
+    },
+    "effects": {
+      "versions": 1002,
+      "receipts": 2,
+      "writes": 2,
+      "replays": 9
+    },
+    "singleSaves": {
+      "n": 10,
+      "p50Ms": 1783,
+      "p95Ms": 1814
+    },
+    "cleaned": true,
+    "status": "passed",
+    "closed": true,
+    "statusDescription": "Functional assertions only. Service timings measured from the local machine to TiDB. No HTTP or browser in this load test.",
+    "percentile": "nearest rank",
+    "readAndPreviewP95GoalMs": 1500,
+    "readAndPreviewGoalMet": false,
+    "ordinarySaveP95GoalMs": 3000,
+    "ordinarySaveGoalMet": true
+  },
+  "finalInventory": {
+    "database": "madartest",
+    "checkedAt": "2026-12-15T12:26:40.102Z",
+    "ddl": [],
+    "tls": true,
+    "before": {
+      "applicationTables": 19,
+      "indexesAndKeys": 53,
+      "foreignKeys": 19,
+      "matchedColumns": 211,
+      "migrations": 8
+    },
+    "previousSchemaHash": "a294ec5030c52f17a8fc2d6688deceec1bbcbe66d09711255d470244bcb8e6d7",
+    "previousLedgerHash": "ca9a250a12763b74ada55928a8001455bfe697abe6d89848514484ecf4d1b7f5",
+    "empty": true,
+    "status": "already_applied",
+    "applied": {
+      "id": "8",
+      "hash": "47e475e1d15ac097a79720d148a448bf963cc49c686ec2659bf96808d0a1f6be",
+      "created_at": 1797332477238
+    },
+    "closed": true
+  },
+  "emptyTableComparison": {
+    "warm": {
+      "success": 10,
+      "failures": 0,
+      "p50Ms": 639,
+      "p95Ms": 678
+    },
+    "simple": {
+      "success": 10,
+      "failures": 0,
+      "p50Ms": 105,
+      "p95Ms": 107
+    },
+    "indexed": {
+      "success": 10,
+      "failures": 0,
+      "p50Ms": 116,
+      "p95Ms": 129
+    },
+    "serialIndex": {
+      "p50Ms": 113,
+      "p95Ms": 141
+    },
+    "database": "madartest",
+    "emptyTable": true
+  }
+}

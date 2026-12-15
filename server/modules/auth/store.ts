@@ -1,4 +1,6 @@
 import type { EmployeeFields, EmployeeStatus } from '../../../shared/employees/contracts.ts';
+import type { AuditModule } from '../../../shared/audit/contracts.ts';
+import type { CalendarKind } from '../../../shared/time-settings/contracts.ts';
 
 export type AuthUser = {
   id: string;
@@ -34,7 +36,7 @@ export type AuthAudit = {
   actorUserId: string | null;
   actorRoleId: string | null;
   actorRoleCode: string | null;
-  module: 'auth' | 'users' | 'permissions' | 'organization' | 'numbering' | 'audit' | 'employees' | 'leave_center';
+  module: AuditModule;
   action: string;
   entityId: string | null;
   entityVersion?: number;
@@ -42,9 +44,11 @@ export type AuthAudit = {
   result: 'success' | 'denied' | 'failed';
   reasonCode: string | null;
   beforeValues?: Partial<{ roleId: string; accountStatus: string; mustChangePassword: boolean; authVersion: number; name: string; nameEn: string | null; branchId: string; departmentId: string; employmentStatus: EmployeeStatus; version: number;
+    calendarKind: CalendarKind; startMinute: number; effectiveDate: string;
     code: string; prefix: string; format: string; paddingWidth: number; resetPolicy: 'annual' | 'continuous'; enabled: boolean; state: 'draft'; policy: import('../../../shared/leave-center/contracts.ts').LeavePolicy;
     overrides: { permissionCode: string; effect: 'grant' | 'deny' }[] }>;
   afterValues?: Partial<{ roleId: string; accountStatus: string; mustChangePassword: boolean; authVersion: number; name: string; nameEn: string | null; branchId: string; departmentId: string; employmentStatus: EmployeeStatus; version: number;
+    calendarKind: CalendarKind; startMinute: number; effectiveDate: string;
     code: string; prefix: string; format: string; paddingWidth: number; resetPolicy: 'annual' | 'continuous'; enabled: boolean; state: 'draft'; policy: import('../../../shared/leave-center/contracts.ts').LeavePolicy;
     overrides: { permissionCode: string; effect: 'grant' | 'deny' }[] }>;
   metadata?: { count?: number; changed?: boolean; entityType?: 'branch' | 'department'; filterTypes?: string[];
@@ -52,6 +56,9 @@ export type AuthAudit = {
 };
 
 export interface AuthTransaction {
+  // Optional, permission-scoped projection. Never used for login, session views or user administration.
+  readAuthorization?(tokenHash: Buffer, permission: string, lockActor: boolean):
+    Promise<{ session: AuthSession; user: AuthUser } | null>;
   findUserByUsername(normalizedUsername: string): Promise<AuthUser | null>;
   getUser(userId: string): Promise<AuthUser | null>;
   getSession(tokenHash: Buffer): Promise<AuthSession | null>;

@@ -1,4 +1,10 @@
 export default {
+  moduleTimeSettings: 'التقويم واليوم الوظيفي', timeSettingsCurrent: 'استعراض تهيئة الوقت السارية', timeSettingsHistory: 'استعراض سجل إصدارات تهيئة الوقت',
+  timeSettingsDetail: 'عرض تفاصيل إصدار تهيئة الوقت', timeSettingsPreview: 'معاينة حدود اليوم الوظيفي', timeSettingsSave: 'حفظ إصدار تهيئة الوقت',
+  timeSettingsCorrect: 'تصحيح إصدار تهيئة الوقت', timeSettingsReplay: 'إعادة نتيجة حفظ تهيئة الوقت السابقة',
+  fieldCalendarKind: 'تقويم الحساب', gregorianCalendar: 'الميلادي', hijriCalendar: 'الهجري حسب أم القرى',
+  fieldStartMinute: 'بداية اليوم الوظيفي بتوقيت الرياض', fieldEffectiveDate: 'تاريخ السريان بالميلادي',
+  reasonUnsupportedDate: 'تعذّر تحويل التاريخ ضمن نطاق التقويم المدعوم.', reasonBasisRequired: 'لم يُستكمل توثيق سند استخدام التقويم الميلادي.',
   moduleLeaveCenter: 'مركز الإجازات', leaveCenterList: 'استعراض تعريفات الإجازات', leaveCenterDetail: 'عرض سياسة إجازة',
   fieldLeaveState: 'حالة تعريف الإجازة', fieldLeavePolicy: 'سياسات الإجازة',
   leaveCenterCreate: 'إضافة تعريف إجازة', leaveCenterUpdate: 'تعديل سياسة إجازة',

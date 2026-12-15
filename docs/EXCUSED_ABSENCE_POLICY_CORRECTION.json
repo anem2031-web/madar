@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-09",
+  "change": "C-301",
+  "authorization": "D-122",
+  "database": "madar",
+  "method": "Authenticated ADMIN browser UI after user restored the session; edited the existing definition only.",
+  "name": "غياب بعذر تجريبي",
+  "before": {
+    "payPercentage": "100",
+    "includeWorkerCosts": true,
+    "repeatDeductionPercentage": "200",
+    "repeatIncludeWorkerCosts": false
+  },
+  "after": {
+    "payPercentage": "100",
+    "includeWorkerCosts": true,
+    "repeatDeductionPercentage": "100",
+    "repeatIncludeWorkerCosts": true,
+    "repetitionNotes": "الغياب بعذر: أجر يوم وتكلفة تشغيله لكل يوم، دون مضاعفة عند التكرار.",
+    "notes": "تعريف تجريبي قيد الإعداد: خصم 100% من أجر اليوم الشامل مع تكلفة تشغيل العامل اليومية عن كل يوم غياب بعذر، في المرة الأولى والتكرار. ثلاثة أيام = أجر ثلاثة أيام وتكلفة تشغيل ثلاثة أيام. التنفيذ المالي مشروط باستكمال السياسة والمراجعة النظامية."
+  },
+  "verified": {
+    "updateSuccessMessage": "تم تحديث إعدادات الإجازة.",
+    "detailMatchesAfterRefresh": true,
+    "fiveDefinitionsStillListed": true,
+    "stateStillDraft": true,
+    "requiresEvidenceStillTrue": true,
+    "requiresApprovalStillTrue": true,
+    "annualBalanceEffectStillNone": true,
+    "unexcusedDefinitionModified": false,
+    "newDefinitionCreated": false,
+    "payrollExecuted": false
+  },
+  "cleanup": {"temporaryTab9Closed": true, "originalUserTabsUntouched": true},
+  "limits": "Configuration save/read verification only. No payroll or employee leave request engine is implemented or activated. Historical C-285 values are superseded for this definition."
+}

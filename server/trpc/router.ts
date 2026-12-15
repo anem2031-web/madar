@@ -16,7 +16,9 @@ import { AuditFault } from '../core/audit/errors.ts';
 import { auditRoute } from '../core/audit/router.ts';
 import { EmployeesFault } from '../modules/employees/errors.ts';
 import { employeesRoute } from '../modules/employees/routes.ts';
-import type { LeaveCenterContext } from '../modules/leave-center/routes.ts';
+import { timeSettingsRoute, type TimeSettingsContext } from '../modules/time-settings/routes.ts';
+import { TimeSettingsFault } from '../modules/time-settings/errors.ts';
+import { historyInput, revisionInput, previewInput, saveInput } from '../modules/time-settings/validation.ts';
 import { leaveCenterRoute } from '../modules/leave-center/routes.ts';
 import { LeaveCenterFault } from '../modules/leave-center/errors.ts';
 import { listInput as leaveCenterListInput, detailInput as leaveCenterDetailInput,
@@ -27,11 +29,11 @@ import { listInput as auditListInput, detailInput as auditDetailInput } from '..
 import { createInput as numberingCreateInput, listInput as numberingListInput, updateInput as numberingUpdateInput } from '../core/numbering/validation.ts';
 import { createBranchInput, createDepartmentInput, listBranchesInput, listDepartmentsInput, renameBranchInput, renameDepartmentInput } from '../modules/organization/validation.ts';
 import { detailInput as overridesDetailInput, listInput as overridesListInput, saveInput as overridesSaveInput } from '../modules/permission-overrides/validation.ts';
-import { auditErrorCodes, authErrorCodes, employeesErrorCodes, leaveCenterErrorCodes, numberingErrorCodes, organizationErrorCodes, overridesErrorCodes, usersErrorCodes } from '../../shared/errors/contracts.ts';
+import { timeSettingsErrorCodes, auditErrorCodes, authErrorCodes, employeesErrorCodes, leaveCenterErrorCodes, numberingErrorCodes, organizationErrorCodes, overridesErrorCodes, usersErrorCodes } from '../../shared/errors/contracts.ts';
 import { formatPublicTRPCError, knownReason } from '../core/errors/public-error.ts';
 import { currentRequestId, requestIdFor } from '../core/errors/request-context.ts';
 
-const t = initTRPC.context<LeaveCenterContext>().create({
+const t = initTRPC.context<TimeSettingsContext>().create({
   errorFormatter({ shape, error, ctx }) {
     const reason = error.cause instanceof AuthFault ? knownReason(error.cause, authErrorCodes)
       : error.cause instanceof UsersFault ? knownReason(error.cause, usersErrorCodes)
@@ -40,6 +42,7 @@ const t = initTRPC.context<LeaveCenterContext>().create({
       : error.cause instanceof NumberingFault ? knownReason(error.cause, numberingErrorCodes)
       : error.cause instanceof AuditFault ? knownReason(error.cause, auditErrorCodes)
       : error.cause instanceof EmployeesFault ? knownReason(error.cause, employeesErrorCodes)
+      : error.cause instanceof TimeSettingsFault ? knownReason(error.cause, timeSettingsErrorCodes)
       : error.cause instanceof LeaveCenterFault ? knownReason(error.cause, leaveCenterErrorCodes) : undefined;
     return formatPublicTRPCError({ shape, error, reason,
       requestId: ctx ? requestIdFor(ctx.req, ctx.res) : currentRequestId() });
@@ -47,6 +50,13 @@ const t = initTRPC.context<LeaveCenterContext>().create({
 });
 
 export const appRouter = t.router({
+  timeSettings: t.router({
+    current: t.procedure.query(({ ctx }) => timeSettingsRoute(ctx, (service, request) => service.current(request))),
+    history: t.procedure.input(historyInput).query(({ ctx, input }) => timeSettingsRoute(ctx, (service, request) => service.history(request, input))),
+    detail: t.procedure.input(revisionInput).query(({ ctx, input }) => timeSettingsRoute(ctx, (service, request) => service.detail(request, input))),
+    preview: t.procedure.input(previewInput).mutation(({ ctx, input }) => timeSettingsRoute(ctx, (service, request) => service.preview(request, input))),
+    save: t.procedure.input(saveInput).mutation(({ ctx, input }) => timeSettingsRoute(ctx, (service, request) => service.save(request, input))),
+  }),
   leaveCenter: t.router({
     list: t.procedure.input(leaveCenterListInput).query(({ ctx, input }) => leaveCenterRoute(ctx, (service, request) => service.list(request, input))),
     detail: t.procedure.input(leaveCenterDetailInput).query(({ ctx, input }) => leaveCenterRoute(ctx, (service, request) => service.detail(request, input))),

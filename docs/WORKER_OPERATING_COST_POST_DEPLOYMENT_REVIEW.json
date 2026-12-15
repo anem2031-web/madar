@@ -1,0 +1,152 @@
+{
+  "date": "2026-12-09",
+  "change": "C-283",
+  "batch": "M501-C02",
+  "task": "M501-DEP02",
+  "status": "passed_with_documented_limits",
+  "deploymentConfirmed": true,
+  "deploymentReviewClosed": true,
+  "publicReview": "WORKER_OPERATING_COST_PUBLIC_DEPLOYMENT_REVIEW.json",
+  "history": [
+    {
+      "change": "C-282",
+      "status": "awaiting_authenticated_browser_review",
+      "authenticatedReview": {
+        "attempted": true,
+        "tab": "2",
+        "url": "https://madar-production-da2cd54b.up.railway.app/leave-center",
+        "observed": "Session verification completed at sign-in screen; no authenticated ADMIN workspace available.",
+        "fieldsVerified": false,
+        "employeeOrLeaveWrites": false,
+        "loginAttempted": false,
+        "credentialsRequestedInChat": false,
+        "reloadOrNavigationForced": false,
+        "existingFormChanged": false
+      }
+    }
+  ],
+  "authenticatedReview": {
+    "passed": true,
+    "actor": "ADMIN",
+    "role": "system_admin",
+    "userProvidedPrivateSignIn": true,
+    "originalTab": "2",
+    "temporaryTab": "6",
+    "originalRoute": "/employees",
+    "originalUserForm": {
+      "presentAtStart": true,
+      "stepAtStart": 1,
+      "preserved": true,
+      "stepAtEnd": 1,
+      "nonEmptyInputCountAtEnd": 0,
+      "reload": false,
+      "cancel": false,
+      "save": false,
+      "logout": false
+    },
+    "employees": {
+      "listLoaded": true,
+      "observedCount": 0,
+      "savedProfileRead": false,
+      "unsavedAddWizardFollowedNormally": true,
+      "existingBranchAndDepartmentReferencesUsed": true,
+      "referenceNamesEnPresent": true,
+      "step3Reached": true,
+      "optionalCostFields": 5,
+      "annualCostFields": 3,
+      "dailyCostFields": 2,
+      "calculation": {
+        "annualInputs": [
+          "365",
+          "730",
+          "1095"
+        ],
+        "dailyInputs": [
+          "4",
+          "5"
+        ],
+        "result": "15.00",
+        "missingShowsNoAmount": true,
+        "negativeShowsInvalid": true,
+        "explicitZeroResult": "0.00",
+        "computedValueReadonly": true
+      },
+      "employeeOrDraftSaved": false,
+      "temporaryFormCancelled": true,
+      "employeeListRemainedEmpty": true
+    },
+    "leaveCenter": {
+      "directPageAccess": true,
+      "definitionsLoaded": true,
+      "observedDefinitionCount": 0,
+      "unsavedDefinitionForm": true,
+      "sourceAndFormulaDisplayed": true,
+      "firstAndRepeatControlsIndependent": true,
+      "rate200AcceptedInUnsavedForm": true,
+      "previewHasNoAutomaticSelection": true,
+      "explicitSearchSucceeded": true,
+      "emptyResultDisplayed": true,
+      "savedEmployeeNumericPreviewVerified": false,
+      "reason": "Production employee directory is empty; no synthetic employee was created.",
+      "definitionSaved": false,
+      "temporaryFormCancelled": true
+    },
+    "audit": {
+      "eventId": "b76c6702-e3c8-47aa-8e1f-026cdc8b359f",
+      "requestId": "117c8f79-f221-49f1-ba93-a7f8991c0f71",
+      "action": "employees.list",
+      "result": "success",
+      "count": 0,
+      "translatedDetails": true,
+      "financialInputValuesLogged": false,
+      "delivery": {
+        "pending": 0,
+        "leased": 0,
+        "failed": 0
+      }
+    },
+    "viewports": [
+      {
+        "language": "ar",
+        "width": 390,
+        "clientWidth": 375,
+        "scrollWidth": 375,
+        "direction": "rtl",
+        "inputFont": "16px"
+      },
+      {
+        "language": "en",
+        "width": 320,
+        "clientWidth": 305,
+        "scrollWidth": 305,
+        "direction": "ltr",
+        "inputFont": "16px"
+      }
+    ],
+    "languageRestored": "ar",
+    "viewportReset": true,
+    "temporaryTabClosed": true,
+    "adminRemainsSignedIn": true,
+    "employeeOrLeaveWrites": false,
+    "databaseChanges": false,
+    "accountChanges": false,
+    "repeatedProductTests": false
+  },
+  "acceptance": {
+    "task": "M501-P02",
+    "status": "accepted",
+    "decision": "D-106",
+    "change": "C-284"
+  },
+  "followUp": {
+    "task": "M501-V02",
+    "status": "completed_with_explicitly_authorized_production_test_employees",
+    "report": "WORKER_OPERATING_COST_PRODUCTION_EMPLOYEES_TEST.json"
+  },
+  "limits": [
+    "Browser-only synthetic input in a new unsaved form was discarded; no employee, draft, or leave type was created or updated.",
+    "Saved-profile numeric preview and persistence in production remain untested because the real directory is empty; local and madartest evidence covers them.",
+    "Normal authenticated reads and session activity may add audit events.",
+    "Physical Android/iPhone tests and M1-05 financial and legal policy gaps remain separate."
+  ]
+}

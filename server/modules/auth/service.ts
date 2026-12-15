@@ -57,9 +57,14 @@ export function createAuthService(store: AuthStore, options: { origin: string; s
       ...(user && session.stage === 'authenticated' ? { user: { username: user.username, roleCode: user.roleCode, permissions: effectivePermissions(user) } } : {}),
     };
   }
-  async function read(tx: AuthTransaction, request: AuthRequest, now: Date) {
+  async function read(tx: AuthTransaction, request: AuthRequest, now: Date,
+    access?: { permission: string; lockActor: boolean }) {
     if (!validToken(request.token)) return null;
-    const session = await tx.getSession(digest(request.token));
+    const hash = digest(request.token);
+    const projected = access && tx.readAuthorization
+      ? await tx.readAuthorization(hash, access.permission, access.lockActor) : undefined;
+    if (projected === null) return null;
+    const session = projected ? projected.session : await tx.getSession(hash);
     if (!session || session.revokedAt || session.expiresAt <= now || (session.absoluteExpiresAt && session.absoluteExpiresAt <= now)) return null;
     if (!Number.isFinite(session.expiresAt.getTime()) || !Number.isFinite(session.createdAt.getTime())
       || !Number.isFinite(session.lastActivityAt.getTime()) || !Number.isSafeInteger(session.version) || session.version < 1) return null;
@@ -68,8 +73,8 @@ export function createAuthService(store: AuthStore, options: { origin: string; s
       || !Number.isFinite(session.authenticatedAt.getTime()) || !Number.isFinite(session.absoluteExpiresAt.getTime())
       || session.absoluteExpiresAt.getTime() > session.authenticatedAt.getTime() + absoluteMs
       || session.expiresAt > session.absoluteExpiresAt) return null;
-    const user = await tx.getUser(session.userId);
-    if (!user || user.accountStatus !== 'active' || user.authVersion !== session.authVersion) return null;
+    const user = projected ? projected.user : await tx.getUser(session.userId);
+    if (!user || user.id !== session.userId || user.accountStatus !== 'active' || user.authVersion !== session.authVersion) return null;
     if ((session.stage === 'authenticated' && user.mustChangePassword) || (session.stage === 'password_change' && !user.mustChangePassword)) return null;
     return { session, user };
   }
@@ -192,9 +197,10 @@ export function createAuthService(store: AuthStore, options: { origin: string; s
   }
   // Modules authorize again inside the same transaction that changes their data.
   // This prevents role/session changes racing between a separate guard and the write.
-  async function authorizeInTransaction(tx: AuthTransaction, request: AuthRequest, permission: string, now = clock(), onAuthenticated?: (user: AuthUser) => void) {
+  async function authorizeInTransaction(tx: AuthTransaction, request: AuthRequest, permission: string, now = clock(),
+    onAuthenticated?: (user: AuthUser) => void, mode: 'read' | 'write' = 'write') {
     if (request.origin && request.origin !== options.origin) throw new AuthFault('AUTH_FORBIDDEN');
-    const current = await read(tx, request, now);
+    const current = await read(tx, request, now, { permission, lockActor: mode === 'write' });
     if (!current?.user || current.session.stage !== 'authenticated') throw new AuthFault('AUTH_REQUIRED');
     onAuthenticated?.(current.user);
     if (!hasPermission(current.user, permission)) throw new AuthFault('AUTH_FORBIDDEN');

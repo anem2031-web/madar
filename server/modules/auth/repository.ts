@@ -5,7 +5,7 @@ import { rolePermissions, roles } from '../../../database/schema/permissions.ts'
 import { userPermissionOverrides } from '../../../database/schema/permission-overrides.ts';
 import type { DatabaseConnection, DatabaseTransaction } from '../../core/database/connection.ts';
 import { normalizeAuditEvent } from '../../core/audit/event.ts';
-import type { AuthSession, AuthStore, AuthTransaction, AuthUser } from './store.ts';
+import type { AuthAudit, AuthSession, AuthStore, AuthTransaction, AuthUser } from './store.ts';
 
 export const sqlUtc = (date: Date) => date.toISOString().slice(0, 23).replace('T', ' ');
 const readUtc = (value: string) => new Date(value.replace(' ', 'T') + 'Z');
@@ -26,6 +26,48 @@ function readSession(row: typeof sessions.$inferSelect): AuthSession {
     expiresAt: readUtc(row.expiresAt),
     revokedAt: nullableDate(row.revokedAt),
   };
+}
+
+// A single permission can have at most one role grant and one override. A snapshot
+// is sufficient for reads. For an actual mutation lock the session and account,
+// never the role shared by every operator. Role changes and overrides bump the
+// account's authVersion and revoke its sessions in the same transaction.
+export function permissionReader(tx: DatabaseTransaction): NonNullable<AuthTransaction['readAuthorization']> {
+  const grant = rolePermissions.permissionCode;
+  const override = userPermissionOverrides;
+  const accessColumns = { roleCode: roles.code, grant, effect: override.effect };
+  return async (hash, permission, lockActor) => {
+    const token = eq(sessions.tokenHash, hash);
+    const grantForRole = and(eq(rolePermissions.roleId, roles.id), eq(grant, permission));
+    const locked = async () => {
+      const [actor] = await tx.select({ session: sessions, user: users })
+        .from(sessions).innerJoin(users, eq(users.id, sessions.userId)).where(token).limit(1).for('update');
+      if (!actor) return null;
+      const [access] = await tx.select(accessColumns).from(roles)
+        .leftJoin(rolePermissions, grantForRole)
+        .leftJoin(override, and(eq(override.userId, actor.user.id), eq(override.permissionCode, permission)))
+        .where(eq(roles.id, actor.user.roleId)).limit(1);
+      return access ? { ...actor, ...access } : null;
+    };
+    const row = lockActor ? await locked() : (await tx.select({ session: sessions, user: users, ...accessColumns })
+      .from(sessions).innerJoin(users, eq(users.id, sessions.userId)).innerJoin(roles, eq(roles.id, users.roleId))
+      .leftJoin(rolePermissions, grantForRole)
+      .leftJoin(override, and(eq(override.userId, users.id), eq(override.permissionCode, permission)))
+      .where(token).limit(1))[0];
+    if (!row) return null;
+    return {
+      session: readSession(row.session),
+      user: { ...row.user, roleCode: row.roleCode, rolePermissions: row.grant ? [row.grant] : [],
+        overrides: row.effect === null ? [] : [{ permissionCode: permission, effect: row.effect }] },
+    };
+  };
+}
+
+export async function appendAuditEvents(tx: DatabaseTransaction, events: AuthAudit[]) {
+  await tx.insert(auditOutbox).values(events.map(event => {
+    const safe = normalizeAuditEvent(event);
+    return { ...safe, nextAttemptAt: safe.occurredAt, deliveryState: 'pending', attemptCount: 0 };
+  }));
 }
 
 export function authTransaction(tx: DatabaseTransaction): AuthTransaction {
@@ -106,11 +148,7 @@ export function authTransaction(tx: DatabaseTransaction): AuthTransaction {
       }
       return allowed;
     },
-    async appendAudit(event) {
-      const safe = normalizeAuditEvent(event);
-      await tx.insert(auditOutbox).values({ ...safe,
-        nextAttemptAt: safe.occurredAt, deliveryState: 'pending', attemptCount: 0 });
-    },
+    appendAudit: event => appendAuditEvents(tx, [event]),
   };
 }
 

@@ -9,9 +9,17 @@ function receipt(row: typeof writeOperationReceipts.$inferSelect): WriteOperatio
     createdAt: new Date(row.createdAt.replace(' ', 'T') + 'Z') };
 }
 
-export function writeOperationsTransaction(tx: DatabaseTransaction): WriteOperationsTransaction {
+export function writeOperationsTransaction(tx: DatabaseTransaction,
+  options: { readCompletedFirst?: boolean } = {}): WriteOperationsTransaction {
   return {
     async claimWriteOperation(value) {
+      // A completed receipt is immutable. The service still verifies actor, code
+      // and input hash before accepting it. A miss follows the locking path.
+      if (options.readCompletedFirst) {
+        const [completed] = await tx.select().from(writeOperationReceipts)
+          .where(eq(writeOperationReceipts.operationId, value.operationId)).limit(1);
+        if (completed && completed.response !== null) return receipt(completed);
+      }
       // Materialize the unique key before locking it; ownership comes from the token, not affectedRows.
       await tx.insert(writeOperationReceipts).values({ ...value, createdAt: sqlUtc(value.createdAt) })
         .onDuplicateKeyUpdate({ set: { operationId: sql`${writeOperationReceipts.operationId}` } });

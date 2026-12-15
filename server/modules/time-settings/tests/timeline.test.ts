@@ -1,0 +1,75 @@
+import { randomUUID } from 'node:crypto';
+import { expect, test } from 'vitest';
+import type { TimeFields, TimeVersion } from '../../../../shared/time-settings/contracts.ts';
+import { currentSettings, resolveWorkday } from '../../../core/operational-day/timeline.ts';
+import { conversionVersion } from '../../../core/operational-day/index.ts';
+import { createPreview } from '../preview.ts';
+import { previewInput } from '../validation.ts';
+import { createMemoryTimeSettingsStore } from './memory-store.ts';
+
+const actor = randomUUID();
+const instant = (stamp: string) => new Date(stamp + '+03:00');
+const time = (date: string, minute: number, revision: number): TimeVersion => ({
+  id: randomUUID(), revision, createdBy: actor, createdAt: '2026-10-01T12:00:00.000Z', conversionVersion,
+  inputCalendar: 'gregorian', inputDate: date, effectiveDate: date, calendarKind: 'hijri',
+  basisRef: null, startMinute: minute, supersedesId: null, timeZone: 'Asia/Riyadh',
+});
+const entry: TimeFields = { calendarKind: 'hijri', inputCalendar: 'gregorian', inputDate: '2026-12-02',
+  startMinute: 300, basisRef: null, basisVerified: false };
+
+test('coverage changes at the exact boundary, not at civil midnight or the next setting time', async () => {
+  const store = createMemoryTimeSettingsStore([], [time('2026-12-02', 270, 1), time('2026-12-03', 300, 2), time('2026-12-04', 240, 3)]);
+  await store.transaction(async tx => {
+    const read = (stamp: string) => currentSettings(tx, 3, instant(stamp));
+    expect(await read('2026-12-02T04:29:59.999')).toMatchObject({ workday: null, current: null, next: { revision: 1 } });
+    const first = await read('2026-12-02T04:30');
+    expect(first.workday).toBe('2026-12-02');
+    for (const at of ['2026-12-03T00:00', '2026-12-03T04:29:59.999']) expect((await read(at)).workday).toBe(first.workday);
+    const second = await read('2026-12-03T04:30');
+    expect(second).toMatchObject({ workday: '2026-12-03', current: { revision: 2 }, next: { revision: 3 }, window: { minutes: 1470 } });
+    expect(first.window?.end).toBe(second.window?.start);
+    expect((await read('2026-12-04T04:59:59.999')).workday).toBe(second.workday);
+    const third = await read('2026-12-04T05:00');
+    expect(third).toMatchObject({ workday: '2026-12-04', window: { minutes: 1380 }, next: null });
+    expect(third.window?.start).toBe(second.window?.end);
+    expect((await resolveWorkday(tx, 1, instant('2026-12-04T04:45'))).workday).toBe('2026-12-04');
+  });
+});
+
+test('revalidates the former and proposed coverage when correcting the first start', async () => {
+  const store = createMemoryTimeSettingsStore([], [time('2026-12-02', 270, 1)]);
+  await store.transaction(async tx => {
+    const preview = (stamp: string) => createPreview(tx, entry, 1, actor, 'test', instant('2026-12-02T' + stamp));
+    const earlier = await preview('04:00'), before = await preview('04:29:59.999'), active = await preview('04:30');
+    expect(earlier.previewHash).toBe(before.previewHash);
+    expect(before.timing).toBe('future');
+    expect(active.timing).toBe('today');
+    expect(active.previewHash).not.toBe(before.previewHash);
+    expect((await preview('05:00')).previewHash).not.toBe(active.previewHash);
+  });
+});
+
+test('backdating a calendar change clips the month segments to the neighboring revisions', async () => {
+  const store = createMemoryTimeSettingsStore([], [
+    { ...time('2026-11-12', 270, 1), calendarKind: 'gregorian', basisRef: 'ref' }, time('2026-11-22', 225, 2),
+  ]);
+  await store.transaction(async tx => {
+    const result = await createPreview(tx, { ...entry, inputDate: '2026-11-20' }, 2, actor, 'test', instant('2026-12-01T05:00'));
+    expect(result.oldMonth).toEqual({ first: '2026-11-12', last: '2026-11-19' });
+    expect(result.newMonth).toEqual({ first: '2026-11-20', last: '2026-11-21' });
+    expect(result.nextBoundary?.after.start).toBe(result.days[2]?.after?.end);
+    expect(result.nextBoundary?.after.end).toBe(result.nextBoundary?.before.end);
+    const consecutive = await createPreview(tx, { ...entry, inputDate: '2026-11-21' }, 2, actor, 'test', instant('2026-12-01T05:00'));
+    expect(consecutive.nextBoundary).toBeNull();
+    expect(consecutive.days[2]?.after?.minutes).toBe(1365);
+    expect(consecutive.days[2]?.after?.start).toBe(consecutive.days[1]?.after?.end);
+    expect(consecutive.days[2]?.after?.end).toBe(consecutive.days[2]?.before?.end);
+  });
+});
+
+test('invisible references never verify an organization-wide Gregorian basis', async () => {
+  const input = previewInput({ ...entry, calendarKind: 'gregorian', basisRef: '\u200b', basisVerified: true });
+  await createMemoryTimeSettingsStore([]).transaction(async tx => {
+    expect((await createPreview(tx, input, 0, actor, 'test', new Date())).blocked).toBe('basis');
+  });
+});

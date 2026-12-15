@@ -1,0 +1,184 @@
+{
+  "reviewDate": "2026-12-09",
+  "timezone": "Asia/Riyadh",
+  "startedAt": "2026-12-09T13:17:02.997Z",
+  "origin": "https://madar-production-da2cd54b.up.railway.app",
+  "scope": "M501-DEP02-public",
+  "method": "Unauthenticated public GET with Node fetch; no cookies, credentials, .env, database, browser or POST",
+  "applicationCodeChanged": false,
+  "productionBusinessDataWritten": false,
+  "deploymentConfirmed": true,
+  "passed": true,
+  "checks": {
+    "pages": [
+      {
+        "path": "/employees",
+        "status": 200,
+        "contentType": "text/html; charset=utf-8",
+        "bytes": 641,
+        "sha256": "9bafb527bfddd3504320cd92fbf7ffb2879abba12065824033f8a9fc3915636e",
+        "localBytes": 641,
+        "localSha256": "9bafb527bfddd3504320cd92fbf7ffb2879abba12065824033f8a9fc3915636e",
+        "localMatch": true,
+        "jsLinks": [
+          "/assets/index-CTQ27LAP.js"
+        ],
+        "cssLinks": [
+          "/assets/index-ffKMTW_M.css"
+        ],
+        "assetLinksMatch": true,
+        "passed": true
+      },
+      {
+        "path": "/leave-center",
+        "status": 200,
+        "contentType": "text/html; charset=utf-8",
+        "bytes": 641,
+        "sha256": "9bafb527bfddd3504320cd92fbf7ffb2879abba12065824033f8a9fc3915636e",
+        "localBytes": 641,
+        "localSha256": "9bafb527bfddd3504320cd92fbf7ffb2879abba12065824033f8a9fc3915636e",
+        "localMatch": true,
+        "jsLinks": [
+          "/assets/index-CTQ27LAP.js"
+        ],
+        "cssLinks": [
+          "/assets/index-ffKMTW_M.css"
+        ],
+        "assetLinksMatch": true,
+        "passed": true
+      }
+    ],
+    "assets": [
+      {
+        "path": "/assets/index-CTQ27LAP.js",
+        "status": 200,
+        "contentType": "text/javascript; charset=utf-8",
+        "cacheControl": "public, max-age=31536000, immutable",
+        "expected": {
+          "bytes": 533578,
+          "sha256": "670ee3800d2ac5098137f0fc977e127709e6606168c000ee2235d4db3f092e14"
+        },
+        "local": {
+          "bytes": 533578,
+          "sha256": "670ee3800d2ac5098137f0fc977e127709e6606168c000ee2235d4db3f092e14"
+        },
+        "published": {
+          "bytes": 533578,
+          "sha256": "670ee3800d2ac5098137f0fc977e127709e6606168c000ee2235d4db3f092e14"
+        },
+        "passed": true
+      },
+      {
+        "path": "/assets/index-ffKMTW_M.css",
+        "status": 200,
+        "contentType": "text/css; charset=utf-8",
+        "cacheControl": "public, max-age=31536000, immutable",
+        "expected": {
+          "bytes": 37278,
+          "sha256": "29073cd7e928d1069569d37be8240077f723410b6d45e816e08e982a5c13bb5f"
+        },
+        "local": {
+          "bytes": 37278,
+          "sha256": "29073cd7e928d1069569d37be8240077f723410b6d45e816e08e982a5c13bb5f"
+        },
+        "published": {
+          "bytes": 37278,
+          "sha256": "29073cd7e928d1069569d37be8240077f723410b6d45e816e08e982a5c13bb5f"
+        },
+        "passed": true
+      },
+      {
+        "path": "/sw.js",
+        "status": 200,
+        "contentType": "text/javascript; charset=utf-8",
+        "cacheControl": "no-cache",
+        "expected": {
+          "bytes": 1147,
+          "sha256": "14257e40205dfdc91871216f6b0caa545e4be3287b81eb5fbbff0dd96cde20dd"
+        },
+        "local": {
+          "bytes": 1147,
+          "sha256": "14257e40205dfdc91871216f6b0caa545e4be3287b81eb5fbbff0dd96cde20dd"
+        },
+        "published": {
+          "bytes": 1147,
+          "sha256": "14257e40205dfdc91871216f6b0caa545e4be3287b81eb5fbbff0dd96cde20dd"
+        },
+        "passed": true
+      },
+      {
+        "path": "/manifest.webmanifest",
+        "status": 200,
+        "contentType": "application/manifest+json; charset=utf-8",
+        "cacheControl": "no-cache",
+        "expected": {
+          "bytes": 481,
+          "sha256": "51cc08dc2d2b14dd16885ca640ecfdf8399ff33efbb90f1b10ea3ef2723bbb7c"
+        },
+        "local": {
+          "bytes": 481,
+          "sha256": "51cc08dc2d2b14dd16885ca640ecfdf8399ff33efbb90f1b10ea3ef2723bbb7c"
+        },
+        "published": {
+          "bytes": 481,
+          "sha256": "51cc08dc2d2b14dd16885ca640ecfdf8399ff33efbb90f1b10ea3ef2723bbb7c"
+        },
+        "passed": true
+      }
+    ],
+    "health": {
+      "path": "/health",
+      "status": 200,
+      "state": "ready",
+      "passed": true
+    },
+    "unauthenticatedReads": [
+      {
+        "route": "employees.list",
+        "method": "GET",
+        "status": 401,
+        "cacheControl": "no-store",
+        "code": "AUTH_REQUIRED",
+        "messageKey": "sessionExpired",
+        "requestId": "3be86e8e-c2e2-44bb-b1b0-c9ef52c8e583",
+        "requestIdMatches": true,
+        "noResult": true,
+        "noRedirect": true,
+        "passed": true
+      },
+      {
+        "route": "employees.detail",
+        "method": "GET",
+        "status": 401,
+        "cacheControl": "no-store",
+        "code": "AUTH_REQUIRED",
+        "messageKey": "sessionExpired",
+        "requestId": "4ce20b60-5391-4171-beb4-4590278a659a",
+        "requestIdMatches": true,
+        "noResult": true,
+        "noRedirect": true,
+        "passed": true
+      },
+      {
+        "route": "leaveCenter.list",
+        "method": "GET",
+        "status": 401,
+        "cacheControl": "no-store",
+        "code": "AUTH_REQUIRED",
+        "messageKey": "sessionExpired",
+        "requestId": "b84d09e0-d0ce-4e6b-89bf-992bd672f940",
+        "requestIdMatches": true,
+        "noResult": true,
+        "noRedirect": true,
+        "passed": true
+      }
+    ]
+  },
+  "limitations": [
+    "Public checks only; authenticated ADMIN browser validation and user acceptance remain separate.",
+    "No database inventory, employee data writes, login or authenticated business action was performed.",
+    "Ordinary security audit records may be appended by the server for denied reads.",
+    "These checks establish delivered build identity and unauthenticated read protection, not full application acceptance."
+  ],
+  "finishedAt": "2026-12-09T13:17:05.254Z"
+}

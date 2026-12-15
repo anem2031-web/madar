@@ -5,6 +5,8 @@ import { OrganizationScreen } from '../organization/OrganizationScreen.tsx';
 import { PermissionsScreen } from '../permission-overrides/PermissionsScreen.tsx';
 import { UsersScreen } from '../users/UsersScreen.tsx';
 import { NumberingScreen } from '../settings/numbering/NumberingScreen.tsx';
+import { TimeSettingsScreen } from '../settings/time/TimeSettingsScreen.tsx';
+import type { TimeAttemptScope } from '../settings/time/useTimeSettings.ts';
 import { AuditScreen } from '../audit/AuditScreen.tsx';
 import { EmployeesScreen } from '../employees/EmployeesScreen.tsx';
 import { LeaveCenterScreen } from '../leave-center/LeaveCenterScreen.tsx';
@@ -18,6 +20,7 @@ type PageProps = {
   verifying: boolean;
   accessHandlers: AccessFailureHandlers;
   leaveAttemptScope: LeaveAttemptScope | null;
+  timeAttemptScope: TimeAttemptScope | null;
   onSelfResetResult: (username: string, password: string) => void;
   foregroundActions: { begin: () => boolean; end: (options?: { skipQueuedRefresh?: boolean }) => void };
 };
@@ -39,4 +42,6 @@ export const protectedPageComponents = {
     permissions={props.permissions}
     attemptScope={props.leaveAttemptScope}
     accessHandlers={props.accessHandlers} foregroundActions={props.foregroundActions} />,
+  'time-settings': (props: PageProps) => <TimeSettingsScreen language={props.language} verificationPending={props.verifying}
+    attemptScope={props.timeAttemptScope} accessHandlers={props.accessHandlers} foregroundActions={props.foregroundActions} />,
 } satisfies Record<ProtectedPageId, (props: PageProps) => ReactNode>;

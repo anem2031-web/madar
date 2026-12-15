@@ -28,6 +28,22 @@ test('replay details retain their attempt reference in LTR and use translated me
   }
 });
 
+test('time settings display calendar, Riyadh workday start and Gregorian effective date before and after corrections', () => {
+  const correction: AuditEventDetail = { ...event, module: 'time_settings', action: 'time_settings.correct',
+    beforeValues: { calendarKind: 'gregorian', startMinute: 270, effectiveDate: '2026-11-20', version: 1 },
+    afterValues: { calendarKind: 'hijri', startMinute: 0, effectiveDate: '2026-11-20', version: 2 },
+    metadata: { operationId, replayed: false } };
+  for (const language of ['ar', 'en'] as const) {
+    const labels = auditMessages[language];
+    const html = renderToStaticMarkup(createElement(AuditDetails, { event: correction, language, labels, disabled: false, onClose: () => {} }));
+    for (const text of [labels.timeSettingsCorrect, labels.fieldStartMinute, labels.gregorianCalendar, labels.hijriCalendar, labels.fieldEffectiveDate]) {
+      expect(html).toContain(text);
+    }
+    for (const value of ['04:30', '00:00', '2026-11-20']) expect(html).toContain('<bdi dir="ltr">' + value + '</bdi>');
+    expect(html).not.toContain(correction.action);
+  }
+});
+
 test('a false replay flag alone remains visible as a translated negative answer', () => {
   for (const language of ['ar', 'en'] as const) {
     const labels = auditMessages[language];

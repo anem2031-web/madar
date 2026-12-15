@@ -1,4 +1,10 @@
 export default {
+  moduleTimeSettings: 'Calendar and workday', timeSettingsCurrent: 'View current time settings', timeSettingsHistory: 'View time settings history',
+  timeSettingsDetail: 'View time settings version details', timeSettingsPreview: 'Preview workday boundaries', timeSettingsSave: 'Save time settings version',
+  timeSettingsCorrect: 'Correct time settings version', timeSettingsReplay: 'Return the result of a previous time settings save',
+  fieldCalendarKind: 'Calculation calendar', gregorianCalendar: 'Gregorian', hijriCalendar: 'Hijri (Umm al-Qura)',
+  fieldStartMinute: 'Workday start in Riyadh time', fieldEffectiveDate: 'Effective date (Gregorian)',
+  reasonUnsupportedDate: 'The date could not be converted within the supported calendar range.', reasonBasisRequired: 'The basis for using the Gregorian calendar was not verified.',
   moduleLeaveCenter: 'Leave center', leaveCenterList: 'View leave definitions', leaveCenterDetail: 'View leave policy',
   fieldLeaveState: 'Leave definition state', fieldLeavePolicy: 'Leave policies',
   leaveCenterCreate: 'Create leave definition', leaveCenterUpdate: 'Update leave policy',

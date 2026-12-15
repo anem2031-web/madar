@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-09",
+  "change": "C-302",
+  "decision": "D-123",
+  "database": "madar",
+  "method": "Authenticated ADMIN browser UI; updated the existing draft definition and read its details again after refreshing the list.",
+  "name": "غياب دون عذر تجريبي",
+  "before": {"payPercentage": "200", "includeWorkerCosts": false, "repeatDeductionPercentage": null, "repeatIncludeWorkerCosts": false},
+  "after": {
+    "payPercentage": "100",
+    "includeWorkerCosts": true,
+    "repeatDeductionPercentage": "200",
+    "repeatIncludeWorkerCosts": false,
+    "repetitionNotes": "تُحسب المرة الأولى والتكرار داخل الشهر نفسه، ويبدأ العد من جديد كل شهر. عند التكرار أجر يومين فقط دون تكلفة تشغيل.",
+    "notes": "تعريف تجريبي قيد الإعداد: الغياب دون عذر أول مرة خلال الشهر يخصم 100% من أجر اليوم الشامل مع تكلفة تشغيل اليوم. عند التكرار في الشهر نفسه يخصم 200% من أجر اليوم فقط دون تكلفة تشغيل إضافية. التنفيذ المالي مشروط باستكمال المتطلبات والمراجعة النظامية."
+  },
+  "verified": {
+    "successMessage": "تم تحديث إعدادات الإجازة.",
+    "detailsMatchAfterRefresh": true,
+    "fiveDefinitionsStillListed": true,
+    "stateStillDraft": true,
+    "requiresApprovalStillTrue": true,
+    "requiresEvidenceStillFalse": true,
+    "balanceEffectStillNone": true,
+    "excusedDefinitionModified": false,
+    "newDefinitionCreated": false,
+    "payrollExecuted": false
+  },
+  "cleanup": {"temporaryTab10Closed": true, "originalUserTabsUntouched": true},
+  "pending": "Meaning of an occurrence for a multi-day unexcused absence, month boundary/calendar, late entry/cancellation and remaining M1-05/legal review before a request/payroll engine. No counter or financial engine was activated."
+}

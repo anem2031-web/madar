@@ -96,6 +96,21 @@ test('details preserve known NULL changes and omit legacy metadata while rejecti
   expect(f.store.events.at(-1)).toMatchObject({ module: 'audit', result: 'denied', reasonCode: 'AUDIT_NOT_FOUND' });
 });
 
+test('time settings filters and detail responses retain only permitted time snapshots', async () => {
+  const f = fixture(); const request = await f.login();
+  const correction = memoryAuditEvent({ module: 'time_settings', action: 'time_settings.correct',
+    beforeValues: { calendarKind: 'gregorian', startMinute: 270, effectiveDate: '2026-11-20', version: 1 },
+    afterValues: { calendarKind: 'hijri', startMinute: 0, effectiveDate: '2026-11-20', version: 2 },
+    metadata: { operationId: randomUUID(), replayed: false } });
+  f.store.seedEvents([memoryAuditEvent(), correction]);
+  const result = await f.audit.list(request, { ...period, module: 'time_settings' });
+  expect(result.events.map(row => row.eventId)).toEqual([correction.eventId]);
+  const { event } = await f.audit.detail(request, { eventId: correction.eventId });
+  expect(event.beforeValues).toEqual(correction.beforeValues);
+  expect(event.afterValues).toEqual(correction.afterValues);
+  expect(event.metadata).toEqual(correction.metadata);
+});
+
 test('delivery status is bounded and returns safe permanent-error codes rather than private diagnostics', async () => {
   const f = fixture(); const request = await f.login();
   f.store.setDeliveryStatus({ pending: 20, leased: 1, failed: 12, oldestPendingAt: '2026-11-24 09:00:00.000',

@@ -9,3 +9,4 @@ export { writeOperationReceipts } from './write-operations.ts';
 
 export { employeeDrafts } from './employee-drafts.ts';
 export { leaveTypeDefinitions } from './leave-center.ts';
+export { operationalDayVersions } from './time-settings.ts';

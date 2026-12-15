@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-09",
+  "change": "C-284",
+  "decision": "D-106",
+  "authorization": [
+    "User accepted M501-P02 with نعم.",
+    "User explicitly chose قاعدة مدار الفعلية بأسماء واضحة «موظف تجريبي»."
+  ],
+  "database": "madar",
+  "method": "Authenticated ADMIN browser UI through normal wizard and save; no SQL or schema changes.",
+  "employees": [
+    {
+      "employeeNumber": "TEST-EMP-001",
+      "name": "موظف تجريبي 01",
+      "annualCosts": [
+        "365",
+        "730",
+        "1095"
+      ],
+      "dailyCosts": [
+        "4",
+        "5"
+      ],
+      "dailyTotal": "15.00"
+    },
+    {
+      "employeeNumber": "TEST-EMP-002",
+      "name": "موظف تجريبي 02",
+      "annualCosts": [
+        "3650",
+        "7300",
+        "3650"
+      ],
+      "dailyCosts": [
+        "10",
+        "5"
+      ],
+      "dailyTotal": "55.00"
+    }
+  ],
+  "verified": {
+    "bothSaved": true,
+    "bothListed": true,
+    "savedProfileCostRead": true,
+    "leaveCenterSearchReturnsBoth": true,
+    "firstEmployeePreview": "15.00",
+    "secondEmployeePreview": "55.00",
+    "leavePolicySaved": false,
+    "payrollExecuted": false
+  },
+  "cleanup": {
+    "recordsIntentionallyRetained": true,
+    "temporaryLeaveFormCancelled": true,
+    "temporaryTab7Closed": true,
+    "originalTab2NotModified": true
+  },
+  "limits": [
+    "This is a targeted create/list/profile/worker-cost linkage check, not a repeat of all permissions, drafts, concurrency, or physical-device tests.",
+    "Synthetic employees remain active production records by explicit user choice; no deletion or automatic cleanup was performed."
+  ]
+}

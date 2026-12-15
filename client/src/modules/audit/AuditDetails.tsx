@@ -20,6 +20,11 @@ const booleanValue = (value: unknown, labels: AuditLabels) => value === true ? l
 const textValue = (value: unknown, labels: AuditLabels) => typeof value === 'string' ? <bdi className="break-words">{value}</bdi> : labels.notRecorded;
 const numericValue = (value: unknown, language: Language, labels: AuditLabels) => typeof value === 'number' && Number.isFinite(value) ? value.toLocaleString(language) : labels.notRecorded;
 
+function startTime(value: AuditValues['startMinute'], labels: AuditLabels) {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value >= 1440) return labels.notRecorded;
+  return <bdi dir="ltr">{String(Math.floor(value / 60)).padStart(2, '0')}:{String(value % 60).padStart(2, '0')}</bdi>;
+}
+
 function ValueRows({ values, language, labels }: { values: AuditValues | null; language: Language; labels: AuditLabels }) {
   if (!values) return <p className="mt-3 text-sm text-muted">{labels.noValues}</p>;
   const rows: { key: string; label: string; value: ReactNode }[] = [];
@@ -34,6 +39,9 @@ function ValueRows({ values, language, labels }: { values: AuditValues | null; l
   add('nameEn', 'fieldNameEn', textValue(values.nameEn, labels));
   add('state', 'fieldLeaveState', values.state === 'draft' ? leaveCenterMessages[language].draft : labels.notRecorded);
   add('policy', 'fieldLeavePolicy', values.policy ? <LeavePolicySummary policy={values.policy} language={language} /> : labels.notRecorded);
+  add('calendarKind', 'fieldCalendarKind', values.calendarKind === 'gregorian' ? labels.gregorianCalendar : values.calendarKind === 'hijri' ? labels.hijriCalendar : labels.notRecorded);
+  add('startMinute', 'fieldStartMinute', startTime(values.startMinute, labels));
+  add('effectiveDate', 'fieldEffectiveDate', values.effectiveDate ? <bdi dir="ltr">{values.effectiveDate}</bdi> : labels.notRecorded);
   add('branchId', 'fieldBranchId', <Identifier value={values.branchId} labels={labels} />);
   add('departmentId', 'fieldDepartmentId', <Identifier value={values.departmentId} labels={labels} />);
   add('employmentStatus', 'fieldEmploymentStatus', values.employmentStatus === 'active' ? labels.active : values.employmentStatus === 'inactive' ? labels.inactive : labels.notRecorded);

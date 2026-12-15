@@ -1,17 +1,8 @@
-import type { AuditEmployeeFieldName } from '../../../shared/audit/contracts.ts';
+import type { AuditEmployeeFieldName, AuditValues } from '../../../shared/audit/contracts.ts';
 import { employeeFieldKeys } from '../../../shared/employees/fields.ts';
-import type { LeavePolicy } from '../../../shared/leave-center/contracts.ts';
 import { safeLeavePolicy } from './leave-policy.ts';
 
-export type AuditValues = Partial<{
-  roleId: string | null; accountStatus: 'active' | 'disabled' | null; mustChangePassword: boolean | null;
-  authVersion: number | null; name: string | null; nameEn: string | null; branchId: string | null; departmentId: string | null;
-  employmentStatus: 'active' | 'inactive' | null; version: number | null;
-  code: string | null; prefix: string | null; format: string | null; paddingWidth: number | null;
-  resetPolicy: 'annual' | 'continuous' | null; enabled: boolean | null;
-  state: 'draft' | null; policy: LeavePolicy | null;
-  overrides: { permissionCode: string; effect: 'grant' | 'deny' }[] | null;
-}>;
+export type { AuditValues };
 export type AuditMetadata = Partial<{
   count: number; changed: boolean; entityType: 'branch' | 'department'; filterTypes: string[];
   source: string; revokedSessions: number;
@@ -36,6 +27,10 @@ const valueKeys = ['roleId', 'accountStatus', 'mustChangePassword', 'authVersion
 const organizationValueKeys = [...valueKeys, 'nameEn'];
 const leaveValueKeys = ['name', 'nameEn', 'state', 'policy', 'version'];
 const leaveActions = new Set(['leave_center.list', 'leave_center.detail', 'leave_center.create', 'leave_center.update', 'leave_center.create.replay', 'leave_center.update.replay']);
+const timeActions = new Set(['time_settings.current', 'time_settings.history', 'time_settings.detail', 'time_settings.preview',
+  'time_settings.save', 'time_settings.correct', 'time_settings.save.replay']);
+const timeValueKeys = ['calendarKind', 'startMinute', 'effectiveDate', 'version'];
+const timeMetadataKeys = ['count', 'operationId', 'replayed'];
 const metadataKeys = ['count', 'changed', 'entityType', 'filterTypes', 'source', 'revokedSessions', 'operationId', 'replayed'];
 const filterTypes = new Set(['period', 'actorUserId', 'module', 'result']);
 const employeeValueKeys = ['branchId', 'departmentId', 'employmentStatus', 'version'];
@@ -83,6 +78,19 @@ function timestamp(value: unknown): string {
 }
 function values(input: unknown, module: string): AuditValues | null {
   if (input === null || input === undefined) return null;
+  if (module === 'time_settings') {
+    // A basis reference belongs only to the time version, never to the audit trail.
+    const row = object(input, timeValueKeys);
+    const result: AuditValues = {};
+    if (Object.hasOwn(row, 'calendarKind')) result.calendarKind = row.calendarKind === 'gregorian' || row.calendarKind === 'hijri' ? row.calendarKind : invalid();
+    if (Object.hasOwn(row, 'startMinute')) result.startMinute = integer(row.startMinute, 0, 1439);
+    if (Object.hasOwn(row, 'version')) result.version = integer(row.version, 1);
+    if (Object.hasOwn(row, 'effectiveDate')) {
+      if (typeof row.effectiveDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(row.effectiveDate)) return invalid();
+      result.effectiveDate = timestamp(row.effectiveDate + 'T00:00:00Z').slice(0, 10);
+    }
+    return result;
+  }
   const value = object(input, module === 'leave_center' ? leaveValueKeys : module === 'employees' ? employeeValueKeys : module === 'organization' ? organizationValueKeys : valueKeys);
   const result: Record<string, unknown> = {};
   for (const [key, entry] of Object.entries(value)) {
@@ -117,7 +125,7 @@ function values(input: unknown, module: string): AuditValues | null {
 }
 function metadata(input: unknown, module: string): AuditMetadata | null {
   if (input === null || input === undefined) return null;
-  const value = object(input, module === 'employees' ? employeeMetadataKeys : metadataKeys);
+  const value = object(input, module === 'time_settings' ? timeMetadataKeys : module === 'employees' ? employeeMetadataKeys : metadataKeys);
   const result: AuditMetadata = {};
   for (const [key, entry] of Object.entries(value)) {
     if (key === 'count' || key === 'revokedSessions') result[key] = integer(entry);
@@ -152,6 +160,7 @@ export function normalizeAuditEvent(input: unknown): NormalizedAuditEvent {
   const action = safeCode(value.action, 96);
   if (module === 'employees' ? !employeeActions.has(action) : action.startsWith('employees.')) return invalid();
   if (module === 'leave_center' ? !leaveActions.has(action) : action.startsWith('leave_center.')) return invalid();
+  if (module === 'time_settings' ? !timeActions.has(action) : action.startsWith('time_settings.')) return invalid();
   const event: NormalizedAuditEvent = {
     eventId: uuid(value.eventId), occurredAt: timestamp(value.occurredAt),
     actorUserId: value.actorUserId == null ? null : uuid(value.actorUserId), actorRoleId: value.actorRoleId == null ? null : uuid(value.actorRoleId),

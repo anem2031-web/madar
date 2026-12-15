@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-09",
+  "change": "C-285",
+  "decision": "D-107",
+  "database": "madar",
+  "method": "Authenticated ADMIN browser UI; each definition created through the normal leave-center form and read again from the saved list.",
+  "definitions": [
+    {"name": "إجازة سنوية تجريبية", "nameEn": "Test Annual Leave", "payMode": "paid", "balanceEffect": "annual", "requiresApproval": true},
+    {"name": "إجازة بدون راتب تجريبية", "nameEn": "Test Unpaid Leave", "payMode": "unpaid", "balanceEffect": "none", "requiresApproval": true},
+    {"name": "إجازة بأجر جزئي تجريبية", "nameEn": "Test Partial-Pay Leave", "payMode": "partial", "payPercentage": "50", "balanceEffect": "none", "requiresApproval": true},
+    {"name": "غياب بعذر تجريبي", "nameEn": "Test Excused Absence", "payMode": "deduction", "payPercentage": "100", "repeatDeductionPercentage": "200", "includeWorkerCosts": true, "repeatIncludeWorkerCosts": false, "requiresEvidence": true, "requiresApproval": true},
+    {"name": "غياب دون عذر تجريبي", "nameEn": "Test Unexcused Absence", "payMode": "deduction", "payPercentage": "200", "repeatDeductionPercentage": null, "includeWorkerCosts": false, "requiresApproval": true}
+  ],
+  "verification": {
+    "fiveSavedAndListedAfterRefresh": true,
+    "savedPolicyDetailsReopened": true,
+    "testEmployeeNumber": "TEST-EMP-001",
+    "initialWorkerDailyCostPreview": "15.00",
+    "repeatWorkerCostPreview": "not added",
+    "employeeSelectionPersistedInPolicy": false,
+    "originalUserTabModified": false
+  },
+  "userClarification": "Leave type policies are shared definitions. When a leave is assigned/requested for an employee in the future workflow, the system must identify that employee and read that employee's cost fields automatically. The current picker is only an optional configuration preview and does not create a per-employee leave type.",
+  "status": "All five definitions remain draft; no employee request, balance movement, wage deduction, or payroll posting was executed.",
+  "pending": "M1-05 policy, wage basis/divisor, repetition period, approval workflow, automatic employee-linked request calculation and legal review before activating the leave/payroll engine."
+}

@@ -2,7 +2,7 @@
   "verifiedOn": "2026-12-09",
   "batch": "M501-C02",
   "decision": "D-104",
-  "productionMigrationApplied": false,
+  "productionMigrationApplied": true,
   "productDataWrittenInProduction": false,
   "tests": {
     "command": "npm.cmd test -- --reporter=dot",
@@ -141,6 +141,39 @@
     "No statutory permission to deduct employer costs is inferred.",
     "No browser fault-injection or permission-revocation race was performed in this batch; source/HTTP/service checks cover guards.",
     "Mobile viewport checks do not replace deferred Android/iPhone device tests.",
-    "Production migration, deployment verification, and acceptance remain separate tasks."
-  ]
+    "Production migration completed in C-281; deployment verification and acceptance remain separate tasks."
+  ],
+  "production": {
+    "decision": "D-105",
+    "change": "C-281",
+    "report": "WORKER_OPERATING_COST_PRODUCTION_APPLICATION.json",
+    "status": "applied",
+    "tls": true,
+    "final": {
+      "applicationTables": 18,
+      "indexesAndKeys": 48,
+      "foreignKeys": 17,
+      "matchedColumns": 198
+    },
+    "lastMigration": {
+      "id": "30006",
+      "hash": "b9b9595deeaf6f7a6ba8fd524b8032660ebd98b3b849319679ca218b868e26e5",
+      "created_at": 1796820080623
+    },
+    "existingStructurePreserved": true,
+    "connectionClosed": true,
+    "employeeDataRead": false,
+    "employeeDataWritten": false,
+    "checkSettingChanged": false,
+    "otherDatabasesTouched": false
+  },
+  "currentDeployment": {
+    "change": "C-283",
+    "deploymentConfirmed": true,
+    "reviewClosed": true,
+    "report": "WORKER_OPERATING_COST_POST_DEPLOYMENT_REVIEW.json",
+    "status": "passed_with_documented_limits",
+    "acceptancePending": true,
+    "followUp": "M501-V02"
+  }
 }

@@ -24,6 +24,7 @@ const paths = {
   numbering: sourcePaths.file,
   audit: sourcePaths.requests,
   'leave-center': 'M4 5h16v16H4zM4 9h16M8 3v4m8-4v4m-9 6h3m4 0h3m-10 4h3',
+  'time-settings': 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3 2',
   administration: sourcePaths.settings,
   building: sourcePaths.building,
   menu: sourcePaths.menu,

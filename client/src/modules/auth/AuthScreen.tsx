@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { messages } from '../../i18n/locale.ts';
 import { RequestFailure, RequestReference } from '../../components/feedback/RequestFailure.tsx';
@@ -16,6 +16,8 @@ import { numberingMessages } from '../settings/numbering/locale.ts';
 import { auditMessages } from '../audit/locale.ts';
 import { employeeMessages } from '../employees/locale.ts';
 import { leaveCenterMessages } from '../leave-center/locale.ts';
+import { timeSettingsMessages } from '../settings/time/locale.ts';
+import type { TimeAttemptScope } from '../settings/time/useTimeSettings.ts';
 import { createLeaveAttemptMemory } from '../leave-center/pending-attempt.ts';
 
 import type { ProtectedPageId } from '../../../../shared/permissions/pages.ts';
@@ -117,8 +119,10 @@ export function AuthScreen({ language, onLanguageChange }: { language: Language;
   const { session, pending, verifying, error, notice } = auth;
   const leaveAttemptMemory = useRef<ReturnType<typeof createLeaveAttemptMemory> | null>(null);
   if (!leaveAttemptMemory.current) leaveAttemptMemory.current = createLeaveAttemptMemory();
-  const leaveAttemptScope = leaveAttemptMemory.current.forTrustedUser(session?.state === 'authenticated'
-    && session.user?.permissions.includes('settings.manage') ? session.user.username : null);
+  const settingsUser = session?.state === 'authenticated' && session.user?.permissions.includes('settings.manage')
+    ? session.user.username : null;
+  const leaveAttemptScope = leaveAttemptMemory.current.forTrustedUser(settingsUser);
+  const timeAttemptScope = useMemo<TimeAttemptScope | null>(() => settingsUser ? { attempt: null } : null, [settingsUser]);
   const blocked = pending || verifying;
   const verificationStatus = verifying ? <p role="status" className="mb-4 text-sm text-muted">{labels.checking}</p> : null;
   const publicView = (content: ReactNode) => <PublicLayout language={language} onLanguageChange={onLanguageChange}>{content}</PublicLayout>;
@@ -176,6 +180,7 @@ export function AuthScreen({ language, onLanguageChange }: { language: Language;
     numbering: numberingLabels.openNumbering,
     audit: auditLabels.openAudit,
     'leave-center': leaveCenterMessages[language].openLeaveCenter,
+    'time-settings': timeSettingsMessages[language].openSettings,
   } satisfies Record<ProtectedPageId, string>;
   if (guard.decision.kind === 'not-found') return publicView(
     <div className="state-panel">
@@ -205,6 +210,7 @@ export function AuthScreen({ language, onLanguageChange }: { language: Language;
         {PageView ? <PageView key={session.user.username + ':' + guard.decision.page.id} language={language} username={session.user.username} permissions={session.user.permissions}
           verifying={verifying} accessHandlers={guard.accessHandlers} onSelfResetResult={receiveSelfReset}
           leaveAttemptScope={leaveAttemptScope}
+          timeAttemptScope={timeAttemptScope}
           foregroundActions={{ begin: auth.beginForeground, end: auth.endForeground }} /> : <div className="auth-content">
           <span className="success-symbol" aria-hidden="true">✓</span>
           <h2 className="card-title mt-4">{labels.welcome}</h2>

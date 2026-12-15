@@ -5,10 +5,14 @@ import type { Language } from '../../i18n/locale.ts';
 export type AuditLabels = Record<keyof typeof ar, string>;
 export const auditMessages: Record<Language, AuditLabels> = { ar, en };
 const moduleKeys: Record<string, keyof AuditLabels> = {
+  time_settings: 'moduleTimeSettings',
   leave_center: 'moduleLeaveCenter',
   auth: 'moduleAuth', users: 'moduleUsers', permissions: 'modulePermissions', organization: 'moduleOrganization', numbering: 'moduleNumbering', audit: 'moduleAudit', employees: 'moduleEmployees',
 };
 const actionKeys: Record<string, keyof AuditLabels> = {
+  'time_settings.current': 'timeSettingsCurrent', 'time_settings.history': 'timeSettingsHistory', 'time_settings.detail': 'timeSettingsDetail',
+  'time_settings.preview': 'timeSettingsPreview', 'time_settings.save': 'timeSettingsSave', 'time_settings.correct': 'timeSettingsCorrect',
+  'time_settings.save.replay': 'timeSettingsReplay',
   'leave_center.list': 'leaveCenterList', 'leave_center.detail': 'leaveCenterDetail', 'leave_center.create': 'leaveCenterCreate', 'leave_center.update': 'leaveCenterUpdate',
   'leave_center.create.replay': 'leaveCenterCreateReplay', 'leave_center.update.replay': 'leaveCenterUpdateReplay',
   'employees.drafts.delete': 'employeesDraftsDelete', 'employees.drafts.delete.replay': 'employeesDraftsDeleteReplay',
@@ -27,6 +31,8 @@ const actionKeys: Record<string, keyof AuditLabels> = {
   'employees.update.no_change': 'employeesUpdateNoChange', 'employees.change_status.no_change': 'employeesChangeStatusNoChange',
 };
 const reasonKeys: Record<string, keyof AuditLabels> = {
+  TIME_SETTINGS_INVALID_INPUT: 'reasonValidation', TIME_SETTINGS_UNSUPPORTED_DATE: 'reasonUnsupportedDate', TIME_SETTINGS_BASIS_REQUIRED: 'reasonBasisRequired',
+  TIME_SETTINGS_CONFLICT: 'reasonConflict', TIME_SETTINGS_OPERATION_CONFLICT: 'reasonOperationConflict', TIME_SETTINGS_UNAVAILABLE: 'reasonUnavailable',
   LEAVE_CENTER_INVALID_INPUT: 'reasonValidation', LEAVE_CENTER_NOT_FOUND: 'reasonNotFound', LEAVE_CENTER_CONFLICT: 'reasonConflict',
   LEAVE_CENTER_OPERATION_CONFLICT: 'reasonOperationConflict', LEAVE_CENTER_UNAVAILABLE: 'reasonUnavailable',
   invalid_credentials: 'reasonCredentials', csrf_failed: 'reasonCsrf', rate_limited: 'reasonRate', authorized_local_recovery: 'reasonRecovery',
