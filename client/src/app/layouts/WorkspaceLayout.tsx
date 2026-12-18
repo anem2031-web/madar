@@ -16,7 +16,8 @@ export type WorkspaceLayoutProps = {
   onNavigate: (path: PagePath) => void; onLogout: () => void; children: ReactNode;
 };
 
-const touchLayoutQuery = '(any-hover: none)';
+// Keep in sync with the drawer rules in workspace.css, including narrow pointer windows.
+const drawerLayoutQuery = '(any-hover: none), (width < 721px)';
 
 export function WorkspaceLayout({ language, onLanguageChange, pathname, username, roleName, permissions, pageLabels, blocked, onNavigate, onLogout, children }: WorkspaceLayoutProps) {
   const labels = messages[language];
@@ -25,7 +26,7 @@ export function WorkspaceLayout({ language, onLanguageChange, pathname, username
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [desktopSectionOpen, setDesktopSectionOpen] = useState(false);
   const [drawerSectionOpen, setDrawerSectionOpen] = useState(false);
-  const [touchLayout, setTouchLayout] = useState(false);
+  const [drawerLayout, setDrawerLayout] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const menuRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -40,21 +41,21 @@ export function WorkspaceLayout({ language, onLanguageChange, pathname, username
   const choosePage = (path: PagePath) => {
     if (blocked) return;
     closeDrawer('content'); onNavigate(path);
-    if (!window.matchMedia(touchLayoutQuery).matches) mainRef.current?.focus({ preventScroll: true });
+    if (!window.matchMedia(drawerLayoutQuery).matches) mainRef.current?.focus({ preventScroll: true });
   };
 
   useEffect(() => { closeDrawer(blocked ? 'none' : 'content'); }, [pathname, blocked, closeDrawer]);
   useEffect(() => {
-    const touch = window.matchMedia(touchLayoutQuery);
-    setTouchLayout(touch.matches);
-    const change = () => { setTouchLayout(touch.matches); setDesktopSectionOpen(false); closeDrawer('none'); };
-    touch.addEventListener('change', change);
-    return () => touch.removeEventListener('change', change);
+    const media = window.matchMedia(drawerLayoutQuery);
+    setDrawerLayout(media.matches);
+    const change = () => { setDrawerLayout(media.matches); setDesktopSectionOpen(false); closeDrawer('none'); };
+    media.addEventListener('change', change);
+    return () => media.removeEventListener('change', change);
   }, [closeDrawer]);
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!drawerOpen || !dialog) return;
-    if (blocked || !window.matchMedia(touchLayoutQuery).matches) { closeDrawer('none'); return; }
+    if (blocked || !window.matchMedia(drawerLayoutQuery).matches) { closeDrawer('none'); return; }
     const previousOverflow = document.body.style.overflow;
     dialog.showModal(); document.body.style.overflow = 'hidden'; closeRef.current?.focus();
     return () => {
@@ -62,7 +63,7 @@ export function WorkspaceLayout({ language, onLanguageChange, pathname, username
       document.body.style.overflow = previousOverflow;
       const focus = blockedRef.current ? 'none' : drawerCloseFocus.current;
       const target = focus === 'content' ? mainRef.current : focus === 'trigger' ? menuRef.current : null;
-      if (target?.isConnected && window.matchMedia(touchLayoutQuery).matches) target.focus({ preventScroll: true });
+      if (target?.isConnected && window.matchMedia(drawerLayoutQuery).matches) target.focus({ preventScroll: true });
       drawerCloseFocus.current = 'none';
     };
   }, [drawerOpen, blocked, closeDrawer]);
@@ -71,7 +72,7 @@ export function WorkspaceLayout({ language, onLanguageChange, pathname, username
     <a href="#workspace-main" className="shell-skip-link">{shell.skipContent}</a>
     <aside className="workspace-sidebar" aria-label={shell.navigation} data-section-open={desktopSectionOpen || undefined}>
       <Brand language={language} blocked={blocked} onHome={() => choosePage('/')} />
-      <WorkspaceNavigation items={items} pathname={pathname} language={language} blocked={blocked} instanceId="workspace-desktop" active={!touchLayout} onSectionChange={setDesktopSectionOpen} onNavigate={choosePage} />
+      <WorkspaceNavigation items={items} pathname={pathname} language={language} blocked={blocked} instanceId="workspace-desktop" active={!drawerLayout} onSectionChange={setDesktopSectionOpen} onNavigate={choosePage} />
     </aside>
     <div className="workspace-body">
       <header className="workspace-header">

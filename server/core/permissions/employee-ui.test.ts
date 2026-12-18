@@ -1,4 +1,5 @@
-import { initialData } from '../../../client/src/modules/employees/InitialLeave.tsx';
+import { initialData, messages as leaveMessages } from '../../../client/src/modules/employees/InitialLeave.tsx';
+import { RestIssueAlert, restScheduleIssue } from '../../../client/src/modules/employees/LeavePanel.tsx';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, expect, test, vi } from 'vitest';
@@ -12,6 +13,37 @@ import { blankEmployeeDraft, draftEmployeeFields, draftEmployeeUpdate, employeeD
   employeeToDraft, invalidEmployeeField, missingEmployeeFields, validEmployeeDate } from '../../../client/src/modules/employees/form-data.ts';
 import { workerOperatingCostFields } from '../../../shared/employees/operating-costs.ts';
 import { WorkerOperatingCostSummary } from '../../../client/src/modules/employees/WorkerOperatingCostSummary.tsx';
+
+test('rest conflicts preserve the first period and render in the current language without revalidation', () => {
+  const base = {start:'2026-12-01',end:null,days:[5],reason:'base'};
+  const first = {...base, start:'2026-12-05',end:'2026-12-08'};
+  const second = {...base, start:'2026-12-08',end:'2026-12-11'};
+  const rows = [second,base,first];
+  const issue = restScheduleIssue(rows);
+  expect(issue).toEqual({kind:'conflict',start:first.start,end:first.end});
+  expect(rows).toEqual([second,base,first]);
+  expect(restScheduleIssue([first,base,{...second,start:'2026-12-09'}])).toBeNull();
+  if (!issue) throw new Error('Expected overlapping rest periods');
+  for (const language of ['ar','en'] as const) {
+    const html = renderToStaticMarkup(createElement(RestIssueAlert,{issue,language}));
+    expect(html).toContain('role="alert"');
+    expect(html).toContain(leaveMessages[language].conflict);
+    expect(html).toContain(leaveMessages[language].conflictHint);
+    expect(html).not.toContain(leaveMessages[language==='ar'?'en':'ar'].conflict);
+    expect(html).toContain('<bdi dir="ltr">2026-12-05 – 2026-12-08</bdi>');
+  }
+});
+
+test('the empty weekday warning uses the current interface language', () => {
+  const issue = restScheduleIssue([{start:'2026-12-01',end:null,days:[],reason:'test'}]);
+  expect(issue).toEqual({kind:'weeklyIssue'});
+  if (!issue) throw new Error('Expected a missing weekday');
+  for (const language of ['en','ar'] as const) {
+    const html = renderToStaticMarkup(createElement(RestIssueAlert,{issue,language}));
+    expect(html).toContain(leaveMessages[language].weeklyIssue);
+    expect(html).not.toContain(leaveMessages[language].conflict);
+  }
+});
 
 const fixture = vi.hoisted(() => ({ state: {} as Record<string, unknown>, branchNameEn: 'Synthetic branch' as string | null }));
 vi.mock('../../../client/src/modules/employees/useEmployees.ts', () => ({ useEmployees: () => fixture.state }));

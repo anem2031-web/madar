@@ -66,7 +66,7 @@
 .shell-drawer-root { display: contents; }
 .shell-drawer .shell-section-menu { inset-inline: 6px; inset-block: 8px; inline-size: auto; }
 
-@media (any-hover: hover) {
+@media (any-hover: hover) and (width >= 721px) {
   .workspace-sidebar { transition: inline-size .2s ease; }
   /* Preserve the reference brand slot while the rail is collapsed. */
   .workspace-sidebar .shell-brand-copy { min-block-size: calc(var(--type-title) * 3.9 + var(--type-detail) * 1.55 + 4px); }
@@ -82,7 +82,7 @@
 }
 @keyframes reference-mark-in { from { opacity: .78; transform: translateY(3px) scale(.94); } to { opacity: 1; transform: none; } }
 @keyframes reference-text-in { from { opacity: 0; transform: translateX(7px); } to { opacity: 1; transform: none; } }
-@media (any-hover: none) {
+@media (any-hover: none), (width < 721px) {
   .workspace-shell { display: block; }
   .workspace-sidebar { display: none; }
   .shell-menu-trigger { display: inline-flex; inline-size: auto; min-inline-size: 44px; min-block-size: 44px; gap: 6px; padding-inline: 10px; border-radius: var(--pill); font-size: var(--type-control); }

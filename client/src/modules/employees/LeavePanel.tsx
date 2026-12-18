@@ -83,10 +83,30 @@ function dayLabel(date:string,language:Language) {
   return new Intl.DateTimeFormat(language==='ar'?'ar-SA-u-ca-gregory':'en-GB',{timeZone:'Asia/Riyadh',dateStyle:'short',timeStyle:'short'}).format(new Date(date));
 }
 
+type RestIssue = { kind: 'conflict'; start: string; end: string } | { kind: 'weeklyIssue' };
+
+export function restScheduleIssue(rows: LeaveData['rest']): RestIssue | null {
+  const temporary = rows.filter(row => row.end).sort((a,b) => a.start.localeCompare(b.start));
+  for (let i = 1; i < temporary.length; i++) {
+    const { start, end } = temporary[i - 1];
+    if (end && end >= temporary[i].start) return { kind: 'conflict', start, end };
+  }
+  return rows.some(row => !row.days.length) ? { kind: 'weeklyIssue' } : null;
+}
+
+export function RestIssueAlert({issue, language}: {issue: RestIssue; language: Language}) {
+  const t = messages[language];
+  return <p role="alert" className="feedback feedback-error">
+    {issue.kind === 'conflict'
+      ? <>{t.conflict} <bdi dir="ltr">{issue.start} – {issue.end}</bdi>. {t.conflictHint}</>
+      : t.weeklyIssue}
+  </p>;
+}
+
 function LeaveEditor({employee,language,actions,disabled,change:initial,close,profile:p}:Props&{change:Change;close:()=>void;profile:LeaveProfile}) {
   const [change,setChange]=useState(initial),[reason,setReason]=useState('');
   const [review,setReview]=useState<Awaited<ReturnType<Actions['preview']>>>();
-  const [issue,setIssue]=useState('');
+  const [issue,setIssue]=useState<RestIssue | null>(null);
   const t=messages[language], min=employee.joinedOn, today=p.clock.day??'', section=change.section;
   const proposed:Change=change.section==='rest' ? {section:'rest',value:change.value.map(row=>{
     const original=p.data.rest?.find(r=>r.start===row.start && r.end===row.end && r.days.join()===row.days.join());
@@ -97,16 +117,14 @@ function LeaveEditor({employee,language,actions,disabled,change:initial,close,pr
   return <form className="auth-form mt-4 min-w-0 rounded-xl border border-line bg-slate-50 p-4" onSubmit={async e=>{
     e.preventDefault();
     if(disabled)return;
-    setIssue('');
+    setIssue(null);
     if(review){
       if(review.canSave && await actions.saveLeave(input,review.preview)) close();
       return;
     }
     if(change.section==='rest'){
-      const temp=change.value.filter(v=>v.end).sort((a,b)=>a.start.localeCompare(b.start));
-      const clash=temp.find((v,i)=>temp[i+1] && v.end!>=temp[i+1].start);
-      if(clash){setIssue(t.conflict+' '+clash.start+' – '+clash.end);return;}
-      if(change.value.some(v=>!v.days.length)){setIssue(t.weeklyIssue);return;}
+      const problem = restScheduleIssue(change.value);
+      if (problem) { setIssue(problem); return; }
     }
     setReview(await actions.preview(input));
   }}>
@@ -120,7 +138,7 @@ function LeaveEditor({employee,language,actions,disabled,change:initial,close,pr
       </p>)}
       <p>{t.cause} · {reason}</p>
       {!review.canSave && <p role="alert">{t.noDay} {review.clock.next&&dayLabel(review.clock.next,language)}</p>}
-    </div> : <fieldset disabled={disabled} className="grid min-w-0 gap-4" onChange={()=>setIssue('')}>
+    </div> : <fieldset disabled={disabled} className="grid min-w-0 gap-4" onChange={()=>setIssue(null)}>
       {change.section==='opening'? <OpeningInputs t={t} min={min} value={change.value} allowNew={p.data.opening?.mode!=='verified'}
         set={value=>setChange({section:'opening',value})}/> : <>
         {section==='rest' && <p className="field-hint">{t.restHint}</p>}
@@ -136,10 +154,11 @@ function LeaveEditor({employee,language,actions,disabled,change:initial,close,pr
               <Weekdays language={language} days={row.days} set={days=>patch({days})}/>
             </> : <TextField label={t.evidence} optional={section==='status'} value={row.reference} set={reference=>patch({reference})}/>}
             {(!('status' in row) || !p.data.status?.[i] || (today && p.data.status[i].start>today)) &&
-              <button className="control self-end" type="button" onClick={()=>remove(i)}>{t.remove}</button>}
+              <button className="control self-end" type="button" onClick={()=>{setIssue(null);remove(i);}}>{t.remove}</button>}
           </div>;
         })}
         <button type="button" className="control justify-self-start" onClick={()=>{
+          setIssue(null);
           if(change.section==='status') setChange({section:'status',value:[...change.value,{start:today,status:employee.employmentStatus==='active'?'inactive':'active',reference:''}]});
           if(change.section==='rest') setChange({section:'rest',value:[...change.value,{start:today,end:null,days:[],reason:''}]});
           if(change.section==='service') setChange({section:'service',value:[...change.value,{start:'',end:null,reference:''}]});
@@ -147,7 +166,7 @@ function LeaveEditor({employee,language,actions,disabled,change:initial,close,pr
       </>}
       <TextField label={t.cause} max={300} value={reason} set={setReason}/>
     </fieldset>}
-    {issue && <p role="alert" className="feedback feedback-error">{issue}</p>}
+    {issue && <RestIssueAlert issue={issue} language={language}/>}
     {actions.error && <p className="feedback feedback-error" role="alert">{employeeErrorText(actions.error,employeeMessages[language])}</p>}
     <div className="flex flex-wrap gap-2">
       <button className="primary-button" type="submit" disabled={disabled||review?.canSave===false}>{actions.pending?t.working:review?t.save:t.preview}</button>

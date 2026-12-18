@@ -55,6 +55,7 @@ export default {
   initial: "Initial record",
   none: "None",
   conflict: "Temporary rest overlaps the period",
+  conflictHint: "Adjust the dates so the two periods do not share a day.",
   weeklyIssue: "Choose at least one rest day.",
   locked: "Additional permission is required to correct this balance.",
   active: "Active",
