@@ -1,0 +1,102 @@
+{
+  "decision": "D-261",
+  "followUp": "C-450",
+  "target": "madartest",
+  "migration": "database/migrations/0009_employee_leave_data.sql",
+  "preflight": {
+    "startedUTC": "2026-12-18T15:32:23.553Z",
+    "tls": true,
+    "migrations": 9,
+    "inventory": {
+      "applicationTables": 19,
+      "indexesAndKeys": 53,
+      "foreignKeys": 19,
+      "matchedColumns": 212
+    },
+    "nonemptyApplicationTables": [],
+    "metadataSha256": "739c626e19727ee02707c84473bed842ce955a8fdf7a7e217ed4e64fe8513927",
+    "ledgerSha256": "89599aaf46abf08ad9e478cb47d6ed89ab18aae0f2ca2f71a4e9aac994a1b36c",
+    "backup": {
+      "path": "backups/madartest-pre-0009-89599aaf46ab.json",
+      "sha256": "292c4c0d9218bf51fe4419ce2c115d0a6d1f91a387dd8eab63ebdd19fd8c421e",
+      "ddl": 20,
+      "entries": 9,
+      "verified": true
+    }
+  },
+  "application": {
+    "startedUTC": "2026-12-18T15:32:54.135Z",
+    "tls": true,
+    "executedStatements": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "previousStructureUnchanged": true,
+    "ledgerRow": {
+      "id": "1160256",
+      "hash": "bc8d9e838fea32fb61a174ccff403e0b3c738b068d3739359e76c58a96e80627",
+      "created_at": 1797605420061
+    },
+    "permissions": {
+      "permissions": [
+        "employees.opening.correct",
+        "employees.opening.document",
+        "employees.rest.manage",
+        "employees.service.manage"
+      ],
+      "roleAssignments": 0,
+      "rolesPresent": 0
+    },
+    "inventory": {
+      "applicationTables": 25,
+      "indexesAndKeys": 60,
+      "foreignKeys": 26,
+      "matchedColumns": 247
+    }
+  },
+  "independentReadback": {
+    "target": "madartest",
+    "mode": "verify",
+    "phase": "verified-existing",
+    "atUTC": "2026-12-18T15:33:28.236Z",
+    "executed": [],
+    "tls": true,
+    "migrations": 10,
+    "after": {
+      "applicationTables": 25,
+      "indexesAndKeys": 60,
+      "foreignKeys": 26,
+      "matchedColumns": 247
+    },
+    "row": {
+      "id": "1160256",
+      "hash": "bc8d9e838fea32fb61a174ccff403e0b3c738b068d3739359e76c58a96e80627",
+      "created_at": 1797605420061
+    },
+    "grants": {
+      "permissions": [
+        "employees.opening.correct",
+        "employees.opening.document",
+        "employees.rest.manage",
+        "employees.service.manage"
+      ],
+      "roleAssignments": 0,
+      "rolesPresent": 0
+    },
+    "allOtherApplicationTablesEmpty": true
+  }
+}

@@ -85,4 +85,4 @@
 
 ## حالة التنفيذ
 
-نُفّذ [المحرك والواجهة محليًا](OPERATIONAL_DAY_IMPLEMENTATION.md) في C-381. طُبّق 0007 على madartest في C-382 وعلى [madar في C-384](OPERATIONAL_DAY_PRODUCTION_APPLICATION.json). فُحصت النسخة المنشورة دون حفظ في C-386. نُفذت النهاية المستقلة محليًا في C-387. لم يطبَّق 0008 على أي قاعدة. تبقى M1-05 مفتوحة وفق [مراجعة الجاهزية](M1_05_READINESS_REVIEW.md).
+نُفّذ [المحرك والواجهة محليًا](OPERATIONAL_DAY_IMPLEMENTATION.md) في C-381. طُبّق 0007 على madartest في C-382 وعلى [madar في C-384](OPERATIONAL_DAY_PRODUCTION_APPLICATION.json). فُحصت النسخة المنشورة دون حفظ في C-386. نُفذت النهاية المستقلة محليًا في C-387. طُبّق 0008 على [madartest في C-388](OPERATIONAL_DAY_END_TEST_RESULTS.json) ثم [madar في C-389](OPERATIONAL_DAY_END_PRODUCTION_APPLICATION.json). نجح [فحص المعاينة في C-390](OPERATIONAL_DAY_END_DEPLOYMENT_REVIEW.json) دون حفظ إصدار. تبقى M1-05 مفتوحة وفق [مراجعة الجاهزية](M1_05_READINESS_REVIEW.md).

@@ -1,8 +1,10 @@
 import { drizzle } from 'drizzle-orm/mysql2';
 import type { Pool } from 'mysql2/promise';
 import { expect, test } from 'vitest';
+import { effectivePermissions } from '../../../core/permissions/guard.ts';
 import type { DatabaseConnection } from '../../../core/database/connection.ts';
 import { buildEmployeeListQuery, createEmployeesStore } from '../repository.ts';
+import { buildSnapshotQuery, decodeSnapshot } from '../leave-snapshot.ts';
 import { employeeFields } from './fields.ts';
 
 type Call = { sql: string; params: unknown[] };
@@ -33,7 +35,7 @@ test('directory SQL binds its scope, text cursor and literal LIKE escapes, and u
   expect(buildEmployeeListQuery(db, input, 26).toSQL()).toEqual({ sql: query.sql, params: query.params });
 });
 
-test('detail reads the approved fields only and locks employee plus matching department/branch relation', async () => {
+test('general employee edits still lock the employee and matching department/branch relation', async () => {
   const { store, calls } = recording(); await store.transaction(tx => tx.getEmployee('employee-id'));
   const query = calls.find(call => call.sql.startsWith('select'))!;
   expect(query.sql).toContain('`departments`.`branch_id` = `employees`.`branch_id`');
@@ -43,6 +45,63 @@ test('detail reads the approved fields only and locks employee plus matching dep
   for (const column of ['medical_insurance_annual_cost', 'end_of_service_annual_cost', 'residency_annual_cost', 'housing_daily_cost', 'social_insurance_daily_cost']) {
     expect(query.sql).toContain('`employees`.`' + column + '`');
   }
+});
+
+test.each([false, true])('all employee grants and overrides use the requested account lock (%s)', async lock => {
+  const hash = Buffer.alloc(32, 1), stamp = '2026-12-18 08:00:00.000';
+  const session = ['session', hash, 'user', 'authenticated', 1, stamp, stamp, stamp, stamp, stamp, null, 1];
+  const user = ['user', 'name', 'name', 'unused', 'role', 'active', 0, 1, stamp, stamp];
+  const permissions = [
+    ['hr', 'employees.read', 'employees.read', null],
+    ['hr', 'employees.service.manage', 'employees.service.manage', 'deny'],
+    ['hr', 'employees.rest.manage', null, 'grant'],
+    ['hr', 'employees.opening.correct', null, null],
+  ];
+  const { store, calls } = recording(({sql}) => {
+    if (!sql.startsWith('select')) return write;
+    if (sql.endsWith('for update')) return [[...session, ...user]];
+    return lock ? permissions : permissions.map(row => [...session, ...user, ...row]);
+  });
+  const actor = await store.transaction(tx => tx.readAuthorization!(hash, 'employees.read', lock));
+  expect(actor?.session.tokenHash).toEqual(hash);
+  expect(effectivePermissions(actor!.user)).toEqual(['employees.read','employees.rest.manage']);
+  const selects = calls.filter(call => call.sql.startsWith('select'));
+  expect(selects).toHaveLength(lock ? 2 : 1);
+  expect(selects[0].sql).toContain('inner join `users`');
+  expect(selects[0].sql.includes('for update')).toBe(lock);
+  if (lock) expect(selects[0].sql).not.toMatch(/roles|role_permissions|user_permission_overrides/);
+  const access = selects.at(-1)!;
+  expect(access.sql).not.toContain('for update');
+  expect(access.sql).toContain('left join `user_permission_overrides`');
+  expect(access.params).toEqual(expect.arrayContaining(['employees.opening.correct','employees.opening.document',
+    'employees.rest.manage','employees.service.manage','employees.create','employees.update','employees.change_status','employees.read']));
+  expect(access.params).not.toContain('settings.manage');
+});
+
+test('unknown sessions and permissions outside employees do not fall back to shared locks', async () => {
+  const {store,calls} = recording();
+  await store.transaction(async tx => {
+    expect(await tx.readAuthorization!(Buffer.alloc(32),'users.manage',true)).toBeNull();
+    expect(await tx.readAuthorization!(Buffer.alloc(32),'employees.read',true)).toBeNull();
+  });
+  expect(calls.filter(q=>q.sql.startsWith('select'))).toHaveLength(1);
+});
+
+test('directory, detail and preview use snapshots, leave writes lock only the selected employee', async () => {
+  const {store,calls} = recording();
+  await store.transaction(async tx => {
+    await tx.getBranch('branch','read');
+    await tx.getDepartment('branch','dept','read');
+    await tx.getEmployee('employee', '2026-12-18','read');
+    await tx.getLeaveEmployee('employee','read');
+    await tx.getLeaveEmployee('employee','write');
+  });
+  const reads = calls.filter(q=>q.sql.startsWith('select'));
+  expect(reads).toHaveLength(5);
+  expect(reads.slice(0,4).every(q=>!q.sql.includes('for update'))).toBe(true);
+  expect(reads[4].sql).toContain('for update');
+  expect(reads[4].sql).not.toMatch(/\bjoin\b|branches|departments|passport_number/);
+  expect(reads[4].params).toEqual(['employee',1]);
 });
 
 test('general update and status use independent compare-and-swap statements and never modify generated keys', async () => {
@@ -70,4 +129,97 @@ test('a protected write and outbox share one transaction and fail together', asy
       result: 'success', reasonCode: null, metadata: { changedFields: ['fullName'] } });
   })).rejects.toThrow();
   expect(calls.at(-1)?.sql).toBe('rollback'); expect(calls.some(call => call.sql === 'commit')).toBe(false);
+});
+
+test('dated directory uses the same as-of status before filtering and pagination, without a query per employee', async()=>{
+  const {store,calls}=recording();
+  await store.transaction(tx=>tx.listEmployees({employmentStatus:'inactive'},26,'2026-12-10'));
+  const selects=calls.filter(q=>q.sql.startsWith('select'));
+  expect(selects).toHaveLength(1);
+  expect(selects[0].sql).toContain('MAX(`starts_on`)');
+  expect(selects[0].sql).toContain('where `employee_status_changes`.`starts_on` <= ? group by');
+  expect(selects[0].sql.match(/COALESCE\(/g)).toHaveLength(2);
+  expect(selects[0].sql).not.toContain('ORDER BY s.starts_on');
+  expect(selects[0].params).toEqual(['2026-12-10','inactive',26]);
+});
+
+test('one round trip returns the clock, sections and only authorized history', async () => {
+  const {store,calls,db}=recording();
+  const now=new Date('2026-12-18T21:30:00Z');
+  const empty=await store.transaction(tx=>tx.leaveSnapshot('staff-id','0.00',now,['rest']));
+  expect(empty.clock).toEqual({day:null,asOf:null,next:null,revision:0});
+  expect(empty.data.opening).toMatchObject({amount:'0.00',mode:'pending'});
+  const queries=calls.filter(r=>r.sql.startsWith('select'));
+  expect(queries).toHaveLength(1);
+  expect(queries[0].params).toEqual(expect.arrayContaining(['2026-12-19','2026-12-18']));
+  expect(queries[0].params.filter(v=>v==='staff-id')).toHaveLength(6);
+  expect(queries[0].sql).toContain('`employee_leave_data_history`.`section` in (?)');
+  expect(queries[0].params.at(-1)).toBe('rest');
+  expect(buildSnapshotQuery(db,now,'staff-id').toSQL().sql).not.toContain('employee_leave_data_history');
+  expect(buildSnapshotQuery(db,now).toSQL().sql).not.toContain('employee_');
+  expect(buildSnapshotQuery(db,null,'staff-id').toSQL().sql).not.toContain('operational_day_versions');
+});
+
+test('unordered result arms preserve dates, decimals, keys, history order and nulls',()=>{
+  const row=(kind:string,body:unknown)=>({kind,body:JSON.stringify(body)});
+  const booking={start:'2026-12-01',end:'2026-12-02',days:'1.25'};
+  const history={section:'rest',createdAt:'2026-12-01 01:02:03.123',before:null,after:[]};
+  const result=decodeSnapshot([
+    row('booking',{...booking,referenceKey:'z',reference:'Z',included:0}),
+    row('status',{start:'2027-01-01',status:'inactive',reference:'لاحق'}),
+    row('rest',{...booking,days:[6],reason:'مؤقت'}),
+    row('history',{...history,version:1}),
+    row('opening',{matched:1,mode:'verified',through:'2026-11-30',reference:'الرصيد',sources:[]}),
+    row('booking',{...booking,referenceKey:'a',reference:'A',included:1}),
+    row('rest',{start:booking.start,end:null,days:[5],reason:'أساسي'}),
+    row('status',{start:'2026-01-01',status:'active',reference:''}),
+    row('history',{...history,version:2}),
+  ],'8.75');
+  expect(result.data.status.map(r=>r.status)).toEqual(['active','inactive']);
+  expect(result.data.rest.map(r=>r.days)).toEqual([[5],[6]]);
+  expect(result.data.opening).toMatchObject({matched:true,amount:'8.75',reference:'الرصيد'});
+  expect(result.data.opening.bookings).toEqual([
+    {...booking,reference:'A',included:true},{...booking,reference:'Z',included:false},
+  ]);
+  expect(result.history.map(r=>r.version)).toEqual([2,1]);
+  expect(result.history[0].createdAt).toBe('2026-12-01T01:02:03.123Z');
+  expect(decodeSnapshot([],null).data.opening.amount).toBeNull();
+});
+
+test('a single unchanged rest key uses one update, while key changes replace the old schedule',async()=>{
+  const {store,calls}=recording(q=>q.sql.startsWith('UPDATE ')?{affectedRows:2}:write);
+  const initial={start:'2026-01-01',end:null,days:[5],reason:'initial'};
+  const save=async(start:string)=>{
+    const after=[{...initial,start,days:[4]}];
+    await store.transaction(tx=>tx.saveLeaveChange('person',1,{section:'rest',value:after},{
+      section:'rest',actorId:'actor',reason:'test',version:2,createdAt:'2026-01-01T00:00:00Z',before:[initial],after,
+    }));
+  };
+  await save(initial.start);
+  expect(calls.filter(c=>c.sql.includes('employee_rest_schedules')).map(c=>c.sql.split(' ')[0])).toEqual(['UPDATE']);
+  const update=calls.find(c=>c.sql.startsWith('UPDATE '))!;
+  expect(update.sql).toContain('INNER JOIN `employee_rest_schedules` ON `employee_rest_schedules`.`employee_id` = `employees`.`id`');
+  expect(update.sql).toContain('WHERE `employees`.`id` = ? AND `employees`.`version` = ?');
+  expect(update.sql).toContain('`employee_rest_schedules`.`temporary` = ? AND `employee_rest_schedules`.`starts_on` = ?');
+  expect(update.params.slice(-4)).toEqual(['person',1,false,initial.start]);
+  calls.length=0;
+  await save('2026-01-02');
+  expect(calls.filter(c=>c.sql.includes('employee_rest_schedules')).map(c=>c.sql.split(' ')[0])).toEqual(['delete','insert']);
+});
+
+test('a missing rest target reports a conflict and a partial update rolls back before recording history',async()=>{
+  const before=[{start:'2026-01-01',end:null,days:[5],reason:'initial'}];
+  const after=[{...before[0],days:[3]}];
+  for (const affectedRows of [0,1]) {
+    const {store,calls}=recording(q=>q.sql.startsWith('UPDATE ')?{affectedRows}:write);
+    const save=store.transaction(tx=>tx.saveLeaveChange('person',1,{section:'rest',value:after},{
+      section:'rest',actorId:'actor',reason:'test',version:2,createdAt:'2026-01-01T00:00:00Z',before,after,
+    }));
+    if (affectedRows===0) await expect(save).resolves.toBe(false);
+    else {
+      await expect(save).rejects.toThrow('Incomplete rest schedule update.');
+      expect(calls.at(-1)?.sql).toBe('rollback');
+    }
+    expect(calls.some(c=>c.sql.includes('employee_leave_data_history'))).toBe(false);
+  }
 });

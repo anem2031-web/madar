@@ -1,3 +1,4 @@
+import { initialData } from '../../../client/src/modules/employees/InitialLeave.tsx';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, expect, test, vi } from 'vitest';
@@ -32,7 +33,7 @@ const employee = (): Employee => ({
 });
 const required: EmployeeFieldKey[] = ['employeeNumber', 'fullName', 'fullNameEn', 'branchId', 'departmentId', 'jobTitle', 'jobTitleEn', 'contractType',
   'nationality', 'email', 'mobile', 'identityNumber', 'identityExpiresOn', 'gender', 'maritalStatus', 'addressAr', 'addressEn', 'joinedOn',
-  'birthDate', 'annualLeaveOpeningBalance', 'managerEmployeeNumber', 'contractExpiresOn', 'identityVersion', 'companyCode', 'employmentStatus'];
+  'birthDate', 'managerEmployeeNumber', 'contractExpiresOn', 'identityVersion', 'companyCode', 'employmentStatus'];
 const accessHandlers = { onSessionInvalid: vi.fn(), onReadForbidden: vi.fn(), onActionForbidden: vi.fn() };
 const foregroundActions = { begin: () => true, end: () => {} };
 function formProps(language: 'ar' | 'en') {
@@ -68,7 +69,7 @@ test('signed balances and optional probation enforce technical precision without
   for (const value of ['', '-1', '1.5', '4294967296', '1e3']) expect(employeeProbationDays(value)).toBeUndefined();
 });
 
-test('all twenty-five required values are validated independently and optional values stay optional', () => {
+test('all twenty-four required values are validated independently and optional values stay optional', () => {
   for (const field of required) {
     const draft = employeeToDraft(employee()); draft[field] = '';
     expect(invalidEmployeeField(draft, true), field).toBe(field);
@@ -92,7 +93,7 @@ test('legacy nulls become blank drafts and missing required values are explicit'
   const record = { ...employee(), fullNameEn: null, companyCode: null, annualLeaveOpeningBalance: null, probationDays: null, allowRedirection: null };
   const draft = employeeToDraft(record);
   for (const field of ['fullNameEn', 'companyCode', 'annualLeaveOpeningBalance', 'probationDays', 'allowRedirection'] as const) expect(draft[field]).toBe('');
-  expect(missingEmployeeFields(record)).toEqual(['fullNameEn', 'annualLeaveOpeningBalance', 'companyCode']);
+  expect(missingEmployeeFields(record)).toEqual(['fullNameEn', 'companyCode']);
   const html = renderToStaticMarkup(createElement(EmployeeDetails, { employee: record, language: 'en', labels: employeeMessages.en }));
   expect(html).toContain(employeeMessages.en.legacyIncomplete); expect(html).toContain(employeeMessages.en.missing);
 });
@@ -104,7 +105,8 @@ test('three bilingual steps partition all fields, keep required flags, and show 
       const savedDraft = { draft: { id: 'draft', employeeId: null, baseEmployeeVersion: null, step, version: 1,
         updatedAt: '', fields: employeeToDraft(employee()) }, employee: null, conflict: false };
       const html = renderToStaticMarkup(createElement(EmployeeForm, { ...formProps(language), savedDraft }));
-      const controls = html.match(/<(?:input|select)\b[^>]*>/g) ?? [];
+      const controls = (html.match(/<(?:input|select)\b[^>]*>/g) ?? []).filter(control=>control.includes('name="'));
+      if(step===1) expect(html).toContain(language==='ar'?'تاريخ سريان الحالة':'Status effective date');
       all.push(...controls.map(control => /name="([^"]+)"/.exec(control)![1]));
       requiredNames.push(...controls.filter(c => c.includes('required=""')).map(c => /name="([^"]+)"/.exec(c)![1]));
       expect(html).toContain(employeeMessages[language].saveDraft);
@@ -206,4 +208,15 @@ test('uncertain attempts require manual review and a client update cannot be byp
   expect(outdated).toContain(employeeMessages.en.clientUpdateRequired); expect(outdated).toContain('>Reload page<');
   expect(outdated).toMatch(/<button[^>]+disabled=""[^>]*>Add employee<\/button>/);
   expect(blankEmployeeDraft().annualLeaveOpeningBalance).toBe(''); expect(blankEmployeeDraft().allowRedirection).toBe('');
+});
+
+test('new employee setup requires confirmation, never assumes a Friday or a balance',()=>{
+  const d=blankEmployeeDraft(); d.joinedOn='2026-12-01';
+  expect(initialData(d)).toBeNull();
+  d.statusFrom=d.joinedOn;
+  expect(initialData(d)).toEqual({start:d.joinedOn});
+  d.restDays='5,6'; d.openingMode='verified';
+  expect(initialData(d)).toBeNull();
+  Object.assign(d,{annualLeaveOpeningBalance:'0',openingThrough:'2026-12-01',openingRef:'sample',openingMatched:'yes'});
+  expect(initialData(d)).toMatchObject({rest:{days:[5,6]},opening:{amount:'0.00',mode:'verified'}});
 });

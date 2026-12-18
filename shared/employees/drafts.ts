@@ -1,7 +1,8 @@
 import type { EmployeeFieldKey } from './fields.ts';
 import type { employeeFieldSchemaVersion } from './fields.ts';
 
-export type EmployeeDraftFields = Record<EmployeeFieldKey, string>;
+export const initialDraftKeys = ['statusFrom','restDays','restStart','openingMode','openingThrough','openingRef','openingMatched'] as const;
+export type EmployeeDraftFields = Record<EmployeeFieldKey, string> & Partial<Record<typeof initialDraftKeys[number],string>>;
 export type EmployeeDraftSummary = { id: string; employeeId: string | null; baseEmployeeVersion: number | null;
   step: number; version: number; updatedAt: string };
 export type SavedEmployeeDraft = EmployeeDraftSummary & { ownerUserId: string; fields: EmployeeDraftFields };

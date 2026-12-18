@@ -1,3 +1,5 @@
+import type { InitialData } from '../../../../shared/employees/leave-data.ts';
+import { initialData,InitialLeave,messages,weekday } from './InitialLeave.tsx';
 import type { EmployeeDraftReference } from '../../../../shared/employees/drafts.ts';
 import type { OpenEmployeeDraft } from './EmployeeDraftList.tsx';
 import type { EmployeeForeground } from './useEmployees.ts';
@@ -22,12 +24,13 @@ const steps: EmployeeFieldGroup[][] = [['basic', 'contact'], ['employment'], ['d
 const stepTitles = ['stepPersonal', 'stepWork', 'stepDocuments'] as const;
 
 export function EmployeeForm({ employee, branches, referencesAllowed, referencesLoading, referencesFailed, labels, language, disabled, pending,
-  accessHandlers, foregroundActions, savedDraft, onCreate, onUpdate, onCancel, onReloadReferences }: {
+  permissions = [], accessHandlers, foregroundActions, savedDraft, onCreate, onUpdate, onCancel, onReloadReferences }: {
   savedDraft?: OpenEmployeeDraft; foregroundActions: EmployeeForeground; employee?: Employee; branches: EmployeeBranch[]; referencesAllowed: boolean; referencesLoading: boolean; referencesFailed: boolean;
   labels: EmployeeLabels; language: Language; disabled: boolean; pending: boolean; accessHandlers: AccessFailureHandlers;
-  onCreate: (fields: EmployeeFields, draft?: EmployeeDraftReference) => Promise<boolean>; onUpdate: (fields: EmployeeEditableFields, draft?: EmployeeDraftReference) => Promise<boolean>; onCancel: () => void;
+  permissions?:readonly string[]; onCreate: (fields: EmployeeFields, initial:InitialData, draft?: EmployeeDraftReference) => Promise<boolean>; onUpdate: (fields: EmployeeEditableFields, draft?: EmployeeDraftReference) => Promise<boolean>; onCancel: () => void;
   onReloadReferences?: () => void;
 }) {
+  const [initialError,setInitialError] = useState(false);
   const [draft, setDraft] = useState<EmployeeDraft>(() => savedDraft ? savedDraft.draft.fields : employee ? employeeToDraft(employee) : blankEmployeeDraft());
   const [step, setStep] = useState(savedDraft?.draft.step ?? 0);
   const [draftId] = useState(() => savedDraft?.draft.id ?? crypto.randomUUID());
@@ -54,7 +57,7 @@ export function EmployeeForm({ employee, branches, referencesAllowed, references
   const formBlocked = frozen || !!savedDraft?.conflict || !referencesAllowed || referencesLoading || referencesFailed || departments.loading || !!departments.error || incompleteReference;
   useEffect(() => { heading.current?.focus(); }, []);
   function change(field: EmployeeFieldKey, value: string) {
-    setDraft(previous => ({ ...previous, [field]: value, ...(field === 'branchId' ? { departmentId: '' } : {}) }));
+    setDraft(previous => ({ ...previous, [field]: value, ...(field==='joinedOn'?{statusFrom:undefined}:{}), ...(field === 'branchId' ? { departmentId: '' } : {}) }));
     setInvalid(undefined); setSavedNotice(false);
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -66,12 +69,14 @@ export function EmployeeForm({ employee, branches, referencesAllowed, references
       setInvalid(field); setStep(steps.findIndex(groups => groups.includes(employeeFieldDefinitions[field].group)));
       window.setTimeout(() => document.getElementById('employee-' + field)?.focus(), 0); return;
     }
+    const initial = initialData(draft);
+    if(step>0&&!employee&&!initial){setInitialError(true);setStep(1);return;}
     if (step === 1 && (incompleteReference || !referencesAllowed || referencesLoading || referencesFailed || departments.loading || departments.error)) return;
     setInvalid(undefined);
     if (step < 2) { setStep(step + 1); setSavedNotice(false); heading.current?.focus(); return; }
     if (formBlocked) return;
     const ref = draftVersion ? { draftId, draftVersion } : undefined;
-    const saved = employee ? await onUpdate(draftEmployeeUpdate(draft), ref) : await onCreate(draftEmployeeFields(draft), ref);
+    const saved = employee ? await onUpdate({...draftEmployeeUpdate(draft),annualLeaveOpeningBalance:employee.annualLeaveOpeningBalance}, ref) : await onCreate(draftEmployeeFields(draft), initial!, ref);
     if (saved) onCancel();
   }
 
@@ -81,7 +86,7 @@ export function EmployeeForm({ employee, branches, referencesAllowed, references
     const describedBy = invalid === field ? 'employee-form-error' : field === 'annualLeaveOpeningBalance' ? 'employee-balance-hint'
       : field === 'managerEmployeeNumber' ? 'employee-manager-hint' : field === 'allowRedirection' ? 'employee-redirection-hint'
       : field === 'endOfServiceAnnualCost' ? 'employee-end-of-service-cost-hint' : definition.group === 'workerCosts' ? 'employee-worker-costs-hint' : undefined;
-    const common = { id: `employee-${field}`, name: field, value: draft[field], required: definition.required,
+    const common = { readOnly:field==='annualLeaveOpeningBalance' && (!!employee || draft.openingMode==='new' || !permissions.includes('employees.opening.document')), id: `employee-${field}`, name: field, value: draft[field], required: definition.required,
       'aria-invalid': invalid === field || undefined, 'aria-describedby': describedBy,
       onChange: (event: { target: { value: string } }) => change(field, event.target.value) };
     let control;
@@ -146,6 +151,13 @@ export function EmployeeForm({ employee, branches, referencesAllowed, references
       <div className="grid min-w-0 gap-5 sm:grid-cols-2">
         {employeeFieldKeys.filter(field => employeeFieldDefinitions[field].group === group && (!employee || field !== 'employmentStatus')).map(fieldControl)}
       </div>
+      {group === 'employment' && (!employee ? <InitialLeave d={draft} language={language} permissions={permissions} invalid={initialError}
+        change={values=>{setDraft(previous=>({...previous,...values}));setInitialError(false);setSavedNotice(false);}}/> :
+        <p className="field-hint">{employee.leave && <>
+          {messages[language].status} · {labels[employee.employmentStatus]} · {employee.leave.statusFrom??messages[language].unknown}<br/>
+          {messages[language].weekly} · {employee.leave.currentRest?.days.map(day=>weekday(day,language)).join(' / ')??messages[language].unknown}<br/>
+          {employee.leave.verified?messages[language].verified:messages[language].unknown}<br/>
+        </>}{messages[language].legacy} {savedDraft && draft.annualLeaveOpeningBalance!==(employee.annualLeaveOpeningBalance??'') && <span>{messages[language].priorDraft} {draft.annualLeaveOpeningBalance}</span>}</p>)}
       {group === 'workerCosts' && <WorkerOperatingCostSummary fields={draft} labels={labels} idPrefix="employee-form" />}
     </fieldset>)}
     <div className="flex flex-wrap gap-3">

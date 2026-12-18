@@ -51,7 +51,7 @@ export function createApp({ clientDirectory, pingDatabase, authStore, authConfig
   const organization = organizationStore && auth ? createOrganizationService(organizationStore, auth) : undefined;
   const numberingSettings = numberingSettingsStore && auth ? createNumberingSettingsService(numberingSettingsStore, auth) : undefined;
   const audit = auditStore && auth ? createAuditService(auditStore, auth) : undefined;
-  const employees = employeesStore && auth ? createEmployeesService(employeesStore, auth) : undefined;
+  const employees = employeesStore && auth ? createEmployeesService(employeesStore, auth, {secret: authConfig?.secret}) : undefined;
   const timeSettings = timeSettingsStore && auth && authConfig ? createTimeSettingsService(timeSettingsStore, auth, authConfig.secret) : undefined;
   const leaveCenter = leaveCenterStore && auth ? createLeaveCenterService(leaveCenterStore, auth) : undefined;
   app.use((_request, response, next) => {

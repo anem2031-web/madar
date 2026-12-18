@@ -1,3 +1,5 @@
+import { blankLeave, onDay } from '../../../../shared/employees/leave-data.ts';
+import type { LeaveData, Revision } from '../../../../shared/employees/leave-data.ts';
 import type { SavedEmployeeDraft } from '../../../../shared/employees/drafts.ts';
 import type { Employee } from '../../../../shared/employees/contracts.ts';
 import type { AuthUser } from '../../auth/store.ts';
@@ -10,6 +12,8 @@ import type { EmployeeListRow, EmployeesStore, EmployeesTransaction, StoredEmplo
 export function createMemoryEmployeesStore(initialUsers: AuthUser[] = [], initialBranches: Branch[] = [],
   initialDepartments: Department[] = [], initialEmployees: StoredEmployee[] = []) {
   const organizationStore = createMemoryOrganizationStore(initialUsers, initialBranches, initialDepartments);
+  let leave = new Map<string,LeaveData>(), history = new Map<string,Revision[]>();
+  const timing = { day:'2026-11-30' as string|null, asOf:'2026-11-30', next:null as string|null, revision:1 };
   let employees = new Map(initialEmployees.map(row => [row.id, structuredClone(row)]));
   let drafts = new Map<string, SavedEmployeeDraft>();
   let failWrite = false;
@@ -32,15 +36,34 @@ export function createMemoryEmployeesStore(initialUsers: AuthUser[] = [], initia
         return { ...structuredClone(row), branchName: branch.name, branchNameEn: branch.nameEn,
           departmentName: department.name, departmentNameEn: department.nameEn };
       };
+      const data = structuredClone(leave), log = structuredClone(history);
+      const current = (row:StoredEmployee, day?:string|null) => ({ ...row, employmentStatus: onDay(data.get(row.id)?.status ?? [], day ?? null)?.status ?? row.employmentStatus });
       const tx: EmployeesTransaction = {
+        async leaveClock() { return {...timing}; },
+        async leaveData(id,amount) { return structuredClone(data.get(id) ?? blankLeave(amount)); },
+        async leaveSnapshot(id,amount,_now,sections=[]) {
+          return structuredClone({ data: data.get(id) ?? blankLeave(amount), clock: timing,
+            history: (log.get(id)??[]).filter(r=>sections.includes(r.section)) });
+        },
+        async putSection(id,change,revision) {
+          data.set(id,{...data.get(id)??blankLeave(copy.get(id)!.annualLeaveOpeningBalance),[change.section]:structuredClone(change.value)});
+          log.set(id,[structuredClone(revision),...log.get(id)??[]]); afterWrite();
+        },
+        async saveLeaveChange(id, version, change, revision) {
+          const row=copy.get(id); if (!row || row.version!==version) return false;
+          const amount = change.section === 'opening' ? change.value.amount : row.annualLeaveOpeningBalance;
+          copy.set(id,{...row,version:version+1,annualLeaveOpeningBalance:amount});
+          await tx.putSection(id, change, revision);
+          return true;
+        },
         ...base,
         async listEmployeeDrafts(owner, cursor, create, update) { return [...draftCopy.values()].filter(r => r.ownerUserId === owner && (!cursor || r.id > cursor) && (r.employeeId ? update : create)).sort((a,b) => a.id.localeCompare(b.id)).slice(0,26).map(({fields: _fields, ownerUserId: _owner, ...r}) => r); },
         async getEmployeeDraft(id, owner) { const r = draftCopy.get(id); return r?.ownerUserId === owner ? structuredClone(r) : null; },
         async insertEmployeeDraft(row) { if (draftCopy.has(row.id)) throw new Error('Synthetic duplicate draft'); draftCopy.set(row.id, structuredClone(row)); afterWrite(); },
         async updateEmployeeDraft(row, expected) { const before=draftCopy.get(row.id); if (!before || before.ownerUserId!==row.ownerUserId || before.version!==expected) return false; draftCopy.set(row.id,structuredClone(row)); afterWrite(); return true; },
         async consumeEmployeeDraft(id, owner, expected) { const r=draftCopy.get(id); if (!r || r.ownerUserId!==owner || r.version!==expected) return false; draftCopy.delete(id); afterWrite(); return true; },
-        async listEmployees(input, limit) {
-          const rows = [...copy.values()].filter(row => (!input.branchId || row.branchId === input.branchId)
+        async listEmployees(input, limit, day) {
+          const rows = [...copy.values()].map(row=>current(row,day)).filter(row => (!input.branchId || row.branchId === input.branchId)
             && (!input.departmentId || row.departmentId === input.departmentId)
             && (!input.employmentStatus || row.employmentStatus === input.employmentStatus)
             && (!input.cursor || normalized(row.employeeNumber) > input.cursor)
@@ -56,7 +79,8 @@ export function createMemoryEmployeesStore(initialUsers: AuthUser[] = [], initia
               employmentStatus, cursorKey: normalized(employeeNumber) } satisfies EmployeeListRow;
           }));
         },
-        async getEmployee(id) { const row = copy.get(id); return row ? hydrate(row) : null; },
+        async getLeaveEmployee(id) { return structuredClone(copy.get(id) ?? null); },
+        async getEmployee(id,day) { const row = copy.get(id); return row ? hydrate(current(row,day)) : null; },
         async insertEmployee(row) {
           if (copy.has(row.id)) throw new Error('Synthetic duplicate employee identifier.');
           unique(copy, row); copy.set(row.id, structuredClone(row)); afterWrite();
@@ -71,10 +95,10 @@ export function createMemoryEmployeesStore(initialUsers: AuthUser[] = [], initia
           copy.set(id, { ...before, employmentStatus, version: before.version + 1 }); afterWrite(); return true;
         },
       };
-      const result = await work(tx); employees = copy; drafts = draftCopy; return result;
+      const result = await work(tx); employees = copy; drafts = draftCopy; leave=data; history=log; return result;
     }),
   };
-  return { ...store, organizationStore,
+  return { ...store, organizationStore, timing, get leave(){return leave;}, get history(){return history;},
     get users() { return organizationStore.users; }, get sessions() { return organizationStore.sessions; },
     get branches() { return organizationStore.branches; }, get departments() { return organizationStore.departments; },
     get events() { return organizationStore.events; }, get receipts() { return organizationStore.receipts; },

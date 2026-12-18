@@ -58,6 +58,7 @@ export default {
   employeeRead: 'استعراض الموظفين',
   employeeCreate: 'إضافة الموظفين',
   employeeUpdate: 'تعديل الموظفين',
+  employeeService: 'توثيق فترات الخدمة', employeeRest: 'إدارة أيام الراحة', employeeOpening: 'توثيق الرصيد الافتتاحي', employeeCorrection: 'تصحيح الرصيد الموثّق',
   employeeStatus: 'تغيير حالة الموظفين',
   organizationRead: 'استعراض الفروع والأقسام',
   usersManage: 'إدارة المستخدمين',

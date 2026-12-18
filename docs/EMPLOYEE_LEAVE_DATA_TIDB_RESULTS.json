@@ -1,0 +1,914 @@
+{
+  "database": "madartest",
+  "startedUTC": "2026-12-18T15:52:11.567Z",
+  "cases": [
+    {
+      "name": "explain_actual_queries",
+      "passed": true,
+      "plans": [
+        {
+          "name": "filteredDirectory",
+          "operators": [
+            "Projection",
+            "Limit",
+            "Apply",
+            "Limit_193Build",
+            "Selection",
+            "Projection_150Build",
+            "IndexJoin",
+            "IndexJoin_169Build",
+            "IndexLookUp_175Build",
+            "IndexRangeScan_173Build",
+            "TableRowIDScan_174Probe",
+            "TableReader_165Probe",
+            "TableRangeScan",
+            "TableReader_154Probe",
+            "TopN_137Probe",
+            "TableReader",
+            "TopN",
+            "TopN_176Probe"
+          ],
+          "indexes": [
+            "ix_employees_branch_number"
+          ],
+          "pseudoStatistics": true
+        },
+        {
+          "name": "status",
+          "operators": [
+            "TableReader",
+            "TableRangeScan"
+          ],
+          "indexes": [],
+          "pseudoStatistics": true
+        },
+        {
+          "name": "service",
+          "operators": [
+            "TableReader",
+            "TableRangeScan"
+          ],
+          "indexes": [],
+          "pseudoStatistics": true
+        },
+        {
+          "name": "rest",
+          "operators": [
+            "Sort",
+            "TableReader",
+            "TableRangeScan"
+          ],
+          "indexes": [],
+          "pseudoStatistics": true
+        },
+        {
+          "name": "opening",
+          "operators": [
+            "Point_Get"
+          ],
+          "indexes": [
+            "PRIMARY"
+          ],
+          "pseudoStatistics": false
+        },
+        {
+          "name": "bookings",
+          "operators": [
+            "TableReader",
+            "TableRangeScan"
+          ],
+          "indexes": [],
+          "pseudoStatistics": true
+        },
+        {
+          "name": "history",
+          "operators": [
+            "Sort",
+            "TableReader",
+            "Selection",
+            "TableRangeScan"
+          ],
+          "indexes": [],
+          "pseudoStatistics": true
+        }
+      ]
+    },
+    {
+      "name": "both_roles_and_effective_status",
+      "passed": true,
+      "roleGrants": 8,
+      "filteredEmployees": 20,
+      "asOf": "2026-12-18"
+    },
+    {
+      "name": "service_grant_and_individual_denial",
+      "passed": true,
+      "version": 2,
+      "revisions": 1,
+      "receipts": 1,
+      "audits": 1
+    },
+    {
+      "name": "opening_document_correction_and_booking",
+      "passed": true,
+      "netBefore": 8,
+      "netAfter": 8,
+      "duplicateRejected": true,
+      "requiredPermissions": 2
+    },
+    {
+      "name": "ten_identical_writes_and_revoked_replay",
+      "passed": true,
+      "attempts": 10,
+      "maxMs": 10779,
+      "version": 2,
+      "revisions": 1,
+      "receipts": 1,
+      "audits": 1
+    },
+    {
+      "name": "lost_response_and_retry",
+      "passed": true,
+      "version": 2,
+      "revisions": 1,
+      "receipts": 1,
+      "audits": 1
+    },
+    {
+      "name": "competing_temporary_schedules",
+      "passed": true,
+      "conflicts": 1,
+      "sharedDayRejected": true,
+      "version": 2,
+      "revisions": 1,
+      "receipts": 1,
+      "audits": 1
+    },
+    {
+      "name": "rollback_on_audit_failure",
+      "passed": true,
+      "afterRollback": {
+        "version": 1,
+        "revisions": 0,
+        "receipts": 0,
+        "audits": 0
+      },
+      "retry": {
+        "version": 2,
+        "revisions": 1,
+        "receipts": 1,
+        "audits": 1
+      }
+    },
+    {
+      "name": "warmup_and_three_batches_of_ten",
+      "passed": true,
+      "warmupRequests": 40,
+      "measuredRequests": 120
+    },
+    {
+      "name": "history_receipts_and_audit",
+      "passed": true,
+      "saved": 47,
+      "receipts": 47,
+      "originals": 47,
+      "denials": 8
+    }
+  ],
+  "samples": {
+    "directory": [
+      {
+        "status": 200,
+        "ms": 5051
+      },
+      {
+        "status": 200,
+        "ms": 8662
+      },
+      {
+        "status": 200,
+        "ms": 2750
+      },
+      {
+        "status": 200,
+        "ms": 6371
+      },
+      {
+        "status": 200,
+        "ms": 9754
+      },
+      {
+        "status": 200,
+        "ms": 10719
+      },
+      {
+        "status": 200,
+        "ms": 11721
+      },
+      {
+        "status": 200,
+        "ms": 3968
+      },
+      {
+        "status": 200,
+        "ms": 7449
+      },
+      {
+        "status": 200,
+        "ms": 1761
+      },
+      {
+        "status": 200,
+        "ms": 1897
+      },
+      {
+        "status": 200,
+        "ms": 4857
+      },
+      {
+        "status": 200,
+        "ms": 5897
+      },
+      {
+        "status": 200,
+        "ms": 11867
+      },
+      {
+        "status": 200,
+        "ms": 3894
+      },
+      {
+        "status": 200,
+        "ms": 7113
+      },
+      {
+        "status": 200,
+        "ms": 8302
+      },
+      {
+        "status": 200,
+        "ms": 2903
+      },
+      {
+        "status": 200,
+        "ms": 10645
+      },
+      {
+        "status": 200,
+        "ms": 9518
+      },
+      {
+        "status": 200,
+        "ms": 10469
+      },
+      {
+        "status": 200,
+        "ms": 11484
+      },
+      {
+        "status": 200,
+        "ms": 6375
+      },
+      {
+        "status": 200,
+        "ms": 9434
+      },
+      {
+        "status": 200,
+        "ms": 4363
+      },
+      {
+        "status": 200,
+        "ms": 7369
+      },
+      {
+        "status": 200,
+        "ms": 8397
+      },
+      {
+        "status": 200,
+        "ms": 3260
+      },
+      {
+        "status": 200,
+        "ms": 1985
+      },
+      {
+        "status": 200,
+        "ms": 5328
+      }
+    ],
+    "detail": [
+      {
+        "status": 200,
+        "ms": 2148
+      },
+      {
+        "status": 200,
+        "ms": 6952
+      },
+      {
+        "status": 200,
+        "ms": 5472
+      },
+      {
+        "status": 200,
+        "ms": 5361
+      },
+      {
+        "status": 200,
+        "ms": 3830
+      },
+      {
+        "status": 200,
+        "ms": 3740
+      },
+      {
+        "status": 200,
+        "ms": 8785
+      },
+      {
+        "status": 200,
+        "ms": 8547
+      },
+      {
+        "status": 200,
+        "ms": 7133
+      },
+      {
+        "status": 200,
+        "ms": 2095
+      },
+      {
+        "status": 200,
+        "ms": 2052
+      },
+      {
+        "status": 200,
+        "ms": 6901
+      },
+      {
+        "status": 200,
+        "ms": 6901
+      },
+      {
+        "status": 200,
+        "ms": 8542
+      },
+      {
+        "status": 200,
+        "ms": 5239
+      },
+      {
+        "status": 200,
+        "ms": 5257
+      },
+      {
+        "status": 200,
+        "ms": 8493
+      },
+      {
+        "status": 200,
+        "ms": 3674
+      },
+      {
+        "status": 200,
+        "ms": 3632
+      },
+      {
+        "status": 200,
+        "ms": 2095
+      },
+      {
+        "status": 200,
+        "ms": 3750
+      },
+      {
+        "status": 200,
+        "ms": 6996
+      },
+      {
+        "status": 200,
+        "ms": 2098
+      },
+      {
+        "status": 200,
+        "ms": 3691
+      },
+      {
+        "status": 200,
+        "ms": 7108
+      },
+      {
+        "status": 200,
+        "ms": 5408
+      },
+      {
+        "status": 200,
+        "ms": 8738
+      },
+      {
+        "status": 200,
+        "ms": 8550
+      },
+      {
+        "status": 200,
+        "ms": 5497
+      },
+      {
+        "status": 200,
+        "ms": 2027
+      }
+    ],
+    "preview": [
+      {
+        "status": 200,
+        "ms": 6381
+      },
+      {
+        "status": 200,
+        "ms": 7555
+      },
+      {
+        "status": 200,
+        "ms": 4113
+      },
+      {
+        "status": 200,
+        "ms": 9801
+      },
+      {
+        "status": 200,
+        "ms": 8676
+      },
+      {
+        "status": 200,
+        "ms": 12050
+      },
+      {
+        "status": 200,
+        "ms": 10936
+      },
+      {
+        "status": 200,
+        "ms": 5236
+      },
+      {
+        "status": 200,
+        "ms": 1894
+      },
+      {
+        "status": 200,
+        "ms": 2981
+      },
+      {
+        "status": 200,
+        "ms": 1934
+      },
+      {
+        "status": 200,
+        "ms": 5422
+      },
+      {
+        "status": 200,
+        "ms": 4265
+      },
+      {
+        "status": 200,
+        "ms": 7685
+      },
+      {
+        "status": 200,
+        "ms": 8835
+      },
+      {
+        "status": 200,
+        "ms": 9973
+      },
+      {
+        "status": 200,
+        "ms": 6545
+      },
+      {
+        "status": 200,
+        "ms": 12232
+      },
+      {
+        "status": 200,
+        "ms": 11118
+      },
+      {
+        "status": 200,
+        "ms": 3027
+      },
+      {
+        "status": 200,
+        "ms": 7513
+      },
+      {
+        "status": 200,
+        "ms": 6384
+      },
+      {
+        "status": 200,
+        "ms": 12080
+      },
+      {
+        "status": 200,
+        "ms": 8632
+      },
+      {
+        "status": 200,
+        "ms": 9780
+      },
+      {
+        "status": 200,
+        "ms": 10908
+      },
+      {
+        "status": 200,
+        "ms": 3022
+      },
+      {
+        "status": 200,
+        "ms": 4124
+      },
+      {
+        "status": 200,
+        "ms": 5232
+      },
+      {
+        "status": 200,
+        "ms": 1900
+      }
+    ],
+    "save": [
+      {
+        "status": 200,
+        "ms": 6001
+      },
+      {
+        "status": 200,
+        "ms": 11160
+      },
+      {
+        "status": 200,
+        "ms": 12925
+      },
+      {
+        "status": 200,
+        "ms": 7783
+      },
+      {
+        "status": 200,
+        "ms": 16399
+      },
+      {
+        "status": 200,
+        "ms": 4317
+      },
+      {
+        "status": 200,
+        "ms": 9460
+      },
+      {
+        "status": 200,
+        "ms": 14665
+      },
+      {
+        "status": 200,
+        "ms": 2611
+      },
+      {
+        "status": 200,
+        "ms": 18076
+      },
+      {
+        "status": 200,
+        "ms": 14394
+      },
+      {
+        "status": 200,
+        "ms": 5973
+      },
+      {
+        "status": 200,
+        "ms": 4279
+      },
+      {
+        "status": 200,
+        "ms": 9320
+      },
+      {
+        "status": 200,
+        "ms": 17850
+      },
+      {
+        "status": 200,
+        "ms": 12654
+      },
+      {
+        "status": 200,
+        "ms": 7651
+      },
+      {
+        "status": 200,
+        "ms": 2636
+      },
+      {
+        "status": 200,
+        "ms": 10979
+      },
+      {
+        "status": 200,
+        "ms": 16112
+      },
+      {
+        "status": 200,
+        "ms": 6290
+      },
+      {
+        "status": 200,
+        "ms": 12560
+      },
+      {
+        "status": 200,
+        "ms": 14238
+      },
+      {
+        "status": 200,
+        "ms": 8017
+      },
+      {
+        "status": 200,
+        "ms": 2703
+      },
+      {
+        "status": 200,
+        "ms": 4553
+      },
+      {
+        "status": 200,
+        "ms": 17819
+      },
+      {
+        "status": 200,
+        "ms": 19494
+      },
+      {
+        "status": 200,
+        "ms": 10199
+      },
+      {
+        "status": 200,
+        "ms": 16126
+      }
+    ]
+  },
+  "before": {
+    "tls": true,
+    "tables": 25,
+    "permissionCodes": 4,
+    "otherRows": 0,
+    "migrations": 10,
+    "lastId": "1160256",
+    "ledgerDigest": "e4fbfb82f2cc48b0695e694c4c20c240f2c146daf8f337da00b9465371cf5e5d"
+  },
+  "fixture": {
+    "employees": 200,
+    "branches": 1,
+    "users": 10,
+    "fullyPopulated": 198,
+    "roles": 2,
+    "operationalDay": {
+      "startMinute": 270,
+      "endMinute": 270
+    }
+  },
+  "latencyMs": {
+    "directory": {
+      "count": 30,
+      "success": 30,
+      "p50": 6375,
+      "p95": 11721,
+      "max": 11867,
+      "overClient15s": 0,
+      "limit": 1000,
+      "met": false
+    },
+    "detail": {
+      "count": 30,
+      "success": 30,
+      "p50": 5361,
+      "p95": 8738,
+      "max": 8785,
+      "overClient15s": 0,
+      "limit": 1000,
+      "met": false
+    },
+    "preview": {
+      "count": 30,
+      "success": 30,
+      "p50": 6545,
+      "p95": 12080,
+      "max": 12232,
+      "overClient15s": 0
+    },
+    "save": {
+      "count": 30,
+      "success": 30,
+      "p50": 10199,
+      "p95": 18076,
+      "max": 19494,
+      "overClient15s": 7,
+      "limit": 1500,
+      "met": false
+    }
+  },
+  "callTimesMs": {
+    "directory": {
+      "getSession": {
+        "count": 30,
+        "p50": 114,
+        "p95": 126
+      },
+      "getUser": {
+        "count": 30,
+        "p50": 4355,
+        "p95": 9518
+      },
+      "getBranch": {
+        "count": 30,
+        "p50": 824,
+        "p95": 1194
+      },
+      "leaveClock": {
+        "count": 30,
+        "p50": 335,
+        "p95": 351
+      },
+      "listEmployees": {
+        "count": 30,
+        "p50": 485,
+        "p95": 720
+      },
+      "appendAudit": {
+        "count": 30,
+        "p50": 112,
+        "p95": 118
+      }
+    },
+    "detail": {
+      "getSession": {
+        "count": 30,
+        "p50": 114,
+        "p95": 125
+      },
+      "getUser": {
+        "count": 30,
+        "p50": 3683,
+        "p95": 7110
+      },
+      "leaveClock": {
+        "count": 30,
+        "p50": 335,
+        "p95": 391
+      },
+      "getEmployee": {
+        "count": 30,
+        "p50": 128,
+        "p95": 149
+      },
+      "leaveData": {
+        "count": 30,
+        "p50": 553,
+        "p95": 627
+      },
+      "leaveHistory": {
+        "count": 30,
+        "p50": 112,
+        "p95": 148
+      },
+      "appendAudit": {
+        "count": 30,
+        "p50": 112,
+        "p95": 133
+      }
+    },
+    "preview": {
+      "getSession": {
+        "count": 30,
+        "p50": 114,
+        "p95": 122
+      },
+      "getUser": {
+        "count": 30,
+        "p50": 4254,
+        "p95": 9802
+      },
+      "getEmployee": {
+        "count": 30,
+        "p50": 904,
+        "p95": 1231
+      },
+      "leaveData": {
+        "count": 30,
+        "p50": 549,
+        "p95": 578
+      },
+      "leaveClock": {
+        "count": 30,
+        "p50": 335,
+        "p95": 346
+      },
+      "appendAudit": {
+        "count": 30,
+        "p50": 109,
+        "p95": 124
+      }
+    },
+    "save": {
+      "getSession": {
+        "count": 30,
+        "p50": 115,
+        "p95": 133
+      },
+      "getUser": {
+        "count": 30,
+        "p50": 6287,
+        "p95": 14699
+      },
+      "claimWriteOperation": {
+        "count": 30,
+        "p50": 221,
+        "p95": 446
+      },
+      "getEmployee": {
+        "count": 30,
+        "p50": 1258,
+        "p95": 1740
+      },
+      "leaveData": {
+        "count": 30,
+        "p50": 549,
+        "p95": 764
+      },
+      "leaveClock": {
+        "count": 30,
+        "p50": 336,
+        "p95": 361
+      },
+      "advanceLeaveVersion": {
+        "count": 30,
+        "p50": 112,
+        "p95": 137
+      },
+      "putSection": {
+        "count": 30,
+        "p50": 334,
+        "p95": 374
+      },
+      "appendAudit": {
+        "count": 30,
+        "p50": 111,
+        "p95": 216
+      },
+      "completeWriteOperation": {
+        "count": 30,
+        "p50": 108,
+        "p95": 117
+      }
+    }
+  },
+  "pool": {
+    "connectionLimit": 10,
+    "queueLimit": 10,
+    "acquisitionTimeoutMs": 3000,
+    "active": 0,
+    "waiting": 0,
+    "connecting": 0,
+    "closed": false,
+    "admitted": 240,
+    "timedOut": 0,
+    "busy": 0,
+    "totalWaitMs": 6155.467700000219,
+    "totalExecutionMs": 1317287.0022000002,
+    "maxWaitMs": 628.6259999999984,
+    "maxExecutionMs": 19482.920199999993,
+    "releaseFailures": 0
+  },
+  "after": {
+    "tls": true,
+    "tables": 25,
+    "permissionCodes": 4,
+    "otherRows": 0,
+    "migrations": 10,
+    "lastId": "1160256",
+    "ledgerDigest": "e4fbfb82f2cc48b0695e694c4c20c240f2c146daf8f337da00b9465371cf5e5d"
+  },
+  "cleaned": true,
+  "readbackAttempts": 1,
+  "finishedUTC": "2026-12-18T15:56:58.155Z",
+  "functionalChecksPassed": true,
+  "targetsMet": false
+}

@@ -1,3 +1,4 @@
+import {LeavePanel} from './LeavePanel.tsx';
 import { EmployeeDraftList } from './EmployeeDraftList.tsx';
 import type { OpenEmployeeDraft } from './EmployeeDraftList.tsx';
 import { useEffect, useState } from 'react';
@@ -14,7 +15,7 @@ import { EmployeeDetails } from './EmployeeDetails.tsx';
 import { employeeDateLabel, employeeLocalized } from './form-data.ts';
 import { useEmployeeBranches, useEmployeeDepartments } from './references.ts';
 
-type Editor = { kind: 'create'; savedDraft?: OpenEmployeeDraft } | { kind: 'update'; employee: Employee; savedDraft?: OpenEmployeeDraft } | { kind: 'status'; employee: Employee };
+type Editor = { kind: 'create'; savedDraft?: OpenEmployeeDraft } | { kind: 'update'; employee: Employee; savedDraft?: OpenEmployeeDraft };
 type FilterDraft = { q: string; branchId: string; departmentId: string; employmentStatus: '' | EmployeeStatus };
 const blankFilters = (): FilterDraft => ({ q: '', branchId: '', departmentId: '', employmentStatus: '' });
 
@@ -29,12 +30,12 @@ export function EmployeesScreen({ language, permissions, verificationPending, ac
   const referencesAllowed = permissions.includes('organization.read');
   const branches = useEmployeeBranches(referencesAllowed, accessHandlers);
   const departments = useEmployeeDepartments(filters.branchId, referencesAllowed, accessHandlers);
-  const canCreate = permissions.includes('employees.create'), canUpdate = permissions.includes('employees.update'), canStatus = permissions.includes('employees.change_status');
+  const canCreate = permissions.includes('employees.create'), canUpdate = permissions.includes('employees.update');
   const pageBlocked = employees.pending || verificationPending || employees.loading || employees.loadingDetails;
   const blocked = pageBlocked || draftDeleteLocked;
   const writeReviewRequired = employees.reviewRequired || !!employees.retryKind || employees.clientUpdateRequired;
   const writesBlocked = blocked || writeReviewRequired;
-  const canRetry = employees.retryKind === 'create' ? canCreate : employees.retryKind === 'update' ? canUpdate : canStatus;
+  const canRetry = employees.retryKind === 'create' ? canCreate : employees.retryKind === 'update' ? canUpdate : employees.retryKind==='leave' && employees.canRetryLeave(permissions);
   const begin = (action: Editor) => { employees.clearFeedback(); setEditor(action); };
   function apply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (blocked) return;
@@ -44,7 +45,7 @@ export function EmployeesScreen({ language, permissions, verificationPending, ac
       ...(filters.branchId && filters.departmentId ? { departmentId: filters.departmentId } : {}),
       ...(filters.employmentStatus ? { employmentStatus: filters.employmentStatus } : {}) });
   }
-  const editorAllowed = editor?.kind === 'create' ? canCreate : editor?.kind === 'update' ? canUpdate : canStatus;
+  const editorAllowed = editor?.kind === 'create' ? canCreate : canUpdate;
   return <section className="w-full min-w-0" aria-labelledby="employees-heading">
     <h2 id="employees-heading" className="card-title">{labels.heading}</h2><p className="card-description">{labels.description}</p>
     {employees.error && <RequestFailure code={employees.error} requestId={employees.errorRequestId} language={language} message={employeeErrorText(employees.error, labels)} />}
@@ -74,12 +75,12 @@ export function EmployeesScreen({ language, permissions, verificationPending, ac
     {branches.error && <RequestFailure code={branches.error} requestId={branches.errorRequestId} language={language}
       message={branches.error === 'AUTH_FORBIDDEN' ? labels.referencesDenied : labels.referencesFailed} />}
     {branches.error && <button type="button" className="control mt-3" disabled={blocked || branches.loading} onClick={branches.reload}>{labels.retryReferences}</button>}
-    {editor && !employees.accessInvalid && editor.kind !== 'status' && editorAllowed && <EmployeeForm key={editor.savedDraft?.draft.id ?? (editor.kind === 'create' ? 'create' : `${editor.employee.id}:${editor.employee.version}`)}
+    {editor && !employees.accessInvalid && editorAllowed && <EmployeeForm permissions={permissions} key={editor.savedDraft?.draft.id ?? (editor.kind === 'create' ? 'create' : `${editor.employee.id}:${editor.employee.version}`)}
       savedDraft={editor.savedDraft} foregroundActions={foregroundActions} employee={editor.kind === 'update' ? editor.employee : undefined} branches={branches.rows} referencesAllowed={referencesAllowed}
       referencesLoading={branches.loading} referencesFailed={!!branches.error} language={language} labels={labels} disabled={writesBlocked}
       pending={employees.pending} accessHandlers={accessHandlers} onCancel={() => setEditor(null)} onCreate={employees.create} onReloadReferences={branches.reload}
       onUpdate={(fields, draft) => editor.kind === 'update' ? employees.update(editor.employee, fields, draft) : Promise.resolve(false)} />}
-    <div inert={!!editor && editor.kind !== 'status' || undefined}><form aria-label={labels.filters} className="mt-7 grid min-w-0 gap-4 rounded-2xl border border-line p-4 sm:grid-cols-2 lg:grid-cols-4" onSubmit={apply}>
+    <div inert={!!editor || undefined}><form aria-label={labels.filters} className="mt-7 grid min-w-0 gap-4 rounded-2xl border border-line p-4 sm:grid-cols-2 lg:grid-cols-4" onSubmit={apply}>
       <label className="field min-w-0" htmlFor="employee-search"><span>{labels.search}</span><input id="employee-search" name="q" type="search" value={filters.q} maxLength={200}
         onChange={event => setFilters(previous => ({ ...previous, q: event.target.value }))} disabled={blocked} placeholder={labels.searchHint} /></label>
       <label className="field min-w-0" htmlFor="employee-filter-branch"><span>{labels.branchId}</span>
@@ -129,22 +130,8 @@ export function EmployeesScreen({ language, permissions, verificationPending, ac
       <EmployeeDetails employee={employees.selected} language={language} labels={labels} />
       <div className="mt-5 flex flex-wrap gap-3">
         {canUpdate && <button type="button" className="control" disabled={writesBlocked} onClick={() => begin({ kind: 'update', employee: employees.selected! })}>{labels.edit}</button>}
-        {canStatus && <button type="button" className="control" disabled={writesBlocked} onClick={() => begin({ kind: 'status', employee: employees.selected! })}>{labels.changeStatus}</button>}
       </div>
-      {editor?.kind === 'status' && canStatus && <EmployeeStatusForm key={`${editor.employee.id}:${editor.employee.version}`} initialStatus={editor.employee.employmentStatus}
-        labels={labels} disabled={writesBlocked} pending={employees.pending} onCancel={() => setEditor(null)} onSave={value => employees.changeStatus(editor.employee, value)} />}
+      <LeavePanel key={employees.selected.id+employees.selected.version} actions={employees} permissions={permissions} language={language} employee={employees.selected} disabled={writesBlocked}/>
     </section>}</div>
   </section>;
-}
-
-function EmployeeStatusForm({ initialStatus, labels, disabled, pending, onSave, onCancel }: { initialStatus: EmployeeStatus;
-  labels: typeof employeeMessages.ar; disabled: boolean; pending: boolean; onSave: (value: EmployeeStatus) => Promise<boolean>; onCancel: () => void }) {
-  const [value, setValue] = useState<EmployeeStatus>(initialStatus);
-  return <form className="auth-form mt-5 max-w-xl rounded-xl border border-line p-4" aria-label={labels.changeStatus} onSubmit={event => {
-    event.preventDefault(); if (!disabled) void onSave(value).then(saved => { if (saved) onCancel(); });
-  }}><p className="field-hint">{labels.statusDescription}</p><label className="field" htmlFor="employee-new-status"><span>{labels.newStatus}</span>
-      <select id="employee-new-status" value={value} disabled={disabled} onChange={event => setValue(event.target.value === 'inactive' ? 'inactive' : 'active')}>
-        <option value="active">{labels.active}</option><option value="inactive">{labels.inactive}</option>
-      </select></label><div className="flex flex-wrap gap-3"><button className="primary-button" type="submit" disabled={disabled}>{pending ? labels.working : labels.applyStatus}</button>
-      <button className="control" type="button" disabled={pending} onClick={onCancel}>{labels.cancel}</button></div></form>;
 }

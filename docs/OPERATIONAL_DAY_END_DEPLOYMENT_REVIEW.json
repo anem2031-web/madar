@@ -1,0 +1,155 @@
+{
+  "task": "M501-T02",
+  "reference": "C-390",
+  "date": "2026-12-15",
+  "productionMigration": "0008",
+  "publicChecks": {
+    "origin": "https://madar-production-da2cd54b.up.railway.app",
+    "checkedAt": "2026-12-15T13:41:55.853Z",
+    "localRevision": "d3decfd",
+    "health": {
+      "status": 200,
+      "ready": true
+    },
+    "assets": [
+      {
+        "path": "/settings/time",
+        "status": 200,
+        "sha256": "358d82984488646516bb876f00272efa630c8be6b6ea6cbda1daf160d51346e4",
+        "matchesLocal": true
+      },
+      {
+        "path": "/assets/index-BqsyFTTN.js",
+        "status": 200,
+        "sha256": "e301769bc42d2b1802568c032a05620589a603face545a95becc24e64603e9f5",
+        "matchesLocal": true
+      },
+      {
+        "path": "/assets/index-BbTiG71i.css",
+        "status": 200,
+        "sha256": "d794e5a08259e2a3d99991116340ad42e2fe13b8776b40c575b2f27db555e2eb",
+        "matchesLocal": true
+      },
+      {
+        "path": "/manifest.webmanifest",
+        "status": 200,
+        "sha256": "51cc08dc2d2b14dd16885ca640ecfdf8399ff33efbb90f1b10ea3ef2723bbb7c",
+        "matchesLocal": true
+      },
+      {
+        "path": "/sw.js",
+        "status": 200,
+        "sha256": "c61f27c454b8be696e304bf093920e5a8fd29702804f750eca6524f53e4e9b85",
+        "matchesLocal": true
+      },
+      {
+        "path": "/offline.html",
+        "status": 200,
+        "sha256": "46c9f3bc49b5256202b9cce47946f33c01de12bf8eb584f7270dac0dd1555f10",
+        "matchesLocal": true
+      },
+      {
+        "path": "/assets/almarai-arabic-400-BFOw1b4Z.woff2",
+        "status": 200,
+        "sha256": "530903c9168cfc13d3ef363b71c042d5c887476c4454a91223309465ae89c87f",
+        "matchesLocal": true
+      },
+      {
+        "path": "/assets/almarai-latin-400-vHk6bQw7.woff2",
+        "status": 200,
+        "sha256": "6f289856f002502ea9cc6aa85c2fd509f8aa6c3a17b5adf08f2ccc148cfeea4f",
+        "matchesLocal": true
+      }
+    ],
+    "matchesLocal": true
+  },
+  "browser": {
+    "route": "/settings/time",
+    "account": "ADMIN",
+    "timeZone": "Asia/Riyadh",
+    "initiallyConfigured": false,
+    "previewInputsAndObservedResults": [
+      {
+        "calculationCalendar": "hijri",
+        "inputCalendar": "gregorian",
+        "start": "2026-12-02 04:30",
+        "end": "2026-12-03 02:00",
+        "minutes": 1290
+      },
+      {
+        "calculationCalendar": "hijri",
+        "inputCalendar": "gregorian",
+        "start": "2026-12-02 08:00",
+        "end": "2026-12-02 17:00",
+        "minutes": 540
+      },
+      {
+        "calculationCalendar": "hijri",
+        "inputCalendar": "gregorian",
+        "start": "2026-12-02 04:30",
+        "end": "2026-12-03 04:30",
+        "minutes": 1440
+      },
+      {
+        "calculationCalendar": "hijri",
+        "inputCalendar": "gregorian",
+        "start": "2026-12-31 23:50",
+        "end": "2027-01-01 00:10",
+        "minutes": 20
+      },
+      {
+        "calculationCalendar": "gregorian",
+        "inputCalendar": "gregorian",
+        "start": "2026-12-02 04:30",
+        "end": "2026-12-03 02:00",
+        "minutes": 1290
+      },
+      {
+        "calculationCalendar": "hijri",
+        "inputCalendar": "gregorian",
+        "start": "2026-12-02 05:15",
+        "end": "2026-12-03 02:00",
+        "minutes": 1245
+      }
+    ],
+    "endUnchangedAfterStartEdit": true,
+    "blankEndDisablesPreview": true,
+    "unverifiedGregorianBasisBlocksSave": true,
+    "editingRequiresNewPreview": true,
+    "layout": {
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "viewportWidths": [
+        1280,
+        390
+      ],
+      "horizontalOverflow": false,
+      "selectionPreservedOnLanguageChange": true
+    },
+    "observation": "The initial unsent time and date reverted to defaults once after loading the update. Not reproduced on further edits or after another reload. Cause unconfirmed.",
+    "saved": false,
+    "restoredArabicAndViewport": true,
+    "afterCancelAndReloadConfigured": false,
+    "limits": "No production save or overlap with a prior version tested. No existing time settings. No real movement submitted."
+  },
+  "postBrowserCheck": {
+    "database": "madar",
+    "sinceUtc": "2026-12-15T13:41:30.562Z",
+    "checkedAt": "2026-12-15T13:45:32.564Z",
+    "timeSettingsEventTotals": [
+      {
+        "action": "time_settings.current",
+        "result": "success",
+        "total": 3
+      },
+      {
+        "action": "time_settings.preview",
+        "result": "success",
+        "total": 6
+      }
+    ],
+    "versions": 0
+  }
+}

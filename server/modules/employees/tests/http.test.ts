@@ -22,7 +22,7 @@ afterEach(async () => {
 });
 async function fixture() {
   const actor: AuthUser = { id: randomUUID(), username: 'EMPLOYEE_HTTP', passwordHash, roleId: randomUUID(), roleCode: 'hr', accountStatus: 'active',
-    mustChangePassword: false, authVersion: 1, rolePermissions: ['employees.read', 'employees.create', 'employees.update', 'employees.change_status', 'organization.read'], overrides: [] };
+    mustChangePassword: false, authVersion: 1, rolePermissions: ['employees.opening.document', 'employees.read', 'employees.create', 'employees.update', 'employees.change_status', 'organization.read'], overrides: [] };
   const branch = { id: randomUUID(), name: 'فرع اصطناعي', nameEn: 'Synthetic branch', version: 1 },
     department = { id: randomUUID(), branchId: branch.id, name: 'قسم اصطناعي', nameEn: 'Synthetic department', version: 1 };
   const store = createMemoryEmployeesStore([actor], [branch], [department]);
@@ -68,16 +68,16 @@ test('employee HTTP APIs enforce authentication, status permission, strict data 
   const f = await fixture();
   const denied = await f.send('employees.list', {}, false, true);
   expect(denied.response.status).toBe(401); expect(denied.body).not.toHaveProperty('result'); expect(denied.response.headers.get('location')).toBeNull();
-  const input = { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields({ passportNumber: 'PrivateHttpPassportValue' }) };
+  const input = { initial: {start:'2026-11-01'}, schemaVersion: 4 as const, operationId: randomUUID(), employee: f.fields({ passportNumber: 'PrivateHttpPassportValue' }) };
   const created = await f.send('employees.create', input, true);
   expect(created.response.status).toBe(200); expect(created.response.headers.get('cache-control')).toBe('no-store');
   expect(Object.keys(created.body.result.data).sort()).toEqual(['changed', 'employeeId', 'version']);
   const id = created.body.result.data.employeeId;
   expect((await f.send('employees.detail', { employeeId: id })).body.result.data.employee.passportNumber).toBe('PrivateHttpPassportValue');
-  const update = await f.send('employees.update', { schemaVersion: 3 as const, operationId: randomUUID(), employeeId: id, expectedVersion: 1, employee: f.fields({ employmentStatus: 'inactive' }) }, true);
+  const update = await f.send('employees.update', { schemaVersion: 4 as const, operationId: randomUUID(), employeeId: id, expectedVersion: 1, employee: f.fields({ employmentStatus: 'inactive' }) }, true);
   expect(update.response.status).toBe(400); expect(update.body.error.message).toBe('EMPLOYEES_INVALID_INPUT');
   f.store.users.get(f.actor.id)!.overrides = [{ permissionCode: 'employees.change_status', effect: 'deny' }];
-  const rejected = await f.send('employees.changeStatus', { schemaVersion: 3 as const, operationId: randomUUID(), employeeId: id, expectedVersion: 1, employmentStatus: 'inactive' }, true);
+  const rejected = await f.send('employees.changeStatus', { schemaVersion: 4 as const, operationId: randomUUID(), employeeId: id, expectedVersion: 1, employmentStatus: 'inactive' }, true);
   expect(rejected.response.status).toBe(403); expect(rejected.body.error.message).toBe('AUTH_FORBIDDEN');
   expect(rejected.response.headers.get('x-request-id')).toBe(rejected.body.error.data.requestId);
   expect(f.store.employees.get(id)!.employmentStatus).toBe('active');
@@ -91,13 +91,13 @@ test('old clients receive a safe update-required error and missing bilingual ref
   expect(old.response.status).toBe(400); expect(old.body.error.message).toBe('EMPLOYEES_CLIENT_UPDATE_REQUIRED');
   expect(old.body).not.toHaveProperty('result'); expect(old.response.headers.get('x-request-id')).toBe(old.body.error.data.requestId);
   f.store.branches.values().next().value!.nameEn = null;
-  const missing = await f.send('employees.create', { schemaVersion: 3, operationId: randomUUID(), employee: f.fields() }, true);
+  const missing = await f.send('employees.create', { initial: {start:'2026-11-01'}, schemaVersion: 4, operationId: randomUUID(), employee: f.fields() }, true);
   expect(missing.response.status).toBe(400); expect(missing.body.error.message).toBe('EMPLOYEES_REFERENCE_INCOMPLETE');
   expect(f.store.employees.size).toBe(0); expect(f.store.receipts.size).toBe(0);
 });
 
 test('concurrent duplicate HTTP attempts and a dropped committed response preserve one employee and result reference', async () => {
-  const f = await fixture(), input = { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields() };
+  const f = await fixture(), input = { initial: {start:'2026-11-01'}, schemaVersion: 4 as const, operationId: randomUUID(), employee: f.fields() };
   f.setDrop();
   const { cookie, csrf } = f.credentials(); const body = JSON.stringify(input);
   const status = await new Promise<number>(resolve => {
@@ -116,13 +116,13 @@ test('concurrent duplicate HTTP attempts and a dropped committed response preser
 });
 
 test('duplicate conflicts and audit failure retain safe HTTP codes, references and atomic outcomes', async () => {
-  const f = await fixture(); await f.send('employees.create', { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields() }, true);
-  const duplicate = await f.send('employees.create', { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields({ employeeNumber: ' 000abc ' }) }, true);
+  const f = await fixture(); await f.send('employees.create', { initial: {start:'2026-11-01'}, schemaVersion: 4 as const, operationId: randomUUID(), employee: f.fields() }, true);
+  const duplicate = await f.send('employees.create', { initial: {start:'2026-11-01'}, schemaVersion: 4 as const, operationId: randomUUID(), employee: f.fields({ employeeNumber: ' 000abc ' }) }, true);
   expect(duplicate.response.status).toBe(409); expect(duplicate.body.error.message).toBe('EMPLOYEES_DUPLICATE_NUMBER');
   expect(JSON.stringify(duplicate.body)).not.toMatch(/ER_DUP_ENTRY|Duplicate entry|000abc|insert into/i);
   vi.spyOn(console, 'error').mockImplementation(() => {});
   f.store.setAuditFailure(true);
-  const failed = await f.send('employees.create', { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields({ employeeNumber: '0002' }) }, true);
+  const failed = await f.send('employees.create', { initial: {start:'2026-11-01'}, schemaVersion: 4 as const, operationId: randomUUID(), employee: f.fields({ employeeNumber: '0002' }) }, true);
   expect(failed.response.status).toBe(503); expect(failed.body.error.message).toBe('EMPLOYEES_UNAVAILABLE');
   expect(f.store.employees.size).toBe(1); expect(f.store.receipts.size).toBe(1);
 });
@@ -142,7 +142,7 @@ test('employee admission failure stays a safe503 across each central capacity co
 });
 
 test('draft HTTP routes enforce session, CSRF, fresh permission and safe private summaries', async () => {
-  const f = await fixture(), input = { schemaVersion: 3, operationId: randomUUID(), draftId: randomUUID(), expectedVersion: 0,
+  const f = await fixture(), input = { schemaVersion: 4, operationId: randomUUID(), draftId: randomUUID(), expectedVersion: 0,
     employeeId: null, baseEmployeeVersion: null, step: 0, fields: { ...blankEmployeeDraft(), fullName: 'PrivateDraftOnly', email: 'partial@' } };
   expect((await f.send('employees.draftsList', {}, false, true)).response.status).toBe(401);
   expect((await f.send('employees.draftsOpen', { draftId: input.draftId }, false, true)).response.status).toBe(401);
@@ -160,7 +160,7 @@ test('draft HTTP routes enforce session, CSRF, fresh permission and safe private
 });
 
 test('draft HTTP size budget supports multibyte fields and final lost response consumes only once', async () => {
-  const f = await fixture(), draft = { schemaVersion: 3, operationId: randomUUID(), draftId: randomUUID(), expectedVersion: 0,
+  const f = await fixture(), draft = { schemaVersion: 4, operationId: randomUUID(), draftId: randomUUID(), expectedVersion: 0,
     employeeId: null, baseEmployeeVersion: null, step: 2, fields: blankEmployeeDraft() };
   for (const key of employeeFieldKeys) {
     const definition = employeeFieldDefinitions[key];
@@ -169,8 +169,29 @@ test('draft HTTP size budget supports multibyte fields and final lost response c
   expect(Buffer.byteLength(JSON.stringify(draft))).toBeGreaterThan(8 * 1024);
   expect((await f.send('employees.draftsSave', draft, true)).response.status).toBe(200);
   expect((await f.send('employees.draftsSave', { ...draft, fields: { ...draft.fields, fullName: 'x'.repeat(40_000) } }, true)).response.status).toBe(413);
-  const input = { schemaVersion: 3, operationId: randomUUID(), employee: f.fields(), draft: { draftId: draft.draftId, draftVersion: 1 } };
+  const input = { initial: {start:'2026-11-01'}, schemaVersion: 4, operationId: randomUUID(), employee: f.fields(), draft: { draftId: draft.draftId, draftVersion: 1 } };
   f.setDrop(); await expect(f.send('employees.create', input, true)).rejects.toBeDefined();
   expect(f.store.drafts.size).toBe(0); expect(f.store.employees.size).toBe(1);
   expect((await f.send('employees.create', input, true)).response.status).toBe(200); expect(f.store.employees.size).toBe(1);
+});
+
+test('leave data API requires CSRF, section scope and a bound preview, without leaking private references',async()=>{
+  const f=await fixture();
+  const result=await f.send('employees.create',{schemaVersion:4,initial:{start:'2026-11-01'},operationId:randomUUID(),employee:f.fields()},true);
+  const employeeId=result.body.result.data.employeeId;
+  const review={employeeId,expectedVersion:1,correction:false,reason:'private evidence',
+    change:{section:'opening',value:{mode:'verified',reference:'private source',amount:'10',matched:true,through:'2026-11-30',sources:[],bookings:[]}}};
+  const preview=await f.send('employees.previewLeaveData',review,true);
+  expect(preview.response.status).toBe(200);
+  const write={...review,schemaVersion:4,preview:preview.body.result.data.preview,operationId:randomUUID()};
+  expect((await f.send('employees.saveLeaveData',write,true,true)).response.status).not.toBe(200);
+  const saved=await f.send('employees.saveLeaveData',write,true);
+  expect(saved.response.status).toBe(200);
+  expect(saved.body.result.data).toEqual({employeeId,version:2,changed:true});
+  f.store.users.get(f.actor.id)!.overrides=[{permissionCode:'employees.opening.document',effect:'deny'}];
+  expect((await f.send('employees.saveLeaveData',write,true)).response.status).toBe(403);
+  const detail=await f.send('employees.detail',{employeeId});
+  expect(detail.response.status).toBe(200);
+  expect(JSON.stringify(detail.body)).not.toContain('private source');
+  expect(JSON.stringify(f.store.events)).not.toContain('private evidence');
 });

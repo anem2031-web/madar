@@ -1,4 +1,4 @@
-export const employeeFieldSchemaVersion = 3 as const;
+export const employeeFieldSchemaVersion = 4 as const;
 
 // Required flags apply to new writes. A migration may leave existing rows
 // incomplete until their owner supplies the missing values through the app.
@@ -22,7 +22,7 @@ export const employeeFieldDefinitions = {
   addressEn: { kind: 'text', required: true, max: 500, group: 'contact' },
   joinedOn: { kind: 'date', required: true, group: 'employment' },
   birthDate: { kind: 'date', required: true, group: 'basic' },
-  annualLeaveOpeningBalance: { kind: 'decimal', required: true, group: 'employment' },
+  annualLeaveOpeningBalance: { kind: 'decimal', required: false, group: 'employment' },
   passportNumber: { kind: 'text', required: false, max: 64, group: 'documents' },
   passportExpiresOn: { kind: 'date', required: false, group: 'documents' },
   managerEmployeeNumber: { kind: 'text', required: true, max: 64, group: 'employment' },

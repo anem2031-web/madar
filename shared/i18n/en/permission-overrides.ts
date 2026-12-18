@@ -60,6 +60,7 @@ export default {
   employeeRead: 'View employees',
   employeeCreate: 'Add employees',
   employeeUpdate: 'Edit employees',
+  employeeService: 'Document service periods', employeeRest: 'Manage weekly rest', employeeOpening: 'Document opening balance', employeeCorrection: 'Correct verified opening balance',
   employeeStatus: 'Change employee status',
   organizationRead: 'View branches and departments',
   usersManage: 'Manage users',

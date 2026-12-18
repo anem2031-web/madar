@@ -11,6 +11,8 @@ export const permissionLabelKeys = {
   'employees.create': 'employeeCreate',
   'employees.update': 'employeeUpdate',
   'employees.change_status': 'employeeStatus',
+  'employees.service.manage': 'employeeService', 'employees.rest.manage': 'employeeRest',
+  'employees.opening.document': 'employeeOpening', 'employees.opening.correct': 'employeeCorrection',
   'organization.read': 'organizationRead',
   'users.manage': 'usersManage',
   'roles.manage': 'rolesManage',

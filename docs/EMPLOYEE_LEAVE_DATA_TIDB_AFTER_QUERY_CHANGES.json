@@ -1,0 +1,976 @@
+{
+  "database": "madartest",
+  "startedUTC": "2026-12-18T17:25:40.872Z",
+  "cases": [
+    {
+      "name": "explain_actual_queries",
+      "passed": true,
+      "plans": [
+        {
+          "name": "filteredDirectory",
+          "operators": [
+            "Projection",
+            "TopN",
+            "Selection",
+            "IndexJoin",
+            "IndexJoin_59Build",
+            "IndexJoin_108Build",
+            "IndexHashJoin_152Build",
+            "Point_Get_174Build",
+            "IndexLookUp_149Probe",
+            "Selection_148Build",
+            "IndexRangeScan",
+            "TableRowIDScan_147Probe",
+            "TableReader_104Probe",
+            "TableRangeScan",
+            "HashAgg_52Probe",
+            "TableReader",
+            "HashAgg",
+            "TableReader_38Probe"
+          ],
+          "indexes": [
+            "PRIMARY",
+            "ix_employees_branch_number"
+          ],
+          "pseudoStatistics": true
+        },
+        {
+          "name": "clock",
+          "operators": [
+            "Union",
+            "Projection",
+            "Limit",
+            "IndexReader",
+            "IndexFullScan",
+            "IndexLookUp",
+            "Limit_104Build",
+            "IndexRangeScan",
+            "TableRowIDScan_103Probe",
+            "Limit_119Build",
+            "TableRowIDScan_118Probe",
+            "Limit_138Build",
+            "TableRowIDScan_137Probe",
+            "TableDual"
+          ],
+          "indexes": [
+            "uq_operational_day_versions_revision",
+            "ix_operational_day_versions_effective"
+          ],
+          "pseudoStatistics": true
+        },
+        {
+          "name": "profileWithHistory",
+          "operators": [
+            "Union",
+            "Projection",
+            "Limit",
+            "IndexReader",
+            "IndexFullScan",
+            "IndexLookUp",
+            "Limit_128Build",
+            "IndexRangeScan",
+            "TableRowIDScan_127Probe",
+            "Limit_143Build",
+            "TableRowIDScan_142Probe",
+            "Limit_162Build",
+            "TableRowIDScan_161Probe",
+            "TableDual",
+            "TableReader",
+            "TableRangeScan",
+            "Point_Get",
+            "Selection"
+          ],
+          "indexes": [
+            "uq_operational_day_versions_revision",
+            "ix_operational_day_versions_effective",
+            "PRIMARY"
+          ],
+          "pseudoStatistics": true
+        },
+        {
+          "name": "previewAndSave",
+          "operators": [
+            "Union",
+            "Projection",
+            "Limit",
+            "IndexReader",
+            "IndexFullScan",
+            "IndexLookUp",
+            "Limit_124Build",
+            "IndexRangeScan",
+            "TableRowIDScan_123Probe",
+            "Limit_139Build",
+            "TableRowIDScan_138Probe",
+            "Limit_158Build",
+            "TableRowIDScan_157Probe",
+            "TableDual",
+            "TableReader",
+            "TableRangeScan",
+            "Point_Get"
+          ],
+          "indexes": [
+            "uq_operational_day_versions_revision",
+            "ix_operational_day_versions_effective",
+            "PRIMARY"
+          ],
+          "pseudoStatistics": true
+        },
+        {
+          "name": "sectionsOnly",
+          "operators": [
+            "Union",
+            "Projection",
+            "TableReader",
+            "TableRangeScan",
+            "Point_Get"
+          ],
+          "indexes": [
+            "PRIMARY"
+          ],
+          "pseudoStatistics": true
+        },
+        {
+          "name": "readAuthorization",
+          "operators": [
+            "IndexJoin",
+            "IndexJoin_38Build",
+            "Projection_45Build",
+            "HashJoin",
+            "HashJoin_59Build",
+            "IndexReader_79Build",
+            "IndexFullScan",
+            "IndexHashJoin_67Probe",
+            "Selection_73Build",
+            "Point_Get",
+            "TableReader_62Probe",
+            "TableRangeScan",
+            "Batch_Point_Get_48Probe",
+            "TableReader_35Probe",
+            "TableReader_24Probe"
+          ],
+          "indexes": [
+            "uq_roles_code",
+            "uq_sessions_token_hash",
+            "PRIMARY"
+          ],
+          "pseudoStatistics": true
+        },
+        {
+          "name": "lockAccount",
+          "operators": [
+            "SelectLock",
+            "Limit",
+            "IndexHashJoin",
+            "Selection_29Build",
+            "Point_Get",
+            "TableReader_18Probe",
+            "TableRangeScan"
+          ],
+          "indexes": [
+            "uq_sessions_token_hash"
+          ],
+          "pseudoStatistics": false
+        },
+        {
+          "name": "accountPermissions",
+          "operators": [
+            "IndexJoin",
+            "IndexJoin_43Build",
+            "HashJoin_51Build",
+            "Point_Get_52Build",
+            "Batch_Point_Get_53Probe",
+            "TableReader_39Probe",
+            "Selection",
+            "TableRangeScan",
+            "TableReader_17Probe"
+          ],
+          "indexes": [
+            "PRIMARY"
+          ],
+          "pseudoStatistics": true
+        }
+      ]
+    },
+    {
+      "name": "both_roles_and_effective_status",
+      "passed": true,
+      "roleGrants": 8,
+      "filteredEmployees": 20,
+      "asOf": "2026-12-18"
+    },
+    {
+      "name": "service_grant_and_individual_denial",
+      "passed": true,
+      "version": 2,
+      "revisions": 1,
+      "receipts": 1,
+      "audits": 1
+    },
+    {
+      "name": "opening_document_correction_and_booking",
+      "passed": true,
+      "netBefore": 8,
+      "netAfter": 8,
+      "duplicateRejected": true,
+      "requiredPermissions": 2
+    },
+    {
+      "name": "ten_identical_writes_and_revoked_replay",
+      "passed": true,
+      "attempts": 10,
+      "maxMs": 7349,
+      "version": 2,
+      "revisions": 1,
+      "receipts": 1,
+      "audits": 1
+    },
+    {
+      "name": "lost_response_and_retry",
+      "passed": true,
+      "version": 2,
+      "revisions": 1,
+      "receipts": 1,
+      "audits": 1
+    },
+    {
+      "name": "competing_temporary_schedules",
+      "passed": true,
+      "conflicts": 1,
+      "sharedDayRejected": true,
+      "version": 2,
+      "revisions": 1,
+      "receipts": 1,
+      "audits": 1
+    },
+    {
+      "name": "rollback_on_audit_failure",
+      "passed": true,
+      "afterRollback": {
+        "version": 1,
+        "revisions": 0,
+        "receipts": 0,
+        "audits": 0
+      },
+      "retry": {
+        "version": 2,
+        "revisions": 1,
+        "receipts": 1,
+        "audits": 1
+      }
+    },
+    {
+      "name": "warmup_and_three_batches_of_ten",
+      "passed": true,
+      "warmupRequests": 40,
+      "measuredRequests": 120
+    },
+    {
+      "name": "time_snapshot_matches_operational_day_engine",
+      "passed": true,
+      "compared": 9,
+      "rolledBack": true
+    },
+    {
+      "name": "individual_grant_removal_and_revoked_session",
+      "passed": true,
+      "grantScoped": true,
+      "withdrawalBlockedSave": true,
+      "revocationBlockedReadAndWrite": true
+    },
+    {
+      "name": "history_receipts_and_audit",
+      "passed": true,
+      "saved": 47,
+      "receipts": 47,
+      "originals": 47,
+      "denials": 11,
+      "verifiedRestSchedules": 40
+    }
+  ],
+  "samples": {
+    "directory": [
+      {
+        "status": 200,
+        "ms": 771
+      },
+      {
+        "status": 200,
+        "ms": 781
+      },
+      {
+        "status": 200,
+        "ms": 776
+      },
+      {
+        "status": 200,
+        "ms": 770
+      },
+      {
+        "status": 200,
+        "ms": 752
+      },
+      {
+        "status": 200,
+        "ms": 753
+      },
+      {
+        "status": 200,
+        "ms": 759
+      },
+      {
+        "status": 200,
+        "ms": 753
+      },
+      {
+        "status": 200,
+        "ms": 762
+      },
+      {
+        "status": 200,
+        "ms": 745
+      },
+      {
+        "status": 200,
+        "ms": 831
+      },
+      {
+        "status": 200,
+        "ms": 830
+      },
+      {
+        "status": 200,
+        "ms": 821
+      },
+      {
+        "status": 200,
+        "ms": 809
+      },
+      {
+        "status": 200,
+        "ms": 820
+      },
+      {
+        "status": 200,
+        "ms": 820
+      },
+      {
+        "status": 200,
+        "ms": 838
+      },
+      {
+        "status": 200,
+        "ms": 816
+      },
+      {
+        "status": 200,
+        "ms": 818
+      },
+      {
+        "status": 200,
+        "ms": 808
+      },
+      {
+        "status": 200,
+        "ms": 755
+      },
+      {
+        "status": 200,
+        "ms": 768
+      },
+      {
+        "status": 200,
+        "ms": 767
+      },
+      {
+        "status": 200,
+        "ms": 752
+      },
+      {
+        "status": 200,
+        "ms": 762
+      },
+      {
+        "status": 200,
+        "ms": 767
+      },
+      {
+        "status": 200,
+        "ms": 767
+      },
+      {
+        "status": 200,
+        "ms": 751
+      },
+      {
+        "status": 200,
+        "ms": 757
+      },
+      {
+        "status": 200,
+        "ms": 733
+      }
+    ],
+    "detail": [
+      {
+        "status": 200,
+        "ms": 794
+      },
+      {
+        "status": 200,
+        "ms": 735
+      },
+      {
+        "status": 200,
+        "ms": 791
+      },
+      {
+        "status": 200,
+        "ms": 793
+      },
+      {
+        "status": 200,
+        "ms": 789
+      },
+      {
+        "status": 200,
+        "ms": 793
+      },
+      {
+        "status": 200,
+        "ms": 738
+      },
+      {
+        "status": 200,
+        "ms": 792
+      },
+      {
+        "status": 200,
+        "ms": 793
+      },
+      {
+        "status": 200,
+        "ms": 768
+      },
+      {
+        "status": 200,
+        "ms": 786
+      },
+      {
+        "status": 200,
+        "ms": 806
+      },
+      {
+        "status": 200,
+        "ms": 796
+      },
+      {
+        "status": 200,
+        "ms": 808
+      },
+      {
+        "status": 200,
+        "ms": 795
+      },
+      {
+        "status": 200,
+        "ms": 795
+      },
+      {
+        "status": 200,
+        "ms": 795
+      },
+      {
+        "status": 200,
+        "ms": 800
+      },
+      {
+        "status": 200,
+        "ms": 801
+      },
+      {
+        "status": 200,
+        "ms": 807
+      },
+      {
+        "status": 200,
+        "ms": 797
+      },
+      {
+        "status": 200,
+        "ms": 792
+      },
+      {
+        "status": 200,
+        "ms": 748
+      },
+      {
+        "status": 200,
+        "ms": 766
+      },
+      {
+        "status": 200,
+        "ms": 780
+      },
+      {
+        "status": 200,
+        "ms": 776
+      },
+      {
+        "status": 200,
+        "ms": 791
+      },
+      {
+        "status": 200,
+        "ms": 791
+      },
+      {
+        "status": 200,
+        "ms": 793
+      },
+      {
+        "status": 200,
+        "ms": 770
+      }
+    ],
+    "preview": [
+      {
+        "status": 200,
+        "ms": 799
+      },
+      {
+        "status": 200,
+        "ms": 791
+      },
+      {
+        "status": 200,
+        "ms": 790
+      },
+      {
+        "status": 200,
+        "ms": 791
+      },
+      {
+        "status": 200,
+        "ms": 782
+      },
+      {
+        "status": 200,
+        "ms": 782
+      },
+      {
+        "status": 200,
+        "ms": 782
+      },
+      {
+        "status": 200,
+        "ms": 773
+      },
+      {
+        "status": 200,
+        "ms": 798
+      },
+      {
+        "status": 200,
+        "ms": 792
+      },
+      {
+        "status": 200,
+        "ms": 769
+      },
+      {
+        "status": 200,
+        "ms": 752
+      },
+      {
+        "status": 200,
+        "ms": 767
+      },
+      {
+        "status": 200,
+        "ms": 750
+      },
+      {
+        "status": 200,
+        "ms": 741
+      },
+      {
+        "status": 200,
+        "ms": 784
+      },
+      {
+        "status": 200,
+        "ms": 724
+      },
+      {
+        "status": 200,
+        "ms": 767
+      },
+      {
+        "status": 200,
+        "ms": 767
+      },
+      {
+        "status": 200,
+        "ms": 785
+      },
+      {
+        "status": 200,
+        "ms": 746
+      },
+      {
+        "status": 200,
+        "ms": 743
+      },
+      {
+        "status": 200,
+        "ms": 734
+      },
+      {
+        "status": 200,
+        "ms": 771
+      },
+      {
+        "status": 200,
+        "ms": 765
+      },
+      {
+        "status": 200,
+        "ms": 772
+      },
+      {
+        "status": 200,
+        "ms": 754
+      },
+      {
+        "status": 200,
+        "ms": 722
+      },
+      {
+        "status": 200,
+        "ms": 733
+      },
+      {
+        "status": 200,
+        "ms": 767
+      }
+    ],
+    "save": [
+      {
+        "status": 200,
+        "ms": 1399
+      },
+      {
+        "status": 200,
+        "ms": 1380
+      },
+      {
+        "status": 200,
+        "ms": 1382
+      },
+      {
+        "status": 200,
+        "ms": 1400
+      },
+      {
+        "status": 200,
+        "ms": 1403
+      },
+      {
+        "status": 200,
+        "ms": 1364
+      },
+      {
+        "status": 200,
+        "ms": 1389
+      },
+      {
+        "status": 200,
+        "ms": 1398
+      },
+      {
+        "status": 200,
+        "ms": 1396
+      },
+      {
+        "status": 200,
+        "ms": 1370
+      },
+      {
+        "status": 200,
+        "ms": 1492
+      },
+      {
+        "status": 200,
+        "ms": 1497
+      },
+      {
+        "status": 200,
+        "ms": 1483
+      },
+      {
+        "status": 200,
+        "ms": 1466
+      },
+      {
+        "status": 200,
+        "ms": 1474
+      },
+      {
+        "status": 200,
+        "ms": 1487
+      },
+      {
+        "status": 200,
+        "ms": 1485
+      },
+      {
+        "status": 200,
+        "ms": 1476
+      },
+      {
+        "status": 200,
+        "ms": 1476
+      },
+      {
+        "status": 200,
+        "ms": 1350
+      },
+      {
+        "status": 200,
+        "ms": 1416
+      },
+      {
+        "status": 200,
+        "ms": 1414
+      },
+      {
+        "status": 200,
+        "ms": 1409
+      },
+      {
+        "status": 200,
+        "ms": 1422
+      },
+      {
+        "status": 200,
+        "ms": 1377
+      },
+      {
+        "status": 200,
+        "ms": 1418
+      },
+      {
+        "status": 200,
+        "ms": 1413
+      },
+      {
+        "status": 200,
+        "ms": 1409
+      },
+      {
+        "status": 200,
+        "ms": 1396
+      },
+      {
+        "status": 200,
+        "ms": 1360
+      }
+    ]
+  },
+  "before": {
+    "tls": true,
+    "tables": 25,
+    "permissionCodes": 4,
+    "otherRows": 0,
+    "migrations": 10,
+    "lastId": "1160256",
+    "ledgerDigest": "e4fbfb82f2cc48b0695e694c4c20c240f2c146daf8f337da00b9465371cf5e5d"
+  },
+  "fixture": {
+    "employees": 200,
+    "branches": 1,
+    "users": 10,
+    "fullyPopulated": 198,
+    "roles": 2,
+    "operationalDay": {
+      "startMinute": 270,
+      "endMinute": 270
+    }
+  },
+  "latencyMs": {
+    "directory": {
+      "count": 30,
+      "success": 30,
+      "p50": 767,
+      "p95": 831,
+      "max": 838,
+      "overClient15s": 0,
+      "limit": 1000,
+      "met": true
+    },
+    "detail": {
+      "count": 30,
+      "success": 30,
+      "p50": 792,
+      "p95": 807,
+      "max": 808,
+      "overClient15s": 0,
+      "limit": 1000,
+      "met": true
+    },
+    "preview": {
+      "count": 30,
+      "success": 30,
+      "p50": 767,
+      "p95": 798,
+      "max": 799,
+      "overClient15s": 0
+    },
+    "save": {
+      "count": 30,
+      "success": 30,
+      "p50": 1409,
+      "p95": 1492,
+      "max": 1497,
+      "overClient15s": 0,
+      "limit": 1500,
+      "met": true
+    }
+  },
+  "callTimesMs": {
+    "directory": {
+      "readAuthorization": {
+        "count": 30,
+        "p50": 138,
+        "p95": 152
+      },
+      "leaveClock": {
+        "count": 30,
+        "p50": 130,
+        "p95": 160
+      },
+      "listEmployees": {
+        "count": 30,
+        "p50": 163,
+        "p95": 192
+      },
+      "appendAudit": {
+        "count": 30,
+        "p50": 109,
+        "p95": 114
+      }
+    },
+    "detail": {
+      "readAuthorization": {
+        "count": 30,
+        "p50": 170,
+        "p95": 181
+      },
+      "getEmployee": {
+        "count": 30,
+        "p50": 127,
+        "p95": 138
+      },
+      "leaveSnapshot": {
+        "count": 30,
+        "p50": 148,
+        "p95": 158
+      },
+      "appendAudit": {
+        "count": 30,
+        "p50": 109,
+        "p95": 115
+      }
+    },
+    "preview": {
+      "readAuthorization": {
+        "count": 30,
+        "p50": 138,
+        "p95": 146
+      },
+      "getLeaveEmployee": {
+        "count": 30,
+        "p50": 109,
+        "p95": 111
+      },
+      "leaveSnapshot": {
+        "count": 30,
+        "p50": 175,
+        "p95": 208
+      },
+      "appendAudit": {
+        "count": 30,
+        "p50": 109,
+        "p95": 114
+      }
+    },
+    "save": {
+      "readAuthorization": {
+        "count": 30,
+        "p50": 249,
+        "p95": 263
+      },
+      "claimWriteOperation": {
+        "count": 30,
+        "p50": 220,
+        "p95": 232
+      },
+      "getLeaveEmployee": {
+        "count": 30,
+        "p50": 110,
+        "p95": 118
+      },
+      "leaveSnapshot": {
+        "count": 30,
+        "p50": 138,
+        "p95": 189
+      },
+      "saveLeaveChange": {
+        "count": 30,
+        "p50": 232,
+        "p95": 256
+      },
+      "appendAudit": {
+        "count": 30,
+        "p50": 110,
+        "p95": 113
+      },
+      "completeWriteOperation": {
+        "count": 30,
+        "p50": 108,
+        "p95": 110
+      }
+    }
+  },
+  "pool": {
+    "connectionLimit": 10,
+    "queueLimit": 10,
+    "acquisitionTimeoutMs": 3000,
+    "active": 0,
+    "waiting": 0,
+    "connecting": 0,
+    "closed": false,
+    "admitted": 253,
+    "timedOut": 0,
+    "busy": 0,
+    "totalWaitMs": 6889.689599999965,
+    "totalExecutionMs": 237570.45880000008,
+    "maxWaitMs": 860.5555000000004,
+    "maxExecutionMs": 6690.947899999999,
+    "releaseFailures": 0
+  },
+  "after": {
+    "tls": true,
+    "tables": 25,
+    "permissionCodes": 4,
+    "otherRows": 0,
+    "migrations": 10,
+    "lastId": "1160256",
+    "ledgerDigest": "e4fbfb82f2cc48b0695e694c4c20c240f2c146daf8f337da00b9465371cf5e5d"
+  },
+  "cleaned": true,
+  "readbackAttempts": 1,
+  "finishedUTC": "2026-12-18T17:26:55.391Z",
+  "functionalChecksPassed": true,
+  "targetsMet": true
+}

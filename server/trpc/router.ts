@@ -1,3 +1,4 @@
+import { previewLeaveInput, writeLeaveInput } from '../modules/employees/leave-validation.ts';
 import { deleteDraftInput, draftListInput, draftDetailInput, saveDraftInput } from '../modules/employees/drafts-validation.ts';
 import { initTRPC } from '@trpc/server';
 import { AuthFault } from '../modules/auth/errors.ts';
@@ -64,6 +65,8 @@ export const appRouter = t.router({
     update: t.procedure.input(leaveCenterUpdateInput).mutation(({ ctx, input }) => leaveCenterRoute(ctx, (service, request) => service.update(request, input))),
   }),
   employees: t.router({
+    previewLeaveData: t.procedure.input(previewLeaveInput).mutation(({ctx,input})=>employeesRoute(ctx,(service,request)=>service.previewLeaveData(request,input))),
+    saveLeaveData: t.procedure.input(writeLeaveInput).mutation(({ctx,input})=>employeesRoute(ctx,(service,request)=>service.saveLeaveData(request,input))),
     draftsDelete: t.procedure.input(deleteDraftInput).mutation(({ ctx, input }) => employeesRoute(ctx, (service, request) => service.deleteDraft(request, input))),
     draftsList: t.procedure.input(draftListInput).query(({ ctx, input }) => employeesRoute(ctx, (service, request) => service.listDrafts(request, input))),
     draftsOpen: t.procedure.input(draftDetailInput).query(({ ctx, input }) => employeesRoute(ctx, (service, request) => service.openDraft(request, input))),

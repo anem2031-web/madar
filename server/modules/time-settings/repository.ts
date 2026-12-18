@@ -17,7 +17,7 @@ function validRevision(revision: number) {
   return Number.isInteger(revision) && revision > 0 && revision <= 0xffff_ffff;
 }
 
-function readVersion(row: typeof versions.$inferSelect): TimeVersion {
+export function readVersion(row: typeof versions.$inferSelect): TimeVersion {
   try {
     const { calendarKind, inputCalendar, inputDate, startMinute, endMinute, basisRef } = row;
     // Only a stored NULL is legacy. Validate its implicit end but preserve the marker for historical calculations.
@@ -81,7 +81,7 @@ export function timeSettingsQueries(tx: DatabaseTransaction) {
   };
 }
 
-function timeSettingsTransaction(tx: DatabaseTransaction): TimeSettingsTransaction {
+export function timeSettingsTransaction(tx: DatabaseTransaction): TimeSettingsTransaction {
   const queries = timeSettingsQueries(tx);
   return {
     ...authTransaction(tx), readAuthorization: permissionReader(tx), ...writeOperationsTransaction(tx, { readCompletedFirst: true }),

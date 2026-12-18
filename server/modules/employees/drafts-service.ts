@@ -1,3 +1,5 @@
+import { profile } from './leave-service.ts';
+import type { EmployeeDraftFields } from '../../../shared/employees/drafts.ts';
 import { randomUUID } from 'node:crypto';
 import type { EmployeeDraftReference, SavedEmployeeDraft } from '../../../shared/employees/drafts.ts';
 import type { AuthRequest, AuthService } from '../auth/service.ts';
@@ -9,14 +11,21 @@ import type { EmployeesTransaction } from './store.ts';
 import { EmployeesFault } from './errors.ts';
 import { deleteDraftInput, draftDetailInput, draftListInput, readDeleteDraftReceipt, readDraftReceipt, readStoredDraftFields, saveDraftInput } from './drafts-validation.ts';
 
+function authorizeDraftSections(actor:AuthUser,fields:EmployeeDraftFields) {
+  if ((fields.restDays || fields.restStart) && !hasPermission(actor,'employees.rest.manage')) throw new AuthFault('AUTH_FORBIDDEN');
+  if ((fields.openingRef || fields.openingMatched || fields.openingThrough || (fields.openingMode && fields.openingMode !== 'pending'))
+      && !hasPermission(actor,'employees.opening.document')) throw new AuthFault('AUTH_FORBIDDEN');
+}
+
 export type DraftGuard = <T>(request: AuthRequest, permission: 'employees.read', action: string,
   work: (tx: EmployeesTransaction, actor: AuthUser) => Promise<T>, entityId?: string | null) => Promise<T>;
 
-export async function checkFinalDraft(tx: EmployeesTransaction, owner: string, ref: EmployeeDraftReference | undefined,
+export async function checkFinalDraft(tx: EmployeesTransaction, owner: AuthUser, ref: EmployeeDraftReference | undefined,
   employeeId: string | null, baseVersion: number | null) {
   if (!ref) return;
-  const row = await tx.getEmployeeDraft(ref.draftId, owner);
+  const row = await tx.getEmployeeDraft(ref.draftId, owner.id);
   if (!row) throw new EmployeesFault('EMPLOYEES_DRAFT_NOT_FOUND');
+  authorizeDraftSections(owner,row.fields);
   if (row.version !== ref.draftVersion || row.employeeId !== employeeId || row.baseEmployeeVersion !== baseVersion)
     throw new EmployeesFault('EMPLOYEES_DRAFT_CONFLICT');
 }
@@ -80,7 +89,9 @@ export function createEmployeeDraftActions(guarded: DraftGuard, auth: AuthServic
         const row = await tx.getEmployeeDraft(parsed.draftId, actor.id);
         if (!row) throw new EmployeesFault('EMPLOYEES_DRAFT_NOT_FOUND');
         await authorize(tx, request, row.employeeId);
-        const employee = row.employeeId ? await tx.getEmployee(row.employeeId) : null;
+        authorizeDraftSections(actor,row.fields);
+        const employee = row.employeeId ? await tx.getEmployee(row.employeeId, undefined, 'read') : null;
+        if (employee) employee.leave = await profile(tx, actor, employee, clock());
         const conflict = !!row.employeeId && (!employee || employee.version !== row.baseEmployeeVersion);
         await tx.appendAudit(event(request, actor, 'employees.drafts.open', row));
         const { ownerUserId: _owner, ...draft } = row;
@@ -91,6 +102,7 @@ export function createEmployeeDraftActions(guarded: DraftGuard, auth: AuthServic
       const parsed = saveDraftInput(input); await auth.checkMutation(request);
       return guarded(request, 'employees.read', 'employees.drafts.save', async (tx, actor) => {
         await authorize(tx, request, parsed.employeeId);
+        authorizeDraftSections(actor,parsed.fields);
         try {
           const result = await executeWriteOperation(tx, { operationId: parsed.operationId, actorUserId: actor.id,
             operationCode: 'employees.drafts.save', input: { schemaVersion: parsed.schemaVersion, draftId: parsed.draftId, expectedVersion: parsed.expectedVersion,

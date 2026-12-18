@@ -1,7 +1,8 @@
-import { and, eq, isNull, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { auditOutbox } from '../../../database/schema/audit.ts';
 import { authThrottles, sessions, users } from '../../../database/schema/auth.ts';
-import { rolePermissions, roles } from '../../../database/schema/permissions.ts';
+import { permissions, rolePermissions, roles } from '../../../database/schema/permissions.ts';
+import type { PermissionCode } from '../../../shared/permissions/catalog.ts';
 import { userPermissionOverrides } from '../../../database/schema/permission-overrides.ts';
 import type { DatabaseConnection, DatabaseTransaction } from '../../core/database/connection.ts';
 import { normalizeAuditEvent } from '../../core/audit/event.ts';
@@ -28,6 +29,13 @@ function readSession(row: typeof sessions.$inferSelect): AuthSession {
   };
 }
 
+async function lockAccount(tx: DatabaseTransaction, hash: Buffer) {
+  const [actor] = await tx.select({ session: sessions, user: users })
+    .from(sessions).innerJoin(users, eq(users.id, sessions.userId))
+    .where(eq(sessions.tokenHash, hash)).limit(1).for('update');
+  return actor;
+}
+
 // A single permission can have at most one role grant and one override. A snapshot
 // is sufficient for reads. For an actual mutation lock the session and account,
 // never the role shared by every operator. Role changes and overrides bump the
@@ -40,8 +48,7 @@ export function permissionReader(tx: DatabaseTransaction): NonNullable<AuthTrans
     const token = eq(sessions.tokenHash, hash);
     const grantForRole = and(eq(rolePermissions.roleId, roles.id), eq(grant, permission));
     const locked = async () => {
-      const [actor] = await tx.select({ session: sessions, user: users })
-        .from(sessions).innerJoin(users, eq(users.id, sessions.userId)).where(token).limit(1).for('update');
+      const actor = await lockAccount(tx, hash);
       if (!actor) return null;
       const [access] = await tx.select(accessColumns).from(roles)
         .leftJoin(rolePermissions, grantForRole)
@@ -60,6 +67,48 @@ export function permissionReader(tx: DatabaseTransaction): NonNullable<AuthTrans
       user: { ...row.user, roleCode: row.roleCode, rolePermissions: row.grant ? [row.grant] : [],
         overrides: row.effect === null ? [] : [{ permissionCode: permission, effect: row.effect }] },
     };
+  };
+}
+
+// Multi-section screens must also see individual grants that are absent from the role.
+// Drive both joins by the fixed server catalog, so there is at most one row per code.
+export function permissionSetReader(tx: DatabaseTransaction, scope: readonly PermissionCode[]):
+  NonNullable<AuthTransaction['readAuthorization']> {
+  const code = permissions.code;
+  const scoped = inArray(code, [...scope]);
+  const grant = rolePermissions.permissionCode;
+  const override = userPermissionOverrides;
+  const grantForRole = and(eq(rolePermissions.roleId, roles.id), eq(grant, code));
+  const columns = { roleCode: roles.code, code, grant, effect: override.effect };
+  function project(actor: Awaited<ReturnType<typeof lockAccount>>,
+    access: { roleCode: string; code: string; grant: string | null; effect: string | null }[]) {
+    if (!actor || !access.length) return null;
+    return {
+      session: readSession(actor.session),
+      user: { ...actor.user, roleCode: access[0].roleCode,
+        rolePermissions: access.flatMap(row => row.grant === null ? [] : [row.grant]),
+        overrides: access.flatMap(row => row.effect === null ? [] : [{ permissionCode: row.code, effect: row.effect }]) },
+    };
+  }
+  return async (hash, required, lockActor) => {
+    if (!scope.some(value => value === required)) return null;
+    // Changing a user's role or overrides bumps authVersion and revokes sessions
+    // under the same account lock. Never lock a shared role for an employee save.
+    if (lockActor) {
+      const locked = await lockAccount(tx, hash);
+      if (!locked) return null;
+      const access = await tx.select(columns).from(roles).innerJoin(permissions, scoped)
+        .leftJoin(rolePermissions, grantForRole)
+        .leftJoin(override, and(eq(override.userId, locked.user.id), eq(override.permissionCode, code)))
+        .where(eq(roles.id, locked.user.roleId));
+      return project(locked, access);
+    }
+    const access = await tx.select({ session: sessions, user: users, ...columns }).from(sessions)
+      .innerJoin(users, eq(users.id, sessions.userId)).innerJoin(roles, eq(roles.id, users.roleId))
+      .innerJoin(permissions, scoped).leftJoin(rolePermissions, grantForRole)
+      .leftJoin(override, and(eq(override.userId, users.id), eq(override.permissionCode, code)))
+      .where(eq(sessions.tokenHash, hash));
+    return project(access[0], access);
   };
 }
 

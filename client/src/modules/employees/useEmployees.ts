@@ -1,7 +1,10 @@
+import { employeesErrorCodes } from '../../../../shared/errors/contracts.ts';
+import {leavePermissions} from '../../../../shared/employees/leave-data.ts';
+import type { InitialData, LeaveReview, LeaveWrite } from '../../../../shared/employees/leave-data.ts';
 import type { EmployeeDraftReference } from '../../../../shared/employees/drafts.ts';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ChangeEmployeeStatusInput, CreateEmployeeInput, Employee, EmployeeEditableFields, EmployeeFields,
-  EmployeeListInput, EmployeeMutationResult, EmployeeStatus, EmployeeSummary, UpdateEmployeeInput } from '../../../../shared/employees/contracts.ts';
+import type { CreateEmployeeInput, Employee, EmployeeEditableFields, EmployeeFields,
+  EmployeeListInput, EmployeeMutationResult, EmployeeSummary, UpdateEmployeeInput } from '../../../../shared/employees/contracts.ts';
 import { trpc } from '../../lib/trpc.ts';
 import { readRequestFailure, requestReference } from '../../lib/request-failure.ts';
 import { useRequestFailure } from '../../lib/useRequestFailure.ts';
@@ -12,12 +15,10 @@ export type EmployeeForeground = { begin: () => boolean; end: (options?: { skipQ
 type Filters = Omit<EmployeeListInput, 'cursor'>;
 type Page = { rows: EmployeeSummary[]; cursor?: string; nextCursor?: string; history: (string | undefined)[] };
 type Attempt = { kind: 'create'; input: CreateEmployeeInput } | { kind: 'update'; input: UpdateEmployeeInput }
-  | { kind: 'status'; input: ChangeEmployeeStatusInput };
-type Notice = 'created' | 'updated' | 'statusChanged' | 'unchanged';
+  | { kind: 'leave'; input: LeaveWrite };
+type Notice = 'created' | 'updated' | 'unchanged';
 const emptyPage = (): Page => ({ rows: [], history: [] });
-const known = new Set(['EMPLOYEES_INVALID_INPUT', 'EMPLOYEES_DUPLICATE_NUMBER', 'EMPLOYEES_DUPLICATE_BIOMETRIC',
-  'EMPLOYEES_BRANCH_NOT_FOUND', 'EMPLOYEES_DEPARTMENT_NOT_FOUND', 'EMPLOYEES_NOT_FOUND', 'EMPLOYEES_CONFLICT', 'EMPLOYEES_OPERATION_CONFLICT',
-  'EMPLOYEES_DRAFT_CONFLICT', 'EMPLOYEES_DRAFT_NOT_FOUND', 'EMPLOYEES_UNAVAILABLE', 'EMPLOYEES_CLIENT_UPDATE_REQUIRED', 'EMPLOYEES_REFERENCE_INCOMPLETE',
+const known = new Set<string>([...employeesErrorCodes,
   'AUTH_REQUIRED', 'AUTH_FORBIDDEN', 'AUTH_CSRF', 'AUTH_RATE_LIMITED', 'AUTH_UNAVAILABLE']);
 function failureCode(error: unknown, write = false) { return readRequestFailure(error, known, write ? 'EMPLOYEES_UNCERTAIN' : 'EMPLOYEES_UNAVAILABLE', write).code; }
 
@@ -107,10 +108,10 @@ export function useEmployees(accessHandlers: AccessFailureHandlers, foregroundAc
     try {
       const result: EmployeeMutationResult = await timed(signal => attempt.kind === 'create'
         ? trpc.employees.create.mutate(attempt.input, { signal }) : attempt.kind === 'update'
-          ? trpc.employees.update.mutate(attempt.input, { signal }) : trpc.employees.changeStatus.mutate(attempt.input, { signal }));
+          ? trpc.employees.update.mutate(attempt.input, { signal }) : trpc.employees.saveLeaveData.mutate(attempt.input, { signal }));
       if (!mounted.current) return false;
       attemptRef.current = null; setRetryKind(null);
-      setNotice(!result.changed ? 'unchanged' : attempt.kind === 'create' ? 'created' : attempt.kind === 'update' ? 'updated' : 'statusChanged');
+      setNotice(!result.changed ? 'unchanged' : attempt.kind === 'create' ? 'created' : 'updated');
       selectedId.current = result.employeeId;
       const results = await Promise.all([loadList(filters.current, pageRef.current.cursor, pageRef.current.history), loadDetail(result.employeeId)]);
       if (mounted.current && !results.every(Boolean)) {
@@ -152,11 +153,22 @@ export function useEmployees(accessHandlers: AccessFailureHandlers, foregroundAc
       const refreshed = await Promise.all([loadList(filters.current, page.cursor, page.history), id ? loadDetail(id) : Promise.resolve(true)]);
       if (mounted.current && refreshed.every(Boolean)) { setReviewRequired(false); setError(clientUpdateRequired ? 'EMPLOYEES_CLIENT_UPDATE_REQUIRED' : null); }
     },
-    create: (employee: EmployeeFields, draft?: EmployeeDraftReference) => execute({ kind: 'create', input: { schemaVersion: employeeFieldSchemaVersion, operationId: crypto.randomUUID(), employee, ...(draft ? { draft } : {}) } }),
+    create: (employee: EmployeeFields, initial: InitialData, draft?: EmployeeDraftReference) => execute({ kind: 'create', input: { schemaVersion: employeeFieldSchemaVersion, operationId: crypto.randomUUID(), employee, initial, ...(draft ? { draft } : {}) } }),
     update: (employee: Employee, fields: EmployeeEditableFields, draft?: EmployeeDraftReference) => execute({ kind: 'update', input: {
       schemaVersion: employeeFieldSchemaVersion, operationId: crypto.randomUUID(), employeeId: employee.id, expectedVersion: employee.version, employee: fields, ...(draft ? { draft } : {}) } }),
-    changeStatus: (employee: Employee, employmentStatus: EmployeeStatus) => execute({ kind: 'status', input: {
-      schemaVersion: employeeFieldSchemaVersion, operationId: crypto.randomUUID(), employeeId: employee.id, expectedVersion: employee.version, employmentStatus } }),
+    canRetryLeave:(permissions:readonly string[])=>{
+      const attempt=attemptRef.current;
+      return attempt?.kind==='leave' && permissions.includes(leavePermissions[attempt.input.change.section]) && (!attempt.input.correction||permissions.includes('employees.opening.correct'));
+    },
+    preview: async (input: LeaveReview) => {
+      if (busy.current || !foreground.current.begin()) return;
+      busy.current=true; setPending(true); setError(null); setNotice(null);
+      try { return await timed(signal=>trpc.employees.previewLeaveData.mutate(input,{signal})); }
+      catch (failure) {
+        if(mounted.current){const code=failureCode(failure);setError(code,failure);accessFailure(code,'operation',failure);}
+      } finally {busy.current=false;foreground.current.end();if(mounted.current)setPending(false);}
+    },
+    saveLeave: (input: LeaveReview, preview: string) => execute({kind:'leave',input:{...input,preview,operationId:crypto.randomUUID(),schemaVersion:employeeFieldSchemaVersion}}),
     retry: () => attemptRef.current ? execute(attemptRef.current, true) : Promise.resolve(false),
     discardAttempt: () => { if (!busy.current && !reviewRequired) { attemptRef.current = null; setRetryKind(null); setError(null); } },
   };

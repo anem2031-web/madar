@@ -16,7 +16,7 @@ beforeAll(async () => { passwordHash = await hashPassword(password); });
 async function fixture() {
   const actor = (username: string): AuthUser => ({ id: randomUUID(), username, passwordHash, roleId: randomUUID(), roleCode: 'hr',
     accountStatus: 'active', mustChangePassword: false, authVersion: 1,
-    rolePermissions: ['employees.read', 'employees.create', 'employees.update'], overrides: [] });
+    rolePermissions: ['employees.opening.document', 'employees.read', 'employees.create', 'employees.update'], overrides: [] });
   const one = actor('ONE'), two = actor('TWO'), branch = { id: randomUUID(), name: 'اختبار', nameEn: 'Test branch', version: 1 };
   const department = { id: randomUUID(), branchId: branch.id, name: 'اختبار', nameEn: 'Test department', version: 1 };
   const store = createMemoryEmployeesStore([one, two], [branch], [department]);
@@ -27,7 +27,7 @@ async function fixture() {
     const accept = (r: AuthResult) => { req = { ...req, token: r.token ?? req.token, csrf: r.view.csrfToken }; };
     accept(await auth.session(req)); accept(await auth.login(req, { username, password })); return req;
   }
-  const input = () => ({ schemaVersion: 3 as const, operationId: randomUUID(), draftId: randomUUID(), expectedVersion: 0,
+  const input = () => ({ schemaVersion: 4 as const, operationId: randomUUID(), draftId: randomUUID(), expectedVersion: 0,
     employeeId: null as string | null, baseEmployeeVersion: null as number | null, step: 0, fields: { ...blankEmployeeDraft(), fullName: 'PRIVATE DRAFT', email: 'unfinished@' } });
   const fields = () => employeeFields(branch.id, department.id);
   return { one, two, store, auth, service, input, fields, request: await login('ONE'), other: await login('TWO') };
@@ -92,7 +92,7 @@ test('audit and receipt failures roll back draft writes and leave retry key reus
 });
 test('final create consumes draft atomically and a lost-response replay cannot create a second employee', async () => {
   const f = await fixture(), input = f.input(); const saved = await f.service.saveDraft(f.request, input);
-  const final = { schemaVersion: 3 as const, operationId: randomUUID(), employee: f.fields(), draft: { draftId: saved.draftId, draftVersion: 1 } };
+  const final = { initial: {start:'2026-11-01'}, schemaVersion: 4 as const, operationId: randomUUID(), employee: f.fields(), draft: { draftId: saved.draftId, draftVersion: 1 } };
   f.store.setReceiptFailure(true);
   await expect(f.service.create(f.request, final)).rejects.toBeDefined();
   expect(f.store.employees.size).toBe(0); expect(f.store.drafts.size).toBe(1);
@@ -101,27 +101,27 @@ test('final create consumes draft atomically and a lost-response replay cannot c
   expect(f.store.drafts.size).toBe(0); expect(await f.service.create(f.request, final)).toEqual(result); expect(f.store.employees.size).toBe(1);
 });
 test('a stale draft prevents final save while preserving the original employee and saved draft', async () => {
-  const f = await fixture(), employee = await f.service.create(f.request, { schemaVersion: 3, operationId: randomUUID(), employee: f.fields() });
+  const f = await fixture(), employee = await f.service.create(f.request, { initial: {start:'2026-11-01'}, schemaVersion: 4, operationId: randomUUID(), employee: f.fields() });
   const input = { ...f.input(), employeeId: employee.employeeId, baseEmployeeVersion: 1 };
   await f.service.saveDraft(f.request, input);
   const { employmentStatus: _status, ...fields } = f.fields();
-  await f.service.update(f.other, { schemaVersion: 3, operationId: randomUUID(), employeeId: employee.employeeId,
+  await f.service.update(f.other, { schemaVersion: 4, operationId: randomUUID(), employeeId: employee.employeeId,
     expectedVersion: 1, employee: { ...fields, fullName: 'Current actual employee' } });
   expect((await f.service.openDraft(f.request, { draftId: input.draftId })).conflict).toBe(true);
-  await expect(f.service.update(f.request, { schemaVersion: 3, operationId: randomUUID(), employeeId: employee.employeeId,
+  await expect(f.service.update(f.request, { schemaVersion: 4, operationId: randomUUID(), employeeId: employee.employeeId,
     expectedVersion: 1, employee: fields, draft: { draftId: input.draftId, draftVersion: 1 } })).rejects.toMatchObject({ reason: 'EMPLOYEES_CONFLICT' });
   expect(f.store.drafts.size).toBe(1); expect(f.store.employees.get(employee.employeeId)?.fullName).toBe('Current actual employee');
 });
 test('draft CAS reference cannot be bypassed by final submission or changed receipt data', async () => {
   const f = await fixture(), input = f.input(); await f.service.saveDraft(f.request, input);
   await f.service.saveDraft(f.request, { ...input, operationId: randomUUID(), expectedVersion: 1, step: 2 });
-  await expect(f.service.create(f.request, { schemaVersion: 3, operationId: randomUUID(), employee: f.fields(),
+  await expect(f.service.create(f.request, { initial: {start:'2026-11-01'}, schemaVersion: 4, operationId: randomUUID(), employee: f.fields(),
     draft: { draftId: input.draftId, draftVersion: 1 } })).rejects.toMatchObject({ reason: 'EMPLOYEES_DRAFT_CONFLICT' });
   await expect(f.service.saveDraft(f.request, { ...input, step: 1 })).rejects.toMatchObject({ reason: 'EMPLOYEES_OPERATION_CONFLICT' });
   expect(f.store.employees.size).toBe(0); expect(f.store.drafts.size).toBe(1);
 });
 test('draft boundaries reject secrets, unknown fields, huge values and malformed envelopes without requiring complete data', () => {
-  const input = { schemaVersion: 3, operationId: randomUUID(), draftId: randomUUID(), expectedVersion: 0,
+  const input = { schemaVersion: 4, operationId: randomUUID(), draftId: randomUUID(), expectedVersion: 0,
     employeeId: null, baseEmployeeVersion: null, step: 0, fields: blankEmployeeDraft() };
   expect(saveDraftInput(input).fields.email).toBe('');
   for (const bad of [{ ...input, password: 'secret' }, { ...input, fields: { ...input.fields, password: 'secret' } },
@@ -130,15 +130,31 @@ test('draft boundaries reject secrets, unknown fields, huge values and malformed
 });
 
 test('final update receipt binds the exact draft reference and rechecks read permission before replay', async () => {
-  const f = await fixture(), created = await f.service.create(f.request, { schemaVersion: 3, operationId: randomUUID(), employee: f.fields() });
+  const f = await fixture(), created = await f.service.create(f.request, { initial: {start:'2026-11-01'}, schemaVersion: 4, operationId: randomUUID(), employee: f.fields() });
   const draft = { ...f.input(), employeeId: created.employeeId, baseEmployeeVersion: 1 };
   await f.service.saveDraft(f.request, draft);
   const { employmentStatus: _status, ...fields } = f.fields();
-  const input = { schemaVersion: 3 as const, operationId: randomUUID(), employeeId: created.employeeId, expectedVersion: 1,
+  const input = { schemaVersion: 4 as const, operationId: randomUUID(), employeeId: created.employeeId, expectedVersion: 1,
     employee: { ...fields, fullName: 'Final name' }, draft: { draftId: draft.draftId, draftVersion: 1 } };
   const result = await f.service.update(f.request, input);
   expect(await f.service.update(f.request, input)).toEqual(result);
   await expect(f.service.update(f.request, { ...input, draft: { draftId: randomUUID(), draftVersion: 1 } })).rejects.toMatchObject({ reason: 'EMPLOYEES_OPERATION_CONFLICT' });
   f.store.users.get(f.one.id)!.overrides = [{ permissionCode: 'employees.read', effect: 'deny' }];
   await expect(f.service.update(f.request, input)).rejects.toMatchObject({ reason: 'AUTH_FORBIDDEN' });
+});
+
+test('draft v4 preserves setup fields without activating them and checks permissions again on open, replay and completion', async()=>{
+  const f=await fixture(), input=f.input(),actor=f.store.users.get(f.one.id)!;
+  actor.rolePermissions.push('employees.rest.manage');
+  input.step=1; Object.assign(input.fields,{statusFrom:'2026-11-01',restDays:'4,5',restStart:'2026-11-01',openingRef:'private opening reference'});
+  const {draftId}=await f.service.saveDraft(f.request,input);
+  expect((await f.service.openDraft(f.request,{draftId})).draft.fields).toEqual(input.fields);
+  expect(f.store.leave.size).toBe(0);
+  f.store.users.get(f.one.id)!.overrides=[{permissionCode:'employees.rest.manage',effect:'deny'}];
+  for(const attempt of [f.service.openDraft(f.request,{draftId}),f.service.saveDraft(f.request,input),f.service.create(f.request,{
+    operationId:randomUUID(),schemaVersion:4,employee:f.fields(),initial:{start:'2026-11-01'},draft:{draftId,draftVersion:1}})])
+    await expect(attempt).rejects.toMatchObject({reason:'AUTH_FORBIDDEN'});
+  expect(f.store.drafts.has(draftId)).toBe(true);
+  expect(f.store.employees.size).toBe(0);
+  expect(JSON.stringify(f.store.events)).not.toContain('private opening reference');
 });

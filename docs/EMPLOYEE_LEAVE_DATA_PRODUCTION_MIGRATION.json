@@ -1,0 +1,248 @@
+{
+  "decision": "D-265",
+  "followUp": "C-454",
+  "target": "madar",
+  "migration": "database/migrations/0009_employee_leave_data.sql",
+  "priorSnapshot": "database/migrations/meta/0008_snapshot.json",
+  "targetSnapshot": "database/migrations/meta/0009_snapshot.json",
+  "previousProductionReport": "docs/OPERATIONAL_DAY_END_PRODUCTION_APPLICATION.json",
+  "preflight": {
+    "database": "madar",
+    "mode": "preflight",
+    "startedUTC": "2026-12-18T17:33:40.711Z",
+    "phase": "ready",
+    "tls": true,
+    "before": {
+      "inventory": {
+        "applicationTables": 19,
+        "indexesAndKeys": 53,
+        "foreignKeys": 19,
+        "matchedColumns": 212
+      },
+      "migrations": 9,
+      "lastId": "30008",
+      "ledgerSha256": "cecf9bd1e452783c777f43b7cf10e0b0799c4db6d3135af667581fcd05cc62ea",
+      "metadataSha256": "0d840f9b66071822193da0561673c16f5fc084e7f999c7abffda68091b15a9f0",
+      "roles": [
+        "hr",
+        "system_admin"
+      ],
+      "permissions": 10,
+      "roleAssignments": 15
+    },
+    "backup": {
+      "path": "backups/madar-pre-0009-bc8d9e838fea.dpapi",
+      "sha256": "e55254fe855c67992800c8340dbb2d45148b5a3d1a9cee882d1584b2b4bfea3c",
+      "verified": true,
+      "protection": "Windows DPAPI CurrentUser",
+      "definitions": 20,
+      "rolesMapping": 2,
+      "permissions": 10,
+      "roleAssignments": 15,
+      "migrations": 9
+    },
+    "finishedUTC": "2026-12-18T17:33:54.079Z"
+  },
+  "backupScope": {
+    "schema": "All 20 table definitions before 0009",
+    "fullTableContents": [
+      "permissions",
+      "role_permissions",
+      "__drizzle_migrations"
+    ],
+    "roleReferences": [
+      "id",
+      "code"
+    ],
+    "employeeRecords": false,
+    "fullDatabaseBackup": false,
+    "verifiedDecryptionAndComparison": true,
+    "restoreTested": false
+  },
+  "application": {
+    "database": "madar",
+    "mode": "apply",
+    "startedUTC": "2026-12-18T17:34:32.367Z",
+    "phase": "applied",
+    "tls": true,
+    "before": {
+      "inventory": {
+        "applicationTables": 19,
+        "indexesAndKeys": 53,
+        "foreignKeys": 19,
+        "matchedColumns": 212
+      },
+      "migrations": 9,
+      "lastId": "30008",
+      "ledgerSha256": "cecf9bd1e452783c777f43b7cf10e0b0799c4db6d3135af667581fcd05cc62ea",
+      "metadataSha256": "0d840f9b66071822193da0561673c16f5fc084e7f999c7abffda68091b15a9f0",
+      "roles": [
+        "hr",
+        "system_admin"
+      ],
+      "permissions": 10,
+      "roleAssignments": 15
+    },
+    "backup": {
+      "path": "backups/madar-pre-0009-bc8d9e838fea.dpapi",
+      "sha256": "e55254fe855c67992800c8340dbb2d45148b5a3d1a9cee882d1584b2b4bfea3c",
+      "verified": true,
+      "protection": "Windows DPAPI CurrentUser",
+      "definitions": 20,
+      "rolesMapping": 2,
+      "permissions": 10,
+      "roleAssignments": 15,
+      "migrations": 9
+    },
+    "executedStatements": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "after": {
+      "inventory": {
+        "applicationTables": 25,
+        "indexesAndKeys": 60,
+        "foreignKeys": 26,
+        "matchedColumns": 247
+      },
+      "metadataSha256": "e1700fc6c0b6fedd0e5834d4c4728f681ad7f4ee2a57aa1c8b2d0a0671e5ce1d",
+      "newTables": [
+        "employee_leave_data_history",
+        "employee_leave_openings",
+        "employee_prior_bookings",
+        "employee_rest_schedules",
+        "employee_service_periods",
+        "employee_status_changes"
+      ],
+      "newTablesEmpty": true,
+      "previousStructureUnchanged": true,
+      "migrations": 10,
+      "last": {
+        "id": "60001",
+        "hash": "bc8d9e838fea32fb61a174ccff403e0b3c738b068d3739359e76c58a96e80627",
+        "created_at": 1797605420061
+      },
+      "ledgerSha256": "8c3870f13460d2eb67715fcaafde8910e17452f6eb51ad77f91fe8b03a4b142c",
+      "grants": {
+        "addedPermissions": [
+          "employees.opening.correct",
+          "employees.opening.document",
+          "employees.rest.manage",
+          "employees.service.manage"
+        ],
+        "roleGrants": {
+          "hr": [
+            "employees.opening.correct",
+            "employees.opening.document",
+            "employees.rest.manage",
+            "employees.service.manage"
+          ],
+          "system_admin": [
+            "employees.opening.correct",
+            "employees.opening.document",
+            "employees.rest.manage",
+            "employees.service.manage"
+          ]
+        },
+        "allPermissions": 14,
+        "allRoleAssignments": 23,
+        "originalAssignmentsUnchanged": true
+      }
+    },
+    "ledgerInserted": true,
+    "finishedUTC": "2026-12-18T17:34:54.159Z"
+  },
+  "independentReadback": {
+    "database": "madar",
+    "mode": "verify",
+    "startedUTC": "2026-12-18T17:34:57.762Z",
+    "phase": "verified",
+    "tls": true,
+    "backup": {
+      "path": "backups/madar-pre-0009-bc8d9e838fea.dpapi",
+      "sha256": "e55254fe855c67992800c8340dbb2d45148b5a3d1a9cee882d1584b2b4bfea3c",
+      "verified": true,
+      "protection": "Windows DPAPI CurrentUser",
+      "definitions": 20,
+      "rolesMapping": 2,
+      "permissions": 10,
+      "roleAssignments": 15,
+      "migrations": 9
+    },
+    "after": {
+      "inventory": {
+        "applicationTables": 25,
+        "indexesAndKeys": 60,
+        "foreignKeys": 26,
+        "matchedColumns": 247
+      },
+      "metadataSha256": "e1700fc6c0b6fedd0e5834d4c4728f681ad7f4ee2a57aa1c8b2d0a0671e5ce1d",
+      "newTables": [
+        "employee_leave_data_history",
+        "employee_leave_openings",
+        "employee_prior_bookings",
+        "employee_rest_schedules",
+        "employee_service_periods",
+        "employee_status_changes"
+      ],
+      "newTablesEmpty": true,
+      "previousStructureUnchanged": true,
+      "migrations": 10,
+      "last": {
+        "id": "60001",
+        "hash": "bc8d9e838fea32fb61a174ccff403e0b3c738b068d3739359e76c58a96e80627",
+        "created_at": 1797605420061
+      },
+      "ledgerSha256": "8c3870f13460d2eb67715fcaafde8910e17452f6eb51ad77f91fe8b03a4b142c",
+      "grants": {
+        "addedPermissions": [
+          "employees.opening.correct",
+          "employees.opening.document",
+          "employees.rest.manage",
+          "employees.service.manage"
+        ],
+        "roleGrants": {
+          "hr": [
+            "employees.opening.correct",
+            "employees.opening.document",
+            "employees.rest.manage",
+            "employees.service.manage"
+          ],
+          "system_admin": [
+            "employees.opening.correct",
+            "employees.opening.document",
+            "employees.rest.manage",
+            "employees.service.manage"
+          ]
+        },
+        "allPermissions": 14,
+        "allRoleAssignments": 23,
+        "originalAssignmentsUnchanged": true
+      }
+    },
+    "finishedUTC": "2026-12-18T17:35:00.243Z"
+  },
+  "changes": {
+    "ddlStatements": 14,
+    "permissionsAndGrantsInTransactionWithLedger": true,
+    "otherDatabasesTouched": false,
+    "employeeRecordsReadOrWritten": false,
+    "globalSettingsChanged": false,
+    "checkSettingChanged": false,
+    "deployed": false
+  }
+}

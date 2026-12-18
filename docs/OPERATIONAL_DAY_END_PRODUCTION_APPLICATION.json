@@ -1,0 +1,109 @@
+{
+  "task": "M501-T02",
+  "decision": "D-201",
+  "verification": "C-389",
+  "date": "2026-12-15",
+  "database": "madar",
+  "otherDatabasesTouched": false,
+  "globalSettingsChanged": false,
+  "checkSettingChanged": false,
+  "employeeDataRead": false,
+  "employeeDataWritten": false,
+  "settingsVersionsCreated": 0,
+  "preflight": {
+    "database": "madar",
+    "mode": "preflight",
+    "startedAt": "2026-12-15T13:41:13.219Z",
+    "phase": "complete",
+    "tls": true,
+    "before": {
+      "applicationTables": 19,
+      "indexesAndKeys": 53,
+      "foreignKeys": 19,
+      "matchedColumns": 211,
+      "migrations": 8
+    },
+    "versionCount": 0,
+    "priorStructureHash": "b2d2e48755f0e6d2ce6c7f88227a4dc789d37ec947b956effb229d75c22cdd6b",
+    "priorLedgerHash": "377105fd625eb550e80af6b2dce299122645c74565f6facc016f279c84d47b30",
+    "matchesPreviousProduction": {
+      "schema": true,
+      "ledger": true
+    },
+    "status": "ready",
+    "closed": true,
+    "finishedAt": "2026-12-15T13:41:14.937Z"
+  },
+  "application": {
+    "database": "madar",
+    "mode": "apply",
+    "startedAt": "2026-12-15T13:41:21.675Z",
+    "phase": "complete",
+    "tls": true,
+    "before": {
+      "applicationTables": 19,
+      "indexesAndKeys": 53,
+      "foreignKeys": 19,
+      "matchedColumns": 211,
+      "migrations": 8
+    },
+    "versionCount": 0,
+    "priorStructureHash": "b2d2e48755f0e6d2ce6c7f88227a4dc789d37ec947b956effb229d75c22cdd6b",
+    "priorLedgerHash": "377105fd625eb550e80af6b2dce299122645c74565f6facc016f279c84d47b30",
+    "matchesPreviousProduction": {
+      "schema": true,
+      "ledger": true
+    },
+    "columnAdded": true,
+    "after": {
+      "applicationTables": 19,
+      "indexesAndKeys": 53,
+      "foreignKeys": 19,
+      "matchedColumns": 212,
+      "migrations": 9
+    },
+    "structureHash": "0d840f9b66071822193da0561673c16f5fc084e7f999c7abffda68091b15a9f0",
+    "ledgerHash": "cecf9bd1e452783c777f43b7cf10e0b0799c4db6d3135af667581fcd05cc62ea",
+    "last": {
+      "id": "30008",
+      "hash": "d4299a4ab84f5a89418667e5bff13003c2b5b82bcb56fab1e7535314e8c8726c",
+      "created_at": 1797340800932
+    },
+    "versionCountAfter": 0,
+    "status": "applied",
+    "closed": true,
+    "finishedAt": "2026-12-15T13:41:25.020Z"
+  },
+  "independentReadOnlyCheck": {
+    "database": "madar",
+    "mode": "verify",
+    "startedAt": "2026-12-15T13:41:28.898Z",
+    "phase": "complete",
+    "tls": true,
+    "before": {
+      "applicationTables": 19,
+      "indexesAndKeys": 53,
+      "foreignKeys": 19,
+      "matchedColumns": 212,
+      "migrations": 9
+    },
+    "versionCount": 0,
+    "priorStructureHash": "b2d2e48755f0e6d2ce6c7f88227a4dc789d37ec947b956effb229d75c22cdd6b",
+    "priorLedgerHash": "377105fd625eb550e80af6b2dce299122645c74565f6facc016f279c84d47b30",
+    "matchesPreviousProduction": {
+      "schema": true,
+      "ledger": true
+    },
+    "structureHash": "0d840f9b66071822193da0561673c16f5fc084e7f999c7abffda68091b15a9f0",
+    "ledgerHash": "cecf9bd1e452783c777f43b7cf10e0b0799c4db6d3135af667581fcd05cc62ea",
+    "nonNullEndValues": 0,
+    "last": {
+      "id": "30008",
+      "hash": "d4299a4ab84f5a89418667e5bff13003c2b5b82bcb56fab1e7535314e8c8726c",
+      "created_at": 1797340800932
+    },
+    "status": "verified",
+    "closed": true,
+    "finishedAt": "2026-12-15T13:41:30.562Z"
+  }
+}

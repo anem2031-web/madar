@@ -1,3 +1,4 @@
+import { parseInitial } from './leave-validation.ts';
 import { draftReference } from './drafts-validation.ts';
 import type { ChangeEmployeeStatusInput, CreateEmployeeInput, EmployeeEditableFields, EmployeeFields, EmployeeListInput, EmployeeStatus, UpdateEmployeeInput } from '../../../shared/employees/contracts.ts';
 import { employeeFieldDefinitions, employeeFieldKeys, employeeFieldSchemaVersion } from '../../../shared/employees/fields.ts';
@@ -9,7 +10,7 @@ export const employeeFieldNames = employeeFieldKeys;
 const requiredFields = employeeFieldKeys.filter(key => employeeFieldDefinitions[key].required);
 const optionalFields = employeeFieldKeys.filter(key => !employeeFieldDefinitions[key].required);
 
-function record(input: unknown, required: readonly string[], optional: readonly string[] = []): Record<string, unknown> {
+export function record(input: unknown, required: readonly string[], optional: readonly string[] = []): Record<string, unknown> {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return invalid();
   const value = input as Record<string, unknown>;
   if (required.some(key => !Object.hasOwn(value, key)) || Object.keys(value).some(key => !required.includes(key) && !optional.includes(key))) return invalid();
@@ -19,7 +20,7 @@ export function identifier(value: unknown): string {
   if (typeof value !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) return invalid();
   return value.toLowerCase();
 }
-function text(value: unknown, maximum: number, nullable = false): string | null {
+export function text(value: unknown, maximum: number, nullable = false): string | null {
   if (nullable && (value === null || value === undefined || value === '')) return null;
   if (typeof value !== 'string') return invalid();
   const result = value.trim();
@@ -27,7 +28,7 @@ function text(value: unknown, maximum: number, nullable = false): string | null 
   if (!result || Array.from(result).length > maximum || /[\u0000-\u001f\u007f]/u.test(result)) return invalid();
   return result;
 }
-function date(value: unknown, nullable = false): string | null {
+export function date(value: unknown, nullable = false): string | null {
   if (typeof value === 'string') value = value.trim();
   if (nullable && (value === null || value === undefined || value === '')) return null;
   if (typeof value !== 'string' || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)) return invalid();
@@ -35,14 +36,14 @@ function date(value: unknown, nullable = false): string | null {
   if (!Number.isFinite(timestamp) || new Date(timestamp).toISOString().slice(0, 10) !== value) return invalid();
   return value;
 }
-function status(value: unknown): EmployeeStatus {
+export function status(value: unknown): EmployeeStatus {
   return value === 'active' || value === 'inactive' ? value : invalid();
 }
-function version(value: unknown): number {
+export function version(value: unknown): number {
   if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1 || value > 4_294_967_295) return invalid();
   return value;
 }
-function schema(input: unknown) {
+export function schema(input: unknown) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return invalid();
   if ((input as Record<string, unknown>).schemaVersion !== employeeFieldSchemaVersion) {
     throw new EmployeesFault('EMPLOYEES_CLIENT_UPDATE_REQUIRED');
@@ -64,7 +65,7 @@ function fields(input: unknown, creating: boolean): EmployeeEditableFields | Emp
   const value = record(input, requiredFields.filter(key => creating || key !== 'employmentStatus'), optionalFields);
   const result: Record<string, string | number | boolean | null> = {};
   for (const key of employeeFieldKeys) {
-    if (!creating && key === 'employmentStatus') continue;
+    if (!creating && (key === 'employmentStatus' || (key === 'annualLeaveOpeningBalance' && !Object.hasOwn(value,key)))) continue;
     const definition = employeeFieldDefinitions[key], raw = value[key];
     if (!definition.required && (raw === null || raw === undefined || raw === '')) { result[key] = null; continue; }
     switch (definition.kind) {
@@ -117,8 +118,8 @@ export function detailInput(input: unknown): { employeeId: string } {
 }
 export function createInput(input: unknown): CreateEmployeeInput {
   schema(input);
-  const value = record(input, ['schemaVersion', 'operationId', 'employee'], ['draft']);
-  return { schemaVersion: employeeFieldSchemaVersion, operationId: identifier(value.operationId), ...(value.draft !== undefined ? { draft: draftReference(value.draft) } : {}), employee: fields(value.employee, true) as EmployeeFields };
+  const value = record(input, ['schemaVersion', 'operationId', 'employee', 'initial'], ['draft']);
+  return { schemaVersion: employeeFieldSchemaVersion, operationId: identifier(value.operationId), ...(value.draft !== undefined ? { draft: draftReference(value.draft) } : {}), employee: fields(value.employee, true) as EmployeeFields, initial: parseInitial(value.initial) };
 }
 export function updateInput(input: unknown): UpdateEmployeeInput {
   schema(input);

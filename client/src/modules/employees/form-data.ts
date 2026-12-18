@@ -4,7 +4,7 @@ import type { EmployeeFieldKey } from '../../../../shared/employees/fields.ts';
 import type { Language } from '../../i18n/locale.ts';
 import { normalizeWorkerCostAmount } from '../../../../shared/employees/operating-costs.ts';
 
-export type EmployeeDraft = Record<EmployeeFieldKey, string>;
+export type EmployeeDraft = import('../../../../shared/employees/drafts.ts').EmployeeDraftFields;
 export const employeeFieldOrder = employeeFieldKeys;
 export function blankEmployeeDraft(): EmployeeDraft {
   return { ...Object.fromEntries(employeeFieldKeys.map(field => [field, ''])), employmentStatus: 'active' } as EmployeeDraft;
