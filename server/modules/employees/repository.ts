@@ -1,6 +1,7 @@
 import { leaveTransaction, statusAt } from './leave-repository.ts';
 import { buildSnapshotQuery, readSnapshot } from './leave-snapshot.ts';
 import { snapshotProjector } from '../../core/database/snapshot-row.ts';
+import { riyadhNow, shiftDate } from '../../core/operational-day/index.ts';
 import { employeeDraftsTransaction } from './drafts-repository.ts';
 import { and, asc, eq, gt, lte, or, sql, type SQL, type SQLWrapper } from 'drizzle-orm';
 import { statusChanges } from '../../../database/schema/employee-leave.ts';
@@ -12,7 +13,7 @@ import { employeeFieldDefinitions, employeeFieldKeys } from '../../../shared/emp
 import type { DatabaseConnection, DatabaseTransaction } from '../../core/database/connection.ts';
 import { writeOperationsTransaction } from '../../core/write-operations/repository.ts';
 import { authTransaction, permissionReader, permissionSetReader, sqlUtc } from '../auth/repository.ts';
-import type { EmployeesStore, EmployeesTransaction } from './store.ts';
+import type { EmployeeListRow, EmployeesStore, EmployeesTransaction } from './store.ts';
 
 const employeePermissions = permissionCodes.filter(code => code.startsWith('employees.'));
 const summaryFields = {
@@ -61,6 +62,42 @@ export function buildEmployeeListQuery(tx: Pick<DatabaseTransaction, 'select'>, 
     .leftJoin(statusChanges, and(eq(statusChanges.employeeId, employees.id), eq(statusChanges.start, latest.start))) : base;
   return query.where(employeeListPredicate(input, status)).orderBy(asc(employees.employeeNumberKey)).limit(limit);
 }
+type DirectoryEntry = EmployeeListRow & {
+  previousStatus: EmployeeListRow['employmentStatus'] | null;
+  todayStatus: EmployeeListRow['employmentStatus'] | null;
+};
+const directoryProject = snapshotProjector<{ kind: 'directory'; body: DirectoryEntry }>();
+
+// Without a status filter, page membership does not depend on the clock. Read the
+// bounded page and clock together. The operational-day engine still decides which
+// boundary applies, including gaps, scheduled changes and the first effective day.
+async function directoryPage(tx: DatabaseTransaction, input: EmployeeListInput, limit: number, now: Date) {
+  const today = riyadhNow(now).date, previous = shiftDate(today, -1);
+  const fields = directoryProject('directory', { ...summaryFields, cursorKey: employees.employeeNumberKey,
+    previousStatus: sql`prior_change.status`, todayStatus: sql`today_change.status` });
+  const where = employeeListPredicate(input, employees.employmentStatus);
+  const page = sql`(${fields} FROM ${employees}
+    INNER JOIN ${branches} ON ${branches.id} = ${employees.branchId}
+    INNER JOIN ${departments} ON ${departments.id} = ${employees.departmentId} AND ${departments.branchId} = ${employees.branchId}
+    LEFT JOIN (SELECT employee_id, MAX(starts_on) AS last_start FROM ${statusChanges}
+      WHERE starts_on <= ${previous} GROUP BY employee_id) AS latest ON latest.employee_id = ${employees.id}
+    LEFT JOIN ${statusChanges} AS prior_change ON prior_change.employee_id = ${employees.id} AND prior_change.starts_on = latest.last_start
+    LEFT JOIN ${statusChanges} AS today_change ON today_change.employee_id = ${employees.id} AND today_change.starts_on = ${today}
+    ${where ? sql`WHERE ${where}` : sql.empty()}
+    ORDER BY ${employees.employeeNumberKey} ASC LIMIT ${limit})`;
+  const rows = await buildSnapshotQuery(tx, now, undefined, [], page);
+  const { clock } = await readSnapshot(rows.filter(row => row.kind !== 'directory'), now, null);
+  if (clock.asOf !== null && clock.asOf !== today && clock.asOf !== previous) {
+    throw new Error('Unexpected directory date.');
+  }
+  return rows.filter(row => row.kind === 'directory').map(row => {
+    const { todayStatus, previousStatus, ...employee } = JSON.parse(row.body) as DirectoryEntry;
+    if (clock.asOf === previous) employee.employmentStatus = previousStatus ?? employee.employmentStatus;
+    if (clock.asOf === today) employee.employmentStatus = todayStatus ?? previousStatus ?? employee.employmentStatus;
+    return employee;
+  }).sort((a, b) => Buffer.compare(Buffer.from(a.cursorKey), Buffer.from(b.cursorKey)));
+}
+
 function employeesTransaction(tx: DatabaseTransaction, scope: 'directory' | 'full'): EmployeesTransaction {
   const directory = permissionReader(tx);
   return {
@@ -83,9 +120,12 @@ function employeesTransaction(tx: DatabaseTransaction, scope: 'directory' | 'ful
       const snapshot = await readSnapshot(rows.filter(item => item.kind !== 'employee'), now, employee.annualLeaveOpeningBalance);
       return { employee, snapshot };
     },
-    async listEmployees(input, limit, asOf) {
+    async listEmployees(input, limit, now) {
+      if (!input.employmentStatus) return directoryPage(tx, input, limit, now);
+      // A status filter must run before LIMIT, so resolve the date first.
+      const { asOf } = await this.leaveClock(now);
       const rows = await buildEmployeeListQuery(tx, input, limit, asOf);
-      return rows as Awaited<ReturnType<EmployeesTransaction['listEmployees']>>;
+      return rows as EmployeeListRow[];
     },
     async getLeaveEmployee(id, access) {
       // Protect the employee version on save without locking shared branch or department rows.

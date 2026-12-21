@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, eq, getTableColumns, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import { auditOutbox } from '../../../database/schema/audit.ts';
 import { authThrottles, sessions, users } from '../../../database/schema/auth.ts';
 import { permissions, rolePermissions, roles } from '../../../database/schema/permissions.ts';
@@ -127,7 +127,12 @@ async function sessionSnapshot(tx: Pick<DatabaseTransaction, 'select'>, hash: Bu
   const code = permissions.code;
   const grant = rolePermissions.permissionCode;
   const override = userPermissionOverrides;
-  const rows = await tx.select({ session: sessions, user: users, roleCode: roles.code,
+  // The session hash is the lookup key. Avoid returning it and repeating credentials
+  // and account history on every row of the permission catalog.
+  const { tokenHash: _hash, ...sessionFields } = getTableColumns(sessions);
+  const account = { id: users.id, username: users.username, roleId: users.roleId, accountStatus: users.accountStatus,
+    mustChangePassword: users.mustChangePassword, authVersion: users.authVersion };
+  const rows = await tx.select({ session: sessionFields, user: account, roleCode: roles.code,
     code, grant, effect: override.effect }).from(sessions)
     .leftJoin(users, eq(users.id, sessions.userId))
     .leftJoin(roles, eq(roles.id, users.roleId))
@@ -137,7 +142,7 @@ async function sessionSnapshot(tx: Pick<DatabaseTransaction, 'select'>, hash: Bu
     .where(eq(sessions.tokenHash, hash));
   const row = rows[0];
   if (!row) return null;
-  const session = readSession(row.session);
+  const session = readSession({ ...row.session, tokenHash: hash });
   if (session.stage === 'preauth') return { session, user: null };
   if (!row.user || !row.roleCode) return null;
   return { session, user: { ...row.user, roleCode: row.roleCode,
@@ -158,10 +163,8 @@ export function authTransaction(tx: DatabaseTransaction): AuthTransaction {
   }
 
   return {
-    async readSnapshot(hash, permission) {
-      if (permission !== undefined) return permissionReader(tx)(hash, permission, false);
-      return sessionSnapshot(tx, hash);
-    },
+    sessionSnapshot: hash => sessionSnapshot(tx, hash),
+    readSnapshot: (hash, permission) => permissionReader(tx)(hash, permission, false),
     async findUserByUsername(normalizedUsername) {
       const [row] = await tx.select().from(users).where(eq(users.usernameNormalized, normalizedUsername)).limit(1).for('update');
       return readUser(row);

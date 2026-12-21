@@ -15,6 +15,9 @@ export type AuthUser = {
   overrides: { permissionCode: string; effect: string }[];
 };
 
+export type SessionUser = Omit<AuthUser, 'passwordHash'>;
+export type SessionSnapshot = { session: AuthSession; user: SessionUser | null };
+
 export type AuthSession = {
   id: string;
   tokenHash: Buffer;
@@ -56,8 +59,10 @@ export type AuthAudit = {
 };
 
 export interface AuthTransaction {
-  // Read-only snapshot for the session view or one permission. Never used to authorize a write.
-  readSnapshot?(tokenHash: Buffer, permission?: string):
+  // Session display and browser signals need no credential material.
+  sessionSnapshot?(tokenHash: Buffer): Promise<SessionSnapshot | null>;
+  // Read-only snapshot for one permission. Never used to authorize a write.
+  readSnapshot?(tokenHash: Buffer, permission: string):
     Promise<{ session: AuthSession; user: AuthUser | null } | null>;
   // Optional, permission-scoped projection. Never used for login, session views or user administration.
   readAuthorization?(tokenHash: Buffer, permission: string, lockActor: boolean):
@@ -76,6 +81,6 @@ export interface AuthTransaction {
 
 export interface AuthStore {
   // A single non-locking SELECT on the managed connection. Only for session restoration.
-  sessionSnapshot?(tokenHash: Buffer): Promise<{ session: AuthSession; user: AuthUser | null } | null>;
+  sessionSnapshot?(tokenHash: Buffer): Promise<SessionSnapshot | null>;
   transaction<T>(work: (tx: AuthTransaction) => Promise<T>): Promise<T>;
 }

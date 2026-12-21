@@ -10,6 +10,8 @@ import { createUsersStore } from '../users/repository.ts';
 import { createUsersService } from '../users/service.ts';
 import { createAuditStore } from '../../core/audit/repository.ts';
 import { createAuditService } from '../../core/audit/service.ts';
+import { createEmployeesStore } from '../employees/repository.ts';
+import { createEmployeesService } from '../employees/service.ts';
 
 type Call = { sql: string; params: unknown[] };
 type DriverResult = unknown[][] | { affectedRows: number; insertId: number };
@@ -37,19 +39,22 @@ const hash = 'scrypt$1$32768$8$3$abcdefghijklmnopqrstuv$abcdefghijklmnopqrstuvwx
 function directoryFixture(grant = 'users.manage', state: { expiry?: string; revoked?: string; accountVersion?: number; status?: string } = {}) {
   const stamp = '2026-12-20 00:00:00.000';
   const id = randomUUID(), role = randomUUID();
-  const actor = [randomUUID(), Buffer.alloc(32), id, 'authenticated', 1, stamp, '2026-12-20 08:00:00.000',
-    stamp, stamp, state.expiry ?? '2026-12-20 00:30:00.000', state.revoked ?? null, 1,
-    id, 'Reader', 'reader', hash, role, state.status ?? 'active', 0, state.accountVersion ?? 1, stamp, stamp, 'hr'];
+  const sessionId = randomUUID();
+  const timing = [id, 'authenticated', 1, stamp, '2026-12-20 08:00:00.000', stamp, stamp,
+    state.expiry ?? '2026-12-20 00:30:00.000', state.revoked ?? null, 1];
+  const account = [role, state.status ?? 'active', 0, state.accountVersion ?? 1];
+  const actor = [sessionId, Buffer.alloc(32), ...timing, id, 'Reader', 'reader', hash, ...account, stamp, stamp, 'hr'];
   const { connection, calls } = recordingConnection(({ sql }) => {
     if (!sql.startsWith('select')) return writeResult;
+    if (sql.includes('delivery_counts')) return [[0,0,0,null,...Array(14).fill(null)]];
     if (sql.includes('from `auth_throttles`')) {
       return [[Buffer.alloc(32), stamp, '2026-12-20 00:15:00.000', stamp, 0, null]];
     }
     if (sql.includes('from `sessions`')) {
-      if (sql.includes('join `permissions`')) return [
-        [...actor, 'users.manage', 'users.manage', 'deny'],
-        [...actor, 'employees.read', null, 'grant'],
-      ];
+      if (sql.includes('join `permissions`')) {
+        const view = [sessionId, ...timing, id, 'Reader', ...account, 'hr'];
+        return [[...view, 'users.manage', 'users.manage', 'deny'], [...view, 'employees.read', null, 'grant']];
+      }
       return [[...actor, grant, null]];
     }
     return [];
@@ -70,6 +75,7 @@ test('restoring a session uses one fresh projection and applies grants and denia
   expect(calls.map(c => c.sql.split(' ')[0])).toEqual(['select']);
   expect(calls.some(c => c.sql.includes('for update'))).toBe(false);
   expect(JSON.stringify(view)).not.toContain(hash);
+  expect(calls[0].sql.split(' from ')[0]).not.toMatch(/password_hash|username_normalized|token_hash|updated_at/);
 });
 
 test.each([
@@ -93,8 +99,8 @@ test.each([
 test('an unexpired pre-authentication session survives a reload without a joined account', async () => {
   const stamp = '2026-12-20 00:00:00.000';
   const { connection, calls } = recordingConnection(({ sql }) => sql.startsWith('select')
-    ? [[randomUUID(), Buffer.alloc(32), null, 'preauth', null, null, null, stamp, stamp,
-        '2026-12-20 00:30:00.000', null, 1, ...Array(14).fill(null)]] : writeResult);
+    ? [[randomUUID(), null, 'preauth', null, null, null, stamp, stamp,
+        '2026-12-20 00:30:00.000', null, 1, ...Array(10).fill(null)]] : writeResult);
   const auth = createAuthService(createAuthStore(connection), {
     origin: 'http://localhost:3000', secret: 'synthetic-test-secret-'.repeat(3),
     now: () => new Date('2026-12-20T00:01:00Z'),
@@ -106,23 +112,50 @@ test('an unexpired pre-authentication session survives a reload without a joined
   expect(calls.map(c => c.sql.split(' ')[0])).toEqual(['select']);
 });
 
+test('directory opening combines clock and rows between a fresh permission check and the durable list event', async () => {
+  const { auth, request, connection, calls, now } = directoryFixture('employees.read');
+  const service = createEmployeesService(createEmployeesStore(connection), auth, { now });
+  expect(await service.list(request)).toEqual({ employees: [] });
+  expect(calls.map(c => c.sql.split(' ')[0])).toEqual(['begin', 'select', 'select', 'insert', 'commit']);
+  expect(calls[1].params).toContain('employees.read');
+  expect(calls[2].sql).toContain('`operational_day_versions`');
+  expect(calls[2].sql).toContain('FROM `employees`');
+  expect(calls[3].params).toContain('employees.list');
+});
+
+test('a denied directory read audits the rejection without projecting any business or clock data', async () => {
+  const { auth, request, connection, calls, now } = directoryFixture('users.manage');
+  const service = createEmployeesService(createEmployeesStore(connection), auth, { now });
+  await expect(service.list(request)).rejects.toMatchObject({ reason: 'AUTH_FORBIDDEN' });
+  expect(calls.map(c => c.sql.split(' ')[0])).toEqual(['begin', 'select', 'insert', 'commit']);
+  expect(calls[2].params).toEqual(expect.arrayContaining(['employees.list', 'denied']));
+});
+
+test('browser signals see the same role denial and individual grant without fetching credential columns', async () => {
+  const { auth, request, connection, calls } = directoryFixture();
+  const actor = await createAuthStore(connection).transaction(tx => auth.activityActor(tx, request));
+  expect(actor.overrides).toEqual([{ permissionCode: 'users.manage', effect: 'deny' }, { permissionCode: 'employees.read', effect: 'grant' }]);
+  expect(actor).not.toHaveProperty('passwordHash');
+  expect(calls.map(c => c.sql.split(' ')[0])).toEqual(['begin', 'select', 'commit']);
+});
+
 test('account directory checks once, reads two collections and writes both events in one transaction', async () => {
   const { auth, request, connection, calls, now } = directoryFixture();
   await createUsersService(createUsersStore(connection), auth, { now }).list(request);
-  expect(calls.map(c => c.sql.split(' ')[0])).toEqual(['begin', 'select', 'select', 'select', 'insert', 'commit']);
+  expect(calls.map(c => c.sql.split(' ')[0])).toEqual(['begin', 'select', 'select', 'insert', 'commit']);
   expect(calls.some(c => c.sql.includes('for update'))).toBe(false);
   expect(calls[1].params).toContain('users.manage');
-  expect(calls[4].params).toEqual(expect.arrayContaining(['users.list', 'users.roles']));
+  expect(calls[3].params).toEqual(expect.arrayContaining(['users.list', 'users.roles']));
 });
 
-test('audit list without failures has three reads including fresh authorization and retains durable audit', async () => {
+test('audit list without failures has two reads including fresh authorization and retains durable audit', async () => {
   const { auth, request, connection, calls, now } = directoryFixture('audit.read');
   await createAuditService(createAuditStore(connection), auth, { now }).list(request,
     { from: '2026-12-19T00:00:00.000Z', to: '2026-12-20T00:00:00.000Z' });
-  expect(calls.map(c => c.sql.split(' ')[0])).toEqual(['begin', 'select', 'select', 'select', 'insert', 'commit']);
+  expect(calls.map(c => c.sql.split(' ')[0])).toEqual(['begin', 'select', 'select', 'insert', 'commit']);
   expect(calls.some(c => c.sql.includes('for update'))).toBe(false);
   expect(calls[1].params).toContain('audit.read');
-  expect(calls[4].params).toContain('audit.list');
+  expect(calls[3].params).toContain('audit.list');
 });
 
 describe('authentication repository driver contract', () => {

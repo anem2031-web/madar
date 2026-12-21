@@ -1,9 +1,13 @@
-import { and, asc, eq, gt, sql } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
+import { snapshotProjector } from '../../core/database/snapshot-row.ts';
 import { authThrottles, users } from '../../../database/schema/auth.ts';
 import { roles } from '../../../database/schema/permissions.ts';
 import type { DatabaseConnection, DatabaseTransaction } from '../../core/database/connection.ts';
 import { appendAuditEvents, authTransaction, sqlUtc } from '../auth/repository.ts';
-import type { ManagedUser, UsersStore, UsersTransaction } from './store.ts';
+import type { ManagedRole, ManagedUser, UsersStore, UsersTransaction } from './store.ts';
+
+type DirectoryRow = { kind: 'user'; body: ManagedUser } | { kind: 'role'; body: ManagedRole };
+const project = snapshotProjector<DirectoryRow>();
 
 const fields = { id: users.id, username: users.username, roleId: users.roleId, roleCode: roles.code,
   accountStatus: users.accountStatus, mustChangePassword: users.mustChangePassword, authVersion: users.authVersion };
@@ -22,9 +26,24 @@ function usersTransaction(tx: DatabaseTransaction): UsersTransaction {
       await tx.delete(authThrottles).where(eq(authThrottles.counterKey, key));
     },
     async listUsers(cursor, limit) {
-      const rows = await tx.select(fields).from(users).innerJoin(roles, eq(roles.id, users.roleId))
-        .where(cursor ? gt(users.id, cursor) : undefined).orderBy(asc(users.id)).limit(limit);
-      return rows.map(managed);
+      // Independent limits keep every available role even on an empty user page.
+      const accounts = sql`(${project('user', fields)} FROM ${users} INNER JOIN ${roles} ON ${roles.id} = ${users.roleId}
+        ${cursor ? sql`WHERE ${users.id} > ${cursor}` : sql.empty()} ORDER BY ${users.id} ASC LIMIT ${limit})`;
+      const options = sql`(${project('role', { id: roles.id, code: roles.code, name: roles.name })}
+        FROM ${roles} ORDER BY ${roles.code} ASC LIMIT 100)`;
+      const rows = await tx.select({ kind: sql<string>`directory.kind`, body: sql<string>`directory.body` })
+        .from(sql`(${accounts} UNION ALL ${options}) AS directory`);
+      const page: ManagedUser[] = [], choices: ManagedRole[] = [];
+      for (const row of rows) {
+        const item = { kind: row.kind, body: JSON.parse(row.body) } as DirectoryRow;
+        if (item.kind === 'user') page.push(managed({ ...item.body, mustChangePassword: Boolean(item.body.mustChangePassword) }));
+        else if (item.kind === 'role') choices.push(item.body);
+        else throw new Error('Invalid directory row.');
+      }
+      // UNION ALL has no ordering guarantee. Both keys are unique ASCII binary.
+      page.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+      choices.sort((a, b) => a.code < b.code ? -1 : a.code > b.code ? 1 : 0);
+      return { users: page, roles: choices };
     },
     async listRoles() {
       return tx.select({ id: roles.id, code: roles.code, name: roles.name }).from(roles).orderBy(asc(roles.code)).limit(100);

@@ -14,7 +14,7 @@ export type ManagedUser = {
 export interface UsersTransaction extends AuthTransaction {
   appendListAudit(accounts: AuthAudit, roles: AuthAudit): Promise<void>;
   clearReauthThrottle(key: Buffer): Promise<void>;
-  listUsers(cursor: string | undefined, limit: number): Promise<ManagedUser[]>;
+  listUsers(cursor: string | undefined, limit: number): Promise<{ users: ManagedUser[]; roles: ManagedRole[] }>;
   listRoles(): Promise<ManagedRole[]>;
   getManagedUser(userId: string): Promise<ManagedUser | null>;
   getRole(roleId: string): Promise<ManagedRole | null>;

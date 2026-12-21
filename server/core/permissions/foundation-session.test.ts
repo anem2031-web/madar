@@ -50,8 +50,8 @@ async function fixture() {
   });
   const numberingSettingsStore = adapt({ listSeries: async () => read([]), getSeries: async () => read(null),
     hasIssuances: async () => read(false), insertSeries: businessWrite, updateSeries: businessWrite });
-  const auditStore = adapt({ listEvents: async () => read([]), getEvent: async () => read(null),
-    deliveryStatus: async () => read({ pending: 0, leased: 0, failed: 0, oldestPendingAt: null, failures: [] }) });
+  const auditStore = adapt({ listEvents: async () => read({ rows: [], status: {
+    pending: 0, leased: 0, failed: 0, oldestPendingAt: null, failures: [] } }), getEvent: async () => read(null) });
   const employeesStore = adapt({ leaveClock: async () => ({day:null,asOf:null,next:null,revision:0}), leaveData: async () => {throw new Error()}, leaveSnapshot: async () => {throw new Error()}, putSection:businessWrite,saveLeaveChange:businessWrite, listEmployeeDrafts: async () => [], getEmployeeDraft: async () => null, insertEmployeeDraft: async () => {}, updateEmployeeDraft: async () => false, consumeEmployeeDraft: async () => false,
       listEmployees: async () => read([]), getEmployee: async () => read(null), getLeaveEmployee: async () => read(null),
       employeeSnapshot: async () => read(null),

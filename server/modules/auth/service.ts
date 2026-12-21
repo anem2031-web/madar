@@ -3,7 +3,7 @@ import { hashPassword, isPasswordAllowed, verifyPassword } from '../../core/auth
 import { effectivePermissions, hasPermission } from '../../core/permissions/guard.ts';
 import { AuthFault } from './errors.ts';
 import { bindActivitySession } from '../../core/errors/request-context.ts';
-import type { AuthAudit, AuthSession, AuthStore, AuthTransaction, AuthUser } from './store.ts';
+import type { AuthAudit, AuthSession, AuthStore, AuthTransaction, AuthUser, SessionUser } from './store.ts';
 
 const idleMs = 30 * 60_000;
 const absoluteMs = 8 * 60 * 60_000;
@@ -52,7 +52,7 @@ export function createAuthService(store: AuthStore, options: { origin: string; s
     };
     return { token, session };
   }
-  function view(session: AuthSession, token: string, user?: AuthUser | null): SessionView {
+  function view(session: AuthSession, token: string, user?: SessionUser | null): SessionView {
     return {
       state: session.stage === 'preauth' ? 'anonymous' : session.stage,
       csrfToken: csrf(token), expiresAt: session.expiresAt.toISOString(),
@@ -60,13 +60,12 @@ export function createAuthService(store: AuthStore, options: { origin: string; s
     };
   }
   async function read(tx: AuthTransaction, request: AuthRequest, now: Date,
-    access?: 'session' | { permission: string; lockActor: boolean }) {
+    access?: { permission: string; lockActor: boolean }) {
     if (!validToken(request.token)) return null;
     const hash = digest(request.token);
     // Multi-section screens must retain their complete permission projection.
     let projected;
-    if (access === 'session') projected = await tx.readSnapshot?.(hash);
-    else if (access && tx.readAuthorization) projected = await tx.readAuthorization(hash, access.permission, access.lockActor);
+    if (access && tx.readAuthorization) projected = await tx.readAuthorization(hash, access.permission, access.lockActor);
     else if (access && !access.lockActor) projected = await tx.readSnapshot?.(hash, access.permission);
     if (projected !== undefined) return validateSession(projected, now);
     const session = await tx.getSession(hash);
@@ -77,7 +76,13 @@ export function createAuthService(store: AuthStore, options: { origin: string; s
   function validSession(session: AuthSession, now: Date) {
     return !session.revokedAt && session.expiresAt > now && (!session.absoluteExpiresAt || session.absoluteExpiresAt > now);
   }
-  function validateSession(snapshot: { session: AuthSession; user: AuthUser | null } | null, now: Date) {
+  async function readSessionView(tx: AuthTransaction, request: AuthRequest, now: Date) {
+    if (!validToken(request.token)) return null;
+    return tx.sessionSnapshot
+      ? validateSession(await tx.sessionSnapshot(digest(request.token)), now)
+      : read(tx, request, now);
+  }
+  function validateSession<T extends SessionUser>(snapshot: { session: AuthSession; user: T | null } | null, now: Date) {
     if (!snapshot) return null;
     const { session, user } = snapshot;
     if (!validSession(session, now)) return null;
@@ -107,7 +112,7 @@ export function createAuthService(store: AuthStore, options: { origin: string; s
     }
     const result = await store.transaction(async tx => {
       const now = clock();
-      const current = direct ? null : await read(tx, request, now, 'session');
+      const current = direct ? null : await readSessionView(tx, request, now);
       if (current && request.token) return { view: view(current.session, request.token, current.user) };
       if (!await tx.consumeThrottle([Buffer.from(mac(`preauth:${request.peer}`), 'base64url')], now, 30, throttleMs)) return null;
       const fresh = makeSession(now);
@@ -230,7 +235,7 @@ export function createAuthService(store: AuthStore, options: { origin: string; s
   }
   const securityKey = (value: string) => Buffer.from(mac(value), 'base64url');
   async function activityActor(tx: AuthTransaction, request: AuthRequest) {
-    const current = await read(tx, request, clock(), 'session');
+    const current = await readSessionView(tx, request, clock());
     if (!current?.user || current.session.stage !== 'authenticated') throw new AuthFault('AUTH_REQUIRED');
     return current.user;
   }

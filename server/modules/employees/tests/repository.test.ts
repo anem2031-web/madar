@@ -2,6 +2,7 @@ import { drizzle } from 'drizzle-orm/mysql2';
 import type { Pool } from 'mysql2/promise';
 import { expect, test } from 'vitest';
 import { effectivePermissions } from '../../../core/permissions/guard.ts';
+import { conversionVersion } from '../../../core/operational-day/index.ts';
 import type { DatabaseConnection } from '../../../core/database/connection.ts';
 import { buildEmployeeListQuery, createEmployeesStore } from '../repository.ts';
 import { buildSnapshotQuery, decodeSnapshot } from '../leave-snapshot.ts';
@@ -20,11 +21,51 @@ function recording(answer: (call: Call) => unknown = call => call.sql.startsWith
 }
 const { employmentStatus: _status, ...editable } = employeeFields('branch-id', 'department-id');
 
+const directoryClock = {
+  id: '00000000-0000-4000-8000-000000000001', createdBy: '00000000-0000-4000-8000-000000000002',
+  createdAt: '2026-12-01 11:00:00.000', revision: 1, conversionVersion, calendarKind: 'hijri', inputCalendar: 'gregorian',
+  effectiveDate: '2026-12-02', inputDate: '2026-12-02', timeZone: 'Asia/Riyadh', startMinute: 270, endMinute: 120,
+  basisRef: null, supersedesId: null,
+};
+test.each([
+  ['2026-12-02T04:29:59', 'active'],
+  ['2026-12-03T01:59:59', 'inactive'],
+  ['2026-12-03T03:00:00', 'inactive'],
+  ['2026-12-03T04:30:00', 'active'],
+])('one directory read chooses current status across first day, overnight and gap at %s', async (date, expected) => {
+  const item = { cursorKey: '001', employmentStatus: 'active', previousStatus: 'inactive', todayStatus: 'active' };
+  const { store, calls } = recording(({ sql }) => sql.startsWith('select') ? [
+    ['directory', JSON.stringify({ ...item, cursorKey: '002', todayStatus: null })],
+    ['clock', JSON.stringify(directoryClock)], ['revision', '{"revision":1}'], ['directory', JSON.stringify(item)],
+  ] : write);
+  const rows = await store.transaction(tx => tx.listEmployees({ q: 'a%!', cursor: '000', branchId: 'b', departmentId: 'd' },
+    26, new Date(date + '+03:00')));
+  expect(rows).toEqual([{ cursorKey: '001', employmentStatus: expected },
+    { cursorKey: '002', employmentStatus: date.startsWith('2026-12-02') ? 'active' : 'inactive' }]);
+  expect(calls.map(c => c.sql.split(' ')[0])).toEqual(['begin', 'select', 'commit']);
+  const query = calls[1];
+  expect(query.sql).toContain('ORDER BY `employees`.`employee_number_key` ASC LIMIT ?');
+  expect(query.sql).toContain('`departments`.`branch_id` = `employees`.`branch_id`');
+  expect(query.sql).not.toMatch(/passport|biometric|identity_number|salary|for update|a%!/);
+  expect(query.params.slice(-7)).toEqual(['b','d','000','a!%!!%','%a!%!!%','%a!%!!%',26]);
+});
+
+test('without configured time the directory uses stored status and retains all cursor rows in binary order', async () => {
+  const keys = ['😀', 'ع', 'é', 'a', ...Array.from({ length: 22 }, (_, i) => String(21-i).padStart(2, '0'))];
+  const { store } = recording(({ sql }) => sql.startsWith('select') ? keys.map(cursorKey => ['directory',
+    JSON.stringify({ cursorKey, employmentStatus: 'active', todayStatus: 'inactive', previousStatus: 'inactive' })]) : write);
+  const rows = await store.transaction(tx => tx.listEmployees({}, 26, new Date('2026-12-03T05:00:00Z')));
+  expect(rows).toHaveLength(26);
+  expect(rows.slice(-4).map(row => row.cursorKey)).toEqual(['a','é','ع','😀']);
+  expect(rows.every(row => row.employmentStatus === 'active')).toBe(true);
+});
+
 test('directory SQL binds its scope, text cursor and literal LIKE escapes, and uses TiDB LOWER on number search', async () => {
   const { db, store, calls } = recording();
   const input = { branchId: 'branch-id', departmentId: 'department-id', employmentStatus: 'inactive' as const, cursor: '00İ', q: 'İ%_!' };
-  await store.transaction(tx => tx.listEmployees(input, 26));
-  const query = calls.find(call => call.sql.startsWith('select'))!;
+  await store.transaction(tx => tx.listEmployees(input, 26, new Date('2026-12-10T08:00Z')));
+  const query = calls.find(call => call.sql.includes('from `employees`'))!;
+  expect(calls.filter(c => c.sql.startsWith('select'))).toHaveLength(2);
   expect(query.sql).toContain('`employees`.`branch_id` = ?'); expect(query.sql).toContain('`employees`.`department_id` = ?');
   expect(query.sql).toContain('`employees`.`employment_status` = ?'); expect(query.sql).toContain('`employees`.`employee_number_key` > ?');
   expect(query.sql).toContain("LIKE LOWER(?) ESCAPE '!'"); expect(query.sql).toContain("`employees`.`full_name` LIKE ? ESCAPE '!'");
@@ -169,8 +210,8 @@ test('a protected write and outbox share one transaction and fail together', asy
 });
 
 test('dated directory uses the same as-of status before filtering and pagination, without a query per employee', async()=>{
-  const {store,calls}=recording();
-  await store.transaction(tx=>tx.listEmployees({employmentStatus:'inactive'},26,'2026-12-10'));
+  const {db,calls}=recording();
+  await buildEmployeeListQuery(db,{employmentStatus:'inactive'},26,'2026-12-10');
   const selects=calls.filter(q=>q.sql.startsWith('select'));
   expect(selects).toHaveLength(1);
   expect(selects[0].sql).toContain('MAX(`starts_on`)');

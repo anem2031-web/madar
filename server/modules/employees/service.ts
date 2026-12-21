@@ -91,7 +91,7 @@ export function createEmployeesService(store: EmployeesStore, auth: AuthService,
   async function list(request: AuthRequest, input: ReturnType<typeof listInput> = {}) {
     const parsed = listInput(input);
     return guarded(request, 'employees.read', 'employees.list', async (tx, actor) => {
-      const rows = await tx.listEmployees(parsed, 26, (await tx.leaveClock(clock())).asOf);
+      const rows = await tx.listEmployees(parsed, 26, clock());
       // A matching joined row proves the requested references exist. An empty list still needs validation.
       if (parsed.branchId && !rows.length) await references(tx, 'read', parsed.branchId, parsed.departmentId);
       const employees = rows.slice(0, 25).map(({ cursorKey: _cursorKey, ...value }) => value);

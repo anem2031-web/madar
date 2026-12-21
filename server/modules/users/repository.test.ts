@@ -18,15 +18,26 @@ function recording(answer: (call: Call) => unknown = () => write) {
 }
 
 test('management list uses bounded primary-key pagination and never selects credential columns', async () => {
+  const user = { id: 'user-id', username: 'HR-USER', roleId: 'role-id', roleCode: 'hr', accountStatus: 'disabled', mustChangePassword: 1, authVersion: 3 };
+  const hr = { id: 'role-id', code: 'hr', name: 'HR' }, admin = { id: 'second', code: 'admin', name: 'مدير' };
   const { store, calls } = recording(({ sql }) => sql.startsWith('select')
-    ? [['user-id', 'HR-USER', 'role-id', 'hr', 'disabled', 1, 3]] : write);
+    ? [['role', JSON.stringify(hr)], ['user', JSON.stringify(user)], ['role', JSON.stringify(admin)],
+      ['user', JSON.stringify({ ...user, id: 'first', mustChangePassword: 0 })]] : write);
   const result = await store.transaction(tx => tx.listUsers('cursor-id', 26));
-  expect(result).toEqual([{ id: 'user-id', username: 'HR-USER', roleId: 'role-id', roleCode: 'hr', accountStatus: 'disabled', mustChangePassword: true, authVersion: 3 }]);
+  expect(result).toEqual({ users: [{ ...user, id: 'first', mustChangePassword: false }, { ...user, mustChangePassword: true }], roles: [admin, hr] });
   const query = calls.find(call => call.sql.startsWith('select'))!;
   expect(query.sql).not.toMatch(/password_hash|token_hash|username_normalized/);
   expect(query.sql).toContain('`users`.`id` > ?');
-  expect(query.sql).toContain('order by `users`.`id` asc limit ?');
-  expect(query.params).toEqual(['cursor-id', 26]);
+  expect(query.sql).toContain('ORDER BY `users`.`id` ASC LIMIT ?');
+  expect(query.sql).toMatch(/UNION ALL.*ORDER BY `roles`\.`code` ASC LIMIT 100/s);
+  expect(query.params).toEqual(expect.arrayContaining(['cursor-id', 26]));
+  expect(calls).toHaveLength(3);
+});
+
+test('role choices survive the end of the account directory', async () => {
+  const role = { id: 'role-id', code: 'hr', name: 'HR' };
+  const { store } = recording(({ sql }) => sql.startsWith('select') ? [['role', JSON.stringify(role)]] : write);
+  expect(await store.transaction(tx => tx.listUsers('last', 26))).toEqual({ users: [], roles: [role] });
 });
 
 test('role assignment uses expected auth-version and does not activate or reset the account', async () => {

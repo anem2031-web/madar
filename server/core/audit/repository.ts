@@ -29,27 +29,33 @@ function auditTransaction(tx: DatabaseTransaction): AuditTransaction {
       if (input.slow) conditions.push(sql`cast(json_unquote(json_extract(${auditEvents.metadata}, '$.trace.durationMs')) as unsigned) >= ${slowMs}`);
       if (input.cursor) conditions.push(or(lt(auditEvents.occurredAt, utc(input.cursor.occurredAt)),
         and(eq(auditEvents.occurredAt, utc(input.cursor.occurredAt)), lt(auditEvents.eventId, input.cursor.eventId)))!);
-      return tx.select({ ...fields, username: users.username,
-        trace: sql<string | null>`json_unquote(json_extract(${auditEvents.metadata}, '$.trace'))`
+      const page = tx.select({ ...fields, username: users.username,
+        trace: sql<string | null>`json_unquote(json_extract(${auditEvents.metadata}, '$.trace'))`.as('trace')
       }).from(auditEvents).leftJoin(users, eq(users.id, auditEvents.actorUserId)).where(and(...conditions))
-        .orderBy(desc(auditEvents.occurredAt), desc(auditEvents.eventId)).limit(limit);
+        .orderBy(desc(auditEvents.occurredAt), desc(auditEvents.eventId)).limit(limit).as('event_page');
+      // The aggregate always has one row, so an empty filtered page retains queue health.
+      // Keep ordering and LIMIT inside the page for the time index and repeat the order after joining.
+      const state = auditOutbox.deliveryState;
+      const totals = tx.select({
+        pending: sql<number>`count(case when ${state} = 'pending' then 1 end)`.as('pending_count'),
+        leased: sql<number>`count(case when ${state} = 'leased' then 1 end)`.as('leased_count'),
+        failed: sql<number>`count(case when ${state} = 'failed' then 1 end)`.as('failed_count'),
+        oldest: sql<string | null>`min(case when ${state} = 'pending' then ${auditOutbox.occurredAt} end)`.as('oldest_pending'),
+      }).from(auditOutbox).where(inArray(state, ['pending', 'leased', 'failed'])).as('delivery_counts');
+      const result = await tx.select().from(totals).leftJoin(page, sql`1 = 1`)
+        .orderBy(desc(page.occurredAt), desc(page.eventId));
+      const counts = result[0]?.delivery_counts;
+      if (!counts) throw new AuditFault('AUDIT_UNAVAILABLE');
+      const failed = count(counts.failed);
+      const failures = failed === 0 ? [] : await tx.select({ eventId: auditOutbox.eventId, occurredAt: auditOutbox.occurredAt, errorCode: auditOutbox.lastErrorCode })
+        .from(auditOutbox).where(eq(state, 'failed')).orderBy(desc(auditOutbox.nextAttemptAt), desc(auditOutbox.eventId)).limit(10);
+      return { rows: result.flatMap(row => row.event_page?.eventId ? [row.event_page] : []),
+        status: { pending: count(counts.pending), leased: count(counts.leased), failed, oldestPendingAt: counts.oldest, failures } };
     },
     async getEvent(eventId) {
       const [event] = await tx.select({ ...fields, beforeValues: auditEvents.beforeValues, afterValues: auditEvents.afterValues, metadata: auditEvents.metadata })
         .from(auditEvents).where(eq(auditEvents.eventId, eventId)).limit(1);
       return event ?? null;
-    },
-    async deliveryStatus() {
-      const counts = await tx.select({ state: auditOutbox.deliveryState, count: sql<number>`count(*)`,
-        oldest: sql<string>`min(${auditOutbox.occurredAt})` }).from(auditOutbox)
-        .where(inArray(auditOutbox.deliveryState, ['pending', 'leased', 'failed'])).groupBy(auditOutbox.deliveryState);
-      const pending = counts.find(row => row.state === 'pending');
-      const failed = count(counts.find(row => row.state === 'failed')?.count ?? 0);
-      const failures = failed === 0 ? [] : await tx.select({ eventId: auditOutbox.eventId, occurredAt: auditOutbox.occurredAt, errorCode: auditOutbox.lastErrorCode })
-        .from(auditOutbox).where(eq(auditOutbox.deliveryState, 'failed')).orderBy(desc(auditOutbox.nextAttemptAt), desc(auditOutbox.eventId)).limit(10);
-      return { pending: count(pending?.count ?? 0),
-        leased: count(counts.find(row => row.state === 'leased')?.count ?? 0), failed,
-        oldestPendingAt: pending?.oldest ?? null, failures };
     },
   };
 }

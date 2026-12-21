@@ -11,8 +11,7 @@ export type StoredDeliveryStatus = { pending: number; leased: number; failed: nu
   failures: { eventId: string; occurredAt: string; errorCode: string | null }[] };
 export interface AuditTransaction extends AuthTransaction {
   appendSignals?(events: import('../../modules/auth/store.ts').AuthAudit[]): Promise<void>;
-  listEvents(input: AuditListInput, limit: number): Promise<StoredAuditSummary[]>;
+  listEvents(input: AuditListInput, limit: number): Promise<{ rows: StoredAuditSummary[]; status: StoredDeliveryStatus }>;
   getEvent(eventId: string): Promise<StoredAuditEvent | null>;
-  deliveryStatus(): Promise<StoredDeliveryStatus>;
 }
 export interface AuditStore extends AuthStore { transaction<T>(work: (tx: AuditTransaction) => Promise<T>): Promise<T> }

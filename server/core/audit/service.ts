@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { AuditDeliveryStatus, AuditDetailResult, AuditEventDetail, AuditEventSummary, AuditListInput, AuditListResult, AuditMetadata, AuditValues } from '../../../shared/audit/contracts.ts';
 import type { AuthRequest, AuthService } from '../../modules/auth/service.ts';
-import type { AuthAudit, AuthUser } from '../../modules/auth/store.ts';
+import type { AuthAudit, AuthUser, SessionUser } from '../../modules/auth/store.ts';
 import { AuthFault } from '../../modules/auth/errors.ts';
 import { requestTrace } from '../errors/request-context.ts';
 import { registeredPages } from '../../../shared/permissions/pages.ts';
@@ -55,7 +55,7 @@ function delivery(value: StoredDeliveryStatus): AuditDeliveryStatus {
 }
 export function createAuditService(store: AuditStore, auth: AuthService, options: { now?: () => Date } = {}) {
   const clock = options.now ?? (() => new Date());
-  function event(request: AuthRequest, action: string, actor: AuthUser | null, result: 'success' | 'denied', entityId: string | null = null, reasonCode: string | null = null): AuthAudit {
+  function event(request: AuthRequest, action: string, actor: SessionUser | null, result: 'success' | 'denied', entityId: string | null = null, reasonCode: string | null = null): AuthAudit {
     return { eventId: randomUUID(), occurredAt: clock(), actorUserId: actor?.id ?? null, actorRoleId: actor?.roleId ?? null,
       actorRoleCode: actor?.roleCode ?? null, module: 'audit', action, entityId, requestId: request.requestId, result, reasonCode };
   }
@@ -78,14 +78,14 @@ export function createAuditService(store: AuditStore, auth: AuthService, options
   async function list(request: AuthRequest, input: AuditListInput): Promise<AuditListResult> {
     const parsed = listInput(input);
     return guarded(request, 'audit.list', async (tx, actor) => {
-      const rows = await tx.listEvents(parsed, 26);
+      const { rows, status } = await tx.listEvents(parsed, 26);
       const events = rows.slice(0, 25).map(summary);
-      const status = delivery(await tx.deliveryStatus());
+      const deliveryStatus = delivery(status);
       const filterTypes: NonNullable<AuditMetadata['filterTypes']> = ['period'];
       for (const key of ['actorUserId', 'module', 'result'] as const) if (parsed[key] !== undefined) filterTypes.push(key);
       await tx.appendAudit({ ...event(request, 'audit.list', actor, 'success'), metadata: { count: events.length, filterTypes } });
       const last = events.at(-1);
-      return { events, delivery: status, ...(rows.length > 25 && last ? { nextCursor: { occurredAt: last.occurredAt, eventId: last.eventId } } : {}) };
+      return { events, delivery: deliveryStatus, ...(rows.length > 25 && last ? { nextCursor: { occurredAt: last.occurredAt, eventId: last.eventId } } : {}) };
     });
   }
   async function readDetail(request: AuthRequest, input: { eventId: string }): Promise<AuditDetailResult> {

@@ -17,7 +17,7 @@ export interface EmployeesTransaction extends LeaveTransaction, AuthTransaction,
   insertEmployeeDraft(row: SavedEmployeeDraft, now: Date): Promise<void>;
   updateEmployeeDraft(row: SavedEmployeeDraft, expected: number, now: Date): Promise<boolean>;
   consumeEmployeeDraft(id: string, owner: string, expected: number): Promise<boolean>;
-  listEmployees(input: EmployeeListInput, limit: number, asOf?: string | null): Promise<EmployeeListRow[]>;
+  listEmployees(input: EmployeeListInput, limit: number, now: Date): Promise<EmployeeListRow[]>;
   getLeaveEmployee(employeeId: string, access: EmployeeAccess): Promise<LeaveEmployee | null>;
   getEmployee(employeeId: string, asOf?: string | null): Promise<Employee | null>;
   getBranch(branchId: string, access?: EmployeeAccess): Promise<{ id: string; nameEn: string | null } | null>;

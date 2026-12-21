@@ -67,7 +67,8 @@ export function createMemoryEmployeesStore(initialUsers: AuthUser[] = [], initia
         async insertEmployeeDraft(row) { if (draftCopy.has(row.id)) throw new Error('Synthetic duplicate draft'); draftCopy.set(row.id, structuredClone(row)); afterWrite(); },
         async updateEmployeeDraft(row, expected) { const before=draftCopy.get(row.id); if (!before || before.ownerUserId!==row.ownerUserId || before.version!==expected) return false; draftCopy.set(row.id,structuredClone(row)); afterWrite(); return true; },
         async consumeEmployeeDraft(id, owner, expected) { const r=draftCopy.get(id); if (!r || r.ownerUserId!==owner || r.version!==expected) return false; draftCopy.delete(id); afterWrite(); return true; },
-        async listEmployees(input, limit, day) {
+        async listEmployees(input, limit) {
+          const day = timing.asOf;
           const rows = [...copy.values()].map(row=>current(row,day)).filter(row => (!input.branchId || row.branchId === input.branchId)
             && (!input.departmentId || row.departmentId === input.departmentId)
             && (!input.employmentStatus || row.employmentStatus === input.employmentStatus)

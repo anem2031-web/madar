@@ -92,9 +92,8 @@ export function createUsersService(store: UsersStore, auth: AuthService, options
   async function list(request: AuthRequest, input: { cursor?: string } = {}) {
     input = listInput(input);
     return guarded(request, 'users.list', async (tx, actor) => {
-      const rows = await tx.listUsers(input.cursor, 26);
+      const { users: rows, roles } = await tx.listUsers(input.cursor, 26);
       const page = rows.slice(0, 25);
-      const roles = await tx.listRoles();
       await tx.appendListAudit(
         { ...audit(request, 'users.list', actor, 'success'), metadata: { count: page.length } },
         { ...audit(request, 'users.roles', actor, 'success'), metadata: { count: roles.length } },

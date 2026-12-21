@@ -19,14 +19,15 @@ export function createMemoryAuditStore(initialUsers: AuthUser[] = [], initialEve
   const store: AuditStore = { transaction: work => base.transaction(tx => work({ ...tx,
     async listEvents(input, limit) {
       if (failList) throw new Error('Synthetic audit listing failure.');
-      return [...deliveredEvents.values()].filter(event => stamp(event.occurredAt) >= Date.parse(input.from) && stamp(event.occurredAt) <= Date.parse(input.to)
+      if (failStatus) throw new Error('Synthetic audit status failure.');
+      const rows = [...deliveredEvents.values()].filter(event => stamp(event.occurredAt) >= Date.parse(input.from) && stamp(event.occurredAt) <= Date.parse(input.to)
         && (!input.actorUserId || event.actorUserId === input.actorUserId) && (!input.module || event.module === input.module) && (!input.result || event.result === input.result)
         && (!input.cursor || stamp(event.occurredAt) < Date.parse(input.cursor.occurredAt) || (stamp(event.occurredAt) === Date.parse(input.cursor.occurredAt) && event.eventId < input.cursor.eventId)))
         .sort((left, right) => stamp(right.occurredAt) - stamp(left.occurredAt) || right.eventId.localeCompare(left.eventId)).slice(0, limit)
         .map(({ beforeValues: _before, afterValues: _after, metadata: _metadata, ...event }) => structuredClone(event));
+      return { rows, status: structuredClone(status) };
     },
     async getEvent(eventId) { if (failDetail) throw new Error('Synthetic audit details failure.'); const event = deliveredEvents.get(eventId); return event ? structuredClone(event) : null; },
-    async deliveryStatus() { if (failStatus) throw new Error('Synthetic audit status failure.'); return structuredClone(status); },
   })) };
   return { ...store, get users() { return base.users; }, get sessions() { return base.sessions; }, get events() { return base.events; },
     deliveredEvents, seedEvents(events: StoredAuditEvent[]) { for (const event of events) deliveredEvents.set(event.eventId, structuredClone(event)); },

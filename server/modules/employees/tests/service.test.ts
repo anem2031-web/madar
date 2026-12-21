@@ -181,7 +181,7 @@ test('directory cursor uses the database-supplied key bytes and never returns it
   const f = fixture({ seed: 26 }), request = await f.login();
   const suppliedKey = 'server-key-İ';
   const service = createEmployeesService({ transaction: work => f.store.transaction(tx => work({ ...tx,
-    listEmployees: async (input, limit) => (await tx.listEmployees(input, limit)).map((row, index) => index === 24 ? { ...row, cursorKey: suppliedKey } : row),
+    listEmployees: async (input, limit, now) => (await tx.listEmployees(input, limit, now)).map((row, index) => index === 24 ? { ...row, cursorKey: suppliedKey } : row),
   })) }, f.auth, { now: f.clock });
   const page = await service.list(request);
   expect(page.nextCursor).toBe(suppliedKey);
