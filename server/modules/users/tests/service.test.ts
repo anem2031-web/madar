@@ -61,15 +61,17 @@ test('preauthentication and expired/revoked sessions cannot read account lists',
   await expect(f.users.list(request, {})).rejects.toMatchObject({ reason: 'AUTH_REQUIRED' });
 });
 
-test('list and role reads contain only safe DTO fields and emit one audit event per request', async () => {
+test('one list request returns safe users and roles and preserves both audit events', async () => {
   const f = usersFixture(); const request = await f.login();
   const before = f.store.events.length;
   const listed = await f.users.list(request, {});
   expect(listed.users).toHaveLength(2);
   expect(Object.keys(listed.users[0]).sort()).toEqual(['accountStatus', 'authVersion', 'id', 'mustChangePassword', 'roleCode', 'roleId', 'username']);
   expect(JSON.stringify(listed)).not.toContain(passwordHash);
-  const roles = await f.users.roles(request);
-  expect(roles.roles).toHaveLength(2);
+  expect(listed.roles).toHaveLength(2);
+  expect(Object.keys(listed.roles[0]).sort()).toEqual(['code', 'id', 'name']);
+  expect(f.store.events.slice(before).map(e => e.action)).toEqual(['users.list', 'users.roles']);
+  expect(f.store.events.slice(before).every(e => e.requestId === request.requestId)).toBe(true);
   expect(f.store.events.length - before).toBe(2);
   expect(f.store.events.slice(before).every(event => event.module === 'users')).toBe(true);
 });

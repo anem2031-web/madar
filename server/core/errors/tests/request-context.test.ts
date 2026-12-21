@@ -6,7 +6,7 @@ import { formatPublicTRPCError } from '../public-error.ts';
 
 function pair() {
   const forged = randomUUID(); const headers = new Map<string, unknown>();
-  const request = { headers: { 'x-request-id': forged } } as unknown as Request;
+  const request = { get: () => undefined, socket: {remoteAddress:'127.0.0.1'}, headers: { 'x-request-id': forged } } as unknown as Request;
   const response = { headersSent: false, locals: { requestId: forged }, setHeader(name: string, value: unknown) { headers.set(name, value); } } as unknown as Response;
   return { request, response, forged, headers };
 }

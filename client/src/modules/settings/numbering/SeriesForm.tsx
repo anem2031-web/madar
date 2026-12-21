@@ -67,8 +67,8 @@ export function SeriesForm({ series, calendarYear, labels, disabled, pending, on
         </div>
         {validation && <p id="numbering-error" className="feedback feedback-error" role="alert">{labels[validation]}</p>}
         <div className="flex flex-wrap gap-3">
-          <button type="submit" className="primary-button">{pending ? labels.working : labels.save}</button>
-          <button type="button" className="control" onClick={onCancel}>{labels.cancel}</button>
+          <button data-activity="save" type="submit" className="primary-button">{pending ? labels.working : labels.save}</button>
+          <button data-activity="cancel" type="button" className="control" onClick={onCancel}>{labels.cancel}</button>
         </div>
       </fieldset>
     </form>

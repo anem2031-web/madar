@@ -93,7 +93,7 @@ function AllowedWorkerCostPreview({ policy, labels, language, accessHandlers }: 
           onChange={event => { setQuery(event.target.value); setRows([]); setEmployee(null); setEmployeeId(''); setSearched(false); setError(null); }}
           onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); void search(); } }} />
       </label>
-      <button type="button" className="control justify-self-start" disabled={loading || denied} onClick={() => void search()}>{labels.costsSearch}</button>
+      <button data-activity="search" type="button" className="control justify-self-start" disabled={loading || denied} onClick={() => void search()}>{labels.costsSearch}</button>
       {searched && <><p className="field-hint">{rows.length ? labels.costsResultsHint : labels.costsNoEmployees}</p>
         {!!rows.length && <label className="field" htmlFor="leave-cost-employee"><span>{labels.costsEmployee}</span>
           <select id="leave-cost-employee" value={employeeId} disabled={loading || denied} onChange={event => void select(event.target.value)}>

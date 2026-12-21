@@ -2,7 +2,8 @@ import type { AuditListInput, AuditModule, AuditResult } from '../../../../share
 import type { Language } from '../../i18n/locale.ts';
 
 export type AuditFilters = Omit<AuditListInput, 'cursor'>;
-export type AuditFilterDraft = { from: string; to: string; actorUserId: string; module: AuditModule | ''; result: AuditResult | '' };
+type ActivityFields = Pick<AuditFilters,'page'|'action'|'username'|'control'|'session'|'slow'>;
+export type AuditFilterDraft = ActivityFields & { from: string; to: string; actorUserId: string; module: AuditModule | ''; result: AuditResult | '' };
 export const isIdentifier = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 const dayMs = 86_400_000;
 const riyadhOffsetMs = 3 * 60 * 60_000;
@@ -22,7 +23,10 @@ export function normalizeAuditFilters(draft: AuditFilterDraft): { filters: Audit
   if (from === null || to === null || to <= from || to - from > 31 * dayMs) return { error: 'invalidPeriod' };
   const actorUserId = draft.actorUserId.trim();
   if (actorUserId && !isIdentifier(actorUserId)) return { error: 'invalidIdentifier' };
-  return { filters: { from: new Date(from).toISOString(), to: new Date(to).toISOString(),
+  const { username, session, page, action, control, slow } = draft;
+  return { filters: { ...(username?.trim() ? {username: username.trim()} : {}), ...(session ? {session} : {}),
+    ...(page ? {page} : {}), ...(action ? {action} : {}), ...(control ? {control} : {}), ...(slow ? {slow} : {}),
+    from: new Date(from).toISOString(), to: new Date(to).toISOString(),
     ...(actorUserId ? { actorUserId: actorUserId.toLowerCase() } : {}),
     ...(draft.module ? { module: draft.module } : {}), ...(draft.result ? { result: draft.result } : {}) } };
 }
@@ -36,7 +40,7 @@ export function readAuditSubmission(values: Pick<FormData, 'get'>, draft: AuditF
   return { draft: submitted, filters: normalized.filters, rolling: rolling && !customPeriod && unchangedPeriod };
 }
 export function auditDraftFromFilters(filters: AuditFilters): AuditFilterDraft {
-  return { from: localValue(Date.parse(filters.from)), to: localValue(Date.parse(filters.to)),
+  return { ...filters, from: localValue(Date.parse(filters.from)), to: localValue(Date.parse(filters.to)),
     actorUserId: filters.actorUserId ?? '', module: filters.module ?? '', result: filters.result ?? '' };
 }
 export function refreshAuditWindow(filters: AuditFilters, rolling: boolean, now = Date.now()): AuditFilters {

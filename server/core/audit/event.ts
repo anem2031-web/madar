@@ -1,9 +1,12 @@
 import type { AuditEmployeeFieldName, AuditValues } from '../../../shared/audit/contracts.ts';
 import { employeeFieldKeys } from '../../../shared/employees/fields.ts';
 import { safeLeavePolicy } from './leave-policy.ts';
+import { isIP } from 'node:net';
+import { activityActions, durationLimit, isControl, isPageId, sessionPattern, type Trace } from '../../../shared/audit/activity.ts';
 
 export type { AuditValues };
 export type AuditMetadata = Partial<{
+  trace: Trace;
   count: number; changed: boolean; entityType: 'branch' | 'department'; filterTypes: string[];
   source: string; revokedSessions: number;
   operationId: string; replayed: boolean; changedFields: AuditEmployeeFieldName[];
@@ -27,6 +30,7 @@ const valueKeys = ['roleId', 'accountStatus', 'mustChangePassword', 'authVersion
 const organizationValueKeys = [...valueKeys, 'nameEn'];
 const leaveValueKeys = ['name', 'nameEn', 'state', 'policy', 'version'];
 const leaveActions = new Set(['leave_center.list', 'leave_center.detail', 'leave_center.create', 'leave_center.update', 'leave_center.create.replay', 'leave_center.update.replay']);
+const configActions = new Set(['read','search','preview','link','prepare','activate','cancel','routing','holiday','exception','replay'].map(key=>'leave_config.'+key));
 const timeActions = new Set(['time_settings.current', 'time_settings.history', 'time_settings.detail', 'time_settings.preview',
   'time_settings.save', 'time_settings.correct', 'time_settings.save.replay']);
 const timeValueKeys = ['calendarKind', 'startMinute', 'endMinute', 'effectiveDate', 'version'];
@@ -78,6 +82,10 @@ function timestamp(value: unknown): string {
 }
 function values(input: unknown, module: string): AuditValues | null {
   if (input === null || input === undefined) return null;
+  if (module === 'leave_config') {
+    const row = object(input, ['version']);
+    return { version: integer(row.version, 1) };
+  }
   if (module === 'time_settings') {
     // A basis reference belongs only to the time version, never to the audit trail.
     const row = object(input, timeValueKeys);
@@ -124,12 +132,26 @@ function values(input: unknown, module: string): AuditValues | null {
   }
   return result as AuditValues;
 }
+export function readTrace(value: unknown): Trace {
+  const row = object(value, ['page', 'session', 'control', 'ip', 'device', 'browser', 'durationMs', 'reference']);
+  if (row.page !== undefined && !isPageId(row.page)) return invalid();
+  if (row.control !== undefined && !isControl(row.control)) return invalid();
+  if (row.ip !== undefined && (typeof row.ip !== 'string' || row.ip.length > 45 || row.ip.includes('%') || !isIP(row.ip))) return invalid();
+  if (row.session !== undefined && (typeof row.session !== 'string' || !sessionPattern.test(row.session))) return invalid();
+  if (row.device !== undefined && !['Android','iOS','Desktop','Other'].some(v => v === row.device)) return invalid();
+  if (row.browser !== undefined && !['Edge','Firefox','Safari','Chrome','Other'].some(v => v === row.browser)) return invalid();
+  if (row.durationMs !== undefined) integer(row.durationMs, 0, durationLimit);
+  if (row.reference !== undefined) uuid(row.reference);
+  return { ...row } as Trace;
+}
 function metadata(input: unknown, module: string): AuditMetadata | null {
   if (input === null || input === undefined) return null;
-  const value = object(input, module === 'time_settings' ? timeMetadataKeys : module === 'employees' ? employeeMetadataKeys : metadataKeys);
+  const keys = module === 'activity' ? [] : module === 'time_settings' || module === 'leave_config' ? timeMetadataKeys : module === 'employees' ? employeeMetadataKeys : metadataKeys;
+  const value = object(input, [...keys, 'trace']);
   const result: AuditMetadata = {};
   for (const [key, entry] of Object.entries(value)) {
-    if (key === 'count' || key === 'revokedSessions') result[key] = integer(entry);
+    if (key === 'trace') result.trace = readTrace(entry);
+    else if (key === 'count' || key === 'revokedSessions') result[key] = integer(entry);
     else if (key === 'changed') result.changed = boolean(entry);
     else if (key === 'replayed') result.replayed = boolean(entry);
     else if (key === 'operationId') result.operationId = uuid(entry);
@@ -159,8 +181,10 @@ export function normalizeAuditEvent(input: unknown): NormalizedAuditEvent {
   const value = object(input, eventKeys);
   const module = safeCode(value.module, 64);
   const action = safeCode(value.action, 96);
+  if (module === 'activity' ? !activityActions.includes(action) : action.startsWith('activity.')) return invalid();
   if (module === 'employees' ? !employeeActions.has(action) : action.startsWith('employees.')) return invalid();
   if (module === 'leave_center' ? !leaveActions.has(action) : action.startsWith('leave_center.')) return invalid();
+  if (module === 'leave_config' ? !configActions.has(action) : action.startsWith('leave_config.')) return invalid();
   if (module === 'time_settings' ? !timeActions.has(action) : action.startsWith('time_settings.')) return invalid();
   const event: NormalizedAuditEvent = {
     eventId: uuid(value.eventId), occurredAt: timestamp(value.occurredAt),

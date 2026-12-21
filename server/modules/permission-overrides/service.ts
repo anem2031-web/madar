@@ -42,7 +42,8 @@ export function createPermissionOverridesService(store: PermissionOverridesStore
     const outcome = await store.transaction(async tx => {
       let actor: AuthUser | null = null;
       try {
-        actor = (await auth.authorizeInTransaction(tx, request, 'permissions.manage_overrides', clock(), current => { actor = current; })).user;
+        actor = (await auth.authorizeInTransaction(tx, request, 'permissions.manage_overrides', clock(), current => { actor = current; },
+          action === 'permissions.overrides.list' ? 'read' : 'write')).user;
         return { value: await work(tx, actor) };
       } catch (error) {
         if (!(error instanceof AuthFault || error instanceof OverridesFault)) throw error;

@@ -5,11 +5,27 @@ import type { Language } from '../../i18n/locale.ts';
 export type AuditLabels = Record<keyof typeof ar, string>;
 export const auditMessages: Record<Language, AuditLabels> = { ar, en };
 const moduleKeys: Record<string, keyof AuditLabels> = {
+  activity: 'activityModule',
+  leave_config: 'moduleConfig',
   time_settings: 'moduleTimeSettings',
   leave_center: 'moduleLeaveCenter',
   auth: 'moduleAuth', users: 'moduleUsers', permissions: 'modulePermissions', organization: 'moduleOrganization', numbering: 'moduleNumbering', audit: 'moduleAudit', employees: 'moduleEmployees',
 };
-const actionKeys: Record<string, keyof AuditLabels> = {
+export const actionKeys: Record<string, keyof AuditLabels> = {
+  'activity.open':'opened', 'activity.blocked':'blockedPage', 'activity.click':'clicked', 'activity.search':'searched',
+  'activity.filter':'filtered', 'activity.ready':'ready', 'activity.error':'clientError', 'activity.slow':'slow',
+  'leave_config.read': 'config_read',
+  'leave_config.search': 'config_search',
+  'leave_config.preview': 'config_preview',
+  'leave_config.link': 'config_link',
+  'leave_config.prepare': 'config_prepare',
+  'leave_config.activate': 'config_activate',
+  'leave_config.cancel': 'config_cancel',
+  'leave_config.routing': 'config_routing',
+  'leave_config.holiday': 'config_holiday',
+  'leave_config.exception': 'config_exception',
+  'leave_config.replay': 'config_replay',
+  'users.link_employee': 'config_link',
   'time_settings.current': 'timeSettingsCurrent', 'time_settings.history': 'timeSettingsHistory', 'time_settings.detail': 'timeSettingsDetail',
   'time_settings.preview': 'timeSettingsPreview', 'time_settings.save': 'timeSettingsSave', 'time_settings.correct': 'timeSettingsCorrect',
   'time_settings.save.replay': 'timeSettingsReplay',

@@ -1,0 +1,978 @@
+{
+  "decision": "D-271",
+  "followUp": "C-465",
+  "target": "madartest",
+  "startedUTC": "2026-12-19T14:35:28.288Z",
+  "cases": [
+    {
+      "name": "role_matrix_routes_and_denials",
+      "passed": true,
+      "projected": 25,
+      "deniedCalls": 5
+    },
+    {
+      "name": "first_revision_race",
+      "passed": true,
+      "commits": 1,
+      "stale": 1
+    },
+    {
+      "name": "two_drafts_same_effective_date_and_cancellation",
+      "passed": true,
+      "scheduled": 1,
+      "cancelled": 1,
+      "duplicateBlocked": true,
+      "retroactiveBlocked": true
+    },
+    {
+      "name": "revocation_between_preview_and_write",
+      "passed": true
+    },
+    {
+      "name": "forced_rollback_before_commit_and_retry",
+      "passed": true
+    },
+    {
+      "name": "lost_response_and_changed_payload",
+      "passed": true
+    },
+    {
+      "name": "ten_simultaneous_submissions_same_operation",
+      "passed": true,
+      "requests": 10,
+      "commits": 1,
+      "replays": 9,
+      "maxMs": 7690
+    },
+    {
+      "name": "holiday_employee_exception_and_concurrent_rest_change",
+      "passed": true,
+      "exceptionCount": 1,
+      "otherEmployeeUnaffected": true
+    },
+    {
+      "name": "ten_distinct_sessions_read_preview_and_contended_saves",
+      "passed": true,
+      "warmups": 1,
+      "rounds": 3,
+      "users": 10,
+      "success": 3,
+      "stale": 0,
+      "busy": 27
+    },
+    {
+      "name": "single_writer_successful_saves",
+      "passed": true,
+      "warmups": 1,
+      "users": 10,
+      "success": 10
+    },
+    {
+      "name": "concurrent_link_reauthentication_revocation_and_routing",
+      "passed": true,
+      "revokedSessions": 2,
+      "sharedEmployee": true,
+      "selfDecisionExcludedByHelper": true
+    },
+    {
+      "name": "occupied_revision_no_receipt_then_retry_and_stale",
+      "passed": true,
+      "busyMs": 1201,
+      "successfulRetries": 1,
+      "oldPreviewRejected": true,
+      "denialsAudited": 2
+    },
+    {
+      "name": "history_receipts_and_audit_consistency",
+      "passed": true,
+      "history": 28,
+      "originals": 28,
+      "saved": 28,
+      "replays": 10
+    },
+    {
+      "name": "explain_observed_selects",
+      "passed": true,
+      "statements": 33
+    }
+  ],
+  "samples": {
+    "read": {
+      "sessions": {
+        "n": 30,
+        "p50": 175,
+        "p95": 210,
+        "max": 216
+      },
+      "configuration_snapshot": {
+        "n": 30,
+        "p50": 158,
+        "p95": 181,
+        "max": 189
+      }
+    },
+    "preview": {
+      "sessions": {
+        "n": 30,
+        "p50": 156,
+        "p95": 180,
+        "max": 184
+      },
+      "configuration_snapshot": {
+        "n": 30,
+        "p50": 166,
+        "p95": 310,
+        "max": 316
+      }
+    },
+    "contendedSave": {
+      "sessions_locked": {
+        "n": 30,
+        "p50": 119,
+        "p95": 137,
+        "max": 138
+      },
+      "roles": {
+        "n": 30,
+        "p50": 127,
+        "p95": 151,
+        "max": 155
+      },
+      "write_operation_receipts": {
+        "n": 30,
+        "p50": 104,
+        "p95": 107,
+        "max": 110
+      },
+      "write_operation_receipts_locked": {
+        "n": 30,
+        "p50": 104,
+        "p95": 109,
+        "max": 111
+      },
+      "configuration_snapshot": {
+        "n": 30,
+        "p50": 150,
+        "p95": 203,
+        "max": 205
+      },
+      "leave_config_history_locked": {
+        "n": 30,
+        "p50": 113,
+        "p95": 129,
+        "max": 135
+      },
+      "leave_type_definitions_locked": {
+        "n": 3,
+        "p50": 107,
+        "p95": 116,
+        "max": 116
+      }
+    },
+    "singleSave": {
+      "sessions_locked": {
+        "n": 10,
+        "p50": 116,
+        "p95": 120,
+        "max": 120
+      },
+      "roles": {
+        "n": 10,
+        "p50": 114,
+        "p95": 125,
+        "max": 125
+      },
+      "write_operation_receipts": {
+        "n": 10,
+        "p50": 105,
+        "p95": 134,
+        "max": 134
+      },
+      "write_operation_receipts_locked": {
+        "n": 10,
+        "p50": 104,
+        "p95": 178,
+        "max": 178
+      },
+      "configuration_snapshot": {
+        "n": 10,
+        "p50": 141,
+        "p95": 197,
+        "max": 197
+      },
+      "leave_config_history_locked": {
+        "n": 10,
+        "p50": 112,
+        "p95": 178,
+        "max": 178
+      },
+      "leave_type_definitions_locked": {
+        "n": 5,
+        "p50": 107,
+        "p95": 181,
+        "max": 181
+      }
+    }
+  },
+  "before": {
+    "verifiedUTC": "2026-12-19T14:35:30.080Z",
+    "tls": true,
+    "inventory": {
+      "applicationTables": 31,
+      "columns": 289,
+      "indexesAndKeys": 82,
+      "foreignKeys": 37
+    },
+    "metadataSha256": "0011923b58fc7c0dc5c1bde5b0be3d5288acba5eeed34b0835a06c448f194a01",
+    "permissions": [
+      "employees.opening.correct",
+      "employees.opening.document",
+      "employees.rest.manage",
+      "employees.service.manage",
+      "leave.annual.activate",
+      "leave.annual.prepare",
+      "leave.annual.read",
+      "leave.holidays.exception",
+      "leave.holidays.manage",
+      "leave.routing.manage",
+      "users.link_employee"
+    ],
+    "otherRows": 0,
+    "unchangedPreviousStructure": true,
+    "migrations": 11,
+    "ledgerSha256": "6393fbca084f8d9a68cff1f768ebe03d196e2173514cb1a26702e1800b242981",
+    "lastId": 1160257
+  },
+  "fixture": {
+    "employees": 200,
+    "accounts": 10,
+    "branches": 1,
+    "roles": 2,
+    "newGrants": 8,
+    "verifiedAgainstCatalog": true
+  },
+  "latencyMs": {
+    "read": {
+      "n": 30,
+      "p50": 692,
+      "p95": 707,
+      "max": 708,
+      "target": 1000,
+      "met": true,
+      "over15s": 0,
+      "maxBytes": 5444
+    },
+    "preview": {
+      "n": 30,
+      "p50": 651,
+      "p95": 820,
+      "max": 828,
+      "target": 2000,
+      "met": true,
+      "over15s": 0,
+      "maxBytes": 497
+    },
+    "winner": {
+      "n": 3,
+      "p50": 1549,
+      "p95": 1581,
+      "max": 1581,
+      "target": 2000,
+      "met": true,
+      "over15s": 0,
+      "maxBytes": 99
+    },
+    "conflicts": {
+      "n": 27,
+      "p50": 1293,
+      "p95": 1327,
+      "max": 1330,
+      "target": 2000,
+      "met": true,
+      "over15s": 0,
+      "maxBytes": 49
+    },
+    "singleSave": {
+      "n": 10,
+      "p50": 1530,
+      "p95": 2556,
+      "max": 2556,
+      "target": 2000,
+      "met": false,
+      "over15s": 0,
+      "maxBytes": 99
+    }
+  },
+  "plans": [
+    {
+      "source": "sessions",
+      "locking": false,
+      "operators": [
+        "IndexJoin",
+        "IndexJoin_38Build",
+        "Projection_45Build",
+        "HashJoin",
+        "HashJoin_59Build",
+        "IndexReader_79Build",
+        "IndexFullScan",
+        "IndexHashJoin_67Probe",
+        "Selection_73Build",
+        "Point_Get",
+        "TableReader_62Probe",
+        "TableRangeScan",
+        "Batch_Point_Get_48Probe",
+        "TableReader_35Probe",
+        "TableReader_24Probe"
+      ],
+      "indexes": [
+        "uq_roles_code",
+        "uq_sessions_token_hash",
+        "PRIMARY"
+      ],
+      "pseudoStatistics": true
+    },
+    {
+      "source": "configuration_snapshot",
+      "locking": false,
+      "operators": [
+        "Union",
+        "Projection",
+        "TopN",
+        "IndexReader",
+        "IndexFullScan",
+        "IndexLookUp",
+        "Limit_75Build",
+        "IndexRangeScan",
+        "TableRowIDScan_74Probe",
+        "Limit_94Build",
+        "TableRowIDScan_93Probe",
+        "Limit_113Build",
+        "TableRowIDScan_112Probe"
+      ],
+      "indexes": [
+        "uq_operational_day_versions_revision",
+        "ix_operational_day_versions_effective",
+        "ix_config_history_section"
+      ],
+      "pseudoStatistics": true
+    },
+    {
+      "source": "users",
+      "locking": false,
+      "operators": [
+        "Projection",
+        "MergeJoin",
+        "Point_Get_23Build",
+        "Point_Get_22Probe"
+      ],
+      "indexes": [
+        "PRIMARY"
+      ],
+      "pseudoStatistics": false
+    },
+    {
+      "source": "employees",
+      "locking": false,
+      "operators": [
+        "Projection",
+        "TopN",
+        "IndexHashJoin",
+        "TableReader_58Build",
+        "TableFullScan",
+        "Selection_26Probe",
+        "IndexLookUp",
+        "IndexRangeScan_23Build",
+        "TableRowIDScan_24Probe"
+      ],
+      "indexes": [
+        "ix_employees_branch_number"
+      ],
+      "pseudoStatistics": true
+    },
+    {
+      "source": "configuration_snapshot",
+      "locking": false,
+      "operators": [
+        "Union",
+        "Projection",
+        "TopN",
+        "IndexReader",
+        "IndexFullScan",
+        "IndexLookUp",
+        "Limit_87Build",
+        "IndexRangeScan",
+        "TableRowIDScan_86Probe",
+        "Limit_106Build",
+        "TableRowIDScan_105Probe",
+        "Limit_125Build",
+        "TableRowIDScan_124Probe",
+        "Limit",
+        "IndexJoin",
+        "IndexLookUp_199Build",
+        "IndexRangeScan_197Build",
+        "TableRowIDScan_198Probe",
+        "TableReader_190Probe",
+        "TableRangeScan"
+      ],
+      "indexes": [
+        "uq_operational_day_versions_revision",
+        "ix_operational_day_versions_effective",
+        "ix_config_history_section"
+      ],
+      "pseudoStatistics": true
+    },
+    {
+      "source": "roles",
+      "locking": false,
+      "operators": [
+        "Sort",
+        "IndexReader",
+        "IndexFullScan"
+      ],
+      "indexes": [
+        "uq_roles_code"
+      ],
+      "pseudoStatistics": false
+    },
+    {
+      "source": "leave_routing",
+      "locking": false,
+      "operators": [
+        "Point_Get"
+      ],
+      "indexes": [
+        "uq_leave_routing_scope"
+      ],
+      "pseudoStatistics": false
+    },
+    {
+      "source": "users",
+      "locking": false,
+      "operators": [
+        "Projection",
+        "IndexJoin",
+        "TableReader_24Build",
+        "TableFullScan",
+        "TableReader_35Probe",
+        "TableRangeScan"
+      ],
+      "indexes": [],
+      "pseudoStatistics": true
+    },
+    {
+      "source": "configuration_snapshot",
+      "locking": false,
+      "operators": [
+        "Union",
+        "Projection",
+        "TopN",
+        "IndexReader",
+        "IndexFullScan",
+        "IndexLookUp",
+        "Limit_81Build",
+        "IndexRangeScan",
+        "TableRowIDScan_80Probe",
+        "Limit_100Build",
+        "TableRowIDScan_99Probe",
+        "Limit_119Build",
+        "TableRowIDScan_118Probe",
+        "TableReader",
+        "TableFullScan"
+      ],
+      "indexes": [
+        "uq_operational_day_versions_revision",
+        "ix_operational_day_versions_effective",
+        "ix_config_history_section"
+      ],
+      "pseudoStatistics": true
+    },
+    {
+      "source": "sessions",
+      "locking": true,
+      "operators": [
+        "SelectLock",
+        "Limit",
+        "IndexHashJoin",
+        "Selection_29Build",
+        "Point_Get",
+        "TableReader_18Probe",
+        "TableRangeScan"
+      ],
+      "indexes": [
+        "uq_sessions_token_hash"
+      ],
+      "pseudoStatistics": false
+    },
+    {
+      "source": "roles",
+      "locking": false,
+      "operators": [
+        "IndexJoin",
+        "IndexJoin_43Build",
+        "HashJoin_51Build",
+        "Point_Get_52Build",
+        "Batch_Point_Get_53Probe",
+        "TableReader_39Probe",
+        "Selection",
+        "TableRangeScan",
+        "TableReader_17Probe"
+      ],
+      "indexes": [
+        "PRIMARY"
+      ],
+      "pseudoStatistics": true
+    },
+    {
+      "source": "write_operation_receipts",
+      "locking": false,
+      "operators": [
+        "Point_Get"
+      ],
+      "indexes": [
+        "PRIMARY"
+      ],
+      "pseudoStatistics": false
+    },
+    {
+      "source": "write_operation_receipts",
+      "locking": true,
+      "operators": [
+        "Point_Get"
+      ],
+      "indexes": [
+        "PRIMARY"
+      ],
+      "pseudoStatistics": false
+    },
+    {
+      "source": "configuration_snapshot",
+      "locking": false,
+      "operators": [
+        "Union",
+        "Projection",
+        "TopN",
+        "IndexReader",
+        "IndexFullScan",
+        "IndexLookUp",
+        "Limit_78Build",
+        "IndexRangeScan",
+        "TableRowIDScan_77Probe",
+        "Limit_97Build",
+        "TableRowIDScan_96Probe",
+        "Limit_116Build",
+        "TableRowIDScan_115Probe",
+        "TableReader",
+        "TableFullScan"
+      ],
+      "indexes": [
+        "uq_operational_day_versions_revision",
+        "ix_operational_day_versions_effective",
+        "ix_config_history_section"
+      ],
+      "pseudoStatistics": true
+    },
+    {
+      "source": "leave_config_history",
+      "locking": true,
+      "operators": [
+        "SelectLock",
+        "TopN",
+        "IndexReader",
+        "IndexFullScan"
+      ],
+      "indexes": [
+        "ix_config_history_section"
+      ],
+      "pseudoStatistics": true
+    },
+    {
+      "source": "leave_type_definitions",
+      "locking": true,
+      "operators": [
+        "Projection",
+        "SelectLock",
+        "TableReader",
+        "TableFullScan"
+      ],
+      "indexes": [],
+      "pseudoStatistics": true
+    },
+    {
+      "source": "configuration_snapshot",
+      "locking": false,
+      "operators": [
+        "Union",
+        "Projection",
+        "TopN",
+        "IndexReader",
+        "IndexFullScan",
+        "IndexLookUp",
+        "Limit_93Build",
+        "IndexRangeScan",
+        "TableRowIDScan_92Probe",
+        "Limit_112Build",
+        "TableRowIDScan_111Probe",
+        "Limit_131Build",
+        "TableRowIDScan_130Probe",
+        "Limit",
+        "IndexJoin",
+        "IndexLookUp_205Build",
+        "IndexRangeScan_203Build",
+        "TableRowIDScan_204Probe",
+        "TableReader_196Probe",
+        "TableRangeScan",
+        "TableReader",
+        "TableFullScan"
+      ],
+      "indexes": [
+        "uq_operational_day_versions_revision",
+        "ix_operational_day_versions_effective",
+        "ix_config_history_section"
+      ],
+      "pseudoStatistics": true
+    },
+    {
+      "source": "operational_day_versions",
+      "locking": false,
+      "operators": [
+        "IndexLookUp",
+        "Limit_28Build",
+        "Selection",
+        "IndexRangeScan",
+        "TableRowIDScan_26Probe"
+      ],
+      "indexes": [
+        "ix_operational_day_versions_effective"
+      ],
+      "pseudoStatistics": false
+    },
+    {
+      "source": "employees",
+      "locking": false,
+      "operators": [
+        "StreamAgg",
+        "IndexReader",
+        "IndexFullScan"
+      ],
+      "indexes": [
+        "uq_employees_employee_number"
+      ],
+      "pseudoStatistics": false
+    },
+    {
+      "source": "configuration_snapshot",
+      "locking": false,
+      "operators": [
+        "Union",
+        "Projection",
+        "TopN",
+        "IndexReader",
+        "IndexFullScan",
+        "IndexLookUp",
+        "Limit_178Build",
+        "IndexRangeScan",
+        "TableRowIDScan_177Probe",
+        "Limit_197Build",
+        "TableRowIDScan_196Probe",
+        "Limit_216Build",
+        "TableRowIDScan_215Probe",
+        "TableReader",
+        "TableFullScan",
+        "TableDual",
+        "Limit_259Build",
+        "TableRowIDScan_258Probe"
+      ],
+      "indexes": [
+        "uq_operational_day_versions_revision",
+        "ix_operational_day_versions_effective",
+        "ix_config_history_section"
+      ],
+      "pseudoStatistics": true
+    },
+    {
+      "source": "configuration_snapshot",
+      "locking": false,
+      "operators": [
+        "Union",
+        "Projection",
+        "TopN",
+        "IndexReader",
+        "IndexFullScan",
+        "IndexLookUp",
+        "Limit_81Build",
+        "IndexRangeScan",
+        "TableRowIDScan_80Probe",
+        "Limit_100Build",
+        "TableRowIDScan_99Probe",
+        "Limit_119Build",
+        "TableRowIDScan_118Probe",
+        "TableReader",
+        "TableFullScan"
+      ],
+      "indexes": [
+        "uq_operational_day_versions_revision",
+        "ix_operational_day_versions_effective",
+        "ix_config_history_section"
+      ],
+      "pseudoStatistics": true
+    },
+    {
+      "source": "employees",
+      "locking": false,
+      "operators": [
+        "Projection",
+        "TopN",
+        "IndexJoin",
+        "Point_Get_31Build",
+        "TableReader_21Probe",
+        "TableRangeScan"
+      ],
+      "indexes": [
+        "PRIMARY"
+      ],
+      "pseudoStatistics": true
+    },
+    {
+      "source": "holiday_exceptions",
+      "locking": false,
+      "operators": [
+        "Sort",
+        "IndexLookUp",
+        "IndexRangeScan_14Build",
+        "TableRowIDScan_15Probe"
+      ],
+      "indexes": [
+        "uq_exception_replacement"
+      ],
+      "pseudoStatistics": false
+    },
+    {
+      "source": "employees",
+      "locking": false,
+      "operators": [
+        "Projection",
+        "Point_Get"
+      ],
+      "indexes": [
+        "PRIMARY"
+      ],
+      "pseudoStatistics": false
+    },
+    {
+      "source": "employee_rest_schedules",
+      "locking": false,
+      "operators": [
+        "TableReader",
+        "TableRangeScan"
+      ],
+      "indexes": [],
+      "pseudoStatistics": true
+    },
+    {
+      "source": "employees",
+      "locking": true,
+      "operators": [
+        "Projection",
+        "SelectLock",
+        "Point_Get"
+      ],
+      "indexes": [
+        "PRIMARY"
+      ],
+      "pseudoStatistics": false
+    },
+    {
+      "source": "configuration_snapshot",
+      "locking": false,
+      "operators": [
+        "Union",
+        "Projection",
+        "TopN",
+        "IndexReader",
+        "IndexFullScan",
+        "IndexLookUp",
+        "Limit_93Build",
+        "IndexRangeScan",
+        "TableRowIDScan_92Probe",
+        "Limit_112Build",
+        "TableRowIDScan_111Probe",
+        "Limit_131Build",
+        "TableRowIDScan_130Probe",
+        "Limit",
+        "IndexJoin",
+        "IndexLookUp_205Build",
+        "IndexRangeScan_203Build",
+        "TableRowIDScan_204Probe",
+        "TableReader_196Probe",
+        "TableRangeScan",
+        "TableReader",
+        "TableFullScan"
+      ],
+      "indexes": [
+        "uq_operational_day_versions_revision",
+        "ix_operational_day_versions_effective",
+        "ix_config_history_section"
+      ],
+      "pseudoStatistics": true
+    },
+    {
+      "source": "user_employee_links",
+      "locking": false,
+      "operators": [
+        "Projection",
+        "Sort",
+        "IndexHashJoin",
+        "IndexReader_42Build",
+        "IndexRangeScan",
+        "TableReader_16Probe",
+        "TableRangeScan"
+      ],
+      "indexes": [
+        "ix_links_employee_user"
+      ],
+      "pseudoStatistics": true
+    },
+    {
+      "source": "users",
+      "locking": true,
+      "operators": [
+        "Projection",
+        "SelectLock",
+        "MergeJoin",
+        "Point_Get_25Build",
+        "Point_Get_24Probe"
+      ],
+      "indexes": [
+        "PRIMARY"
+      ],
+      "pseudoStatistics": false
+    },
+    {
+      "source": "configuration_snapshot",
+      "locking": false,
+      "operators": [
+        "Union",
+        "Projection",
+        "TopN",
+        "IndexReader",
+        "IndexFullScan",
+        "IndexLookUp",
+        "Limit_87Build",
+        "IndexRangeScan",
+        "TableRowIDScan_86Probe",
+        "Limit_106Build",
+        "TableRowIDScan_105Probe",
+        "Limit_125Build",
+        "TableRowIDScan_124Probe",
+        "Limit",
+        "IndexJoin",
+        "IndexLookUp_205Build",
+        "IndexRangeScan_202Build",
+        "Selection_204Probe",
+        "TableRowIDScan",
+        "TableReader_195Probe",
+        "TableRangeScan"
+      ],
+      "indexes": [
+        "uq_operational_day_versions_revision",
+        "ix_operational_day_versions_effective",
+        "ix_config_history_section"
+      ],
+      "pseudoStatistics": true
+    },
+    {
+      "source": "employees",
+      "locking": false,
+      "operators": [
+        "Projection",
+        "TopN",
+        "IndexHashJoin",
+        "TableReader_53Build",
+        "TableFullScan",
+        "IndexLookUp_24Probe",
+        "IndexRangeScan_22Build",
+        "TableRowIDScan_23Probe"
+      ],
+      "indexes": [
+        "ix_employees_branch_number"
+      ],
+      "pseudoStatistics": true
+    },
+    {
+      "source": "users",
+      "locking": true,
+      "operators": [
+        "Projection",
+        "SelectLock",
+        "IndexJoin",
+        "TableReader_26Build",
+        "TableFullScan",
+        "TableReader_38Probe",
+        "TableRangeScan"
+      ],
+      "indexes": [],
+      "pseudoStatistics": true
+    },
+    {
+      "source": "leave_routing",
+      "locking": false,
+      "operators": [
+        "Point_Get"
+      ],
+      "indexes": [
+        "uq_leave_routing_scope"
+      ],
+      "pseudoStatistics": false
+    }
+  ],
+  "pool": {
+    "connectionLimit": 10,
+    "queueLimit": 10,
+    "acquisitionTimeoutMs": 3000,
+    "active": 0,
+    "waiting": 0,
+    "connecting": 0,
+    "closed": false,
+    "admitted": 341,
+    "timedOut": 0,
+    "busy": 0,
+    "totalWaitMs": 15492.035299999901,
+    "totalExecutionMs": 266644.6967000004,
+    "maxWaitMs": 596.3966999999975,
+    "maxExecutionMs": 7131.7595,
+    "releaseFailures": 0
+  },
+  "after": {
+    "verifiedUTC": "2026-12-19T14:37:56.693Z",
+    "tls": true,
+    "inventory": {
+      "applicationTables": 31,
+      "columns": 289,
+      "indexesAndKeys": 82,
+      "foreignKeys": 37
+    },
+    "metadataSha256": "0011923b58fc7c0dc5c1bde5b0be3d5288acba5eeed34b0835a06c448f194a01",
+    "permissions": [
+      "employees.opening.correct",
+      "employees.opening.document",
+      "employees.rest.manage",
+      "employees.service.manage",
+      "leave.annual.activate",
+      "leave.annual.prepare",
+      "leave.annual.read",
+      "leave.holidays.exception",
+      "leave.holidays.manage",
+      "leave.routing.manage",
+      "users.link_employee"
+    ],
+    "otherRows": 0,
+    "unchangedPreviousStructure": true,
+    "migrations": 11,
+    "ledgerSha256": "6393fbca084f8d9a68cff1f768ebe03d196e2173514cb1a26702e1800b242981",
+    "lastId": 1160257
+  },
+  "cleaned": true,
+  "finishedUTC": "2026-12-19T14:37:56.693Z",
+  "functionalChecksPassed": true,
+  "targetsMet": false
+}

@@ -22,7 +22,7 @@ test('deletion confirmation explains the permanent effect in both languages and 
       expect(html).toContain(draft.employeeId ? labels.edit : labels.add); expect(html).toContain(`<bdi>${draft.id}</bdi>`);
       expect(html).toContain(`${draft.step + 1}/3`); expect(html).not.toContain('name="');
       expect(html.indexOf(`>${labels.cancel}</button>`)).toBeLessThan(html.indexOf(`>${labels.draftDeletePermanently}</button>`));
-      expect(html.match(/<button type="button"/g)).toHaveLength(2);
+      expect(html.match(/<button data-activity="(?:cancel|confirmDelete)" type="button"/g)).toHaveLength(2);
       expect(confirm).not.toHaveBeenCalled(); expect(cancel).not.toHaveBeenCalled();
     }
   }

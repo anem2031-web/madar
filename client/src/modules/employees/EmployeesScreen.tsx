@@ -53,19 +53,19 @@ export function EmployeesScreen({ language, permissions, verificationPending, ac
     {employees.reviewRequired && !employees.clientUpdateRequired && <p className="mt-4 text-sm leading-7 text-muted" role="status">{labels.reviewRequired}</p>}
     {employees.clientUpdateRequired && <div className="mt-4 min-w-0 rounded-xl border border-line p-4">
       <p role="status" className="text-sm leading-7">{labels.clientUpdateRequired}</p>
-      <button type="button" className="control mt-3" disabled={employees.pending} onClick={() => window.location.reload()}>{labels.reloadPage}</button>
+      <button data-activity="refresh" type="button" className="control mt-3" disabled={employees.pending} onClick={() => window.location.reload()}>{labels.reloadPage}</button>
     </div>}
     {employees.retryKind && <div className="mt-5 min-w-0 rounded-xl border border-line p-4">
       <p className="text-sm leading-7">{labels.retryHeld}</p><p className="field-hint mt-2">{labels.retryHint}</p>
       <div className="mt-3 flex flex-wrap gap-3">
-        <button type="button" className="control" disabled={blocked || employees.reviewRequired || !canRetry} onClick={() => { void employees.retry().then(saved => { if (saved) setEditor(null); }); }}>{labels.retrySame}</button>
-        <button type="button" className="control" disabled={blocked || employees.reviewRequired} onClick={() => { employees.discardAttempt(); setEditor(null); }}>{labels.discardAttempt}</button>
+        <button data-activity="retry" type="button" className="control" disabled={blocked || employees.reviewRequired || !canRetry} onClick={() => { void employees.retry().then(saved => { if (saved) setEditor(null); }); }}>{labels.retrySame}</button>
+        <button data-activity="discard" type="button" className="control" disabled={blocked || employees.reviewRequired} onClick={() => { employees.discardAttempt(); setEditor(null); }}>{labels.discardAttempt}</button>
       </div>
     </div>}
     <div className="mt-5 flex flex-wrap gap-3">
-      <button type="button" className="control" disabled={blocked || !!editor} onClick={() => { if (!employees.retryKind) setEditor(null); void employees.refresh(); }}>{labels.refresh}</button>
-      {canCreate && <button type="button" className="primary-button" disabled={writesBlocked || !!editor} onClick={() => begin({ kind: 'create' })}>{labels.add}</button>}
-      {(canCreate || canUpdate) && <button type="button" className="control" disabled={blocked || !!editor} onClick={() => setShowDrafts(value => !value)}>{labels.drafts}</button>}
+      <button data-activity="refresh" type="button" className="control" disabled={blocked || !!editor} onClick={() => { if (!employees.retryKind) setEditor(null); void employees.refresh(); }}>{labels.refresh}</button>
+      {canCreate && <button data-activity="add" type="button" className="primary-button" disabled={writesBlocked || !!editor} onClick={() => begin({ kind: 'create' })}>{labels.add}</button>}
+      {(canCreate || canUpdate) && <button data-activity="drafts" type="button" className="control" disabled={blocked || !!editor} onClick={() => setShowDrafts(value => !value)}>{labels.drafts}</button>}
     </div>
     {showDrafts && !editor && !employees.accessInvalid && <EmployeeDraftList labels={labels} disabled={pageBlocked || writeReviewRequired} access={accessHandlers}
       foregroundActions={foregroundActions} canCreate={canCreate} canUpdate={canUpdate} onMutationLockChange={setDraftDeleteLocked} onOpen={value => {
@@ -74,7 +74,7 @@ export function EmployeesScreen({ language, permissions, verificationPending, ac
     }} />}
     {branches.error && <RequestFailure code={branches.error} requestId={branches.errorRequestId} language={language}
       message={branches.error === 'AUTH_FORBIDDEN' ? labels.referencesDenied : labels.referencesFailed} />}
-    {branches.error && <button type="button" className="control mt-3" disabled={blocked || branches.loading} onClick={branches.reload}>{labels.retryReferences}</button>}
+    {branches.error && <button data-activity="retry" type="button" className="control mt-3" disabled={blocked || branches.loading} onClick={branches.reload}>{labels.retryReferences}</button>}
     {editor && !employees.accessInvalid && editorAllowed && <EmployeeForm permissions={permissions} key={editor.savedDraft?.draft.id ?? (editor.kind === 'create' ? 'create' : `${editor.employee.id}:${editor.employee.version}`)}
       savedDraft={editor.savedDraft} foregroundActions={foregroundActions} employee={editor.kind === 'update' ? editor.employee : undefined} branches={branches.rows} referencesAllowed={referencesAllowed}
       referencesLoading={branches.loading} referencesFailed={!!branches.error} language={language} labels={labels} disabled={writesBlocked}
@@ -99,8 +99,8 @@ export function EmployeesScreen({ language, permissions, verificationPending, ac
           employmentStatus: event.target.value === 'active' || event.target.value === 'inactive' ? event.target.value : '' }))}>
           <option value="">{labels.all}</option><option value="active">{labels.active}</option><option value="inactive">{labels.inactive}</option>
         </select></label>
-      <div className="flex flex-wrap gap-3 sm:col-span-2 lg:col-span-4"><button className="primary-button" type="submit" disabled={blocked}>{labels.applyFilters}</button>
-        <button className="control" type="button" disabled={blocked} onClick={() => { setFilters(blankFilters()); if (!employees.retryKind) setEditor(null); employees.applyFilters({}); }}>{labels.clearFilters}</button></div>
+      <div className="flex flex-wrap gap-3 sm:col-span-2 lg:col-span-4"><button data-activity="search" className="primary-button" type="submit" disabled={blocked}>{labels.applyFilters}</button>
+        <button data-activity="resetFilters" className="control" type="button" disabled={blocked} onClick={() => { setFilters(blankFilters()); if (!employees.retryKind) setEditor(null); employees.applyFilters({}); }}>{labels.clearFilters}</button></div>
       {!referencesAllowed && <p className="field-hint sm:col-span-2 lg:col-span-4">{labels.referencesDenied}</p>}
       {departments.error && <p className="field-hint sm:col-span-2 lg:col-span-4" role="alert">{labels.referencesFailed}</p>}
     </form>
@@ -114,22 +114,22 @@ export function EmployeesScreen({ language, permissions, verificationPending, ac
             <td className="p-4"><bdi>{employee.employeeNumber}</bdi></td><td className="p-4"><bdi>{employeeLocalized(employee.fullName, employee.fullNameEn, language)}</bdi></td>
             <td className="p-4"><bdi>{employeeLocalized(employee.branchName, employee.branchNameEn, language)}</bdi></td><td className="p-4"><bdi>{employeeLocalized(employee.departmentName, employee.departmentNameEn, language)}</bdi></td>
             <td className="p-4"><bdi>{employeeLocalized(employee.jobTitle, employee.jobTitleEn, language)}</bdi></td><td className="p-4">{employeeDateLabel(employee.joinedOn, language)}</td>
-            <td className="p-4">{labels[employee.employmentStatus]}</td><td className="p-4"><button type="button" className="control whitespace-nowrap" disabled={blocked}
+            <td className="p-4">{labels[employee.employmentStatus]}</td><td className="p-4"><button data-activity="details" type="button" className="control whitespace-nowrap" disabled={blocked}
               onClick={() => { if (!employees.retryKind) setEditor(null); employees.select(employee.id); }}>{labels.details}</button></td>
           </tr>)}</tbody>
         </table>
       </div>}
     <nav className="mt-5 flex flex-wrap justify-between gap-3" aria-label={labels.list}>
-      <button type="button" className="control" disabled={blocked || !employees.hasPrevious} onClick={() => { if (!employees.retryKind) setEditor(null); employees.previous(); }}>{labels.previous}</button>
-      <button type="button" className="control" disabled={blocked || !employees.hasNext} onClick={() => { if (!employees.retryKind) setEditor(null); employees.next(); }}>{labels.next}</button>
+      <button data-activity="previous" type="button" className="control" disabled={blocked || !employees.hasPrevious} onClick={() => { if (!employees.retryKind) setEditor(null); employees.previous(); }}>{labels.previous}</button>
+      <button data-activity="next" type="button" className="control" disabled={blocked || !employees.hasNext} onClick={() => { if (!employees.retryKind) setEditor(null); employees.next(); }}>{labels.next}</button>
     </nav>
     {employees.loadingDetails && <p role="status" className="py-6 text-sm text-muted">{labels.loadingDetails}</p>}
     {employees.selected && <section className="mt-8 min-w-0 rounded-2xl border border-line p-4 sm:p-6" aria-labelledby="employee-detail-heading">
       <div className="flex flex-wrap items-center justify-between gap-3"><h3 id="employee-detail-heading" className="text-lg font-bold">{labels.profile}: <bdi>{employeeLocalized(employees.selected.fullName, employees.selected.fullNameEn, language)}</bdi></h3>
-        <button type="button" className="control" disabled={blocked} onClick={() => { if (!employees.retryKind) setEditor(null); employees.close(); }}>{labels.close}</button></div>
+        <button data-activity="close" type="button" className="control" disabled={blocked} onClick={() => { if (!employees.retryKind) setEditor(null); employees.close(); }}>{labels.close}</button></div>
       <EmployeeDetails employee={employees.selected} language={language} labels={labels} />
       <div className="mt-5 flex flex-wrap gap-3">
-        {canUpdate && <button type="button" className="control" disabled={writesBlocked} onClick={() => begin({ kind: 'update', employee: employees.selected! })}>{labels.edit}</button>}
+        {canUpdate && <button data-activity="edit" type="button" className="control" disabled={writesBlocked} onClick={() => begin({ kind: 'update', employee: employees.selected! })}>{labels.edit}</button>}
       </div>
       <LeavePanel key={employees.selected.id+employees.selected.version} actions={employees} permissions={permissions} language={language} employee={employees.selected} disabled={writesBlocked}/>
     </section>}</div>

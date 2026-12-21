@@ -1,0 +1,229 @@
+{
+  "decision": "D-272",
+  "followUp": "C-467",
+  "target": "madar",
+  "migration": "database/migrations/0010_annual_leave_configuration.sql",
+  "hash": "e7d058fceb3b8608de17a9a8dd1c6a694fc259dcb8d7f1ec9310107b44b16ef6",
+  "createdAt": 1797620415813,
+  "preflight": {
+    "verifiedUTC": "2026-12-20T06:31:29.888Z",
+    "tls": true,
+    "inventory": {
+      "applicationTables": 25,
+      "columns": 247,
+      "indexesAndKeys": 60,
+      "foreignKeys": 26
+    },
+    "metadataSha256": "29b5e616b2523338647d67c40947bd3debce0f03c1f4fc2788bdb7e82713622f",
+    "previousSha256": "29b5e616b2523338647d67c40947bd3debce0f03c1f4fc2788bdb7e82713622f",
+    "migrations": 10,
+    "last": {
+      "id": "60001",
+      "hash": "bc8d9e838fea32fb61a174ccff403e0b3c738b068d3739359e76c58a96e80627",
+      "created_at": 1797605420061
+    },
+    "ledgerSha256": "8c3870f13460d2eb67715fcaafde8910e17452f6eb51ad77f91fe8b03a4b142c",
+    "permissions": 14,
+    "roleAssignments": 23,
+    "roles": [
+      "hr",
+      "system_admin"
+    ],
+    "matchedTestSnapshot": true,
+    "comparison": "Original production ordering retained. For cross-schema fingerprints only, use the test employee column order and referenced schema name. audit_outbox index listing order differs; individual key columns match."
+  },
+  "backup": {
+    "path": "backups/madar-pre-0010-e7d058fceb3b.dpapi",
+    "sha256": "6c22a9dd9c74b9751327a9c208d18a4c192f9d0e4274d954ea2f279d0683d7c7",
+    "protection": "Windows DPAPI CurrentUser",
+    "verifiedDecryptionAndComparison": true,
+    "definitions": 26,
+    "dependencyOrderVerified": true,
+    "fullTableContents": [
+      "permissions",
+      "role_permissions",
+      "__drizzle_migrations"
+    ],
+    "roleReferences": [
+      "id",
+      "code"
+    ],
+    "employeeRecords": false,
+    "fullDatabaseBackup": false,
+    "restoreTested": false
+  },
+  "application": {
+    "phase": "verified",
+    "executed": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "startedUTC": "2026-12-20T06:32:04.400Z",
+    "structure": {
+      "applicationTables": 31,
+      "columns": 289,
+      "indexesAndKeys": 82,
+      "foreignKeys": 37
+    },
+    "committedUTC": "2026-12-20T06:32:41.002Z",
+    "insertCounts": [
+      7,
+      3,
+      5
+    ],
+    "ledgerRow": {
+      "id": "90001",
+      "hash": "e7d058fceb3b8608de17a9a8dd1c6a694fc259dcb8d7f1ec9310107b44b16ef6",
+      "created_at": 1797620415813
+    },
+    "after": {
+      "tls": true,
+      "inventory": {
+        "applicationTables": 31,
+        "columns": 289,
+        "indexesAndKeys": 82,
+        "foreignKeys": 37
+      },
+      "metadataSha256": "e9a0391f4ab5181d40531db434e778c8de07d4a4806b587e479263afd2492b6e",
+      "previousSha256": "29b5e616b2523338647d67c40947bd3debce0f03c1f4fc2788bdb7e82713622f",
+      "migrations": 11,
+      "last": {
+        "id": "90001",
+        "hash": "e7d058fceb3b8608de17a9a8dd1c6a694fc259dcb8d7f1ec9310107b44b16ef6",
+        "created_at": 1797620415813
+      },
+      "ledgerSha256": "ef5295181ae4b7d900148e791dcb583ec4073af000ba23014a81bf0505cd0267",
+      "permissions": 21,
+      "roleAssignments": 31,
+      "roles": [
+        "hr",
+        "system_admin"
+      ],
+      "newTables": [
+        "annual_policies",
+        "holiday_exceptions",
+        "leave_config_history",
+        "leave_holidays",
+        "leave_routing",
+        "user_employee_links"
+      ],
+      "newTablesEmpty": true,
+      "originalDefinitionsUnchanged": true,
+      "originalAssignmentsUnchanged": true,
+      "addedPermissions": [
+        "users.link_employee",
+        "leave.annual.read",
+        "leave.annual.prepare",
+        "leave.annual.activate",
+        "leave.routing.manage",
+        "leave.holidays.manage",
+        "leave.holidays.exception"
+      ],
+      "roleGrants": {
+        "hr": [
+          "leave.annual.prepare",
+          "leave.annual.read",
+          "leave.holidays.exception"
+        ],
+        "system_admin": [
+          "leave.annual.activate",
+          "leave.annual.read",
+          "leave.holidays.manage",
+          "leave.routing.manage",
+          "users.link_employee"
+        ]
+      },
+      "matchedTestSnapshot": true
+    }
+  },
+  "independentReadback": {
+    "verifiedUTC": "2026-12-20T06:32:57.358Z",
+    "tls": true,
+    "inventory": {
+      "applicationTables": 31,
+      "columns": 289,
+      "indexesAndKeys": 82,
+      "foreignKeys": 37
+    },
+    "metadataSha256": "e9a0391f4ab5181d40531db434e778c8de07d4a4806b587e479263afd2492b6e",
+    "previousSha256": "29b5e616b2523338647d67c40947bd3debce0f03c1f4fc2788bdb7e82713622f",
+    "migrations": 11,
+    "last": {
+      "id": "90001",
+      "hash": "e7d058fceb3b8608de17a9a8dd1c6a694fc259dcb8d7f1ec9310107b44b16ef6",
+      "created_at": 1797620415813
+    },
+    "ledgerSha256": "ef5295181ae4b7d900148e791dcb583ec4073af000ba23014a81bf0505cd0267",
+    "permissions": 21,
+    "roleAssignments": 31,
+    "roles": [
+      "hr",
+      "system_admin"
+    ],
+    "newTables": [
+      "annual_policies",
+      "holiday_exceptions",
+      "leave_config_history",
+      "leave_holidays",
+      "leave_routing",
+      "user_employee_links"
+    ],
+    "newTablesEmpty": true,
+    "originalDefinitionsUnchanged": true,
+    "originalAssignmentsUnchanged": true,
+    "addedPermissions": [
+      "users.link_employee",
+      "leave.annual.read",
+      "leave.annual.prepare",
+      "leave.annual.activate",
+      "leave.routing.manage",
+      "leave.holidays.manage",
+      "leave.holidays.exception"
+    ],
+    "roleGrants": {
+      "hr": [
+        "leave.annual.prepare",
+        "leave.annual.read",
+        "leave.holidays.exception"
+      ],
+      "system_admin": [
+        "leave.annual.activate",
+        "leave.annual.read",
+        "leave.holidays.manage",
+        "leave.routing.manage",
+        "users.link_employee"
+      ]
+    },
+    "matchedTestSnapshot": true
+  }
+}

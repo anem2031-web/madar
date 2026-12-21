@@ -1,6 +1,7 @@
 export { auditEvents, auditOutbox } from './audit.ts';
 export { authThrottles, sessions, users } from './auth.ts';
 export * from './employee-leave.ts';
+export * from './leave-configuration.ts';
 export { employees } from './employees.ts';
 export { numberingCounters, numberingIssuances, numberingSeries } from './numbering.ts';
 export { branches, departments } from './organization.ts';

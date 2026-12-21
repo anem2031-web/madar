@@ -98,7 +98,7 @@ export function LeavePolicyForm({ definition, labels, disabled, pending, onCance
       <label className="flex items-start gap-3 text-sm leading-7"><input type="checkbox" className="mt-2 shrink-0" checked={policy.requiresApproval} onChange={event => set('requiresApproval', event.target.checked)} /><span>{labels.approval}</span></label>
       <label className="field" htmlFor="leave-policy-notes"><span>{labels.notes}</span><textarea className="w-full min-w-0 resize-y rounded-[9px] border border-line bg-paper px-[9px] py-[7px] text-[length:var(--type-field)] leading-normal max-sm:text-base disabled:bg-surface" id="leave-policy-notes" name="leave-policy-notes" dir="auto" rows={4} maxLength={2000} value={policy.notes} onChange={event => set('notes', event.target.value)} /></label>
       {validation && <p className="feedback feedback-error" role="alert">{labels[validation]}</p>}
-      <div className="flex flex-wrap gap-3"><button type="submit" className="primary-button">{pending ? labels.working : labels.save}</button><button type="button" className="control" onClick={onCancel}>{labels.cancel}</button></div>
+      <div className="flex flex-wrap gap-3"><button data-activity="save" type="submit" className="primary-button">{pending ? labels.working : labels.save}</button><button data-activity="cancel" type="button" className="control" onClick={onCancel}>{labels.cancel}</button></div>
     </fieldset>
   </form>;
 }

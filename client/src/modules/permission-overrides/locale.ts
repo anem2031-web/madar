@@ -7,6 +7,13 @@ export type PermissionLabels = Record<keyof typeof ar, string>;
 export const permissionMessages: Record<Language, PermissionLabels> = { ar, en };
 
 export const permissionLabelKeys = {
+  'users.link_employee': 'linkEmployee',
+  'leave.annual.read': 'annualRead',
+  'leave.annual.prepare': 'annualPrepare',
+  'leave.annual.activate': 'annualActivate',
+  'leave.routing.manage': 'routingManage',
+  'leave.holidays.manage': 'holidayManage',
+  'leave.holidays.exception': 'holidayException',
   'employees.read': 'employeeRead',
   'employees.create': 'employeeCreate',
   'employees.update': 'employeeUpdate',

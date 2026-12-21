@@ -36,6 +36,11 @@ export function WorkspaceLayout({ language, onLanguageChange, pathname, username
   blockedRef.current = blocked;
   const items: NavigationItem[] = [{ id: 'workspace', path: '/', label: shell.workspace },
     ...getAllowedLandingPages(permissions).map(page => ({ id: page.id, path: page.path, label: pageLabels[page.id] }))];
+  const group = [
+    ['leave-center','annual-policy'],
+    ['time-settings','leave-routing','holidays'],
+  ].find(ids => items.some(item => item.path===pathname && ids.includes(item.id)));
+  const tabs = items.filter(item => group?.includes(item.id));
   const currentTitle = items.find(item => item.path === pathname)?.label ?? shell.workspace;
   const closeDrawer = useCallback((focus: 'trigger' | 'content' | 'none') => { drawerCloseFocus.current = focus; setDrawerOpen(false); }, []);
   const choosePage = (path: PagePath) => {
@@ -76,10 +81,16 @@ export function WorkspaceLayout({ language, onLanguageChange, pathname, username
     </aside>
     <div className="workspace-body">
       <header className="workspace-header">
-        <div className="shell-header-context"><button ref={menuRef} type="button" className="shell-icon-button shell-menu-trigger" aria-label={shell.openMenu} aria-controls="workspace-navigation-dialog" aria-expanded={drawerOpen} disabled={blocked} onClick={() => { drawerCloseFocus.current = 'none'; setDrawerOpen(true); }}><ShellIcon name="menu" /></button><span className="shell-context-icon" aria-hidden="true"><ShellIcon name="building" /></span><div className="shell-context-copy"><p className="shell-context-caption">{labels.appName}<span aria-hidden="true"> · </span>{labels.appDescription}</p><h1 className="shell-context-title">{currentTitle}</h1></div></div>
-        <div className="shell-header-actions"><div className="shell-identity"><p className="shell-username"><bdi dir="auto">{username}</bdi></p><p className="shell-role">{roleName}</p></div><button type="button" className="control shell-language-control" lang={nextLanguage} title={shell.language} onClick={onLanguageChange}>{nextLanguage === 'en' ? 'English' : 'العربية'}</button><button type="button" className="control shell-logout-control" onClick={onLogout} disabled={blocked}><ShellIcon name="logout" /><span>{labels.logout}</span></button></div>
+        <div className="shell-header-context"><button data-activity="menu" ref={menuRef} type="button" className="shell-icon-button shell-menu-trigger" aria-label={shell.openMenu} aria-controls="workspace-navigation-dialog" aria-expanded={drawerOpen} disabled={blocked} onClick={() => { drawerCloseFocus.current = 'none'; setDrawerOpen(true); }}><ShellIcon name="menu" /></button><span className="shell-context-icon" aria-hidden="true"><ShellIcon name="building" /></span><div className="shell-context-copy"><p className="shell-context-caption">{labels.appName}<span aria-hidden="true"> · </span>{labels.appDescription}</p><h1 className="shell-context-title">{currentTitle}</h1></div></div>
+        <div className="shell-header-actions"><div className="shell-identity"><p className="shell-username"><bdi dir="auto">{username}</bdi></p><p className="shell-role">{roleName}</p></div><button data-activity="language" type="button" className="control shell-language-control" lang={nextLanguage} title={shell.language} onClick={onLanguageChange}>{nextLanguage === 'en' ? 'English' : 'العربية'}</button><button data-activity="logout" type="button" className="control shell-logout-control" onClick={onLogout} disabled={blocked}><ShellIcon name="logout" /><span>{labels.logout}</span></button></div>
       </header>
-      <main id="workspace-main" ref={mainRef} tabIndex={-1} className="workspace-content"><div className="workspace-page">{children}</div></main>
+      <main id="workspace-main" ref={mainRef} tabIndex={-1} className="workspace-content"><div className="workspace-page">
+        {tabs.length > 1 && <div className="config-tabs mb-4 flex flex-wrap gap-2" role="group" aria-label={currentTitle}>
+          {tabs.map(tab => <button data-activity="tab" key={tab.id} type="button" className="control" aria-pressed={pathname===tab.path}
+            disabled={blocked} onClick={() => {if (pathname!==tab.path) choosePage(tab.path);}}>{tab.label}</button>)}
+        </div>}
+        {children}
+      </div></main>
       <footer className="workspace-footer"><span>{labels.appName}</span><span>{labels.accessNote}</span></footer>
     </div>
     <dialog id="workspace-navigation-dialog" ref={dialogRef} className="shell-drawer" aria-labelledby="workspace-menu-title" onCancel={event => { event.preventDefault(); closeDrawer('trigger'); }} onClose={() => setDrawerOpen(false)} onClick={event => {
@@ -88,7 +99,7 @@ export function WorkspaceLayout({ language, onLanguageChange, pathname, username
       if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) closeDrawer('trigger');
     }}>
       <div className="shell-drawer-root" inert={drawerSectionOpen} aria-hidden={drawerSectionOpen || undefined}>
-        <div className="shell-drawer-heading"><h2 id="workspace-menu-title">{shell.navigation}</h2><button ref={closeRef} type="button" className="shell-icon-button" aria-label={shell.closeMenu} onClick={() => closeDrawer('trigger')}><ShellIcon name="close" /></button></div>
+        <div className="shell-drawer-heading"><h2 id="workspace-menu-title">{shell.navigation}</h2><button data-activity="close" ref={closeRef} type="button" className="shell-icon-button" aria-label={shell.closeMenu} onClick={() => closeDrawer('trigger')}><ShellIcon name="close" /></button></div>
         <Brand language={language} blocked={blocked} onHome={() => choosePage('/')} />
       </div>
       <WorkspaceNavigation items={items} pathname={pathname} language={language} blocked={blocked} instanceId="workspace-touch" active={drawerOpen} drawer onSectionChange={setDrawerSectionOpen} onNavigate={choosePage} />

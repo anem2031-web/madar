@@ -2,6 +2,7 @@ import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from
 import { hashPassword, isPasswordAllowed, verifyPassword } from '../../core/auth/password.ts';
 import { effectivePermissions, hasPermission } from '../../core/permissions/guard.ts';
 import { AuthFault } from './errors.ts';
+import { bindActivitySession } from '../../core/errors/request-context.ts';
 import type { AuthAudit, AuthSession, AuthStore, AuthTransaction, AuthUser } from './store.ts';
 
 const idleMs = 30 * 60_000;
@@ -22,6 +23,7 @@ export function createAuthService(store: AuthStore, options: { origin: string; s
   const clock = options.now ?? (() => new Date());
   const digest = (value: string) => createHash('sha256').update(value).digest();
   const mac = (value: string) => createHmac('sha256', options.secret).update(value).digest('base64url');
+  const bindSession = (id: string) => bindActivitySession(createHmac('sha256', options.secret).update('activity:' + id).digest('hex').slice(0, 32));
   const validToken = (token?: string): token is string => typeof token === 'string' && /^[A-Za-z0-9_-]{43}$/.test(token);
   const csrf = (token: string) => mac(`csrf:${digest(token).toString('hex')}`);
   async function checkMutation(request: AuthRequest) {
@@ -58,11 +60,14 @@ export function createAuthService(store: AuthStore, options: { origin: string; s
     };
   }
   async function read(tx: AuthTransaction, request: AuthRequest, now: Date,
-    access?: { permission: string; lockActor: boolean }) {
+    access?: 'session' | { permission: string; lockActor: boolean }) {
     if (!validToken(request.token)) return null;
     const hash = digest(request.token);
-    const projected = access && tx.readAuthorization
-      ? await tx.readAuthorization(hash, access.permission, access.lockActor) : undefined;
+    // Multi-section screens must retain their complete permission projection.
+    let projected;
+    if (access === 'session') projected = await tx.readSnapshot?.(hash);
+    else if (access && tx.readAuthorization) projected = await tx.readAuthorization(hash, access.permission, access.lockActor);
+    else if (access && !access.lockActor) projected = await tx.readSnapshot?.(hash, access.permission);
     if (projected === null) return null;
     const session = projected ? projected.session : await tx.getSession(hash);
     if (!session || session.revokedAt || session.expiresAt <= now || (session.absoluteExpiresAt && session.absoluteExpiresAt <= now)) return null;
@@ -76,6 +81,7 @@ export function createAuthService(store: AuthStore, options: { origin: string; s
     const user = projected ? projected.user : await tx.getUser(session.userId);
     if (!user || user.id !== session.userId || user.accountStatus !== 'active' || user.authVersion !== session.authVersion) return null;
     if ((session.stage === 'authenticated' && user.mustChangePassword) || (session.stage === 'password_change' && !user.mustChangePassword)) return null;
+    bindSession(session.id);
     return { session, user };
   }
   function event(request: AuthRequest, now: Date, action: string, user: AuthUser | null, result: AuthAudit['result'], reasonCode: string | null = null): AuthAudit {
@@ -87,7 +93,7 @@ export function createAuthService(store: AuthStore, options: { origin: string; s
     if (request.origin && request.origin !== options.origin) throw new AuthFault('AUTH_FORBIDDEN');
     const result = await store.transaction(async tx => {
       const now = clock();
-      const current = await read(tx, request, now);
+      const current = await read(tx, request, now, 'session');
       if (current && request.token) return { view: view(current.session, request.token, current.user) };
       if (!await tx.consumeThrottle([Buffer.from(mac(`preauth:${request.peer}`), 'base64url')], now, 30, throttleMs)) return null;
       const fresh = makeSession(now);
@@ -123,6 +129,7 @@ export function createAuthService(store: AuthStore, options: { origin: string; s
       const fresh = makeSession(clock(), user);
       await tx.revokeSession(current.session.id, now);
       await tx.insertSession(fresh.session);
+      bindSession(fresh.session.id);
       await tx.appendAudit(event(request, now, 'auth.login', user, 'success'));
       return { view: view(fresh.session, fresh.token, user), token: fresh.token };
     });
@@ -154,6 +161,7 @@ export function createAuthService(store: AuthStore, options: { origin: string; s
       await tx.revokeUserSessions(user.id, now);
       const fresh = makeSession(now, user, current.session);
       await tx.insertSession(fresh.session);
+      bindSession(fresh.session.id);
       await tx.appendAudit(event(request, now, 'auth.password_change', user, 'success'));
       return { view: view(fresh.session, fresh.token, user), token: fresh.token };
     });
@@ -207,7 +215,12 @@ export function createAuthService(store: AuthStore, options: { origin: string; s
     return current;
   }
   const securityKey = (value: string) => Buffer.from(mac(value), 'base64url');
-  return { session, login, changePassword, logout, activity, requirePermission, authorizeInTransaction, checkMutation, securityKey };
+  async function activityActor(tx: AuthTransaction, request: AuthRequest) {
+    const current = await read(tx, request, clock(), 'session');
+    if (!current?.user || current.session.stage !== 'authenticated') throw new AuthFault('AUTH_REQUIRED');
+    return current.user;
+  }
+  return { session, login, changePassword, logout, activity, requirePermission, authorizeInTransaction, checkMutation, securityKey, activityActor };
 }
 
 export type AuthService = ReturnType<typeof createAuthService>;

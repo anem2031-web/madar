@@ -43,9 +43,9 @@ function OpeningInputs({value:v,set,t,min,allowNew}:{value:Opening;set:(v:Openin
         {v.sources.map((line,i)=><div className="my-3 grid gap-3 sm:grid-cols-3" key={i}>
           <TextField label={t.year} value={line.year} max={4} optional set={year=>patch({sources:v.sources.map((s,j)=>j===i?{...s,year}:s)})}/>
           <Amount label={t.amount} value={line.amount} set={amount=>patch({sources:v.sources.map((s,j)=>j===i?{...s,amount}:s)})}/>
-          <button type="button" className="control self-end" onClick={()=>patch({sources:v.sources.filter((_,j)=>i!==j)})}>{t.remove}</button>
+          <button data-activity="remove" type="button" className="control self-end" onClick={()=>patch({sources:v.sources.filter((_,j)=>i!==j)})}>{t.remove}</button>
         </div>)}
-        <button type="button" className="control my-2" onClick={()=>patch({sources:[...v.sources,{year:'',amount:''}]})}>+ {t.add}</button>
+        <button data-activity="add" type="button" className="control my-2" onClick={()=>patch({sources:[...v.sources,{year:'',amount:''}]})}>+ {t.add}</button>
       </details>
       <details open={!!v.bookings.length}><summary className="cursor-pointer font-bold">{t.bookings} ({v.bookings.length})</summary>
         {v.bookings.map((b,i)=>{
@@ -56,10 +56,10 @@ function OpeningInputs({value:v,set,t,min,allowNew}:{value:Opening;set:(v:Openin
             <DateField label={t.start} min={min} value={b.start} set={start=>update({start})}/>
             <DateField label={t.endRequired} min={b.start||min} value={b.end} set={end=>update({end})}/>
             <label className="flex items-center gap-2"><input type="checkbox" checked={b.included} onChange={e=>update({included:e.target.checked})}/>{t.included}</label>
-            <button type="button" className="control" onClick={()=>patch({matched:false,bookings:v.bookings.filter((_,j)=>i!==j)})}>{t.remove}</button>
+            <button data-activity="remove" type="button" className="control" onClick={()=>patch({matched:false,bookings:v.bookings.filter((_,j)=>i!==j)})}>{t.remove}</button>
           </div>;
         })}
-        <button type="button" className="control my-2" onClick={()=>patch({matched:false,bookings:[...v.bookings,{reference:'',start:'',end:'',days:'',included:false}]})}>+ {t.add}</button>
+        <button data-activity="add" type="button" className="control my-2" onClick={()=>patch({matched:false,bookings:[...v.bookings,{reference:'',start:'',end:'',days:'',included:false}]})}>+ {t.add}</button>
       </details>
       <label className="flex items-center gap-2"><input type="checkbox" required={v.mode==='verified'} checked={v.matched} onChange={e=>patch({matched:e.target.checked})}/>{t.matched}</label>
       {v.mode==='verified' && <p className="field-hint">{t.openHint}</p>}
@@ -154,10 +154,10 @@ function LeaveEditor({employee,language,actions,disabled,change:initial,close,pr
               <Weekdays language={language} days={row.days} set={days=>patch({days})}/>
             </> : <TextField label={t.evidence} optional={section==='status'} value={row.reference} set={reference=>patch({reference})}/>}
             {(!('status' in row) || !p.data.status?.[i] || (today && p.data.status[i].start>today)) &&
-              <button className="control self-end" type="button" onClick={()=>{setIssue(null);remove(i);}}>{t.remove}</button>}
+              <button data-activity="remove" className="control self-end" type="button" onClick={()=>{setIssue(null);remove(i);}}>{t.remove}</button>}
           </div>;
         })}
-        <button type="button" className="control justify-self-start" onClick={()=>{
+        <button data-activity="add" type="button" className="control justify-self-start" onClick={()=>{
           setIssue(null);
           if(change.section==='status') setChange({section:'status',value:[...change.value,{start:today,status:employee.employmentStatus==='active'?'inactive':'active',reference:''}]});
           if(change.section==='rest') setChange({section:'rest',value:[...change.value,{start:today,end:null,days:[],reason:''}]});
@@ -169,9 +169,9 @@ function LeaveEditor({employee,language,actions,disabled,change:initial,close,pr
     {issue && <RestIssueAlert issue={issue} language={language}/>}
     {actions.error && <p className="feedback feedback-error" role="alert">{employeeErrorText(actions.error,employeeMessages[language])}</p>}
     <div className="flex flex-wrap gap-2">
-      <button className="primary-button" type="submit" disabled={disabled||review?.canSave===false}>{actions.pending?t.working:review?t.save:t.preview}</button>
-      {review && <button className="control" type="button" disabled={actions.pending} onClick={()=>{actions.clearFeedback();setReview(undefined);}}>{t.back}</button>}
-      <button className="control" type="button" disabled={actions.pending} onClick={close}>{t.cancel}</button>
+      <button data-activity={review?"save":"preview"} className="primary-button" type="submit" disabled={disabled||review?.canSave===false}>{actions.pending?t.working:review?t.save:t.preview}</button>
+      {review && <button data-activity="back" className="control" type="button" disabled={actions.pending} onClick={()=>{actions.clearFeedback();setReview(undefined);}}>{t.back}</button>}
+      <button data-activity="cancel" className="control" type="button" disabled={actions.pending} onClick={close}>{t.cancel}</button>
     </div>
   </form>;
 }
@@ -199,7 +199,7 @@ export function LeavePanel(props:Props) {
         {key==='opening'&&<p>{employee.annualLeaveOpeningBalance??'—'} · {p.verified?t.verified:t.unknown}</p>}
         {key==='service'&&permitted(key)&&<p className="break-words">{describe(p.data.service??[],language)}</p>}
         {permitted(key)&&<>{key==='opening'&&locked?<p>{t.locked}</p>:
-          <button className="control mt-3" type="button" disabled={disabled||!!change} onClick={()=>{
+          <button data-activity={key==="status"?"changeStatus":key==="rest"?"rest":key==="opening"?"opening":"service"} className="control mt-3" type="button" disabled={disabled||!!change} onClick={()=>{
             actions.clearFeedback();setChange({section:key,value:p.data[key]} as Change);
           }}>{key==='status'?employeeMessages[language].changeStatus:key==='rest'?t.adjust:t.edit+' · '+t[key]}</button>}
           <details className="mt-3 break-words"><summary className="cursor-pointer text-primary">{t.history}</summary>

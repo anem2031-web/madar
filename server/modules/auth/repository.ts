@@ -1,11 +1,12 @@
-import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import { auditOutbox } from '../../../database/schema/audit.ts';
 import { authThrottles, sessions, users } from '../../../database/schema/auth.ts';
 import { permissions, rolePermissions, roles } from '../../../database/schema/permissions.ts';
-import type { PermissionCode } from '../../../shared/permissions/catalog.ts';
+import { permissionCodes, type PermissionCode } from '../../../shared/permissions/catalog.ts';
 import { userPermissionOverrides } from '../../../database/schema/permission-overrides.ts';
 import type { DatabaseConnection, DatabaseTransaction } from '../../core/database/connection.ts';
 import { normalizeAuditEvent } from '../../core/audit/event.ts';
+import { requestTrace } from '../../core/errors/request-context.ts';
 import type { AuthAudit, AuthSession, AuthStore, AuthTransaction, AuthUser } from './store.ts';
 
 export const sqlUtc = (date: Date) => date.toISOString().slice(0, 23).replace('T', ' ');
@@ -114,7 +115,8 @@ export function permissionSetReader(tx: DatabaseTransaction, scope: readonly Per
 
 export async function appendAuditEvents(tx: DatabaseTransaction, events: AuthAudit[]) {
   await tx.insert(auditOutbox).values(events.map(event => {
-    const safe = normalizeAuditEvent(event);
+    const trace = event.module === 'activity' ? undefined : requestTrace(event.requestId);
+    const safe = normalizeAuditEvent(trace ? { ...event, metadata: { ...event.metadata, trace } } : event);
     return { ...safe, nextAttemptAt: safe.occurredAt, deliveryState: 'pending', attemptCount: 0 };
   }));
 }
@@ -132,6 +134,30 @@ export function authTransaction(tx: DatabaseTransaction): AuthTransaction {
   }
 
   return {
+    async readSnapshot(hash, permission) {
+      if (permission !== undefined) return permissionReader(tx)(hash, permission, false);
+      // Only the session view needs the entire catalog. Keep pre-auth sessions and
+      // individual grants even when there are no corresponding role grants.
+      const code = permissions.code;
+      const grant = rolePermissions.permissionCode;
+      const override = userPermissionOverrides;
+      const rows = await tx.select({ session: sessions, user: users, roleCode: roles.code,
+        code, grant, effect: override.effect }).from(sessions)
+        .leftJoin(users, eq(users.id, sessions.userId))
+        .leftJoin(roles, eq(roles.id, users.roleId))
+        .leftJoin(permissions, and(isNotNull(roles.id), inArray(code, [...permissionCodes])))
+        .leftJoin(rolePermissions, and(eq(rolePermissions.roleId, roles.id), eq(grant, code)))
+        .leftJoin(override, and(eq(override.userId, users.id), eq(override.permissionCode, code)))
+        .where(eq(sessions.tokenHash, hash));
+      const row = rows[0];
+      if (!row) return null;
+      const session = readSession(row.session);
+      if (session.stage === 'preauth') return { session, user: null };
+      if (!row.user || !row.roleCode) return null;
+      return { session, user: { ...row.user, roleCode: row.roleCode,
+        rolePermissions: rows.flatMap(r => r.grant === null ? [] : [r.grant]),
+        overrides: rows.flatMap(r => r.effect === null || r.code === null ? [] : [{ permissionCode: r.code, effect: r.effect }]) } };
+    },
     async findUserByUsername(normalizedUsername) {
       const [row] = await tx.select().from(users).where(eq(users.usernameNormalized, normalizedUsername)).limit(1).for('update');
       return readUser(row);

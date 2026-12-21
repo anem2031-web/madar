@@ -1,0 +1,14 @@
+.leave-config { display:grid; gap:12px; min-inline-size:0; inline-size:100%; overflow-wrap:anywhere; margin-block:12px; }
+.leave-config .config-card { display:grid; gap:14px; min-inline-size:0; padding:clamp(12px,2vw,22px); margin-block:12px; border:1px solid var(--glass-line); border-radius:var(--radius); background:var(--card-glass); }
+.leave-config :is(h3,h4,summary) { font-weight:600; }
+.leave-config summary { cursor:pointer; }
+.leave-config .config-actions { display:flex; flex-wrap:wrap; gap:10px; align-items:end; }
+.leave-config .config-actions .primary-button { inline-size:auto; padding-inline:22px; }
+.leave-config .config-fields { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr)); }
+.leave-config :is(input,select,form,fieldset,article,div) { min-inline-size:0; max-inline-size:100%; }
+.leave-config details article { border-block-start:1px solid var(--glass-line); padding-block:10px; }
+.leave-config [hidden] { display:none; }
+.config-tabs .control[aria-pressed="true"] { background:var(--ink); color:var(--paper); }
+@media(max-width:540px) {
+  .leave-config .config-actions :is(.control,.primary-button,.field) { flex:1 1 100%; }
+}

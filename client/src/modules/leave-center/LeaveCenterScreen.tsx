@@ -45,22 +45,22 @@ export function LeaveCenterScreen({ language, verificationPending, accessHandler
     {center.error && <RequestFailure message={errorText(center.error, labels)} code={center.error} requestId={center.errorRequestId} language={language} />}
     {center.notice && <p className="feedback feedback-success" role="status">{labels[center.notice]}</p>}
     {center.reviewRequired && <p className="mt-4 text-sm leading-7 text-muted" role="status">{labels.reviewRequired}</p>}
-    {center.retryKind && <div className="mt-4 grid justify-items-start gap-3"><p className="text-sm leading-7 text-muted">{labels.retryNotice}</p><button type="button" className="control" disabled={blocked} onClick={async () => { if (await center.retry()) setEditor(null); }}>{labels.retry}</button></div>}
+    {center.retryKind && <div className="mt-4 grid justify-items-start gap-3"><p className="text-sm leading-7 text-muted">{labels.retryNotice}</p><button data-activity="retry" type="button" className="control" disabled={blocked} onClick={async () => { if (await center.retry()) setEditor(null); }}>{labels.retry}</button></div>}
     <div className="mt-5 flex flex-wrap gap-3">
-      <button type="button" className="control" disabled={blocked || !!center.retryKind} onClick={() => { setEditor(null); void center.refresh(); }}>{labels.refresh}</button>
-      <button type="button" className="primary-button" disabled={writesBlocked} onClick={() => { center.clearFeedback(); setEditor('create'); }}>{labels.add}</button>
+      <button data-activity="refresh" type="button" className="control" disabled={blocked || !!center.retryKind} onClick={() => { setEditor(null); void center.refresh(); }}>{labels.refresh}</button>
+      <button data-activity="add" type="button" className="primary-button" disabled={writesBlocked} onClick={() => { center.clearFeedback(); setEditor('create'); }}>{labels.add}</button>
     </div>
     <div className="mt-7 grid min-w-0 gap-8 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
       <section className="min-w-0" aria-labelledby="leave-list-heading">
         <h3 id="leave-list-heading" className="text-lg font-bold">{labels.list}</h3>
         <p className="mt-3 text-xs text-muted">{labels.page} {center.page.toLocaleString(language)}</p>
         {center.loading ? <p className="py-6 text-sm text-muted" role="status">{labels.loading}</p> : !center.leaveTypes.length ? <p className="py-6 text-sm text-muted">{labels.empty}</p> :
-          <ul className="mt-4 grid min-w-0 gap-3">{center.leaveTypes.map(value => <li className="min-w-0" key={value.id}><button type="button" className={`control grid w-full min-w-0 gap-2 p-3 text-start ${center.selected?.id === value.id ? 'bg-brand/8' : ''}`} aria-pressed={center.selected?.id === value.id} disabled={blocked || !!center.retryKind} onClick={() => { setEditor(null); center.select(value.id); }}>
+          <ul className="mt-4 grid min-w-0 gap-3">{center.leaveTypes.map(value => <li className="min-w-0" key={value.id}><button data-activity="details" type="button" className={`control grid w-full min-w-0 gap-2 p-3 text-start ${center.selected?.id === value.id ? 'bg-brand/8' : ''}`} aria-pressed={center.selected?.id === value.id} disabled={blocked || !!center.retryKind} onClick={() => { setEditor(null); center.select(value.id); }}>
             <bdi className="break-words text-sm font-semibold">{leaveTypeName(value, language)}</bdi><span className="text-xs text-muted">{labels.draft}</span>
           </button></li>)}</ul>}
         <nav className="mt-4 flex flex-wrap justify-between gap-3" aria-label={labels.list}>
-          <button type="button" className="control" disabled={blocked || !!center.retryKind || !center.hasPrevious} onClick={() => { setEditor(null); center.previous(); }}>{labels.previous}</button>
-          <button type="button" className="control" disabled={blocked || !!center.retryKind || !center.hasNext} onClick={() => { setEditor(null); center.next(); }}>{labels.next}</button>
+          <button data-activity="previous" type="button" className="control" disabled={blocked || !!center.retryKind || !center.hasPrevious} onClick={() => { setEditor(null); center.previous(); }}>{labels.previous}</button>
+          <button data-activity="next" type="button" className="control" disabled={blocked || !!center.retryKind || !center.hasNext} onClick={() => { setEditor(null); center.next(); }}>{labels.next}</button>
         </nav>
       </section>
       <div className="min-w-0">
@@ -71,7 +71,7 @@ export function LeaveCenterScreen({ language, verificationPending, accessHandler
             if (saved) setEditor(null); return saved;
           }} /> : center.loadingDetails ? <p role="status" className="py-6 text-sm text-muted">{labels.loadingDetails}</p> : center.selected ? <>
             <LeavePolicyDetails definition={center.selected} language={language} />
-            <button type="button" className="primary-button mt-4" disabled={writesBlocked} onClick={() => { center.clearFeedback(); setEditor(center.selected); }}>{labels.edit}</button>
+            <button data-activity="edit" type="button" className="primary-button mt-4" disabled={writesBlocked} onClick={() => { center.clearFeedback(); setEditor(center.selected); }}>{labels.edit}</button>
           </> : <p className="py-6 text-sm text-muted">{labels.select}</p>}
       </div>
     </div>

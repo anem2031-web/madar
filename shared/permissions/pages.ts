@@ -32,6 +32,12 @@ export const registeredPages = [
     permissionMode: 'all', requiredPermissions: ['settings.manage'], landingPriority: 70 },
   { id: 'time-settings', path: '/settings/time', kind: 'protected', layout: 'workspace', enabled: true,
     permissionMode: 'all', requiredPermissions: ['settings.manage'], landingPriority: 80 },
+  { id: 'annual-policy', path: '/leave-center/annual', kind: 'protected', layout: 'workspace', enabled: true,
+    permissionMode: 'all', requiredPermissions: ['leave.annual.read'], landingPriority: 71 },
+  { id: 'leave-routing', path: '/settings/leave', kind: 'protected', layout: 'workspace', enabled: true,
+    permissionMode: 'all', requiredPermissions: ['leave.routing.manage'], landingPriority: 81 },
+  { id: 'holidays', path: '/settings/holidays', kind: 'protected', layout: 'workspace', enabled: true,
+    permissionMode: 'all', requiredPermissions: ['leave.annual.read'], landingPriority: 82 },
 ] as const satisfies readonly PageDefinition[];
 
 export type RegisteredPage = typeof registeredPages[number];

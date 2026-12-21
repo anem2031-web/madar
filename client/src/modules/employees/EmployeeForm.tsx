@@ -142,7 +142,7 @@ export function EmployeeForm({ employee, branches, referencesAllowed, references
     {(referencesLoading || departments.loading) && <p role="status" className="field-hint">{labels.loadingReferences}</p>}
     {departments.error && <RequestFailure code={departments.error} requestId={departments.errorRequestId} language={language}
       message={departments.error === 'AUTH_FORBIDDEN' ? labels.referencesDenied : labels.referencesFailed} />}
-    {(departments.error || incompleteReference) && referencesAllowed && <button type="button" className="control self-start" disabled={disabled || departments.loading || referencesLoading}
+    {(departments.error || incompleteReference) && referencesAllowed && <button data-activity="retry" type="button" className="control self-start" disabled={disabled || departments.loading || referencesLoading}
       onClick={() => { onReloadReferences?.(); departments.reload(); }}>{labels.retryReferences}</button>}
     {invalid && <p className="feedback feedback-error" role="alert" id="employee-form-error">{labels.invalidField} {labels[invalid]}</p>}
     {steps[step].map(group => <fieldset key={group} disabled={frozen} className="min-w-0 rounded-xl border border-line p-4">
@@ -161,10 +161,10 @@ export function EmployeeForm({ employee, branches, referencesAllowed, references
       {group === 'workerCosts' && <WorkerOperatingCostSummary fields={draft} labels={labels} idPrefix="employee-form" />}
     </fieldset>)}
     <div className="flex flex-wrap gap-3">
-      {step > 0 && <button type="button" className="control" disabled={frozen} onClick={() => { setStep(step - 1); setSavedNotice(false); setInvalid(undefined); heading.current?.focus(); }}>{labels.previous}</button>}
-      <button type="submit" className="primary-button" disabled={step === 2 ? formBlocked : frozen}>{pending ? labels.working : step === 2 ? labels.finalSave : labels.next}</button>
-      <button type="button" className="control" disabled={disabled || save.pending} onClick={() => void saveDraft()}>{save.pending ? labels.working : save.uncertain ? labels.draftRetry : labels.saveDraft}</button>
-      <button type="button" className="control" disabled={pending || save.pending} onClick={() => { if (!dirty || window.confirm(labels.confirmCancel)) onCancel(); }}>{labels.cancel}</button>
+      {step > 0 && <button data-activity="previous" type="button" className="control" disabled={frozen} onClick={() => { setStep(step - 1); setSavedNotice(false); setInvalid(undefined); heading.current?.focus(); }}>{labels.previous}</button>}
+      <button data-activity={step===2?"save":"next"} type="submit" className="primary-button" disabled={step === 2 ? formBlocked : frozen}>{pending ? labels.working : step === 2 ? labels.finalSave : labels.next}</button>
+      <button data-activity="saveDraft" type="button" className="control" disabled={disabled || save.pending} onClick={() => void saveDraft()}>{save.pending ? labels.working : save.uncertain ? labels.draftRetry : labels.saveDraft}</button>
+      <button data-activity="cancel" type="button" className="control" disabled={pending || save.pending} onClick={() => { if (!dirty || window.confirm(labels.confirmCancel)) onCancel(); }}>{labels.cancel}</button>
     </div>
   </form>;
 }

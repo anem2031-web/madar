@@ -24,11 +24,11 @@ beforeEach(async () => {
   origin = `http://127.0.0.1:${address.port}`;
 });
 afterEach(async () => { if (!listener?.listening) return; const closed = once(listener, 'close'); listener.close(); await closed; });
-async function client(username?: string) {
+async function client(username?: string, omitCsrf = false) {
   let cookie = ''; let csrf = '';
   const send = async (path: string, input?: unknown, mutation = false) => {
     const response = await fetch(`${origin}/api/trpc/${path}${!mutation && input !== undefined ? '?input=' + encodeURIComponent(JSON.stringify(input)) : ''}`, {
-      method: mutation ? 'POST' : 'GET', headers: { cookie, origin: configuredOrigin, ...(mutation ? { 'content-type': 'application/json', 'x-madar-csrf': csrf } : {}) },
+      method: mutation ? 'POST' : 'GET', headers: { cookie, origin: configuredOrigin, ...(mutation ? { 'content-type': 'application/json', 'x-madar-csrf': omitCsrf && path === 'audit.track' ? '' : csrf } : {}) },
       ...(mutation ? { body: JSON.stringify(input) } : {}), redirect: 'manual' });
     const body = await response.json(); const next = response.headers.get('set-cookie'); if (next) cookie = next.split(';')[0];
     if (body.result?.data?.csrfToken) csrf = body.result.data.csrfToken; return { response, body };
@@ -36,6 +36,27 @@ async function client(username?: string) {
   await send('auth.session'); if (username) expect((await send('auth.login', { username, password }, true)).response.status).toBe(200);
   return { query: (path: string, input?: unknown) => send(path, input), mutate: (path: string, input: unknown) => send(path, input, true) };
 }
+test('a signal is bound to its authenticated sender and cannot grant read access or forge business actions', async () => {
+  const api = await client('HR');
+  const click = {kind:'click',page:'workspace',control:'link',ageMs:10};
+  const tracked = await api.mutate('audit.track',[click,{...click,page:'users'}]);
+  expect(tracked.response.status).toBe(200);
+  expect(tracked.body.result.data.accepted).toBe(1);
+  const observed = store.events.at(-1)!;
+  expect(observed).toMatchObject({action:'activity.click',module:'activity',actorRoleCode:'hr',
+    metadata:{trace:{page:'workspace',control:'link',ip:'127.0.0.1'}}});
+  expect(observed.metadata?.trace?.session).toMatch(/^[0-9a-f]{32}$/);
+  expect(JSON.stringify(observed)).not.toContain([...store.sessions.values()].find(s=>s.userId===observed.actorUserId)!.id);
+  expect((await api.query('audit.list',period)).response.status).toBe(403);
+  expect((await api.mutate('audit.track',[{...click,actorUserId:randomUUID()}])).response.status).toBe(400);
+  expect((await api.mutate('audit.track',[{...click,kind:'users.create'}])).response.status).toBe(400);
+  expect((await (await client('HR',true)).mutate('audit.track',[click])).response.status).toBe(403);
+  expect((await (await client('TEMP')).mutate('audit.track',[click])).response.status).toBe(401);
+  expect((await (await client()).mutate('audit.track',[click])).response.status).toBe(401);
+  const second = await client('HR');
+  await second.mutate('audit.track',[click]);
+  expect(store.events.at(-1)?.metadata?.trace?.session).not.toBe(observed.metadata?.trace?.session);
+});
 test('audit list and detail enforce authentication and effective audit.read on direct API requests', async () => {
   for (const [username, status] of [[undefined, 401], ['HR', 403], ['TEMP', 401], ['DENIED', 403]] as const) {
     const api = await client(username);

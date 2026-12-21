@@ -27,7 +27,8 @@ export function createOrganizationService(store: OrganizationStore, auth: AuthSe
     const outcome = await store.transaction(async tx => {
       let actor: AuthUser | null = null;
       try {
-        actor = (await auth.authorizeInTransaction(tx, request, 'organization.read', clock(), current => { actor = current; })).user;
+        actor = (await auth.authorizeInTransaction(tx, request, 'organization.read', clock(), current => { actor = current; },
+          write ? 'write' : 'read')).user;
         if (write && !hasPermission(actor, 'settings.manage')) throw new AuthFault('AUTH_FORBIDDEN');
         return { value: await work(tx, actor) };
       } catch (error) {

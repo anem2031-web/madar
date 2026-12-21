@@ -34,8 +34,8 @@ export function NameForm({ title, fieldLabel, fieldLabelEn, initialName = '', in
         <p className="field-hint" id="organization-name-hint">{labels.nameHint}</p>
         {invalid && <p className="feedback feedback-error" id="organization-name-error" role="alert">{labels.invalidName}</p>}
         <div className="flex flex-wrap gap-3">
-          <button type="submit" className="primary-button">{pending ? labels.working : labels.save}</button>
-          <button type="button" className="control" onClick={onCancel}>{labels.cancel}</button>
+          <button data-activity="save" type="submit" className="primary-button">{pending ? labels.working : labels.save}</button>
+          <button data-activity="cancel" type="button" className="control" onClick={onCancel}>{labels.cancel}</button>
         </div>
       </fieldset>
     </form>

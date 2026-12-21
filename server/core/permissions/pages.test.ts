@@ -10,14 +10,17 @@ const destinations = [
   { path: '/audit', permission: 'audit.read' },
   { path: '/employees', permission: 'employees.read' },
   { path: '/leave-center', permission: 'settings.manage' },
+  { path: '/leave-center/annual', permission: 'leave.annual.read' },
   { path: '/settings/time', permission: 'settings.manage' },
+  { path: '/settings/leave', permission: 'leave.routing.manage' },
+  { path: '/settings/holidays', permission: 'leave.annual.read' },
 ] as const;
 
 test('the registry defines only implemented destinations with explicit policy and deterministic priority', () => {
   expect(() => assertPageRegistry()).not.toThrow();
-  expect(registeredPages.map(page => page.path).sort()).toEqual(['/', '/audit', '/employees', '/leave-center', '/organization', '/permissions', '/settings/numbering', '/settings/time', '/users']);
+  expect(registeredPages.map(page => page.path).sort()).toEqual(['/', '/audit', '/employees', '/leave-center', '/leave-center/annual', '/organization', '/permissions', '/settings/holidays', '/settings/leave', '/settings/numbering', '/settings/time', '/users']);
   expect(getPage('/')).toMatchObject({ id: 'workspace', kind: 'workspace', requiredPermissions: [], landingPriority: null });
-  expect(destinations.map(destination => getPage(destination.path)!.landingPriority)).toEqual([10, 20, 30, 40, 50, 60, 70, 80]);
+  expect(destinations.map(destination => getPage(destination.path)!.landingPriority)).toEqual([10, 20, 30, 40, 50, 60, 70, 71, 80, 81, 82]);
   for (const destination of destinations) {
     const page = getPage(destination.path)!;
     expect(page).toMatchObject({ kind: 'protected', enabled: true, permissionMode: 'all', requiredPermissions: [destination.permission] });
@@ -27,8 +30,9 @@ test('the registry defines only implemented destinations with explicit policy an
 
 test('all permission combinations have stable one-hop redirects while allowed current pages remain in place', () => {
   const rolesBefore = JSON.stringify(initialRolePermissions);
-  for (let mask = 0; mask < 2 ** destinations.length; mask++) {
-    const permissions = Object.freeze(destinations.filter((_destination, index) => !!(mask & (1 << index))).map(destination => destination.permission));
+  const codes = [...new Set(destinations.map(d=>d.permission))];
+  for (let mask = 0; mask < 2 ** codes.length; mask++) {
+    const permissions = Object.freeze(codes.filter((_, index) => !!(mask & (1 << index))));
     const permitted = destinations.filter(destination => permissions.includes(destination.permission));
     expect(getAllowedLandingPages(permissions).map(page => page.path)).toEqual(permitted.map(destination => destination.path));
     const session = Object.freeze({ state: 'authenticated' as const, permissions });

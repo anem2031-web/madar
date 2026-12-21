@@ -1,16 +1,16 @@
-import { getTableColumns, inArray, sql, type SQL, type SQLWrapper } from 'drizzle-orm';
+import { inArray, sql, type SQL } from 'drizzle-orm';
 import { statusChanges, restSchedules, servicePeriods, priorBookings, leaveOpenings, leaveHistory } from '../../../database/schema/employee-leave.ts';
-import { operationalDayVersions as versions } from '../../../database/schema/time-settings.ts';
+import { snapshotProjector } from '../../core/database/snapshot-row.ts';
+import { clockRows, type ClockRow } from '../time-settings/clock-rows.ts';
 import { blankLeave, type Booking, type LeaveClock, type LeaveData, type Revision, type Section } from '../../../shared/employees/leave-data.ts';
 import type { DatabaseTransaction } from '../../core/database/connection.ts';
 import { riyadhNow, shiftDate } from '../../core/operational-day/index.ts';
 import { currentSettings } from '../../core/operational-day/timeline.ts';
 import { readVersion } from '../time-settings/repository.ts';
 
-type VersionRow = typeof versions.$inferSelect;
+type VersionRow = Extract<ClockRow, { kind: 'clock' }>['body'];
 type SnapshotRow =
-  | { kind: 'clock'; body: VersionRow }
-  | { kind: 'revision'; body: { revision: number } }
+  | ClockRow
   | { kind: 'status'; body: LeaveData['status'][number] }
   | { kind: 'service'; body: LeaveData['service'][number] }
   | { kind: 'rest'; body: LeaveData['rest'][number] }
@@ -20,30 +20,7 @@ type SnapshotRow =
 
 export type LeaveSnapshot = { clock: LeaveClock; data: LeaveData; history: Revision[] };
 
-// Each indexed row is independent. UNION ALL avoids multiplying schedules by bookings or history.
-// Project only the fields used by the service. Cast to text so mysql2 decodes every arm identically.
-function project<K extends SnapshotRow['kind']>(kind: K, fields: Record<keyof Extract<SnapshotRow, {kind: K}>['body'], SQLWrapper>) {
-  const pairs = Object.entries<SQLWrapper>(fields).map(([key, value]) => sql`${key}, ${value}`);
-  return sql`SELECT ${kind} AS kind, CAST(JSON_OBJECT(${sql.join(pairs, sql`, `)}) AS CHAR CHARACTER SET utf8mb4) AS body`;
-}
-
-function clockRows(now: Date) {
-  const date = riyadhNow(now).date;
-  const previous = shiftDate(date, -1);
-  const fields = project('clock', getTableColumns(versions));
-  // At most three applicable dates: today, yesterday, and the predecessor used by a legacy boundary.
-  // The global revision is independent of the effective date, including future changes.
-  return [
-    sql`(${project('revision', { revision: versions.revision })} FROM ${versions} ORDER BY ${versions.revision} DESC LIMIT 1)`,
-    ...[date, previous].map(day => sql`(${fields} FROM ${versions}
-      WHERE ${versions.effectiveDate} = ${day} ORDER BY ${versions.revision} DESC LIMIT 1)`),
-    sql`(${fields} FROM ${versions} WHERE ${versions.effectiveDate} < ${previous}
-      ORDER BY ${versions.effectiveDate} DESC, ${versions.revision} DESC LIMIT 1)`,
-    sql`(${fields} FROM ${versions} WHERE ${versions.effectiveDate} =
-      (SELECT MIN(${versions.effectiveDate}) FROM ${versions} WHERE ${versions.effectiveDate} > ${date})
-      ORDER BY ${versions.revision} DESC LIMIT 1)`,
-  ];
-}
+const project = snapshotProjector<SnapshotRow>();
 
 function employeeRows(id: string, sections: Section[]) {
   const queries: SQL[] = [

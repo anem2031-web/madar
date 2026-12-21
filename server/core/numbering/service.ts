@@ -25,7 +25,8 @@ export function createNumberingSettingsService(store: NumberingSettingsStore, au
     const execute = (operation: typeof work) => store.transaction(async tx => {
       let actor: AuthUser | null = null;
       try {
-        actor = (await auth.authorizeInTransaction(tx, request, 'settings.manage', clock(), current => { actor = current; })).user;
+        actor = (await auth.authorizeInTransaction(tx, request, 'settings.manage', clock(), current => { actor = current; },
+          action === 'numbering.series.list' ? 'read' : 'write')).user;
         return { value: await operation(tx, actor) };
       } catch (error) {
         if (!(error instanceof AuthFault || error instanceof NumberingFault)) throw error;

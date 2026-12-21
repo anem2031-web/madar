@@ -51,11 +51,14 @@ export type AuthAudit = {
     calendarKind: CalendarKind; startMinute: number; effectiveDate: string;
     code: string; prefix: string; format: string; paddingWidth: number; resetPolicy: 'annual' | 'continuous'; enabled: boolean; state: 'draft'; policy: import('../../../shared/leave-center/contracts.ts').LeavePolicy;
     overrides: { permissionCode: string; effect: 'grant' | 'deny' }[] }>;
-  metadata?: { count?: number; changed?: boolean; entityType?: 'branch' | 'department'; filterTypes?: string[];
+  metadata?: { trace?: import('../../../shared/audit/activity.ts').Trace; count?: number; changed?: boolean; entityType?: 'branch' | 'department'; filterTypes?: string[];
     operationId?: string; replayed?: boolean; changedFields?: (keyof EmployeeFields)[] };
 };
 
 export interface AuthTransaction {
+  // Read-only snapshot for the session view or one permission. Never used to authorize a write.
+  readSnapshot?(tokenHash: Buffer, permission?: string):
+    Promise<{ session: AuthSession; user: AuthUser | null } | null>;
   // Optional, permission-scoped projection. Never used for login, session views or user administration.
   readAuthorization?(tokenHash: Buffer, permission: string, lockActor: boolean):
     Promise<{ session: AuthSession; user: AuthUser } | null>;

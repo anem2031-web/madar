@@ -58,8 +58,8 @@ export function OrganizationScreen({ language, canWrite, verificationPending, ac
       {reviewRequired && error !== 'ORG_CLIENT_UPDATE_REQUIRED'
         && <p className="mt-4 text-sm leading-7 text-muted" role="status">{labels.reviewRequired}</p>}
       <div className="mt-5 flex flex-wrap gap-3">
-        <button type="button" className="control" disabled={blocked} onClick={refresh}>{labels.refresh}</button>
-        {canWrite && <button type="button" className="primary-button" disabled={writesBlocked} onClick={() => begin({ kind: 'createBranch' })}>{labels.addBranch}</button>}
+        <button data-activity="refresh" type="button" className="control" disabled={blocked} onClick={refresh}>{labels.refresh}</button>
+        {canWrite && <button data-activity="addBranch" type="button" className="primary-button" disabled={writesBlocked} onClick={() => begin({ kind: 'createBranch' })}>{labels.addBranch}</button>}
       </div>
       {branchForm && <div className="mt-6 max-w-2xl">{form}</div>}
       <div className="mt-7 grid min-w-0 gap-8 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
@@ -69,7 +69,7 @@ export function OrganizationScreen({ language, canWrite, verificationPending, ac
           {loadingBranches ? <p className="py-6 text-sm text-muted" role="status">{labels.loadingBranches}</p> : !branches.length ? <p className="py-6 text-sm text-muted">{labels.emptyBranches}</p> : (
             <ul className="mt-4 grid min-w-0 gap-3">{branches.map(branch => (
               <li key={branch.id} className="min-w-0 rounded-xl border border-line p-3">
-                <button type="button" className={`control w-full min-w-0 break-words text-start ${selectedBranch?.id === branch.id ? 'bg-brand/8' : ''}`} aria-pressed={selectedBranch?.id === branch.id} disabled={blocked} onClick={() => {
+                <button data-activity="select" type="button" className={`control w-full min-w-0 break-words text-start ${selectedBranch?.id === branch.id ? 'bg-brand/8' : ''}`} aria-pressed={selectedBranch?.id === branch.id} disabled={blocked} onClick={() => {
                   if (action?.kind === 'createDepartment' || action?.kind === 'renameDepartment'
                     || (action?.kind === 'renameBranch' && action.branch.id !== branch.id)) setAction(null);
                   organization.selectBranch(branch);
@@ -77,13 +77,13 @@ export function OrganizationScreen({ language, canWrite, verificationPending, ac
                 {branch.nameEn?.trim()
                   ? <p className="mt-2 break-words text-xs text-muted"><bdi>{language === 'en' ? branch.name : branch.nameEn}</bdi></p>
                   : <p className="mt-2 text-xs leading-6 text-muted">{labels.translationMissing}</p>}
-                {canWrite && <button type="button" className="control mt-3 w-full text-sm" disabled={writesBlocked} onClick={() => begin({ kind: 'renameBranch', branch })}>{labels.renameBranch}</button>}
+                {canWrite && <button data-activity="renameBranch" type="button" className="control mt-3 w-full text-sm" disabled={writesBlocked} onClick={() => begin({ kind: 'renameBranch', branch })}>{labels.renameBranch}</button>}
               </li>
             ))}</ul>
           )}
           <nav className="mt-4 flex flex-wrap justify-between gap-3" aria-label={labels.branches}>
-            <button type="button" className="control" disabled={blocked || !organization.hasPreviousBranch} onClick={() => { setAction(null); organization.previousBranch(); }}>{labels.previous}</button>
-            <button type="button" className="control" disabled={blocked || !organization.hasNextBranch} onClick={() => { setAction(null); organization.nextBranch(); }}>{labels.next}</button>
+            <button data-activity="previous" type="button" className="control" disabled={blocked || !organization.hasPreviousBranch} onClick={() => { setAction(null); organization.previousBranch(); }}>{labels.previous}</button>
+            <button data-activity="next" type="button" className="control" disabled={blocked || !organization.hasNextBranch} onClick={() => { setAction(null); organization.nextBranch(); }}>{labels.next}</button>
           </nav>
         </section>
         <section className="min-w-0" aria-labelledby="organization-departments-heading">
@@ -93,8 +93,8 @@ export function OrganizationScreen({ language, canWrite, verificationPending, ac
             {!selectedBranch.nameEn?.trim() && <p className="mt-2 text-sm leading-7 text-muted">{labels.translationMissing}</p>}
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               {canWrite && <div className="flex min-w-0 flex-wrap gap-3">
-                <button type="button" className="primary-button" disabled={writesBlocked} onClick={() => begin({ kind: 'createDepartment', branch: selectedBranch })}>{labels.addDepartment}</button>
-                <button type="button" className="control" disabled={writesBlocked} onClick={() => begin({ kind: 'renameBranch', branch: selectedBranch })}>{labels.renameBranch}</button>
+                <button data-activity="addDepartment" type="button" className="primary-button" disabled={writesBlocked} onClick={() => begin({ kind: 'createDepartment', branch: selectedBranch })}>{labels.addDepartment}</button>
+                <button data-activity="renameBranch" type="button" className="control" disabled={writesBlocked} onClick={() => begin({ kind: 'renameBranch', branch: selectedBranch })}>{labels.renameBranch}</button>
               </div>}
               <p className="text-xs text-muted">{labels.page} {organization.departmentPage.toLocaleString(language)}</p>
             </div>
@@ -108,13 +108,13 @@ export function OrganizationScreen({ language, canWrite, verificationPending, ac
                       ? <p className="mt-1 break-words text-xs text-muted"><bdi>{language === 'en' ? department.name : department.nameEn}</bdi></p>
                       : <p className="mt-1 text-xs leading-6 text-muted">{labels.translationMissing}</p>}
                   </div>
-                  {canWrite && <button type="button" className="control text-sm" disabled={writesBlocked} onClick={() => begin({ kind: 'renameDepartment', department, branch: selectedBranch })}>{labels.renameDepartment}</button>}
+                  {canWrite && <button data-activity="renameDepartment" type="button" className="control text-sm" disabled={writesBlocked} onClick={() => begin({ kind: 'renameDepartment', department, branch: selectedBranch })}>{labels.renameDepartment}</button>}
                 </li>
               ))}</ul>
             )}
             <nav className="mt-5 flex flex-wrap justify-between gap-3" aria-label={labels.departments}>
-              <button type="button" className="control" disabled={blocked || !organization.hasPreviousDepartment} onClick={() => { setAction(null); organization.previousDepartment(); }}>{labels.previous}</button>
-              <button type="button" className="control" disabled={blocked || !organization.hasNextDepartment} onClick={() => { setAction(null); organization.nextDepartment(); }}>{labels.next}</button>
+              <button data-activity="previous" type="button" className="control" disabled={blocked || !organization.hasPreviousDepartment} onClick={() => { setAction(null); organization.previousDepartment(); }}>{labels.previous}</button>
+              <button data-activity="next" type="button" className="control" disabled={blocked || !organization.hasNextDepartment} onClick={() => { setAction(null); organization.nextDepartment(); }}>{labels.next}</button>
             </nav>
           </>}
         </section>

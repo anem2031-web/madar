@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { configLabels } from '../leave-configuration/locale.ts';
+import { activityPage, observeControls } from '../../lib/activity.ts';
+import { useLayoutEffect, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { messages } from '../../i18n/locale.ts';
 import { RequestFailure, RequestReference } from '../../components/feedback/RequestFailure.tsx';
@@ -68,7 +70,7 @@ function PasswordForm({ labels, pending, disabled, onSubmit }: {
         <label className="field" htmlFor="confirm-password"><span>{labels.confirmPassword}</span><input id="confirm-password" name="confirm-password" dir="ltr" type={visible ? 'text' : 'password'} autoComplete="new-password" required aria-invalid={validation === 'passwordMismatch' || undefined} aria-describedby={validation === 'passwordMismatch' ? 'password-form-error' : undefined} value={confirmation} onChange={event => { setConfirmation(event.target.value); setValidation(null); }} /></label>
         {validation && <p role="alert" className="feedback feedback-error" id="password-form-error">{labels[validation]}</p>}
         <label className="password-toggle"><input type="checkbox" checked={visible} onChange={event => setVisible(event.target.checked)} />{visible ? labels.hidePassword : labels.showPassword}</label>
-        <button type="submit" className="primary-button">{pending ? labels.saving : labels.savePassword}</button>
+        <button data-activity="changePassword" type="submit" className="primary-button">{pending ? labels.saving : labels.savePassword}</button>
       </fieldset>
     </form>
   );
@@ -99,7 +101,7 @@ function LoginForm({ labels, pending, disabled, onSubmit }: {
         <label className="field" htmlFor="password"><span>{labels.password}</span><input id="password" name="password" dir="ltr" type={visible ? 'text' : 'password'} autoComplete="current-password" required aria-invalid={invalid || undefined} aria-describedby={invalid ? 'login-form-error' : undefined} value={password} onChange={event => { setPassword(event.target.value); setInvalid(false); }} /></label>
         {invalid && <p role="alert" className="feedback feedback-error" id="login-form-error">{labels.invalidInput}</p>}
         <label className="password-toggle"><input type="checkbox" checked={visible} onChange={event => setVisible(event.target.checked)} />{visible ? labels.hidePassword : labels.showPassword}</label>
-        <button type="submit" className="primary-button">{pending ? labels.loggingIn : labels.login}<span aria-hidden="true">↗</span></button>
+        <button data-activity="signIn" type="submit" className="primary-button">{pending ? labels.loggingIn : labels.login}<span aria-hidden="true">↗</span></button>
       </fieldset>
     </form>
   );
@@ -115,6 +117,8 @@ export function AuthScreen({ language, onLanguageChange }: { language: Language;
   const path = usePathname();
   const auth = useAuth();
   const guard = usePageGuard(path, auth);
+  useLayoutEffect(() => { activityPage(path, guard.decision.kind); }, [path, guard.decision.kind, auth.session?.csrfToken]);
+  useEffect(observeControls, []);
   const [selfResetResult, setSelfResetResult] = useState<{ username: string; password: string; path: string; expiresAt: number } | null>(null);
   const { session, pending, verifying, error, notice } = auth;
   const leaveAttemptMemory = useRef<ReturnType<typeof createLeaveAttemptMemory> | null>(null);
@@ -169,7 +173,7 @@ export function AuthScreen({ language, onLanguageChange }: { language: Language;
     <div className="state-panel">
       <span className="state-symbol" aria-hidden="true">!</span><h2 className="card-title">{labels.unavailable}</h2>
       {error ? <RequestFailure message={errorLabel(error, labels)} code={error} requestId={auth.errorRequestId} language={language} /> : <p className="text-muted" role="alert">{labels.unavailableDescription}</p>}
-      <button type="button" className="primary-button mt-5" disabled={pending} onClick={guard.retry}>{labels.retry}</button>
+      <button data-activity="retry" type="button" className="primary-button mt-5" disabled={pending} onClick={guard.retry}>{labels.retry}</button>
     </div>
   );
   const pageLabels = {
@@ -180,12 +184,15 @@ export function AuthScreen({ language, onLanguageChange }: { language: Language;
     numbering: numberingLabels.openNumbering,
     audit: auditLabels.openAudit,
     'leave-center': leaveCenterMessages[language].openLeaveCenter,
+    'annual-policy': configLabels[language].annual,
+    'leave-routing': configLabels[language].routing,
+    holidays: configLabels[language].holidays,
     'time-settings': timeSettingsMessages[language].openSettings,
   } satisfies Record<ProtectedPageId, string>;
   if (guard.decision.kind === 'not-found') return publicView(
     <div className="state-panel">
       <h2 className="card-title">{labels.notFoundHeading}</h2><p className="text-muted">{labels.notFoundDescription}</p>
-      <button type="button" className="control mt-5" disabled={blocked} onClick={() => navigate('/')}>{userLabels.back}</button>
+      <button data-activity="back" type="button" className="control mt-5" disabled={blocked} onClick={() => navigate('/')}>{userLabels.back}</button>
     </div>
   );
   if (guard.decision.kind === 'no-access' || guard.decision.kind === 'access-conflict') return publicView(
@@ -194,8 +201,8 @@ export function AuthScreen({ language, onLanguageChange }: { language: Language;
       <p className="text-muted" role="alert">{guard.decision.kind === 'no-access' ? labels.noPagesDescription : labels.accessConflictDescription}</p>
       {guard.decision.kind === 'access-conflict' && <RequestReference requestId={guard.decision.requestId} language={language} />}
       <div className="mt-5 flex flex-wrap justify-center gap-3">
-        <button type="button" className="control" disabled={blocked} onClick={guard.retry}>{labels.retry}</button>
-        <button type="button" className="control" disabled={blocked} onClick={() => { void auth.logout(); }}>{labels.logout}</button>
+        <button data-activity="retry" type="button" className="control" disabled={blocked} onClick={guard.retry}>{labels.retry}</button>
+        <button data-activity="logout" type="button" className="control" disabled={blocked} onClick={() => { void auth.logout(); }}>{labels.logout}</button>
       </div>
     </div>
   );
@@ -208,7 +215,7 @@ export function AuthScreen({ language, onLanguageChange }: { language: Language;
         roleName={roleName} permissions={session.user.permissions} pageLabels={pageLabels} blocked={blocked} onNavigate={navigate} onLogout={() => { void auth.logout(); }}>
         {verificationStatus}
         {PageView ? <PageView key={session.user.username + ':' + guard.decision.page.id} language={language} username={session.user.username} permissions={session.user.permissions}
-          verifying={verifying} accessHandlers={guard.accessHandlers} onSelfResetResult={receiveSelfReset}
+          roleCode={session.user.roleCode} verifying={verifying} accessHandlers={guard.accessHandlers} onSelfResetResult={receiveSelfReset}
           leaveAttemptScope={leaveAttemptScope}
           timeAttemptScope={timeAttemptScope}
           foregroundActions={{ begin: auth.beginForeground, end: auth.endForeground }} /> : <div className="auth-content">
@@ -237,7 +244,7 @@ export function AuthScreen({ language, onLanguageChange }: { language: Language;
         ? <PasswordForm labels={labels} pending={pending} disabled={blocked} onSubmit={auth.changePassword} />
         : <LoginForm labels={labels} pending={pending} disabled={blocked} onSubmit={auth.login} />}
       {session.state === 'password_change'
-        ? <button type="button" className="control mt-4 w-full" disabled={blocked} onClick={() => { void auth.logout(); }}>{labels.logout}</button>
+        ? <button data-activity="logout" type="button" className="control mt-4 w-full" disabled={blocked} onClick={() => { void auth.logout(); }}>{labels.logout}</button>
         : <p className="account-help">{labels.accountHelp}</p>}
     </div>
   );

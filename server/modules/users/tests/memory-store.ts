@@ -44,6 +44,16 @@ export function createMemoryUsersStore(initialUsers: AuthUser[] = [], initialRol
             accountStatus: user.accountStatus as ManagedUser['accountStatus'], mustChangePassword: user.mustChangePassword, authVersion: user.authVersion };
         };
         const tx: UsersTransaction = {
+          async readSnapshot(hash, permission) {
+            const session = await tx.getSession(hash);
+            if (!session) return null;
+            const user = session.userId ? readUser(session.userId) : null;
+            if (user && permission !== undefined) {
+              user.rolePermissions = user.rolePermissions.filter(code => code === permission);
+              user.overrides = user.overrides.filter(item => item.permissionCode === permission);
+            }
+            return { session, user };
+          },
           async findUserByUsername(username) {
             const user = [...copy.users.values()].find(value => value.username.trim().toLowerCase() === username);
             return user ? readUser(user.id) : null;
@@ -73,6 +83,7 @@ export function createMemoryUsersStore(initialUsers: AuthUser[] = [], initialRol
             return allowed;
           },
           async clearReauthThrottle(key) { copy.throttles.delete(key.toString('hex')); },
+          async appendListAudit(accounts, roles) { await tx.appendAudit(accounts); await tx.appendAudit(roles); },
           async appendAudit(event) { if (failAudit) throw new Error('Synthetic audit failure.'); copy.events.push(structuredClone(event)); },
           async listUsers(cursor, limit) {
             return [...copy.users.keys()].sort().filter(id => !cursor || id > cursor).slice(0, limit)

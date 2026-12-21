@@ -1,5 +1,11 @@
 # هيكل مشروع مدار ومسؤوليات ملفاته
 
+## M501-E02 · C-461 وD-271
+
+تستخدم [قراءة تهيئة السنوية](../server/modules/leave-configuration/snapshot.ts) و[قراءة بيانات الإجازات](../server/modules/employees/leave-snapshot.ts) طريقة [إسقاط الصفوف](../server/core/database/snapshot-row.ts) و[قراءة حدود اليوم](../server/modules/time-settings/clock-rows.ts) المشتركتين. لا يضم عرض السنوية ملفات الموظفين. يعيد [حارس المراجعة](../server/modules/leave-configuration/revision.ts) التحقق من رقمها ويطلب القفل قبل الكتابة. تعالج [الخدمة](../server/modules/leave-configuration/service.ts) انشغال القفل وتغيّر المراجعة قبل كتابة الأعمال، وتبقى الإيصالات في المركز المشترك.
+
+العقود في [shared/leave-configuration](../shared/leave-configuration/contracts.ts)، و[واجهات التهيئة](../client/src/modules/leave-configuration) تحت غلاف مدار. يستدعيها محرر المستخدم وصفحات السياسة والتوجيه والمناسبات. [خدمات الخادم](../server/modules/leave-configuration) تفصل تحليل المدخلات والحارس وقواعد المعاينة وقراءة المصادر والكتابة والمعاملات. تمر إجراءات read وpreview وsave في leaveConfig عبر tRPC باستخدام POST دون عبارات بحث في الرابط. تُستخدم خدمات الجلسات وتأكيد الهوية والوقت وإيصالات الكتابة والتدقيق القائمة. لا توجد سلسلة ترقيم مطلوبة لهذه الإعدادات.
+
 ## حذف المسودة الشخصية — C-260، 2026-12-02
 
 استُكملت مسودات الموظفين بإجراء `employees.draftsDelete` داخل المسار والخدمة الحاليين. يعرّف `shared/employees/drafts.ts` مدخل الحذف وإيصاله المرجعي، ويتحقق `drafts-validation.ts` منهما؛ يفرض `drafts-service.ts` الحارس والملكية والنوع والنسخة، ويستخدم `consumeEmployeeDraft` القائم داخل معاملة الإيصال والتدقيق. لا يتغير ملف الموظف المعتمد عند حذف مسودته.

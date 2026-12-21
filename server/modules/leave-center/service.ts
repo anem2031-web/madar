@@ -23,7 +23,8 @@ export function createLeaveCenterService(store: LeaveCenterStore, auth: AuthServ
     const outcome = await store.transaction(async tx => {
       let actor: AuthUser | null = null;
       try {
-        actor = (await auth.authorizeInTransaction(tx, request, 'settings.manage', clock(), current => { actor = current; })).user;
+        actor = (await auth.authorizeInTransaction(tx, request, 'settings.manage', clock(), current => { actor = current; },
+          action === 'leave_center.list' ? 'read' : 'write')).user;
         return { value: await work(tx, actor) };
       } catch (error) {
         if (!(error instanceof AuthFault || error instanceof LeaveCenterFault)) throw error;

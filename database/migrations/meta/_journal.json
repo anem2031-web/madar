@@ -71,6 +71,13 @@
       "when": 1797605420061,
       "tag": "0009_employee_leave_data",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "5",
+      "when": 1797620415813,
+      "tag": "0010_annual_leave_configuration",
+      "breakpoints": true
     }
   ]
 }

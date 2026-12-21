@@ -2,7 +2,7 @@ import { and, asc, eq, gt, sql } from 'drizzle-orm';
 import { authThrottles, users } from '../../../database/schema/auth.ts';
 import { roles } from '../../../database/schema/permissions.ts';
 import type { DatabaseConnection, DatabaseTransaction } from '../../core/database/connection.ts';
-import { authTransaction, sqlUtc } from '../auth/repository.ts';
+import { appendAuditEvents, authTransaction, sqlUtc } from '../auth/repository.ts';
 import type { ManagedUser, UsersStore, UsersTransaction } from './store.ts';
 
 const fields = { id: users.id, username: users.username, roleId: users.roleId, roleCode: roles.code,
@@ -17,6 +17,7 @@ function managed(row: Omit<ManagedUser, 'accountStatus'> & { accountStatus: stri
 function usersTransaction(tx: DatabaseTransaction): UsersTransaction {
   return {
     ...authTransaction(tx),
+    appendListAudit: (accounts, roles) => appendAuditEvents(tx, [accounts, roles]),
     async clearReauthThrottle(key) {
       await tx.delete(authThrottles).where(eq(authThrottles.counterKey, key));
     },

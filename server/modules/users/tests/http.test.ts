@@ -80,8 +80,41 @@ test('authorized list and roles use safe response shapes, no-store and durable a
   const roles = await api.query('users.roles');
   expect(roles.response.status).toBe(200);
   expect(roles.body.result.data.roles).toHaveLength(2);
+  expect(result.body.result.data.roles).toEqual(roles.body.result.data.roles);
   expect(store.events.some(event => event.module === 'users' && event.result === 'success')).toBe(true);
 });
+
+test('ten independent sessions read concurrently and recheck individual grants and denials on the next read', async () => {
+  const clients = [];
+  for (let i = 0; i < 10; i++) {
+    const admin = i % 2 === 0;
+    const source = [...store.users.values()].find(user => user.username === (admin ? 'ADMIN' : 'HR01'))!;
+    const username = 'Fixture' + i, id = randomUUID();
+    store.users.set(id, { ...source, id, username });
+    clients.push({ id, username, admin, api: await client(username) });
+  }
+  for (const changed of [false, true]) {
+    if (changed) {
+      for (const { id, admin } of clients) {
+        store.users.get(id)!.overrides = [{ permissionCode: 'users.manage', effect: admin ? 'deny' : 'grant' }];
+      }
+    }
+    const before = store.events.length;
+    const views = await Promise.all(clients.map(({ api }) => api.query('auth.session')));
+    const results = await Promise.all(clients.map(({ api }) => api.query('users.list')));
+    for (const [i, { id, username, admin }] of clients.entries()) {
+      const allowed = changed !== admin;
+      const user = views[i].body.result.data.user;
+      expect(user.username).toBe(username);
+      expect(user.permissions.includes('users.manage')).toBe(allowed);
+      expect(results[i].response.status).toBe(allowed ? 200 : 403);
+      const events = store.events.slice(before).filter(e => e.actorUserId === id);
+      expect(events.map(e => e.action)).toEqual(allowed ? ['users.list', 'users.roles'] : ['users.list']);
+      if (allowed) expect(results[i].body.result.data.roles).toHaveLength(2);
+      else expect(results[i].body).not.toHaveProperty('result');
+    }
+  }
+}, 30_000);
 
 test('create rejects wrong Origin, missing CSRF and privileged client-supplied extra fields', async () => {
   const api = await client('ADMIN');

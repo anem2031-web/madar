@@ -3,7 +3,11 @@ import type { AuditDeliveryStatus, AuditDetailResult, AuditEventDetail, AuditEve
 import type { AuthRequest, AuthService } from '../../modules/auth/service.ts';
 import type { AuthAudit, AuthUser } from '../../modules/auth/store.ts';
 import { AuthFault } from '../../modules/auth/errors.ts';
-import { normalizeAuditEvent } from './event.ts';
+import { requestTrace } from '../errors/request-context.ts';
+import { registeredPages } from '../../../shared/permissions/pages.ts';
+import { hasPermission } from '../permissions/guard.ts';
+import type { ClientSignal, Trace } from '../../../shared/audit/activity.ts';
+import { normalizeAuditEvent, readTrace } from './event.ts';
 import { auditDeliveryErrorCodes } from './delivery-store.ts';
 import { AuditFault } from './errors.ts';
 import type { AuditStore, AuditTransaction, StoredAuditEvent, StoredAuditSummary, StoredDeliveryStatus } from './store.ts';
@@ -11,10 +15,13 @@ import { detailInput, listInput } from './validation.ts';
 
 const iso = (value: string) => new Date(value.includes('T') ? value : value.replace(' ', 'T') + 'Z').toISOString();
 function summary(value: StoredAuditSummary): AuditEventSummary {
-  const row = normalizeAuditEvent({ ...value, beforeValues: null, afterValues: null, metadata: null });
+  const { trace, username, ...fields } = value;
+  const row = normalizeAuditEvent({ ...fields, beforeValues: null, afterValues: null, metadata: null });
   return { eventId: row.eventId, occurredAt: iso(row.occurredAt), actorUserId: row.actorUserId, actorRoleId: row.actorRoleId,
     actorRoleCode: row.actorRoleCode, module: row.module, action: row.action, entityId: row.entityId,
-    entityVersion: row.entityVersion, requestId: row.requestId, result: row.result, reasonCode: row.reasonCode };
+    entityVersion: row.entityVersion, requestId: row.requestId, result: row.result, reasonCode: row.reasonCode,
+    ...(username ? { username } : {}),
+    ...(trace ? { trace: readTrace(typeof trace === 'string' ? JSON.parse(trace) : trace) } : {}) };
 }
 function values(input: unknown): AuditValues | null {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
@@ -34,7 +41,7 @@ function detail(value: StoredAuditEvent): AuditEventDetail {
       if (Object.hasOwn(row.metadata, key)) Object.assign(metadata, { [key]: row.metadata[key] });
     }
   }
-  return { ...summary(row), beforeValues: values(row.beforeValues), afterValues: values(row.afterValues),
+  return { ...summary(row), ...(row.metadata?.trace ? { trace: row.metadata.trace } : {}), beforeValues: values(row.beforeValues), afterValues: values(row.afterValues),
     metadata: metadata && Object.keys(metadata).length ? metadata : null };
 }
 function delivery(value: StoredDeliveryStatus): AuditDeliveryStatus {
@@ -56,7 +63,8 @@ export function createAuditService(store: AuditStore, auth: AuthService, options
     const outcome = await store.transaction(async tx => {
       let actor: AuthUser | null = null;
       try {
-        actor = (await auth.authorizeInTransaction(tx, request, 'audit.read', clock(), current => { actor = current; })).user;
+        actor = (await auth.authorizeInTransaction(tx, request, 'audit.read', clock(), current => { actor = current; },
+          'read')).user;
         return { value: await work(tx, actor) };
       } catch (error) {
         if (!(error instanceof AuditFault || error instanceof AuthFault)) throw error;
@@ -90,6 +98,32 @@ export function createAuditService(store: AuditStore, auth: AuthService, options
       return { event: result };
     }, parsed.eventId);
   }
-  return { list, detail: readDetail };
+  async function track(request: AuthRequest, signals: ClientSignal[]) {
+    await auth.checkMutation(request);
+    return store.transaction(async tx => {
+      const actor = await auth.activityActor(tx, request);
+      const now = clock();
+      if (!await tx.consumeThrottle([auth.securityKey('activity:' + actor.id)], now, 120, 60_000)) return { accepted: 0 };
+      const context = requestTrace(request.requestId);
+      const events: AuthAudit[] = [];
+      for (const signal of signals) {
+        const page = registeredPages.find(p => p.id === signal.page && p.enabled);
+        if (!page) continue;
+        const allowed = page.requiredPermissions.every(code => hasPermission(actor, code));
+        if (!allowed && signal.kind !== 'blocked') continue;
+        const trace: Trace = { ...context, page: page.id };
+        delete trace.durationMs;
+        if (signal.control) trace.control = signal.control;
+        if (signal.durationMs !== undefined) trace.durationMs = signal.durationMs;
+        if (signal.reference) trace.reference = signal.reference;
+        events.push({ ...event(request, 'activity.' + signal.kind, actor, 'success'), module: 'activity',
+          occurredAt: new Date(now.getTime() - signal.ageMs), metadata: { trace } });
+      }
+      if (events.length && tx.appendSignals) await tx.appendSignals(events);
+      else for (const item of events) await tx.appendAudit(item);
+      return { accepted: events.length };
+    });
+  }
+  return { list, detail: readDetail, track };
 }
 export type AuditService = ReturnType<typeof createAuditService>;

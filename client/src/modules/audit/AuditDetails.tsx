@@ -9,6 +9,7 @@ import { isPermissionCode } from '../../../../shared/permissions/catalog.ts';
 import { numberingFormat } from '../../../../shared/numbering/settings.ts';
 import type { Language } from '../../i18n/locale.ts';
 import { permissionLabelKeys, permissionMessages } from '../permission-overrides/locale.ts';
+import { TraceInfo } from './Timeline.tsx';
 import { actionLabel, moduleLabel, reasonLabel, roleLabel } from './locale.ts';
 import type { AuditLabels } from './locale.ts';
 import { formatAuditTime, isIdentifier } from './filters.ts';
@@ -88,14 +89,15 @@ export function AuditDetails({ event, language, labels, disabled, onClose }: {
     { label: labels.actorRoleId, value: <Identifier value={event.actorRoleId} labels={labels} /> },
     { label: labels.module, value: moduleLabel(event.module, labels) },
     { label: labels.action, value: actionLabel(event.action, labels) },
-    { label: labels.result, value: event.result === 'success' ? labels.success : event.result === 'denied' ? labels.denied : event.result === 'failed' ? labels.failed : labels.unknown },
+    { label: labels.result, value: event.module === 'activity' ? labels.observed : event.result === 'success' ? labels.success : event.result === 'denied' ? labels.denied : event.result === 'failed' ? labels.failed : labels.unknown },
     { label: labels.reason, value: reasonLabel(event.reasonCode, labels) },
     { label: labels.entityId, value: <Identifier value={event.entityId} labels={labels} /> },
     { label: labels.entityVersion, value: numericValue(event.entityVersion, language, labels) },
     { label: labels.requestId, value: <Identifier value={event.requestId} labels={labels} /> },
   ];
   return <section className="min-w-0 rounded-2xl border border-line p-4 sm:p-6" aria-labelledby="audit-detail-heading">
-    <div className="flex flex-wrap items-center justify-between gap-3"><h3 ref={heading} tabIndex={-1} id="audit-detail-heading" className="text-lg font-bold outline-none">{labels.detail}</h3><button type="button" className="control" disabled={disabled} onClick={onClose}>{labels.closeDetails}</button></div>
+    <div className="flex flex-wrap items-center justify-between gap-3"><h3 ref={heading} tabIndex={-1} id="audit-detail-heading" className="text-lg font-bold outline-none">{labels.detail}</h3><button data-activity="close" type="button" className="control" disabled={disabled} onClick={onClose}>{labels.closeDetails}</button></div>
+    <TraceInfo event={event} language={language} />
     <dl className="mt-5 grid min-w-0 gap-5 sm:grid-cols-2">{fields.map(field => <div key={field.label} className="min-w-0"><dt className="text-xs leading-6 text-muted">{field.label}</dt><dd className="mt-1 min-w-0 break-words text-sm leading-7">{field.value}</dd></div>)}</dl>
     <div className="mt-7 grid min-w-0 gap-6 lg:grid-cols-2"><section className="min-w-0 rounded-xl border border-line p-4"><h4 className="font-semibold">{labels.before}</h4><ValueRows values={event.beforeValues} language={language} labels={labels} /></section><section className="min-w-0 rounded-xl border border-line p-4"><h4 className="font-semibold">{labels.after}</h4><ValueRows values={event.afterValues} language={language} labels={labels} /></section></div>
     <section className="mt-6 min-w-0"><h4 className="font-semibold">{labels.metadata}</h4><MetadataRows metadata={event.metadata} language={language} labels={labels} /></section>

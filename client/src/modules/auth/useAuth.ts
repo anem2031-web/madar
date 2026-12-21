@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { activitySession } from '../../lib/activity.ts';
 import { setCsrfToken, trpc } from '../../lib/trpc.ts';
 import { readRequestFailure } from '../../lib/request-failure.ts';
 import { useRequestFailure } from '../../lib/useRequestFailure.ts';
@@ -64,6 +65,8 @@ export function useAuth() {
     const accepted = expired ? null : next;
     sessionRef.current = accepted;
     setCsrfToken(accepted?.csrfToken);
+    activitySession(accepted?.state === 'authenticated' ? accepted.csrfToken : undefined,
+      items => trpc.audit.track.mutate(items));
     setSession(accepted);
     if (expired) setError('AUTH_REQUIRED');
   }, []);
@@ -189,6 +192,7 @@ export function useAuth() {
       mounted.current = false;
       ++generation.current;
       setCsrfToken();
+      activitySession();
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('pageshow', onPageShow);
       window.removeEventListener('focus', onFocus);

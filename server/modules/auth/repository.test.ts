@@ -1,9 +1,15 @@
+import { randomUUID } from 'node:crypto';
 import { describe, expect, test } from 'vitest';
 import { drizzle } from 'drizzle-orm/mysql2';
 import type { Pool } from 'mysql2/promise';
 import type { DatabaseConnection } from '../../core/database/connection.ts';
 import { bootstrapAdmin } from './bootstrap.ts';
 import { createAuthStore } from './repository.ts';
+import { createAuthService } from './service.ts';
+import { createUsersStore } from '../users/repository.ts';
+import { createUsersService } from '../users/service.ts';
+import { createAuditStore } from '../../core/audit/repository.ts';
+import { createAuditService } from '../../core/audit/service.ts';
 
 type Call = { sql: string; params: unknown[] };
 type DriverResult = unknown[][] | { affectedRows: number; insertId: number };
@@ -27,6 +33,87 @@ function recordingConnection(answer: (call: Call) => DriverResult) {
 
 const writeResult = { affectedRows: 1, insertId: 0 };
 const hash = 'scrypt$1$32768$8$3$abcdefghijklmnopqrstuv$abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ';
+
+function directoryFixture(grant = 'users.manage', state: { expiry?: string; revoked?: string; accountVersion?: number; status?: string } = {}) {
+  const stamp = '2026-12-20 00:00:00.000';
+  const id = randomUUID(), role = randomUUID();
+  const actor = [randomUUID(), Buffer.alloc(32), id, 'authenticated', 1, stamp, '2026-12-20 08:00:00.000',
+    stamp, stamp, state.expiry ?? '2026-12-20 00:30:00.000', state.revoked ?? null, 1,
+    id, 'Reader', 'reader', hash, role, state.status ?? 'active', 0, state.accountVersion ?? 1, stamp, stamp, 'hr'];
+  const { connection, calls } = recordingConnection(({ sql }) => {
+    if (!sql.startsWith('select')) return writeResult;
+    if (sql.includes('from `sessions`')) {
+      if (sql.includes('join `permissions`')) return [
+        [...actor, 'users.manage', 'users.manage', 'deny'],
+        [...actor, 'employees.read', null, 'grant'],
+      ];
+      return [[...actor, grant, null]];
+    }
+    return [];
+  });
+  const now = () => new Date('2026-12-20T00:01:00Z');
+  const auth = createAuthService(createAuthStore(connection), {
+    origin: 'http://localhost:3000', secret: 'synthetic-test-secret-'.repeat(3),
+    now,
+  });
+  const request = { token: 'a'.repeat(43), peer: '127.0.0.1', requestId: randomUUID() };
+  return { auth, request, calls, connection, now };
+}
+
+test('restoring a session uses one fresh projection and applies grants and denials', async () => {
+  const { auth, request, calls } = directoryFixture();
+  const { view } = await auth.session(request);
+  expect(view.user).toEqual({ username: 'Reader', roleCode: 'hr', permissions: ['employees.read'] });
+  expect(calls.filter(c => c.sql.startsWith('select'))).toHaveLength(1);
+  expect(calls.some(c => c.sql.includes('for update'))).toBe(false);
+  expect(JSON.stringify(view)).not.toContain(hash);
+});
+
+test.each([
+  { expiry: '2026-12-20 00:01:00.000' }, { revoked: '2026-12-20 00:00:30.000' },
+  { accountVersion: 2 }, { status: 'disabled' },
+])('read snapshot rejects invalid session or account before querying business data: %j', async state => {
+  const { auth, request, connection, calls, now } = directoryFixture('users.manage', state);
+  await expect(createUsersService(createUsersStore(connection), auth, { now }).list(request))
+    .rejects.toMatchObject({ reason: 'AUTH_REQUIRED' });
+  expect(calls.map(c => c.sql.split(' ')[0])).toEqual(['begin', 'select', 'insert', 'commit']);
+  expect(calls[2].params).toContain('denied');
+});
+
+test('an unexpired pre-authentication session survives a reload without a joined account', async () => {
+  const stamp = '2026-12-20 00:00:00.000';
+  const { connection, calls } = recordingConnection(({ sql }) => sql.startsWith('select')
+    ? [[randomUUID(), Buffer.alloc(32), null, 'preauth', null, null, null, stamp, stamp,
+        '2026-12-20 00:30:00.000', null, 1, ...Array(14).fill(null)]] : writeResult);
+  const auth = createAuthService(createAuthStore(connection), {
+    origin: 'http://localhost:3000', secret: 'synthetic-test-secret-'.repeat(3),
+    now: () => new Date('2026-12-20T00:01:00Z'),
+  });
+  const result = await auth.session({ token: 'a'.repeat(43), peer: '127.0.0.1', requestId: randomUUID() });
+  expect(result.view.state).toBe('anonymous');
+  expect(result.view.user).toBeUndefined();
+  expect(result.token).toBeUndefined();
+  expect(calls.map(c => c.sql.split(' ')[0])).toEqual(['begin', 'select', 'commit']);
+});
+
+test('account directory checks once, reads two collections and writes both events in one transaction', async () => {
+  const { auth, request, connection, calls, now } = directoryFixture();
+  await createUsersService(createUsersStore(connection), auth, { now }).list(request);
+  expect(calls.map(c => c.sql.split(' ')[0])).toEqual(['begin', 'select', 'select', 'select', 'insert', 'commit']);
+  expect(calls.some(c => c.sql.includes('for update'))).toBe(false);
+  expect(calls[1].params).toContain('users.manage');
+  expect(calls[4].params).toEqual(expect.arrayContaining(['users.list', 'users.roles']));
+});
+
+test('audit list without failures has three reads including fresh authorization and retains durable audit', async () => {
+  const { auth, request, connection, calls, now } = directoryFixture('audit.read');
+  await createAuditService(createAuditStore(connection), auth, { now }).list(request,
+    { from: '2026-12-19T00:00:00.000Z', to: '2026-12-20T00:00:00.000Z' });
+  expect(calls.map(c => c.sql.split(' ')[0])).toEqual(['begin', 'select', 'select', 'select', 'insert', 'commit']);
+  expect(calls.some(c => c.sql.includes('for update'))).toBe(false);
+  expect(calls[1].params).toContain('audit.read');
+  expect(calls[4].params).toContain('audit.list');
+});
 
 describe('authentication repository driver contract', () => {
   test('an existing ADMIN is a true no-op without credential or grant mutations', async () => {

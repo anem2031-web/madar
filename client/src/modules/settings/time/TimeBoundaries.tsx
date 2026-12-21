@@ -106,10 +106,10 @@ export function TimeBoundaries({ review, language, disabled, saving, onEdit, onC
       {labels.replacement}
     </label>}
     <div className="flex flex-wrap gap-3">
-      {!blocked && <button className="primary-button" type="button" disabled={disabled || (!!supersedesId && !confirmed)}
+      {!blocked && <button data-activity="save" className="primary-button" type="button" disabled={disabled || (!!supersedesId && !confirmed)}
         onClick={() => onConfirm(confirmed)}>{saving ? labels.saving : labels.save}</button>}
-      <button className="control" type="button" disabled={disabled} onClick={onEdit}>{labels.change}</button>
-      <button className="control" type="button" disabled={disabled} onClick={onCancel}>{labels.cancel}</button>
+      <button data-activity="edit" className="control" type="button" disabled={disabled} onClick={onEdit}>{labels.change}</button>
+      <button data-activity="cancel" className="control" type="button" disabled={disabled} onClick={onCancel}>{labels.cancel}</button>
     </div>
   </section>;
 }

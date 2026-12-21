@@ -1,4 +1,4 @@
-import type { AuthStore, AuthTransaction } from '../auth/store.ts';
+import type { AuthAudit, AuthStore, AuthTransaction } from '../auth/store.ts';
 
 export type ManagedRole = { id: string; code: string; name: string };
 export type ManagedUser = {
@@ -12,6 +12,7 @@ export type ManagedUser = {
 };
 
 export interface UsersTransaction extends AuthTransaction {
+  appendListAudit(accounts: AuthAudit, roles: AuthAudit): Promise<void>;
   clearReauthThrottle(key: Buffer): Promise<void>;
   listUsers(cursor: string | undefined, limit: number): Promise<ManagedUser[]>;
   listRoles(): Promise<ManagedRole[]>;

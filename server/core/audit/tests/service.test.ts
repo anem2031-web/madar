@@ -26,6 +26,18 @@ function fixture(granted = true, temporary = false) {
   return { actor, store, audit, auth, login };
 }
 
+test('timeline data and detail return only validated trace fields without raw metadata', async () => {
+  const f = fixture(); const request = await f.login();
+  const trace = {page:'employees',session:'5'.repeat(32),control:'save',device:'Desktop',browser:'Firefox'};
+  const item = memoryAuditEvent({module:'activity',action:'activity.click',beforeValues:null,afterValues:null,metadata:{trace}});
+  f.store.seedEvents([item]);
+  const detail = await f.audit.detail(request,{eventId:item.eventId});
+  expect(detail.event.trace).toEqual(trace);
+  expect(detail.event.metadata).toBeNull();
+  const unsafe = memoryAuditEvent({metadata:{trace:{password:'private'}}});
+  f.store.seedEvents([unsafe]);
+  await expect(f.audit.detail(request,{eventId:unsafe.eventId})).rejects.toThrow();
+});
 test('audit.read honors explicit grants and denies and requires a full session for every read', async () => {
   const f = fixture(false); const request = await f.login();
   await expect(f.audit.list(request, period)).rejects.toMatchObject({ reason: 'AUTH_FORBIDDEN' });

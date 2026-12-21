@@ -32,6 +32,7 @@ try {
     numberingSettingsStore: database ? createNumberingSettingsStore(database) : undefined,
     auditStore: database ? createAuditStore(database) : undefined,
     employeesStore: database ? createEmployeesStore(database) : undefined,
+    configurationDatabase: database ?? undefined,
     timeSettingsStore: database ? createTimeSettingsStore(database) : undefined,
     leaveCenterStore: database ? createLeaveCenterStore(database) : undefined,
   });

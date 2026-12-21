@@ -14,7 +14,7 @@ export function TemporaryPasswordPanel({ username, password, labels, onDismiss, 
       {signedOut && <p role="status" className="mt-3 text-sm leading-7">{labels.selfResetComplete}</p>}
       <p className="my-3 text-sm leading-7">{labels.secretHelp}</p>
       <output className="temporary-password" dir="ltr" aria-label={labels.secretHeading}>{password}</output>
-      <button type="button" className="control mt-4" onClick={onDismiss}>{signedOut ? labels.signInAgain : labels.dismissSecret}</button>
+      <button data-activity="close" type="button" className="control mt-4" onClick={onDismiss}>{signedOut ? labels.signInAgain : labels.dismissSecret}</button>
     </section>
   );
 }

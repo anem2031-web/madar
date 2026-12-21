@@ -27,8 +27,8 @@ export function EmployeeDraftDeleteConfirmation({ labels, draft, onCancel, onCon
     <p className="mt-3 text-sm">{draft.employeeId ? labels.edit : labels.add} · {labels.step} {draft.step + 1}/3</p>
     <p className="field-hint break-all"><bdi>{draft.id}</bdi></p>
     <div className="mt-5 flex flex-wrap gap-3">
-      <button ref={cancel} type="button" className="control" onClick={onCancel}>{labels.cancel}</button>
-      <button type="button" className="control border-red-700 text-red-700" onClick={onConfirm}>{labels.draftDeletePermanently}</button>
+      <button data-activity="cancel" ref={cancel} type="button" className="control" onClick={onCancel}>{labels.cancel}</button>
+      <button data-activity="confirmDelete" type="button" className="control border-red-700 text-red-700" onClick={onConfirm}>{labels.draftDeletePermanently}</button>
     </div>
   </dialog>;
 }
@@ -43,8 +43,8 @@ export function EmployeeDraftRows({ rows, labels, disabled, canCreate, canUpdate
       <p>{row.employeeId ? labels.edit : labels.add} · {labels.step} {row.step + 1}/3</p>
       <p className="field-hint break-all"><bdi>{row.id}</bdi> · <bdi>{row.updatedAt} UTC</bdi></p>
       <div className="mt-3 flex flex-wrap gap-3">
-        <button type="button" className="control" disabled={disabled || !allowed} onClick={() => onOpen(row)}>{labels.resumeDraft}</button>
-        <button type="button" className="control text-red-700" disabled={disabled || !allowed} onClick={() => onDelete(row)}>{labels.deleteDraft}</button>
+        <button data-activity="resumeDraft" type="button" className="control" disabled={disabled || !allowed} onClick={() => onOpen(row)}>{labels.resumeDraft}</button>
+        <button data-activity="deleteDraft" type="button" className="control text-red-700" disabled={disabled || !allowed} onClick={() => onDelete(row)}>{labels.deleteDraft}</button>
       </div>
     </li>;
   })}</ul>;
@@ -114,17 +114,17 @@ export function EmployeeDraftList({ labels, disabled, access, foregroundActions,
     {deleteError && !deletion.uncertain && <p role="alert" className="feedback feedback-error">{deleteError}</p>}
     {deletion.uncertain && <div className="mt-4 rounded-xl border border-line p-4">
       <p role="alert" className="text-sm leading-7">{labels.draftDeleteUncertain}</p>
-      <button type="button" className="control mt-3" disabled={disabled || busy || deletion.pending} onClick={() => void retry()}>{labels.draftDeleteRetry}</button>
+      <button data-activity="retry" type="button" className="control mt-3" disabled={disabled || busy || deletion.pending} onClick={() => void retry()}>{labels.draftDeleteRetry}</button>
     </div>}
-    {deletion.error === 'EMPLOYEES_CLIENT_UPDATE_REQUIRED' && <button type="button" className="control mt-3" disabled={locked} onClick={() => window.location.reload()}>{labels.reloadPage}</button>}
-    <button type="button" className="control mt-3" disabled={blocked} onClick={() => { setDeleted(false); void load(cursor, history); }}>{labels.refresh}</button>
+    {deletion.error === 'EMPLOYEES_CLIENT_UPDATE_REQUIRED' && <button data-activity="refresh" type="button" className="control mt-3" disabled={locked} onClick={() => window.location.reload()}>{labels.reloadPage}</button>}
+    <button data-activity="refresh" type="button" className="control mt-3" disabled={blocked} onClick={() => { setDeleted(false); void load(cursor, history); }}>{labels.refresh}</button>
     {deletion.pending ? <p role="status">{labels.draftDeleting}</p> : busy ? <p role="status">{labels.loading}</p> : !rows.length ? <p>{labels.noDrafts}</p> :
       <EmployeeDraftRows rows={rows} labels={labels} disabled={blocked || deletion.needsReload} canCreate={canCreate} canUpdate={canUpdate}
         onDelete={row => { setDeleted(false); setConfirmation(row); }} onOpen={row => { void run(signal => trpc.employees.draftsOpen.query({ draftId: row.id }, { signal }))
           .then(value => { if (value) onOpen(value); }); }} />}
     <div className="mt-4 flex gap-3">
-      <button type="button" className="control" disabled={blocked || !history.length} onClick={() => void load(history.at(-1), history.slice(0, -1))}>{labels.previous}</button>
-      <button type="button" className="control" disabled={blocked || !next} onClick={() => void load(next, [...history, cursor])}>{labels.next}</button>
+      <button data-activity="previous" type="button" className="control" disabled={blocked || !history.length} onClick={() => void load(history.at(-1), history.slice(0, -1))}>{labels.previous}</button>
+      <button data-activity="next" type="button" className="control" disabled={blocked || !next} onClick={() => void load(next, [...history, cursor])}>{labels.next}</button>
     </div>
     {confirmation && <EmployeeDraftDeleteConfirmation labels={labels} draft={confirmation} onCancel={() => setConfirmation(null)} onConfirm={() => void remove()} />}
   </section>;

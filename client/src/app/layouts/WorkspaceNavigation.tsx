@@ -23,7 +23,8 @@ export function WorkspaceNavigation({ items, pathname, language, blocked, instan
   const organization = items.find(item => item.id === 'organization');
   const employees = items.find(item => item.id === 'employees');
   const leaveCenter = items.find(item => item.id === 'leave-center');
-  const administrative = items.filter(item => item.id !== 'workspace' && item.id !== 'organization' && item.id !== 'employees' && item.id !== 'leave-center');
+  const annual = items.find(item => item.id === 'annual-policy');
+  const administrative = items.filter(item => item.id !== 'workspace' && item.id !== 'organization' && item.id !== 'employees' && item.id !== 'leave-center' && item.id !== 'annual-policy');
   const sectionVisible = sectionOpen && active && !blocked && administrative.length > 0;
   const menuId = `${instanceId}-administration`;
   const titleId = `${menuId}-title`;
@@ -63,11 +64,11 @@ export function WorkspaceNavigation({ items, pathname, language, blocked, instan
   }}>
     <nav aria-label={shell.navigation} className="shell-nav-main" hidden={drawer && sectionVisible} inert={drawer && sectionVisible}>
       {workspace && <section className="shell-nav-group"><h2 className="shell-nav-heading">{shell.overview}</h2>{link(workspace)}</section>}
-      {(organization || employees || leaveCenter) && <section className="shell-nav-group"><h2 className="shell-nav-heading">{shell.organizationGroup}</h2>{organization && link(organization)}{employees && link(employees)}{leaveCenter && link(leaveCenter)}</section>}
-      {administrative.length > 0 && <section className="shell-nav-group"><h2 className="shell-nav-heading">{shell.administrationGroup}</h2><button ref={triggerRef} type="button" className="shell-nav-link" aria-label={shell.systemAdministration} aria-controls={menuId} aria-expanded={sectionVisible} aria-current={administrative.some(item => item.path === pathname) ? 'true' : undefined} disabled={blocked} onClick={() => { if (!blocked) setSectionOpen(open => !open); }}><span className="shell-nav-emblem"><ShellIcon name="administration" /></span><span className="shell-nav-label">{shell.systemAdministration}</span><span className="shell-nav-chevron"><ShellIcon name="next" /></span></button></section>}
+      {(organization || employees || leaveCenter || annual) && <section className="shell-nav-group"><h2 className="shell-nav-heading">{shell.organizationGroup}</h2>{organization && link(organization)}{employees && link(employees)}{leaveCenter && link(leaveCenter)}{annual && link(annual)}</section>}
+      {administrative.length > 0 && <section className="shell-nav-group"><h2 className="shell-nav-heading">{shell.administrationGroup}</h2><button data-activity="submenu" ref={triggerRef} type="button" className="shell-nav-link" aria-label={shell.systemAdministration} aria-controls={menuId} aria-expanded={sectionVisible} aria-current={administrative.some(item => item.path === pathname) ? 'true' : undefined} disabled={blocked} onClick={() => { if (!blocked) setSectionOpen(open => !open); }}><span className="shell-nav-emblem"><ShellIcon name="administration" /></span><span className="shell-nav-label">{shell.systemAdministration}</span><span className="shell-nav-chevron"><ShellIcon name="next" /></span></button></section>}
     </nav>
     {administrative.length > 0 && <section ref={sectionRef} id={menuId} className="shell-section-menu" aria-labelledby={titleId} hidden={!sectionVisible}>
-      <header className="shell-section-head"><h2 id={titleId}>{shell.systemAdministration}</h2><button type="button" className="shell-icon-button" aria-label={shell.closeSection} onClick={() => closeSection(true)}><ShellIcon name="close" /></button></header>
+      <header className="shell-section-head"><h2 id={titleId}>{shell.systemAdministration}</h2><button data-activity="close" type="button" className="shell-icon-button" aria-label={shell.closeSection} onClick={() => closeSection(true)}><ShellIcon name="close" /></button></header>
       <nav className="shell-section-links" aria-label={shell.systemAdministration}>{administrative.map(item => link(item, true))}</nav>
     </section>}
   </div>;

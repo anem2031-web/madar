@@ -59,8 +59,8 @@ export function NumberingScreen({ language, verificationPending, accessHandlers,
       {notice && <p className="feedback feedback-success" role="status">{labels[notice.kind]} {notice.code && <bdi>{notice.code}</bdi>}</p>}
       {reviewRequired && <p className="mt-4 text-sm leading-7 text-muted" role="status">{labels.reviewRequired}</p>}
       <div className="mt-5 flex flex-wrap gap-3">
-        <button type="button" className="control" disabled={blocked} onClick={refresh}>{labels.refresh}</button>
-        <button type="button" className="primary-button" disabled={writesBlocked} onClick={() => { numbering.clearFeedback(); setEditor('create'); }}>{labels.add}</button>
+        <button data-activity="refresh" type="button" className="control" disabled={blocked} onClick={refresh}>{labels.refresh}</button>
+        <button data-activity="add" type="button" className="primary-button" disabled={writesBlocked} onClick={() => { numbering.clearFeedback(); setEditor('create'); }}>{labels.add}</button>
       </div>
       <div className="mt-7 grid min-w-0 gap-8 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
         <section className="min-w-0" aria-labelledby="numbering-series-heading">
@@ -68,7 +68,7 @@ export function NumberingScreen({ language, verificationPending, accessHandlers,
           <p className="mt-3 text-xs text-muted">{labels.page} {numbering.page.toLocaleString(language)}</p>
           {loading ? <p className="py-6 text-sm text-muted" role="status">{labels.loading}</p> : !series.length ? <p className="py-6 text-sm text-muted">{labels.empty}</p> : (
             <ul className="mt-4 grid min-w-0 gap-3">{series.map(value => <li key={value.id} className="min-w-0">
-              <button type="button" className={`control grid w-full min-w-0 gap-2 p-3 text-start ${selected?.id === value.id ? 'bg-brand/8' : ''}`} aria-pressed={selected?.id === value.id} disabled={blocked} onClick={() => { setEditor(null); numbering.select(value); }}>
+              <button data-activity="select" type="button" className={`control grid w-full min-w-0 gap-2 p-3 text-start ${selected?.id === value.id ? 'bg-brand/8' : ''}`} aria-pressed={selected?.id === value.id} disabled={blocked} onClick={() => { setEditor(null); numbering.select(value); }}>
                 <bdi className="break-all text-sm font-semibold">{value.code}</bdi>
                 <span className="text-xs"><bdi>{value.prefix}</bdi> · {value.enabled ? labels.active : labels.inactive}</span>
                 <span className="text-xs leading-6 text-muted">{value.hasIssued ? labels.issued : labels.unissued}</span>
@@ -76,8 +76,8 @@ export function NumberingScreen({ language, verificationPending, accessHandlers,
             </li>)}</ul>
           )}
           <nav className="mt-4 flex flex-wrap justify-between gap-3" aria-label={labels.list}>
-            <button type="button" className="control" disabled={blocked || !numbering.hasPrevious} onClick={() => { setEditor(null); numbering.previous(); }}>{labels.previous}</button>
-            <button type="button" className="control" disabled={blocked || !numbering.hasNext} onClick={() => { setEditor(null); numbering.next(); }}>{labels.next}</button>
+            <button data-activity="previous" type="button" className="control" disabled={blocked || !numbering.hasPrevious} onClick={() => { setEditor(null); numbering.previous(); }}>{labels.previous}</button>
+            <button data-activity="next" type="button" className="control" disabled={blocked || !numbering.hasNext} onClick={() => { setEditor(null); numbering.next(); }}>{labels.next}</button>
           </nav>
         </section>
         <div className="min-w-0">
@@ -86,7 +86,7 @@ export function NumberingScreen({ language, verificationPending, accessHandlers,
             onSave={input => editor === 'create' ? numbering.create(input) : numbering.update({ seriesId: editor.id, expectedVersion: editor.version, prefix: input.prefix, resetPolicy: input.resetPolicy, enabled: input.enabled })} />
             : selected ? <>
               <SeriesDetails series={selected} calendarYear={calendarYear} labels={labels} />
-              <button type="button" className="primary-button mt-4" disabled={writesBlocked} onClick={() => { numbering.clearFeedback(); setEditor(selected); }}>{labels.edit}</button>
+              <button data-activity="edit" type="button" className="primary-button mt-4" disabled={writesBlocked} onClick={() => { numbering.clearFeedback(); setEditor(selected); }}>{labels.edit}</button>
             </> : <p className="py-6 text-sm text-muted">{labels.select}</p>}
         </div>
       </div>

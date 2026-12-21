@@ -78,13 +78,10 @@ export function useUsers(accessHandlers: AccessFailureHandlers, onSelfResetResul
     setUsers([]);
     setError(null);
     try {
-      const [page, roleList] = await Promise.all([
-        timed(signal => trpc.users.list.query({ ...(pageCursor ? { cursor: pageCursor } : {}) }, { signal })),
-        timed(signal => trpc.users.roles.query(undefined, { signal })),
-      ]);
+      const page = await timed(signal => trpc.users.list.query({ ...(pageCursor ? { cursor: pageCursor } : {}) }, { signal }));
       if (!mounted.current || current !== generation.current) return false;
       setUsers(page.users);
-      setRoles(roleList.roles);
+      setRoles(page.roles);
       setNextCursor(page.nextCursor);
       setCursor(pageCursor);
       return true;

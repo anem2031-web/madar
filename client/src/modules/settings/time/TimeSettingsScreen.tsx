@@ -130,10 +130,10 @@ function Editor({ state, current, language, disabled }: PanelProps & { current: 
         </div>}
       </fieldset>
       {!state.review && <div className="mt-5 flex flex-wrap gap-3">
-        <button className="primary-button" type="submit" disabled={disabled || !fields}>
+        <button data-activity="preview" className="primary-button" type="submit" disabled={disabled || !fields}>
           {state.pending === 'preview' ? labels.previewing : labels.preview}
         </button>
-        <button className="control" type="button" disabled={disabled} onClick={() => restart(true)}>{labels.cancel}</button>
+        <button data-activity="cancel" className="control" type="button" disabled={disabled} onClick={() => restart(true)}>{labels.cancel}</button>
       </div>}
     </form>
     {state.review && <TimeBoundaries review={state.review} language={language} disabled={disabled} saving={state.pending === 'save'}
@@ -164,7 +164,7 @@ function History({ state, language, disabled }: PanelProps) {
               <p>{labels.by} · <bdi>{version.createdByName}</bdi></p>
               <p className="text-muted">{labels.when} · <bdi>{formatter.format(new Date(version.createdAt))}</bdi></p>
             </div>
-            <button type="button" className="control justify-self-start" onClick={() => state.inspect(version.revision)} aria-expanded={selected}
+            <button data-activity={selected?"collapse":"expand"} type="button" className="control justify-self-start" onClick={() => state.inspect(version.revision)} aria-expanded={selected}
               aria-label={(selected ? labels.collapse : labels.inspect) + ' · ' + labels.version + ' ' + version.revision} disabled={disabled}>
               {selected ? labels.collapse : labels.inspect}
             </button>
@@ -178,8 +178,8 @@ function History({ state, language, disabled }: PanelProps) {
       })}
     </ol>
     {(state.hasNewer || !!history.nextCursor) && <nav aria-label={labels.history} className="mt-4 flex flex-wrap justify-between gap-3">
-      <button type="button" className="control" disabled={disabled || !state.hasNewer} onClick={() => state.page(false)}>{labels.newer}</button>
-      <button type="button" className="control" disabled={disabled || !history.nextCursor} onClick={() => state.page(true)}>{labels.older}</button>
+      <button data-activity="previous" type="button" className="control" disabled={disabled || !state.hasNewer} onClick={() => state.page(false)}>{labels.newer}</button>
+      <button data-activity="next" type="button" className="control" disabled={disabled || !history.nextCursor} onClick={() => state.page(true)}>{labels.older}</button>
     </nav>}
   </section>;
 }
@@ -193,7 +193,7 @@ export function TimeSettingsScreen(props: TimeActions & { language: Language; ve
   return <section className="w-full min-w-0" aria-labelledby="time-heading">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div><h2 className="card-title" id="time-heading">{labels.title}</h2><p className="card-description">{labels.scope}</p></div>
-      <button type="button" className="control" disabled={disabled} onClick={() => void state.refresh()}>{labels.refresh}</button>
+      <button data-activity="refresh" type="button" className="control" disabled={disabled} onClick={() => void state.refresh()}>{labels.refresh}</button>
     </div>
     <div tabIndex={-1} ref={feedback}>
       {state.notice && <p className="feedback feedback-success" role="status">{labels[state.notice]}</p>}
@@ -201,7 +201,7 @@ export function TimeSettingsScreen(props: TimeActions & { language: Language; ve
       {state.retry && <div className="mt-4 grid justify-items-start gap-3 text-sm leading-7">
         {state.error !== 'TIME_SETTINGS_UNCERTAIN' && <p role="status">{labels.TIME_SETTINGS_UNCERTAIN}</p>}
         <p>{labels[state.retry.inputCalendar]} <bdi dir="ltr">{state.retry.inputDate}</bdi> · <Policy labels={labels} policy={state.retry} /></p>
-        <button className="primary-button" type="button" disabled={disabled} onClick={state.repeat}>{labels.retry}</button>
+        <button data-activity="retry" className="primary-button" type="button" disabled={disabled} onClick={state.repeat}>{labels.retry}</button>
       </div>}
     </div>
     {['refresh', 'detail', 'history'].includes(state.pending ?? '') && <p className="mt-4 text-muted" role="status">{labels.loading}</p>}

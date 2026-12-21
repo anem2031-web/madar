@@ -138,8 +138,8 @@ test('a lost save response exposes the explicit same-attempt retry while blockin
   const html = renderToStaticMarkup(createElement(LeaveCenterScreen, { language: 'ar', verificationPending: false, accessHandlers, foregroundActions, attemptScope: null }));
   expect(html).toContain(labels.retryNotice);
   expect(html).toMatch(new RegExp(`<button[^>]*>(?:${labels.retry})<`));
-  expect(html).toContain(`<button type="button" class="primary-button" disabled="">${labels.add}</button>`);
-  expect(html).toContain(`<button type="button" class="control" disabled="">${labels.refresh}</button>`);
+  expect(html).toContain(`<button data-activity="add" type="button" class="primary-button" disabled="">${labels.add}</button>`);
+  expect(html).toContain(`<button data-activity="refresh" type="button" class="control" disabled="">${labels.refresh}</button>`);
 });
 
 test('background session verification keeps the policy detail visible and locks its actions', () => {
@@ -147,7 +147,7 @@ test('background session verification keeps the policy detail visible and locks 
   const labels = leaveCenterMessages.en;
   const html = renderToStaticMarkup(createElement(LeaveCenterScreen, { language: 'en', verificationPending: true, accessHandlers, foregroundActions, attemptScope: null }));
   expect(html).toContain('Leave for review');
-  expect(html).toContain(`<button type="button" class="primary-button mt-4" disabled="">${labels.edit}</button>`);
+  expect(html).toContain(`<button data-activity="edit" type="button" class="primary-button mt-4" disabled="">${labels.edit}</button>`);
 });
 
 test('the saved definition uses the selected language and safely renders notes as text', () => {

@@ -111,7 +111,7 @@ function PermissionEditor({ detail, labels, actorUsername, disabled, pending, re
             <p id="permissions-reauth-help" className="field-hint">{labels.reauthHelp}</p>
             <label className="password-toggle"><input type="checkbox" checked={visible} onChange={event => setVisible(event.target.checked)} />{visible ? labels.hidePassword : labels.showPassword}</label>
             {invalid && <p role="alert" id="permissions-form-error" className="feedback feedback-error">{labels.invalidInput}</p>}
-            <button type="submit" className="primary-button">{pending ? labels.working : labels.save}</button>
+            <button data-activity="save" type="submit" className="primary-button">{pending ? labels.working : labels.save}</button>
           </>}
         </fieldset>
       </form>
@@ -139,13 +139,13 @@ export function PermissionsScreen({ language, actorUsername, verificationPending
         <section className="min-w-0" aria-labelledby="permission-accounts-heading">
           <h3 id="permission-accounts-heading" className="text-lg font-bold">{labels.accounts}</h3>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <button type="button" className="control" disabled={blocked || loading} onClick={permissions.refresh}>{labels.refreshAccounts}</button>
+            <button data-activity="refresh" type="button" className="control" disabled={blocked || loading} onClick={permissions.refresh}>{labels.refreshAccounts}</button>
             <p className="text-xs text-muted">{labels.page} {permissions.page.toLocaleString(language)}</p>
           </div>
           {loading ? <p role="status" className="py-6 text-sm text-muted">{labels.loading}</p> : !users.length ? <p className="py-6 text-sm text-muted">{labels.empty}</p> : (
             <ul className="mt-4 grid min-w-0 gap-3">{users.map(user => (
               <li key={user.id} className="min-w-0">
-                <button type="button" className={`control grid w-full min-w-0 gap-1 p-3 text-start ${selectedId === user.id ? 'bg-brand/8' : ''}`} aria-pressed={selectedId === user.id} disabled={blocked} onClick={() => permissions.select(user.id)}>
+                <button data-activity="select" type="button" className={`control grid w-full min-w-0 gap-1 p-3 text-start ${selectedId === user.id ? 'bg-brand/8' : ''}`} aria-pressed={selectedId === user.id} disabled={blocked} onClick={() => permissions.select(user.id)}>
                   <bdi className="min-w-0 break-all text-sm font-semibold">{user.username}</bdi>
                   <span className="min-w-0 break-words text-xs text-muted">{roleName(user.roleCode, labels)}</span>
                   <span className="text-xs text-muted">{user.accountStatus === 'active' ? labels.active : labels.disabled}</span>
@@ -154,12 +154,12 @@ export function PermissionsScreen({ language, actorUsername, verificationPending
             ))}</ul>
           )}
           <nav className="mt-4 flex flex-wrap justify-between gap-3" aria-label={labels.accounts}>
-            <button type="button" className="control" disabled={blocked || loading || !permissions.hasPrevious} onClick={permissions.previous}>{labels.previous}</button>
-            <button type="button" className="control" disabled={blocked || loading || !permissions.hasNext} onClick={permissions.next}>{labels.next}</button>
+            <button data-activity="previous" type="button" className="control" disabled={blocked || loading || !permissions.hasPrevious} onClick={permissions.previous}>{labels.previous}</button>
+            <button data-activity="next" type="button" className="control" disabled={blocked || loading || !permissions.hasNext} onClick={permissions.next}>{labels.next}</button>
           </nav>
         </section>
         <div className="min-w-0">
-          {selectedId && <button type="button" className="control mb-5" disabled={blocked || detailLoading} onClick={permissions.reloadDetail}>{labels.refreshDetail}</button>}
+          {selectedId && <button data-activity="refresh" type="button" className="control mb-5" disabled={blocked || detailLoading} onClick={permissions.reloadDetail}>{labels.refreshDetail}</button>}
           {reviewRequired && <p role="status" className="mb-5 text-sm leading-7 text-muted">{labels.reviewRequired}</p>}
           {detailLoading ? <p role="status" className="py-6 text-sm text-muted">{labels.loadingDetail}</p> : detail ? (
             <PermissionEditor key={`${detail.user.id}:${detail.user.authVersion}`} detail={detail} labels={labels} actorUsername={actorUsername} disabled={blocked} pending={pending} reviewRequired={reviewRequired} onSave={permissions.save} />

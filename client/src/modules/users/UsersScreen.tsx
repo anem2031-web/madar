@@ -1,3 +1,5 @@
+import { ConfigurationScreen } from '../leave-configuration/ConfigurationScreen.tsx';
+import { configLabels } from '../leave-configuration/locale.ts';
 import type { AccessFailureHandlers } from '../auth/access-failures.ts';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -78,8 +80,8 @@ function AccountForm({ selection, roles, labels, pending, disabled, actorUsernam
           <label className="password-toggle"><input type="checkbox" checked={visible} onChange={event => setVisible(event.target.checked)} />{visible ? labels.hidePassword : labels.showPassword}</label>
           {invalid && <p id="managed-form-error" role="alert" className="feedback feedback-error">{labels.invalidInput}</p>}
           <div className="grid gap-3 sm:grid-cols-2">
-            <button type="submit" className="primary-button">{pending ? labels.working : selection.kind === 'create' ? labels.addUser : selection.kind === 'disable' ? labels.confirmDisable : selection.kind === 'reset' ? labels.confirmReset : labels.save}</button>
-            <button type="button" className="control" onClick={onCancel}>{labels.cancel}</button>
+            <button data-activity={selection.kind==="create"?"add":selection.kind==="disable"?"disable":selection.kind==="reset"?"resetPassword":"changeRole"} type="submit" className="primary-button">{pending ? labels.working : selection.kind === 'create' ? labels.addUser : selection.kind === 'disable' ? labels.confirmDisable : selection.kind === 'reset' ? labels.confirmReset : labels.save}</button>
+            <button data-activity="cancel" type="button" className="control" onClick={onCancel}>{labels.cancel}</button>
           </div>
         </fieldset>
       </form>
@@ -87,8 +89,8 @@ function AccountForm({ selection, roles, labels, pending, disabled, actorUsernam
   );
 }
 
-export function UsersScreen({ language, actorUsername, verificationPending, accessHandlers, onSelfResetResult, foregroundActions }: {
-  language: Language; actorUsername: string; accessHandlers: AccessFailureHandlers;
+export function UsersScreen({ canLink, language, actorUsername, verificationPending, accessHandlers, onSelfResetResult, foregroundActions }: {
+  canLink?: boolean; language: Language; actorUsername: string; accessHandlers: AccessFailureHandlers;
   verificationPending: boolean;
   onSelfResetResult: (username: string, password: string) => void;
   foregroundActions: { begin: () => boolean; end: (options?: { skipQueuedRefresh?: boolean }) => void };
@@ -97,7 +99,9 @@ export function UsersScreen({ language, actorUsername, verificationPending, acce
   const accounts = useUsers(accessHandlers, onSelfResetResult, foregroundActions);
   const [selection, setSelection] = useState<Selection | null>(null);
   const { users, roles, loading, pending, error, notice, secret, reviewRequired } = accounts;
-  const blocked = pending || verificationPending;
+  const [target, setTarget] = useState<ManagedUser | null>(null);
+  const link = configLabels[language];
+  const blocked = pending || verificationPending || !!(target && canLink);
   const writesBlocked = blocked || loading || reviewRequired;
 
   const select = (value: Selection) => { accounts.clearFeedback(); setSelection(value); };
@@ -115,18 +119,22 @@ export function UsersScreen({ language, actorUsername, verificationPending, acce
 
   return (
     <section className="users-content" aria-labelledby="users-heading">
-      <header className="users-heading-row"><div><h2 id="users-heading" className="card-title">{labels.heading}</h2><p className="card-description">{labels.description}</p></div><button type="button" className="primary-button users-add" disabled={writesBlocked} onClick={() => select({ kind: 'create' })}>{labels.addUser}</button></header>
+      <header className="users-heading-row"><div><h2 id="users-heading" className="card-title">{labels.heading}</h2><p className="card-description">{labels.description}</p></div><button data-activity="add" type="button" className="primary-button users-add" disabled={writesBlocked} onClick={() => select({ kind: 'create' })}>{labels.addUser}</button></header>
       {notice && <p role="status" className="feedback feedback-success">{noticeLabel[notice]}</p>}
       {error && <RequestFailure message={errorText(error, labels)} code={error} requestId={accounts.errorRequestId} language={language} />}
       {reviewRequired && <p className="mt-4 text-sm leading-7 text-muted" role="status">{errorMessages[language].reviewRequired}</p>}
       {secret && <TemporaryPasswordPanel username={secret.username} password={secret.password} labels={labels} onDismiss={accounts.dismissSecret} />}
+      {target && canLink && <ConfigurationScreen key={target.id} section="link" userId={target.id}
+        language={language} permissions={[]} verifying={verificationPending} username={actorUsername}
+        accessHandlers={accessHandlers} foregroundActions={foregroundActions}
+        close={() => { setTarget(null); accounts.refresh(); }} />}
       {selection && <AccountForm key={selection.kind + (selection.kind === 'create' ? '' : selection.user.id)} selection={selection} roles={roles} labels={labels} pending={pending} disabled={writesBlocked} actorUsername={actorUsername} onSubmit={submit} onCancel={() => setSelection(null)} selfReset={selection.kind === 'reset' && selection.user.username === actorUsername} />}
-      <p className="mt-5 text-sm text-muted">{labels.selfActionsNote}</p>
-      <div className="users-list-toolbar"><button type="button" className="control" disabled={blocked || loading} onClick={() => { setSelection(null); accounts.refresh(); }}>{labels.refresh}</button><p className="text-sm text-muted">{labels.page} {accounts.page.toLocaleString(language)}</p></div>
+      <p className="mt-5 text-sm text-muted">{labels.selfActionsNote} {canLink && link.self}</p>
+      <div className="users-list-toolbar"><button data-activity="refresh" type="button" className="control" disabled={blocked || loading} onClick={() => { setSelection(null); accounts.refresh(); }}>{labels.refresh}</button><p className="text-sm text-muted">{labels.page} {accounts.page.toLocaleString(language)}</p></div>
       {loading ? <p role="status" className="py-8 text-center text-muted">{labels.loading}</p> : users.length === 0 ? <p className="py-8 text-center text-muted">{labels.empty}</p> : (
-        <div className="users-table-wrapper"><table className="users-table"><thead><tr><th scope="col">{labels.username}</th><th scope="col">{labels.role}</th><th scope="col">{labels.status}</th><th scope="col">{labels.passwordState}</th><th scope="col">{labels.actions}</th></tr></thead><tbody>{users.map(user => <tr key={user.id}><th scope="row"><bdi>{user.username}</bdi></th><td>{roleName(roles.find(role => role.id === user.roleId), labels)}</td><td><span className={user.accountStatus === 'active' ? 'status-badge status-active' : 'status-badge status-disabled'}>{user.accountStatus === 'active' ? labels.active : labels.disabled}</span></td><td>{user.mustChangePassword ? labels.temporary : labels.permanent}</td><td><div className="users-actions"><button type="button" className="control" disabled={writesBlocked || user.username === actorUsername} onClick={() => select({ kind: 'role', user })}>{labels.changeRole}</button><button type="button" className="control" disabled={writesBlocked || user.accountStatus === 'disabled' || user.username === actorUsername} onClick={() => select({ kind: 'disable', user })}>{labels.disable}</button><button type="button" className="control" disabled={writesBlocked} onClick={() => select({ kind: 'reset', user })}>{labels.resetPassword}</button></div></td></tr>)}</tbody></table></div>
+        <div className="users-table-wrapper"><table className="users-table"><thead><tr><th scope="col">{labels.username}</th><th scope="col">{labels.role}</th><th scope="col">{labels.status}</th><th scope="col">{labels.passwordState}</th><th scope="col">{labels.actions}</th></tr></thead><tbody>{users.map(user => <tr key={user.id}><th scope="row"><bdi>{user.username}</bdi></th><td>{roleName(roles.find(role => role.id === user.roleId), labels)}</td><td><span className={user.accountStatus === 'active' ? 'status-badge status-active' : 'status-badge status-disabled'}>{user.accountStatus === 'active' ? labels.active : labels.disabled}</span></td><td>{user.mustChangePassword ? labels.temporary : labels.permanent}</td><td><div className="users-actions">{canLink && <button data-activity="linkEmployee" type="button" className="control" disabled={writesBlocked || user.username === actorUsername} onClick={() => {accounts.clearFeedback(); setSelection(null); setTarget(user);}}>{link.link}</button>}<button data-activity="changeRole" type="button" className="control" disabled={writesBlocked || user.username === actorUsername} onClick={() => select({ kind: 'role', user })}>{labels.changeRole}</button><button data-activity="disable" type="button" className="control" disabled={writesBlocked || user.accountStatus === 'disabled' || user.username === actorUsername} onClick={() => select({ kind: 'disable', user })}>{labels.disable}</button><button data-activity="resetPassword" type="button" className="control" disabled={writesBlocked} onClick={() => select({ kind: 'reset', user })}>{labels.resetPassword}</button></div></td></tr>)}</tbody></table></div>
       )}
-      <nav className="users-pagination" aria-label={labels.heading}><button type="button" className="control" disabled={blocked || loading || !accounts.hasPrevious} onClick={() => { setSelection(null); accounts.previous(); }}>{labels.previous}</button><button type="button" className="control" disabled={blocked || loading || !accounts.hasNext} onClick={() => { setSelection(null); accounts.next(); }}>{labels.next}</button></nav>
+      <nav className="users-pagination" aria-label={labels.heading}><button data-activity="previous" type="button" className="control" disabled={blocked || loading || !accounts.hasPrevious} onClick={() => { setSelection(null); accounts.previous(); }}>{labels.previous}</button><button data-activity="next" type="button" className="control" disabled={blocked || loading || !accounts.hasNext} onClick={() => { setSelection(null); accounts.next(); }}>{labels.next}</button></nav>
     </section>
   );
 }

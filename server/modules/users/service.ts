@@ -39,7 +39,8 @@ export function createUsersService(store: UsersStore, auth: AuthService, options
       const outcome = await store.transaction(async tx => {
         let actor: AuthUser | null = null;
         try {
-          actor = (await auth.authorizeInTransaction(tx, request, 'users.manage', clock(), user => { actor = user; })).user;
+          actor = (await auth.authorizeInTransaction(tx, request, 'users.manage', clock(), user => { actor = user; },
+            action === 'users.list' || action === 'users.roles' ? 'read' : 'write')).user;
           return { value: await work(tx, actor) };
         } catch (error) {
           if (!(error instanceof UsersFault || error instanceof AuthFault)) throw error;
@@ -63,9 +64,10 @@ export function createUsersService(store: UsersStore, auth: AuthService, options
     }
   }
 
-  async function reauthenticate(request: AuthRequest, action: string, password: string, entityId: string | null = null) {
+  async function reauthenticate(request: AuthRequest, action: string, password: string, entityId: string | null = null, checkAccess?: (actor: AuthUser) => void) {
     await auth.checkMutation(request);
     const actor = await guarded(request, action, async (tx, current) => {
+      checkAccess?.(current);
       if (!await tx.consumeThrottle([auth.securityKey(`users:reauth:${current.id}`)], clock(), 5, windowMs)) throw new AuthFault('AUTH_RATE_LIMITED');
       return current;
     }, entityId);
@@ -92,10 +94,15 @@ export function createUsersService(store: UsersStore, auth: AuthService, options
     return guarded(request, 'users.list', async (tx, actor) => {
       const rows = await tx.listUsers(input.cursor, 26);
       const page = rows.slice(0, 25);
-      await tx.appendAudit({ ...audit(request, 'users.list', actor, 'success'), metadata: { count: page.length } });
-      return { users: page, ...(rows.length > 25 ? { nextCursor: page.at(-1)!.id } : {}) };
+      const roles = await tx.listRoles();
+      await tx.appendListAudit(
+        { ...audit(request, 'users.list', actor, 'success'), metadata: { count: page.length } },
+        { ...audit(request, 'users.roles', actor, 'success'), metadata: { count: roles.length } },
+      );
+      return { users: page, roles, ...(rows.length > 25 ? { nextCursor: page.at(-1)!.id } : {}) };
     });
   }
+  // Installed clients can still request the role directory independently.
   async function roles(request: AuthRequest) {
     return guarded(request, 'users.roles', async (tx, actor) => {
       const roles = await tx.listRoles();
@@ -171,7 +178,7 @@ export function createUsersService(store: UsersStore, auth: AuthService, options
       return { user, temporaryPassword, callerSessionRevoked: current.id === user.id };
     }, input.userId);
   }
-  return { list, roles, create, assignRole, disable, resetPassword };
+  return { list, roles, create, assignRole, disable, resetPassword, reauthenticate };
 }
 
 export type UsersService = ReturnType<typeof createUsersService>;

@@ -17,7 +17,9 @@ import { AuditFault } from '../core/audit/errors.ts';
 import { auditRoute } from '../core/audit/router.ts';
 import { EmployeesFault } from '../modules/employees/errors.ts';
 import { employeesRoute } from '../modules/employees/routes.ts';
-import { timeSettingsRoute, type TimeSettingsContext } from '../modules/time-settings/routes.ts';
+import type { Query as ConfigQuery, PreviewInput as ConfigPreview, SaveInput as ConfigSave } from '../../shared/leave-configuration/contracts.ts';
+import { configRoute, type ConfigContext } from '../modules/leave-configuration/routes.ts';
+import { timeSettingsRoute } from '../modules/time-settings/routes.ts';
 import { TimeSettingsFault } from '../modules/time-settings/errors.ts';
 import { historyInput, revisionInput, previewInput, saveInput } from '../modules/time-settings/validation.ts';
 import { leaveCenterRoute } from '../modules/leave-center/routes.ts';
@@ -26,7 +28,7 @@ import { listInput as leaveCenterListInput, detailInput as leaveCenterDetailInpu
   createInput as leaveCenterCreateInput, updateInput as leaveCenterUpdateInput } from '../modules/leave-center/validation.ts';
 import { listInput as employeesListInput, detailInput as employeesDetailInput, createInput as employeesCreateInput,
   updateInput as employeesUpdateInput, changeStatusInput as employeesChangeStatusInput } from '../modules/employees/validation.ts';
-import { listInput as auditListInput, detailInput as auditDetailInput } from '../core/audit/validation.ts';
+import { listInput as auditListInput, detailInput as auditDetailInput, signalsInput } from '../core/audit/validation.ts';
 import { createInput as numberingCreateInput, listInput as numberingListInput, updateInput as numberingUpdateInput } from '../core/numbering/validation.ts';
 import { createBranchInput, createDepartmentInput, listBranchesInput, listDepartmentsInput, renameBranchInput, renameDepartmentInput } from '../modules/organization/validation.ts';
 import { detailInput as overridesDetailInput, listInput as overridesListInput, saveInput as overridesSaveInput } from '../modules/permission-overrides/validation.ts';
@@ -34,7 +36,7 @@ import { timeSettingsErrorCodes, auditErrorCodes, authErrorCodes, employeesError
 import { formatPublicTRPCError, knownReason } from '../core/errors/public-error.ts';
 import { currentRequestId, requestIdFor } from '../core/errors/request-context.ts';
 
-const t = initTRPC.context<TimeSettingsContext>().create({
+const t = initTRPC.context<ConfigContext>().create({
   errorFormatter({ shape, error, ctx }) {
     const reason = error.cause instanceof AuthFault ? knownReason(error.cause, authErrorCodes)
       : error.cause instanceof UsersFault ? knownReason(error.cause, usersErrorCodes)
@@ -51,6 +53,12 @@ const t = initTRPC.context<TimeSettingsContext>().create({
 });
 
 export const appRouter = t.router({
+  leaveConfig: t.router({
+    // The service parses untrusted input into a strict command before dispatch.
+    read: t.procedure.input((raw:unknown)=>raw as ConfigQuery).mutation(({ctx,input})=>configRoute(ctx,(s,r)=>s.read(r,input))),
+    preview: t.procedure.input((raw:unknown)=>raw as ConfigPreview).mutation(({ctx,input})=>configRoute(ctx,(s,r)=>s.preview(r,input))),
+    save: t.procedure.input((raw:unknown)=>raw as ConfigSave).mutation(({ctx,input})=>configRoute(ctx,(s,r)=>s.save(r,input))),
+  }),
   timeSettings: t.router({
     current: t.procedure.query(({ ctx }) => timeSettingsRoute(ctx, (service, request) => service.current(request))),
     history: t.procedure.input(historyInput).query(({ ctx, input }) => timeSettingsRoute(ctx, (service, request) => service.history(request, input))),
@@ -78,6 +86,7 @@ export const appRouter = t.router({
     changeStatus: t.procedure.input(employeesChangeStatusInput).mutation(({ ctx, input }) => employeesRoute(ctx, (service, request) => service.changeStatus(request, input))),
   }),
   audit: t.router({
+    track: t.procedure.input(signalsInput).mutation(({ ctx, input }) => auditRoute(ctx, (service, request) => service.track(request, input))),
     list: t.procedure.input(auditListInput).query(({ ctx, input }) => auditRoute(ctx, (service, request) => service.list(request, input))),
     detail: t.procedure.input(auditDetailInput).query(({ ctx, input }) => auditRoute(ctx, (service, request) => service.detail(request, input))),
   }),

@@ -1,3 +1,4 @@
+import { configLabels } from '../../../client/src/modules/leave-configuration/locale.ts';
 import { createElement } from 'react';
 import type { ComponentProps } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -29,6 +30,9 @@ function pageLabels(language: Language) {
     audit: auditMessages[language].openAudit,
     employees: employeeMessages[language].openEmployees,
     'leave-center': leaveCenterMessages[language].openLeaveCenter,
+    'annual-policy': configLabels[language].annual,
+    'leave-routing': configLabels[language].routing,
+    holidays: configLabels[language].holidays,
     'time-settings': timeSettingsMessages[language].openSettings,
   } satisfies Record<ProtectedPageId, string>;
 }
@@ -82,7 +86,7 @@ test('desktop and drawer root and secondary menus contain exactly the registry d
       const html = renderWorkspace({ language, permissions });
       const navigation = menus(html);
       expect(navigation).toHaveLength(2);
-      const displayOrder = ['/organization', '/employees', '/leave-center', '/users', '/permissions', '/settings/numbering', '/audit', '/settings/time'];
+      const displayOrder = ['/organization', '/employees', '/leave-center', '/leave-center/annual', '/users', '/permissions', '/settings/numbering', '/audit', '/settings/time', '/settings/leave', '/settings/holidays'];
       const shown = [...allowed].sort((a, b) => displayOrder.indexOf(a.path) - displayOrder.indexOf(b.path));
       for (const links of navigation) {
         expect(links.map(link => link.path)).toEqual(['/', ...shown.map(page => page.path)]);
@@ -96,8 +100,8 @@ test('desktop and drawer root and secondary menus contain exactly the registry d
 
 test('HR, a restricted administrator label and independently granted access use actual permissions only', () => {
   for (const [permissions, roleName, expected] of [
-    [initialRolePermissions.hr, 'HR', ['/', '/organization', '/employees']],
-    [initialRolePermissions.system_admin, 'Administrator', ['/', '/organization', '/employees', '/leave-center', '/users', '/permissions', '/settings/numbering', '/audit', '/settings/time']],
+    [initialRolePermissions.hr, 'HR', ['/', '/organization', '/employees', '/leave-center/annual', '/settings/holidays']],
+    [initialRolePermissions.system_admin, 'Administrator', ['/', '/organization', '/employees', '/leave-center', '/leave-center/annual', '/users', '/permissions', '/settings/numbering', '/audit', '/settings/time', '/settings/leave', '/settings/holidays']],
     [['settings.manage'], 'Settings manager', ['/', '/leave-center', '/settings/numbering', '/settings/time']],
     [['employees.read'], 'Employee reader', ['/', '/employees']],
     [['audit.read'], messages.ar.adminRole, ['/', '/audit']],
@@ -107,6 +111,26 @@ test('HR, a restricted administrator label and independently granted access use 
     const html = renderWorkspace({ permissions, roleName });
     for (const links of menus(html)) expect(links.map(link => link.path)).toEqual(expected);
     expect(html).toContain(roleName);
+  }
+});
+
+test('leave center tabs and settings tabs use only the granted destinations', () => {
+  for (const language of ['ar', 'en'] as const) {
+    const labels = pageLabels(language);
+    const main = (path: string, permissions: readonly string[]) =>
+      renderWorkspace({ language, pathname: path, permissions }).split('<main')[1].split('</main>')[0];
+    const hr = main('/leave-center/annual', initialRolePermissions.hr);
+    expect(hr).not.toContain(labels['leave-center']);
+    expect(hr).not.toContain(labels['time-settings']);
+    const admin = main('/settings/leave', initialRolePermissions.system_admin);
+    expect(admin).toContain(labels['time-settings']);
+    expect(admin).toContain(labels.holidays);
+    expect(admin).toContain(labels['leave-routing']);
+    expect(admin).not.toContain(labels['annual-policy']);
+    expect(admin.match(/aria-pressed="true"/g)).toHaveLength(1);
+    const restricted = main('/settings/holidays', ['leave.annual.read']);
+    expect(restricted).not.toContain(labels['leave-routing']);
+    expect(restricted).not.toContain(labels['time-settings']);
   }
 });
 
@@ -124,7 +148,7 @@ test('background verification blocks route links and logout while preserving the
   const navigation = menus(html);
   expect(navigation).toHaveLength(2);
   for (const links of navigation) {
-    expect(links).toHaveLength(3);
+    expect(links).toHaveLength(5);
     for (const link of links) {
       expect(link.blocked).toBe(true); expect(link.skippedByTab).toBe(true);
       expect(link.path).toBeUndefined(); expect(link.role).toBe('link');
