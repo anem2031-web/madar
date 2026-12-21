@@ -1,15 +1,14 @@
 import { randomUUID } from 'node:crypto';
-import { AuditEventValidationError, auditEventsEqual, normalizeAuditEvent } from './event.ts';
+import { AuditEventValidationError, auditEventsEqual, normalizeAuditEvent, type NormalizedAuditEvent } from './event.ts';
 import type { AuditDeliveryErrorCode, AuditDeliveryRecord, AuditDeliveryStore } from './delivery-store.ts';
 import { logTechnicalFailure } from '../errors/technical-log.ts';
 
 const batchSize = 25;
 const leaseMs = 30_000;
 const pollMs = 5_000;
-type DeliveryResult = 'delivered' | 'deferred' | 'failed' | 'skipped';
+type DeliveryResult = { delivered: number; deferred: number; failed: number };
 export type AuditDispatchResult = { recovered: number; claimed: number; delivered: number; deferred: number; failed: number; skipped: number };
 class LeaseLost extends Error { constructor() { super('AUDIT_LEASE_LOST'); } }
-class EventConflict extends Error { constructor() { super('AUDIT_EVENT_CONFLICT'); } }
 const liveClaim = (row: AuditDeliveryRecord | null, token: string, now: string): row is AuditDeliveryRecord =>
   !!row && row.deliveryState === 'leased' && row.leaseToken === token && !!row.leaseExpiresAt && row.leaseExpiresAt > now;
 const retryDelay = (attempt: number) => Math.min(60_000, 5_000 * 2 ** Math.min(4, Math.max(0, attempt - 1)));
@@ -20,35 +19,67 @@ export function createAuditDispatcher(store: AuditDeliveryStore) {
   let running = false;
   let stopping = false;
 
-  async function deliver(eventId: string, token: string): Promise<DeliveryResult> {
+  async function copy(ids: string[], token: string): Promise<DeliveryResult> {
+    return store.transaction(async tx => {
+      const locked = await tx.getOutbox(ids, token);
+      // Check the database clock after acquiring the locks, then fence again at acknowledgement.
+      const now = await tx.now();
+      const rows = locked.filter(row => liveClaim(row, token, now));
+      const targets = rows.length ? await tx.getEvents(rows.map(row => row.eventId)) : new Map<string, unknown>();
+      const inserts: NormalizedAuditEvent[] = [];
+      const accepted: string[] = [];
+      let failed = 0;
+      for (const row of rows) {
+        let error: AuditDeliveryErrorCode | undefined;
+        let event: NormalizedAuditEvent | undefined;
+        try {
+          event = normalizeAuditEvent(row.event);
+          if (event.eventId !== row.eventId) error = 'AUDIT_UNSAFE_EVENT';
+          else if (!targets.has(row.eventId)) inserts.push(event);
+          else if (!auditEventsEqual(event, targets.get(row.eventId))) error = 'AUDIT_EVENT_CONFLICT';
+        } catch (cause) {
+          if (!(cause instanceof AuditEventValidationError)) throw cause;
+          error = event ? 'AUDIT_EVENT_CONFLICT' : 'AUDIT_UNSAFE_EVENT';
+        }
+        if (error) {
+          if (await tx.fail(row.eventId, token, error, null)) failed++;
+        } else accepted.push(row.eventId);
+      }
+      if (inserts.length) await tx.insertEvents(inserts);
+      if (accepted.length && !await tx.acknowledge(accepted, token)) throw new LeaseLost();
+      return { delivered: accepted.length, failed, deferred: 0 };
+    });
+  }
+
+  async function deliver(ids: string[], token: string): Promise<DeliveryResult> {
     try {
-      return await store.transaction(async tx => {
-        const row = await tx.getOutbox(eventId);
-        // Read the database clock only after the potentially blocking parent lock.
-        if (!liveClaim(row, token, await tx.now())) return 'skipped' as const;
-        const event = normalizeAuditEvent(row.event);
-        const existing = await tx.getEvent(eventId);
-        if (existing) {
-          try { if (!auditEventsEqual(event, existing)) throw new EventConflict(); }
-          catch { throw new EventConflict(); }
-        } else await tx.insertEvent(event);
-        if (!await tx.acknowledge(eventId, token)) throw new LeaseLost();
-        return 'delivered' as const;
-      });
+      return await copy(ids, token);
     } catch (error) {
-      if (error instanceof LeaseLost) return 'skipped';
-      const code: AuditDeliveryErrorCode = error instanceof AuditEventValidationError ? 'AUDIT_UNSAFE_EVENT'
-        : error instanceof EventConflict ? 'AUDIT_EVENT_CONFLICT' : 'AUDIT_DELIVERY_FAILED';
-      const permanent = code !== 'AUDIT_DELIVERY_FAILED';
-      // Any partial copy rolled back first. Only the still-current lease may record a failure.
+      // A partial acknowledgement rolled the whole transaction back. Expired leases
+      // are recovered by the next cycle. Never commit a partial copy.
+      if (error instanceof LeaseLost) return { delivered: 0, failed: 0, deferred: 0 };
+      if (ids.length > 1) {
+        // Isolate a storage error only after rollback. If the commit response was
+        // lost, the fresh token check excludes rows that already reached the log.
+        const total = { delivered: 0, failed: 0, deferred: 0 };
+        for (const id of ids) {
+          if (stopping) break;
+          const one = await deliver([id], token);
+          total.delivered += one.delivered;
+          total.failed += one.failed;
+          total.deferred += one.deferred;
+        }
+        return total;
+      }
       return store.transaction(async tx => {
-        const row = await tx.getOutbox(eventId);
-        if (!liveClaim(row, token, await tx.now())) return 'skipped' as const;
-        const changed = await tx.fail(eventId, token, code, permanent ? null : retryDelay(row.attemptCount));
-        return changed ? permanent ? 'failed' as const : 'deferred' as const : 'skipped' as const;
+        const [row] = await tx.getOutbox(ids, token);
+        const changed = row && liveClaim(row, token, await tx.now()) &&
+          await tx.fail(row.eventId, token, 'AUDIT_DELIVERY_FAILED', retryDelay(row.attemptCount));
+        return { delivered: 0, failed: 0, deferred: changed ? 1 : 0 };
       });
     }
   }
+
   async function cycle(): Promise<AuditDispatchResult> {
     const result: AuditDispatchResult = { recovered: 0, claimed: 0, delivered: 0, deferred: 0, failed: 0, skipped: 0 };
     const expired = await store.listExpired(batchSize);
@@ -56,15 +87,14 @@ export function createAuditDispatcher(store: AuditDeliveryStore) {
       if (stopping) return result;
       if (await store.recoverExpired(claim)) result.recovered++;
     }
+    if (stopping) return result;
     const ids = await store.listDue(batchSize);
-    for (const eventId of ids) {
-      if (stopping) break;
-      const token = randomUUID();
-      if (!await store.claim(eventId, token, leaseMs)) continue;
-      result.claimed++;
-      result[await deliver(eventId, token)]++;
-    }
-    return result;
+    if (!ids.length || stopping) return result;
+    const token = randomUUID();
+    result.claimed = await store.claim(ids, token, leaseMs);
+    if (!result.claimed) return result;
+    const delivery = await deliver(ids, token);
+    return { ...result, ...delivery, skipped: result.claimed - delivery.delivered - delivery.deferred - delivery.failed };
   }
   function runOnce(): Promise<AuditDispatchResult> {
     if (active) return active;
@@ -77,9 +107,13 @@ export function createAuditDispatcher(store: AuditDeliveryStore) {
   function schedule(delay: number) {
     timer = setTimeout(() => {
       timer = undefined;
-      void runOnce().catch(error => {
+      let next = pollMs;
+      void runOnce().then(result => {
+        if (result.claimed === batchSize && result.delivered + result.failed === batchSize) next = 0;
+        else if (result.delivered) next = 1_000;
+      }).catch(error => {
         logTechnicalFailure({ scope: 'audit', operation: 'delivery', code: 'AUDIT_DELIVERY_FAILED', error });
-      }).finally(() => { if (running) schedule(pollMs); });
+      }).finally(() => { if (running) schedule(next); });
     }, delay);
     timer.unref();
   }

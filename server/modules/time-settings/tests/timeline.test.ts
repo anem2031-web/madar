@@ -6,6 +6,22 @@ import { conversionVersion } from '../../../core/operational-day/index.ts';
 import { createPreview } from '../preview.ts';
 import { previewInput } from '../validation.ts';
 import { createMemoryTimeSettingsStore } from './memory-store.ts';
+import { currentFromHistory } from '../service.ts';
+
+test('complete first page resolves boundaries and same-date replacements without more queries, partial pages fall back', async () => {
+  const versions = [time('2026-12-02', 240, 1), time('2026-12-04', 260, 2), time('2026-12-02', 270, 3)];
+  const rows = versions.map(v => ({ ...v, superseded: v.revision === 1, createdByName: 'QA' })).reverse();
+  await createMemoryTimeSettingsStore([], versions).transaction(async tx => {
+    const unexpected = async (): Promise<never> => { throw Error('unexpected timeline query'); };
+    const local = { ...tx, getEffectiveVersion: unexpected, getNextVersion: unexpected };
+    for (const stamp of ['2026-12-01T11:00', '2026-12-02T04:29', '2026-12-02T04:30', '2026-12-04T04:29', '2026-12-04T06:00']) {
+      const now = instant(stamp);
+      const expected = await currentSettings(tx, 3, now);
+      expect(await currentFromHistory(local, rows, now)).toEqual(expected);
+      expect(await currentFromHistory(tx, rows.slice(0, 1), now)).toEqual(expected);
+    }
+  });
+});
 
 const actor = randomUUID();
 const instant = (stamp: string) => new Date(stamp + '+03:00');

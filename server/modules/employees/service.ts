@@ -43,7 +43,7 @@ export function createEmployeesService(store: EmployeesStore, auth: AuthService,
         await tx.appendAudit(audit(request, action, actor, 'denied', entityId, error.reason));
         return { error };
       }
-    });
+    }, action === 'employees.list' ? 'directory' : 'full');
     let outcome;
     try { outcome = await execute(work); }
     catch (error) {
@@ -104,9 +104,8 @@ export function createEmployeesService(store: EmployeesStore, auth: AuthService,
   async function detail(request: AuthRequest, input: ReturnType<typeof detailInput>) {
     const parsed = detailInput(input);
     return guarded(request, 'employees.read', 'employees.detail', async (tx, actor) => {
-      const value = await tx.getEmployee(parsed.employeeId, undefined, 'read');
+      const value = await profile(tx, actor, parsed.employeeId, clock());
       if (!value) throw new EmployeesFault('EMPLOYEES_NOT_FOUND');
-      value.leave = await profile(tx, actor, value, clock());
       await tx.appendAudit({ ...audit(request, 'employees.detail', actor, 'success', value.id), entityVersion: value.version });
       return { employee: value };
     }, parsed.employeeId);

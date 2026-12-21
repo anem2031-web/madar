@@ -13,6 +13,26 @@ import { createPreview } from './preview.ts';
 import { isTimeVersionConflict } from './repository.ts';
 
 const maximumVersion = 4_294_967_295;
+
+// The first page can answer the entire timeline only if every revision is present.
+// Drop history-only fields before returning a version as current or next.
+export function currentFromHistory(tx: TimeSettingsTransaction,
+  rows: Awaited<ReturnType<TimeSettingsTransaction['listVersions']>>, now: Date) {
+  const revision = rows[0]?.revision ?? 0;
+  if (!revision || rows.length !== revision || rows.some((row, i) => row.revision !== revision - i)) {
+    return currentSettings(tx, revision, now);
+  }
+  const versions = rows.map(({ superseded: _s, createdByName: _name, ...version }) => version);
+  versions.sort((a, b) => a.effectiveDate.localeCompare(b.effectiveDate) || b.revision - a.revision);
+  return currentSettings({
+    async getEffectiveVersion(date) {
+      const latest = versions.findLast(v => v.effectiveDate <= date);
+      return versions.find(v => v.effectiveDate === latest?.effectiveDate) ?? null;
+    },
+    async getNextVersion(date) { return versions.find(v => v.effectiveDate > date) ?? null; },
+  }, revision, now);
+}
+
 export function createTimeSettingsService(store: TimeSettingsStore, auth: AuthService, secret: string, options: { now?: () => Date } = {}) {
   const clock = options.now ?? (() => new Date());
   const values = ({ calendarKind, startMinute, endMinute, effectiveDate, revision }: TimeVersion) =>
@@ -56,7 +76,7 @@ export function createTimeSettingsService(store: TimeSettingsStore, auth: AuthSe
     return guarded(request, 'time_settings.current', async (tx, actor) => {
       // The first row of the descending page is also the snapshot boundary.
       const rows = await tx.listVersions(undefined, 26, maximumVersion);
-      const state = await currentSettings(tx, rows[0]?.revision ?? 0, clock());
+      const state = await currentFromHistory(tx, rows, clock());
       const initialHistory = state.revision ? historyPage(rows, state) : null;
       const events = [audit(request, 'time_settings.current', actor, 'success', state.current?.id)];
       if (initialHistory) events.push(historyAudit(request, actor, initialHistory));

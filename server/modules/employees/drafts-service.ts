@@ -90,8 +90,7 @@ export function createEmployeeDraftActions(guarded: DraftGuard, auth: AuthServic
         if (!row) throw new EmployeesFault('EMPLOYEES_DRAFT_NOT_FOUND');
         await authorize(tx, request, row.employeeId);
         authorizeDraftSections(actor,row.fields);
-        const employee = row.employeeId ? await tx.getEmployee(row.employeeId, undefined, 'read') : null;
-        if (employee) employee.leave = await profile(tx, actor, employee, clock());
+        const employee = row.employeeId ? await profile(tx, actor, row.employeeId, clock()) : null;
         const conflict = !!row.employeeId && (!employee || employee.version !== row.baseEmployeeVersion);
         await tx.appendAudit(event(request, actor, 'employees.drafts.open', row));
         const { ownerUserId: _owner, ...draft } = row;

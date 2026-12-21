@@ -75,5 +75,7 @@ export interface AuthTransaction {
 }
 
 export interface AuthStore {
+  // A single non-locking SELECT on the managed connection. Only for session restoration.
+  sessionSnapshot?(tokenHash: Buffer): Promise<{ session: AuthSession; user: AuthUser | null } | null>;
   transaction<T>(work: (tx: AuthTransaction) => Promise<T>): Promise<T>;
 }

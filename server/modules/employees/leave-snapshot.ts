@@ -44,8 +44,9 @@ function employeeRows(id: string, sections: Section[]) {
   return queries;
 }
 
-export function buildSnapshotQuery(tx: Pick<DatabaseTransaction,'select'>, now: Date | null, id?: string, sections: Section[] = []) {
+export function buildSnapshotQuery(tx: Pick<DatabaseTransaction,'select'>, now: Date | null, id?: string, sections: Section[] = [], employee?: SQL) {
   const parts = now ? clockRows(now) : [];
+  if (employee) parts.push(employee);
   if (id) parts.push(...employeeRows(id, sections));
   if (!parts.length) throw new Error('Missing leave query scope.');
   return tx.select({ kind: sql<string>`snapshot_rows.kind`, body: sql<string>`snapshot_rows.body` })

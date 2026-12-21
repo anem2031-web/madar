@@ -6,6 +6,7 @@ import type { DatabaseConnection } from '../../database/connection.ts';
 import { createAuthStore } from '../../../modules/auth/repository.ts';
 import type { AuthAudit } from '../../../modules/auth/store.ts';
 import { createAuditDeliveryStore } from '../delivery-repository.ts';
+import { createAuditDispatcher } from '../dispatcher.ts';
 import { normalizeAuditEvent } from '../event.ts';
 
 type Call = { sql: string; params: unknown[] };
@@ -23,6 +24,37 @@ function audit(): AuthAudit { return { eventId: randomUUID(), occurredAt: new Da
   actorRoleCode: 'system_admin', module: 'audit', action: 'audit.list', entityId: null, requestId: randomUUID(), result: 'success', reasonCode: null,
   metadata: { count: 25, filterTypes: ['period', 'result'] } }; }
 
+test('one 25-event batch uses ten driver commands, including transaction boundaries and conditional writes', async () => {
+  const batch = Array.from({ length: 25 }, () => normalizeAuditEvent(audit()));
+  let token: unknown;
+  const { store, calls } = recording(({ sql, params }) => {
+    if (sql.includes('as audit_clock')) return [{ audit_clock: '2026-11-24 10:00:01.000' }];
+    if (sql.startsWith('update')) {
+      if (params[0] === 'leased') token = params[1];
+      return { ...write, affectedRows: batch.length };
+    }
+    if (sql.includes('from `audit_events`')) return [];
+    if (sql.includes('from `audit_outbox`')) {
+      if (!sql.includes('for update')) return params[0] === 'pending' ? batch.map(e => [e.eventId]) : [];
+      return batch.map(e => [e.eventId, e.occurredAt, e.actorUserId, e.actorRoleId, e.actorRoleCode, e.module, e.action,
+        e.entityId, e.entityVersion, e.requestId, e.result, e.reasonCode, null, null, e.metadata, 'leased', 1, token, '2026-11-24 10:00:30.000']);
+    }
+    return write;
+  });
+  expect(await createAuditDispatcher(store).runOnce()).toMatchObject({ claimed: 25, delivered: 25, skipped: 0 });
+  expect(calls.map(c => c.sql.split(' ')[0])).toEqual([
+    'select', 'select', 'update', 'begin', 'select', 'select', 'select', 'insert', 'update', 'commit',
+  ]);
+  for (const i of [2, 4, 6, 7, 8]) expect(calls[i].params).toEqual(expect.arrayContaining(batch.map(e => e.eventId)));
+  for (const i of [4, 8]) expect(calls[i].params).toContain(token);
+  expect(calls[6].sql).toContain('for update');
+});
+
+test('a partial SQL acknowledgement does not report a whole batch as delivered', async () => {
+  const { store } = recording();
+  expect(await store.transaction(tx => tx.acknowledge([randomUUID(), randomUUID()], randomUUID()))).toBe(false);
+});
+
 test('due and expired candidates have separate bounded state/date ranges, stable ordering, and no source payload scan', async () => {
   const id = randomUUID(); const token = randomUUID(); const expiry = '2026-11-24 10:00:30.000';
   const { store, calls } = recording(({ sql }) => sql.includes('`lease_token`') ? [[id, token, expiry]] : [[id]]);
@@ -39,10 +71,10 @@ test('due and expired candidates have separate bounded state/date ranges, stable
 
 test('claim/recovery and terminal transitions only update delivery metadata with state, token, expiry and database clock fences', async () => {
   const { store, calls } = recording(); const id = randomUUID(); const token = randomUUID(); const expiry = '2026-11-24 09:59:30.000';
-  expect(await store.claim(id, token, 30_000)).toBe(true);
+  expect(await store.claim([id], token, 30_000)).toBe(1);
   expect(await store.recoverExpired({ eventId: id, leaseToken: token, leaseExpiresAt: expiry })).toBe(true);
   await store.transaction(async tx => {
-    expect(await tx.acknowledge(id, token)).toBe(true);
+    expect(await tx.acknowledge([id], token)).toBe(true);
     expect(await tx.fail(id, token, 'AUDIT_DELIVERY_FAILED', 60_000)).toBe(true);
     expect(await tx.fail(id, token, 'AUDIT_UNSAFE_EVENT', null)).toBe(true);
   });
@@ -74,10 +106,10 @@ test('delivery locks source before a fresh database UTC read, and failed ack rol
     return write;
   });
   await expect(store.transaction(async tx => {
-    const row = await tx.getOutbox(source.eventId); expect(normalizeAuditEvent(row!.event)).toEqual(source);
+    const [row] = await tx.getOutbox([source.eventId], token); expect(normalizeAuditEvent(row!.event)).toEqual(source);
     expect(await tx.now()).toBe('2026-11-24 10:00:01.000');
-    await tx.insertEvent(source);
-    if (!await tx.acknowledge(source.eventId, token)) throw new Error('AUDIT_LEASE_LOST');
+    await tx.insertEvents([source]);
+    if (!await tx.acknowledge([source.eventId], token)) throw new Error('AUDIT_LEASE_LOST');
   })).rejects.toThrow('AUDIT_LEASE_LOST');
   const select = calls.findIndex(call => call.sql.startsWith('select') && call.sql.includes('from `audit_outbox`'));
   expect(calls[select].sql).toContain('for update');

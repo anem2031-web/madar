@@ -47,6 +47,24 @@ test('general employee edits still lock the employee and matching department/bra
   }
 });
 
+test('the directory checks only employees.read and still applies an explicit user denial', async () => {
+  const hash = Buffer.alloc(32, 1), stamp = '2026-12-18 08:00:00.000';
+  const session = ['session', hash, 'user', 'authenticated', 1, stamp, stamp, stamp, stamp, stamp, null, 1];
+  const user = ['user', 'name', 'name', 'unused', 'role', 'active', 0, 1, stamp, stamp];
+  const { store, calls } = recording(({ sql }) => sql.startsWith('select')
+    ? [[...session, ...user, 'hr', 'employees.read', 'deny']] : write);
+  await store.transaction(async tx => {
+    const actor = await tx.readAuthorization!(hash, 'employees.read', false);
+    expect(effectivePermissions(actor!.user)).toEqual([]);
+    expect(await tx.readAuthorization!(hash, 'employees.update', false)).toBeNull();
+    expect(await tx.readAuthorization!(hash, 'employees.read', true)).toBeNull();
+  }, 'directory');
+  const reads = calls.filter(c => c.sql.startsWith('select'));
+  expect(reads).toHaveLength(1);
+  expect(reads[0].sql).not.toMatch(/join `permissions`|for update/);
+  expect(reads[0].params).toContain('employees.read');
+});
+
 test.each([false, true])('all employee grants and overrides use the requested account lock (%s)', async lock => {
   const hash = Buffer.alloc(32, 1), stamp = '2026-12-18 08:00:00.000';
   const session = ['session', hash, 'user', 'authenticated', 1, stamp, stamp, stamp, stamp, stamp, null, 1];
@@ -92,7 +110,7 @@ test('directory, detail and preview use snapshots, leave writes lock only the se
   await store.transaction(async tx => {
     await tx.getBranch('branch','read');
     await tx.getDepartment('branch','dept','read');
-    await tx.getEmployee('employee', '2026-12-18','read');
+    await tx.employeeSnapshot('employee', new Date('2026-12-18T12:00Z'), []);
     await tx.getLeaveEmployee('employee','read');
     await tx.getLeaveEmployee('employee','write');
   });
@@ -102,6 +120,25 @@ test('directory, detail and preview use snapshots, leave writes lock only the se
   expect(reads[4].sql).toContain('for update');
   expect(reads[4].sql).not.toMatch(/\bjoin\b|branches|departments|passport_number/);
   expect(reads[4].params).toEqual(['employee',1]);
+});
+
+test.each([null, 0, 1])('one employee detail query includes authorized history, clock and exact amounts (%s)', async flag => {
+  const employee = { ...employeeFields('branch','department'), id: 'employee', version: 3, allowRedirection: flag,
+    housingDailyCost: '33.40', annualLeaveOpeningBalance: '2.50' };
+  const {store, calls} = recording(({sql}) => sql.startsWith('select') ? [['employee', JSON.stringify(employee)]] : write);
+  const result = await store.transaction(tx => tx.employeeSnapshot('employee', new Date('2026-12-18T12:00Z'), ['rest']));
+  expect(result?.employee).toEqual({ ...employee, allowRedirection: flag === null ? null : !!flag });
+  expect(result?.snapshot.data.opening.amount).toBe('2.50');
+  const selects = calls.filter(call => call.sql.startsWith('select'));
+  expect(selects).toHaveLength(1);
+  const [query] = selects;
+  expect(query.sql).toContain('CAST(`employees`.`housing_daily_cost` AS CHAR)');
+  expect(query.sql).toContain('CAST(`employees`.`annual_leave_opening_balance` AS CHAR)');
+  expect(query.sql).toContain('`departments`.`branch_id` = `employees`.`branch_id`');
+  expect(query.sql).toContain('`employee_leave_data_history`.`section` in (?)');
+  expect(query.params.at(-1)).toBe('rest');
+  expect(query.sql).not.toMatch(/for update|employee_number_key|biometric_number_key/);
+  expect(query.params).toEqual(expect.arrayContaining(Object.keys(employee)));
 });
 
 test('general update and status use independent compare-and-swap statements and never modify generated keys', async () => {

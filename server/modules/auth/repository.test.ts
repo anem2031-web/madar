@@ -42,6 +42,9 @@ function directoryFixture(grant = 'users.manage', state: { expiry?: string; revo
     id, 'Reader', 'reader', hash, role, state.status ?? 'active', 0, state.accountVersion ?? 1, stamp, stamp, 'hr'];
   const { connection, calls } = recordingConnection(({ sql }) => {
     if (!sql.startsWith('select')) return writeResult;
+    if (sql.includes('from `auth_throttles`')) {
+      return [[Buffer.alloc(32), stamp, '2026-12-20 00:15:00.000', stamp, 0, null]];
+    }
     if (sql.includes('from `sessions`')) {
       if (sql.includes('join `permissions`')) return [
         [...actor, 'users.manage', 'users.manage', 'deny'],
@@ -64,7 +67,7 @@ test('restoring a session uses one fresh projection and applies grants and denia
   const { auth, request, calls } = directoryFixture();
   const { view } = await auth.session(request);
   expect(view.user).toEqual({ username: 'Reader', roleCode: 'hr', permissions: ['employees.read'] });
-  expect(calls.filter(c => c.sql.startsWith('select'))).toHaveLength(1);
+  expect(calls.map(c => c.sql.split(' ')[0])).toEqual(['select']);
   expect(calls.some(c => c.sql.includes('for update'))).toBe(false);
   expect(JSON.stringify(view)).not.toContain(hash);
 });
@@ -78,6 +81,13 @@ test.each([
     .rejects.toMatchObject({ reason: 'AUTH_REQUIRED' });
   expect(calls.map(c => c.sql.split(' ')[0])).toEqual(['begin', 'select', 'insert', 'commit']);
   expect(calls[2].params).toContain('denied');
+  calls.length = 0;
+  const fresh = await auth.session(request);
+  expect(fresh.view.state).toBe('anonymous');
+  expect(fresh.view.user).toBeUndefined();
+  expect(fresh.token).toBeTruthy();
+  expect(calls.filter(c => c.sql.includes('from `sessions`'))).toHaveLength(1);
+  expect(calls.map(c => c.sql.split(' ')[0])).toEqual(['select', 'begin', 'insert', 'select', 'update', 'insert', 'commit']);
 });
 
 test('an unexpired pre-authentication session survives a reload without a joined account', async () => {
@@ -93,7 +103,7 @@ test('an unexpired pre-authentication session survives a reload without a joined
   expect(result.view.state).toBe('anonymous');
   expect(result.view.user).toBeUndefined();
   expect(result.token).toBeUndefined();
-  expect(calls.map(c => c.sql.split(' ')[0])).toEqual(['begin', 'select', 'commit']);
+  expect(calls.map(c => c.sql.split(' ')[0])).toEqual(['select']);
 });
 
 test('account directory checks once, reads two collections and writes both events in one transaction', async () => {

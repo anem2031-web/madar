@@ -39,6 +39,11 @@ export function createMemoryEmployeesStore(initialUsers: AuthUser[] = [], initia
       const data = structuredClone(leave), log = structuredClone(history);
       const current = (row:StoredEmployee, day?:string|null) => ({ ...row, employmentStatus: onDay(data.get(row.id)?.status ?? [], day ?? null)?.status ?? row.employmentStatus });
       const tx: EmployeesTransaction = {
+        async employeeSnapshot(id, now, sections) {
+          const employee = await tx.getEmployee(id);
+          if (!employee) return null;
+          return { employee, snapshot: await tx.leaveSnapshot(id, employee.annualLeaveOpeningBalance, now, sections) };
+        },
         async leaveClock() { return {...timing}; },
         async leaveData(id,amount) { return structuredClone(data.get(id) ?? blankLeave(amount)); },
         async leaveSnapshot(id,amount,_now,sections=[]) {

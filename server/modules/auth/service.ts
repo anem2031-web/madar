@@ -68,9 +68,19 @@ export function createAuthService(store: AuthStore, options: { origin: string; s
     if (access === 'session') projected = await tx.readSnapshot?.(hash);
     else if (access && tx.readAuthorization) projected = await tx.readAuthorization(hash, access.permission, access.lockActor);
     else if (access && !access.lockActor) projected = await tx.readSnapshot?.(hash, access.permission);
-    if (projected === null) return null;
-    const session = projected ? projected.session : await tx.getSession(hash);
-    if (!session || session.revokedAt || session.expiresAt <= now || (session.absoluteExpiresAt && session.absoluteExpiresAt <= now)) return null;
+    if (projected !== undefined) return validateSession(projected, now);
+    const session = await tx.getSession(hash);
+    if (!session || !validSession(session, now)) return null;
+    const user = session.stage !== 'preauth' && session.userId ? await tx.getUser(session.userId) : null;
+    return validateSession({ session, user }, now);
+  }
+  function validSession(session: AuthSession, now: Date) {
+    return !session.revokedAt && session.expiresAt > now && (!session.absoluteExpiresAt || session.absoluteExpiresAt > now);
+  }
+  function validateSession(snapshot: { session: AuthSession; user: AuthUser | null } | null, now: Date) {
+    if (!snapshot) return null;
+    const { session, user } = snapshot;
+    if (!validSession(session, now)) return null;
     if (!Number.isFinite(session.expiresAt.getTime()) || !Number.isFinite(session.createdAt.getTime())
       || !Number.isFinite(session.lastActivityAt.getTime()) || !Number.isSafeInteger(session.version) || session.version < 1) return null;
     if (session.stage === 'preauth') return { session, user: null };
@@ -78,7 +88,6 @@ export function createAuthService(store: AuthStore, options: { origin: string; s
       || !Number.isFinite(session.authenticatedAt.getTime()) || !Number.isFinite(session.absoluteExpiresAt.getTime())
       || session.absoluteExpiresAt.getTime() > session.authenticatedAt.getTime() + absoluteMs
       || session.expiresAt > session.absoluteExpiresAt) return null;
-    const user = projected ? projected.user : await tx.getUser(session.userId);
     if (!user || user.id !== session.userId || user.accountStatus !== 'active' || user.authVersion !== session.authVersion) return null;
     if ((session.stage === 'authenticated' && user.mustChangePassword) || (session.stage === 'password_change' && !user.mustChangePassword)) return null;
     bindSession(session.id);
@@ -91,9 +100,14 @@ export function createAuthService(store: AuthStore, options: { origin: string; s
   }
   async function session(request: AuthRequest): Promise<AuthResult> {
     if (request.origin && request.origin !== options.origin) throw new AuthFault('AUTH_FORBIDDEN');
+    const direct = store.sessionSnapshot;
+    if (direct && validToken(request.token)) {
+      const current = validateSession(await direct(digest(request.token)), clock());
+      if (current) return { view: view(current.session, request.token, current.user) };
+    }
     const result = await store.transaction(async tx => {
       const now = clock();
-      const current = await read(tx, request, now, 'session');
+      const current = direct ? null : await read(tx, request, now, 'session');
       if (current && request.token) return { view: view(current.session, request.token, current.user) };
       if (!await tx.consumeThrottle([Buffer.from(mac(`preauth:${request.peer}`), 'base64url')], now, 30, throttleMs)) return null;
       const fresh = makeSession(now);

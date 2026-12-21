@@ -1,15 +1,17 @@
 import { leaveTransaction, statusAt } from './leave-repository.ts';
+import { buildSnapshotQuery, readSnapshot } from './leave-snapshot.ts';
+import { snapshotProjector } from '../../core/database/snapshot-row.ts';
 import { employeeDraftsTransaction } from './drafts-repository.ts';
-import { and, asc, eq, gt, lte, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, eq, gt, lte, or, sql, type SQL, type SQLWrapper } from 'drizzle-orm';
 import { statusChanges } from '../../../database/schema/employee-leave.ts';
 import { employees } from '../../../database/schema/employees.ts';
 import { branches, departments } from '../../../database/schema/organization.ts';
-import type { EmployeeListInput } from '../../../shared/employees/contracts.ts';
+import type { Employee, EmployeeListInput } from '../../../shared/employees/contracts.ts';
 import { permissionCodes } from '../../../shared/permissions/catalog.ts';
-import { employeeFieldKeys } from '../../../shared/employees/fields.ts';
+import { employeeFieldDefinitions, employeeFieldKeys } from '../../../shared/employees/fields.ts';
 import type { DatabaseConnection, DatabaseTransaction } from '../../core/database/connection.ts';
 import { writeOperationsTransaction } from '../../core/write-operations/repository.ts';
-import { authTransaction, permissionSetReader, sqlUtc } from '../auth/repository.ts';
+import { authTransaction, permissionReader, permissionSetReader, sqlUtc } from '../auth/repository.ts';
 import type { EmployeesStore, EmployeesTransaction } from './store.ts';
 
 const employeePermissions = permissionCodes.filter(code => code.startsWith('employees.'));
@@ -22,6 +24,14 @@ const summaryFields = {
 // Project the business-field catalog explicitly; generated keys and timestamps
 // must never leak into the employee detail response.
 const fullFields = { ...summaryFields, ...Object.fromEntries(employeeFieldKeys.map(key => [key, employees[key]])) };
+// Keep the same explicit projection as the write-side read. JSON numbers lose
+// decimal scale, so money and leave balances must travel as strings.
+const detailFields: Record<string, SQLWrapper> = { ...fullFields };
+for (const key of employeeFieldKeys) {
+  const { kind } = employeeFieldDefinitions[key];
+  if (kind === 'decimal' || kind === 'money') detailFields[key] = sql`CAST(${employees[key]} AS CHAR)`;
+}
+const detailProjection = snapshotProjector<{ kind: 'employee'; body: typeof detailFields }>()('employee', detailFields);
 function literalLike(value: string) { return value.replaceAll('!', '!!').replaceAll('%', '!%').replaceAll('_', '!_'); }
 
 function employeeListPredicate(input: EmployeeListInput, status: SQL | typeof employees.employmentStatus) {
@@ -51,10 +61,28 @@ export function buildEmployeeListQuery(tx: Pick<DatabaseTransaction, 'select'>, 
     .leftJoin(statusChanges, and(eq(statusChanges.employeeId, employees.id), eq(statusChanges.start, latest.start))) : base;
   return query.where(employeeListPredicate(input, status)).orderBy(asc(employees.employeeNumberKey)).limit(limit);
 }
-function employeesTransaction(tx: DatabaseTransaction): EmployeesTransaction {
+function employeesTransaction(tx: DatabaseTransaction, scope: 'directory' | 'full'): EmployeesTransaction {
+  const directory = permissionReader(tx);
   return {
     ...leaveTransaction(tx), ...authTransaction(tx), ...writeOperationsTransaction(tx), ...employeeDraftsTransaction(tx),
-    readAuthorization: permissionSetReader(tx, employeePermissions),
+    // Only listing needs a single grant. Detail, drafts and writes retain the full section scope.
+    readAuthorization: scope === 'directory'
+      ? (hash, code, lock) => code === 'employees.read' && !lock ? directory(hash, code, false) : Promise.resolve(null)
+      : permissionSetReader(tx, employeePermissions),
+    async employeeSnapshot(id, now, sections) {
+      const detail = sql`${detailProjection} FROM ${employees}
+        INNER JOIN ${branches} ON ${branches.id} = ${employees.branchId}
+        INNER JOIN ${departments} ON ${departments.id} = ${employees.departmentId} AND ${departments.branchId} = ${employees.branchId}
+        WHERE ${employees.id} = ${id}`;
+      const rows = await buildSnapshotQuery(tx, now, id, sections, detail);
+      const row = rows.find(item => item.kind === 'employee');
+      if (!row) return null;
+      const employee = JSON.parse(row.body) as Employee;
+      if (employee.id !== id) throw new Error('Employee snapshot mismatch.');
+      if (employee.allowRedirection !== null) employee.allowRedirection = Boolean(employee.allowRedirection);
+      const snapshot = await readSnapshot(rows.filter(item => item.kind !== 'employee'), now, employee.annualLeaveOpeningBalance);
+      return { employee, snapshot };
+    },
     async listEmployees(input, limit, asOf) {
       const rows = await buildEmployeeListQuery(tx, input, limit, asOf);
       return rows as Awaited<ReturnType<EmployeesTransaction['listEmployees']>>;
@@ -67,12 +95,12 @@ function employeesTransaction(tx: DatabaseTransaction): EmployeesTransaction {
       const [row] = await (access === 'read' ? query : query.for('update'));
       return row ?? null;
     },
-    async getEmployee(id, asOf, access = 'write') {
+    async getEmployee(id, asOf) {
       const query = tx.select({ ...fullFields, employmentStatus: statusAt(asOf) }).from(employees)
         .innerJoin(branches, eq(branches.id, employees.branchId))
         .innerJoin(departments, and(eq(departments.id, employees.departmentId), eq(departments.branchId, employees.branchId)))
         .where(eq(employees.id, id)).limit(1);
-      const [row] = await (access === 'read' ? query : query.for('update'));
+      const [row] = await query.for('update');
       return row as Awaited<ReturnType<EmployeesTransaction['getEmployee']>> ?? null;
     },
     async getBranch(id, access = 'write') {
@@ -103,5 +131,5 @@ function employeesTransaction(tx: DatabaseTransaction): EmployeesTransaction {
   };
 }
 export function createEmployeesStore(connection: DatabaseConnection): EmployeesStore {
-  return { transaction: work => connection.transaction(tx => work(employeesTransaction(tx))) };
+  return { transaction: (work, scope = 'full') => connection.transaction(tx => work(employeesTransaction(tx, scope))) };
 }

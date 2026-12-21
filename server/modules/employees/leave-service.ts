@@ -2,7 +2,7 @@ import { shiftDate } from '../../core/operational-day/index.ts';
 import { isDeepStrictEqual } from 'node:util';
 import { createHmac } from 'node:crypto';
 import type { Employee, EmployeeFields } from '../../../shared/employees/contracts.ts';
-import type { Change, InitialData, LeaveClock, LeaveData, LeaveProfile, LeaveReview, Section } from '../../../shared/employees/leave-data.ts';
+import type { Change, InitialData, LeaveClock, LeaveData, LeaveReview, Section } from '../../../shared/employees/leave-data.ts';
 import { blankLeave, leavePermissions, onDay, openingNet, restOn, sections } from '../../../shared/employees/leave-data.ts';
 import { hasPermission } from '../../core/permissions/guard.ts';
 import type { AuthUser } from '../auth/store.ts';
@@ -34,9 +34,11 @@ export function initialSections(fields: EmployeeFields, initial: InitialData, ac
   return changes;
 }
 
-export async function profile(tx: EmployeesTransaction, actor: AuthUser, employee: Employee, now: Date): Promise<LeaveProfile> {
+export async function profile(tx: EmployeesTransaction, actor: AuthUser, id: string, now: Date): Promise<Employee | null> {
   const allowed = sections.filter(section => hasPermission(actor,leavePermissions[section]));
-  const { data, history, clock } = await tx.leaveSnapshot(employee.id, employee.annualLeaveOpeningBalance, now, allowed);
+  const result = await tx.employeeSnapshot(id, now, allowed);
+  if (!result) return null;
+  const { employee, snapshot: { data, history, clock } } = result;
   const missing: Section[] = [];
   const at = onDay(data.status,clock.asOf), currentRest = restOn(data.rest,clock.asOf);
   if (at) employee.employmentStatus = at.status;
@@ -45,9 +47,10 @@ export async function profile(tx: EmployeesTransaction, actor: AuthUser, employe
   if (data.status.some(r=>r.status==='inactive') && !data.service.length) missing.push('service');
   if (data.opening.mode === 'pending') missing.push('opening');
   const next = clock.asOf ? data.status.find(r=>r.start > clock.asOf!) : undefined;
-  return { clock, data: Object.fromEntries(allowed.map(key=>[key,data[key]])), history,
+  employee.leave = { clock, data: Object.fromEntries(allowed.map(key=>[key,data[key]])), history,
     missing, statusFrom:at?.start ?? null, nextStatus:next ? {...next,reference:''} : null,
     currentRest:currentRest ? {...currentRest,reason:''} : null, verified:data.opening.mode !== 'pending' };
+  return employee;
 }
 
 // A boundary scan covers all intervening days, including a short inactive period between two active endpoints.

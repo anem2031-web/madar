@@ -1,12 +1,13 @@
-import { and, asc, eq, isNull, lte, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, lte, sql } from 'drizzle-orm';
 import { auditEvents, auditOutbox } from '../../../database/schema/audit.ts';
 import type { DatabaseConnection, DatabaseTransaction } from '../database/connection.ts';
 import type { AuditDeliveryStore, AuditDeliveryTransaction } from './delivery-store.ts';
 
 const databaseNow = sql<string>`utc_timestamp(3)`;
 const afterMilliseconds = (milliseconds: number) => sql<string>`timestampadd(microsecond, ${milliseconds * 1000}, utc_timestamp(3))`;
-const ownedLiveClaim = (eventId: string, token: string) => and(eq(auditOutbox.eventId, eventId), eq(auditOutbox.deliveryState, 'leased'),
-  eq(auditOutbox.leaseToken, token), sql`${auditOutbox.leaseExpiresAt} > utc_timestamp(3)`);
+const ownedClaim = (ids: string[], token: string) => and(inArray(auditOutbox.eventId, ids),
+  eq(auditOutbox.deliveryState, 'leased'), eq(auditOutbox.leaseToken, token));
+const ownedLiveClaim = (ids: string[], token: string) => and(ownedClaim(ids, token), sql`${auditOutbox.leaseExpiresAt} > utc_timestamp(3)`);
 const eventFields = { eventId: auditOutbox.eventId, occurredAt: auditOutbox.occurredAt, actorUserId: auditOutbox.actorUserId,
   actorRoleId: auditOutbox.actorRoleId, actorRoleCode: auditOutbox.actorRoleCode, module: auditOutbox.module, action: auditOutbox.action,
   entityId: auditOutbox.entityId, entityVersion: auditOutbox.entityVersion, requestId: auditOutbox.requestId, result: auditOutbox.result,
@@ -14,13 +15,12 @@ const eventFields = { eventId: auditOutbox.eventId, occurredAt: auditOutbox.occu
 
 function deliveryTransaction(tx: DatabaseTransaction): AuditDeliveryTransaction {
   return {
-    async getOutbox(eventId) {
-      const [row] = await tx.select({ ...eventFields, deliveryState: auditOutbox.deliveryState, attemptCount: auditOutbox.attemptCount,
+    async getOutbox(ids, token) {
+      const rows = await tx.select({ ...eventFields, deliveryState: auditOutbox.deliveryState, attemptCount: auditOutbox.attemptCount,
         leaseToken: auditOutbox.leaseToken, leaseExpiresAt: auditOutbox.leaseExpiresAt }).from(auditOutbox)
-        .where(eq(auditOutbox.eventId, eventId)).limit(1).for('update');
-      if (!row) return null;
-      const { deliveryState, attemptCount, leaseToken, leaseExpiresAt, ...event } = row;
-      return { eventId: row.eventId, event, deliveryState, attemptCount, leaseToken, leaseExpiresAt };
+        .where(ownedClaim(ids, token)).orderBy(asc(auditOutbox.eventId)).for('update');
+      return rows.map(({ deliveryState, attemptCount, leaseToken, leaseExpiresAt, ...event }) =>
+        ({ eventId: event.eventId, event, deliveryState, attemptCount, leaseToken, leaseExpiresAt }));
     },
     async now() {
       const [rows] = await tx.execute(sql`select cast(utc_timestamp(3) as char) as audit_clock`);
@@ -28,20 +28,21 @@ function deliveryTransaction(tx: DatabaseTransaction): AuditDeliveryTransaction 
       if (typeof value !== 'string') throw new Error('AUDIT_DELIVERY_FAILED');
       return value;
     },
-    async getEvent(eventId) {
-      const [event] = await tx.select().from(auditEvents).where(eq(auditEvents.eventId, eventId)).limit(1).for('update');
-      return event ?? null;
+    async getEvents(ids) {
+      const rows = await tx.select().from(auditEvents).where(inArray(auditEvents.eventId, ids))
+        .orderBy(asc(auditEvents.eventId)).for('update');
+      return new Map(rows.map(row => [row.eventId, row]));
     },
-    async insertEvent(event) { await tx.insert(auditEvents).values(event); },
-    async acknowledge(eventId, token) {
+    async insertEvents(events) { await tx.insert(auditEvents).values(events); },
+    async acknowledge(ids, token) {
       const [result] = await tx.update(auditOutbox).set({ deliveryState: 'delivered', deliveredAt: databaseNow,
-        leaseToken: null, leaseExpiresAt: null, lastErrorCode: null }).where(ownedLiveClaim(eventId, token));
-      return result.affectedRows === 1;
+        leaseToken: null, leaseExpiresAt: null, lastErrorCode: null }).where(ownedLiveClaim(ids, token));
+      return result.affectedRows === ids.length;
     },
     async fail(eventId, token, errorCode, retryDelayMs) {
       const [result] = await tx.update(auditOutbox).set({ deliveryState: retryDelayMs === null ? 'failed' : 'pending',
         ...(retryDelayMs === null ? {} : { nextAttemptAt: afterMilliseconds(retryDelayMs) }),
-        leaseToken: null, leaseExpiresAt: null, lastErrorCode: errorCode }).where(ownedLiveClaim(eventId, token));
+        leaseToken: null, leaseExpiresAt: null, lastErrorCode: errorCode }).where(ownedLiveClaim([eventId], token));
       return result.affectedRows === 1;
     },
   };
@@ -68,11 +69,11 @@ export function createAuditDeliveryStore(connection: DatabaseConnection): AuditD
           lte(auditOutbox.leaseExpiresAt, databaseNow)));
       return result.affectedRows === 1;
     },
-    async claim(eventId, token, leaseMs) {
+    async claim(ids, token, leaseMs) {
       const [result] = await connection.db.update(auditOutbox).set({ deliveryState: 'leased', leaseToken: token,
         leaseExpiresAt: afterMilliseconds(leaseMs), attemptCount: sql`least(${auditOutbox.attemptCount} + 1, 4294967295)` })
-        .where(and(eq(auditOutbox.eventId, eventId), eq(auditOutbox.deliveryState, 'pending'), lte(auditOutbox.nextAttemptAt, databaseNow)));
-      return result.affectedRows === 1;
+        .where(and(inArray(auditOutbox.eventId, ids), eq(auditOutbox.deliveryState, 'pending'), lte(auditOutbox.nextAttemptAt, databaseNow)));
+      return result.affectedRows;
     },
     transaction: work => connection.transaction(tx => work(deliveryTransaction(tx))),
   };
