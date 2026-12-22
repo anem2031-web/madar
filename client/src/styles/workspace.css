@@ -13,7 +13,8 @@
 .shell-icon-button:disabled { opacity: .48; cursor: not-allowed; }
 .shell-skip-link { position: fixed; z-index: 10; inset-block-start: 12px; inset-inline-start: 12px; padding: 10px; background: white; transform: translateY(-160%); }
 .shell-skip-link:focus { transform: none; }
-.workspace-shell { display: grid; grid-template-columns: var(--rail-width) minmax(0, 1fr); inline-size: 100%; min-inline-size: 0; min-block-size: 100dvh; }
+/* Follow the sidebar's animated inline size, including keyboard and section expansion. */
+.workspace-shell { display: grid; grid-template-columns: max-content minmax(0, 1fr); inline-size: 100%; min-inline-size: 0; min-block-size: 100dvh; }
 .workspace-sidebar { position: sticky; z-index: 4; inset-block-start: 0; justify-self: start; display: flex; inline-size: var(--rail-width); block-size: 100dvh; min-inline-size: 0; flex-direction: column; gap: 12px; padding: 13px 12px 10px; border-inline-end: 1px solid var(--line); background: var(--nav); color: var(--ink); }
 .workspace-body { display: flex; min-inline-size: 0; min-block-size: 100dvh; flex-direction: column; }
 .workspace-header { display: flex; min-block-size: 67px; align-items: center; justify-content: space-between; gap: 12px; padding: 10px clamp(15px, 3.1vw, 42px); border-block-end: 1px solid var(--line); background: var(--glass); }
