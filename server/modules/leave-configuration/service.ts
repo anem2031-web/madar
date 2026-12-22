@@ -1,3 +1,4 @@
+import {createAnnualService} from '../annual-leave/service.ts';
 import {randomUUID} from 'node:crypto';
 import type {Command,ConfigView,Preview,PreviewInput,Query,Receipt,Result,SaveInput} from '../../../shared/leave-configuration/contracts.ts';
 import { permissionCodes } from '../../../shared/permissions/catalog.ts';
@@ -117,6 +118,6 @@ export function createConfigurationService(db:DatabaseConnection,auth:AuthServic
       return result.value;
     });
   }
-  return {read,preview,save};
+  return {read,preview,save,annual:createAnnualService(db,auth,secret)};
 }
 export type ConfigurationService=ReturnType<typeof createConfigurationService>;

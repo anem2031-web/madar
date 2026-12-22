@@ -4,6 +4,7 @@ export * from './employee-leave.ts';
 export * from './leave-configuration.ts';
 export { employees } from './employees.ts';
 export { numberingCounters, numberingIssuances, numberingSeries } from './numbering.ts';
+export {annualEntries,agreements,consentRules} from './annual-leave.ts';
 export { branches, departments } from './organization.ts';
 export { userPermissionOverrides } from './permission-overrides.ts';
 export { permissions, rolePermissions, roles } from './permissions.ts';

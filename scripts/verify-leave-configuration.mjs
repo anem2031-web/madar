@@ -24,7 +24,7 @@ const old=JSON.parse(read(dir+'meta/0009_snapshot.json')).tables;
 const next=JSON.parse(read(dir+'meta/0010_snapshot.json')).tables;
 check(Object.keys(old).every(name=>equal(old[name],next[name])),'OLD_STRUCTURE');
 const baselineCodes=['employees.opening.correct','employees.opening.document','employees.rest.manage','employees.service.manage'];
-const added=permissionCodes.filter(p=>(p.startsWith('leave.')&&!p.startsWith('leave.types.'))||p==='users.link_employee');
+const added=permissionCodes.filter(p=>(p.startsWith('leave.')&&!p.startsWith('leave.types.')&&!p.startsWith('leave.balance.')&&!p.startsWith('leave.entitlement.'))||p==='users.link_employee');
 const finalCodes=baselineCodes.concat(added).sort();
 const baselineDigest='e4fbfb82f2cc48b0695e694c4c20c240f2c146daf8f337da00b9465371cf5e5d';
 const now=()=>new Date().toISOString();

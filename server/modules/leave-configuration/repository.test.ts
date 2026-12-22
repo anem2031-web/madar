@@ -71,7 +71,7 @@ test('migration orders supporting indexes before references and seeds the approv
   expect(file.match(/FOREIGN KEY /g)).toHaveLength(11);
   expect(file.lastIndexOf('CREATE INDEX')).toBeLessThan(file.indexOf('ALTER TABLE'));
   expect(file).not.toMatch(/SET GLOBAL|DROP |TRUNCATE|DELETE FROM|INSERT INTO .*(?:users|annual_policies|leave_routing)\s*\(/i);
-  const newCodes=permissionCodes.filter(code=>(code.startsWith('leave.')&&!code.startsWith('leave.types.'))||code==='users.link_employee');
+  const newCodes=permissionCodes.filter(code=>(code.startsWith('leave.')&&!code.startsWith('leave.types.')&&!code.startsWith('leave.balance.')&&!code.startsWith('leave.entitlement.'))||code==='users.link_employee');
   expect(newCodes).toHaveLength(7);
   const inserts=file.split('--> statement-breakpoint').filter(part=>part.includes('INSERT INTO'));
   expect(inserts).toHaveLength(3);

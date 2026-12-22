@@ -30,7 +30,7 @@ const valueKeys = ['roleId', 'accountStatus', 'mustChangePassword', 'authVersion
 const organizationValueKeys = [...valueKeys, 'nameEn'];
 const leaveValueKeys = ['name', 'nameEn', 'state', 'policy', 'version'];
 const leaveActions = new Set(['leave_center.list', 'leave_center.detail', 'leave_center.create', 'leave_center.update', 'leave_center.create.replay', 'leave_center.update.replay']);
-const configActions = new Set(['read','search','preview','link','prepare','activate','cancel','routing','holiday','exception','replay'].map(key=>'leave_config.'+key));
+const configActions = new Set(['read','search','preview','link','prepare','activate','cancel','routing','holiday','exception','replay','balance','estimate','agreement','consent','posting'].map(key=>'leave_config.'+key));
 const timeActions = new Set(['time_settings.current', 'time_settings.history', 'time_settings.detail', 'time_settings.preview',
   'time_settings.save', 'time_settings.correct', 'time_settings.save.replay']);
 const timeValueKeys = ['calendarKind', 'startMinute', 'endMinute', 'effectiveDate', 'version'];

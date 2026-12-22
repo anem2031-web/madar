@@ -6,6 +6,7 @@ import {readRequestFailure} from '../../lib/request-failure.ts';
 import {RequestReference} from '../../components/feedback/RequestFailure.tsx';
 import type {AccessFailureHandlers} from '../auth/access-failures.ts';
 import {configLabels} from './locale.ts';
+import {AnnualPanel} from '../annual-leave/AnnualPanel.tsx';
 import {AnnualEditor} from './AnnualEditor.tsx';
 import {RoutingEditor} from './RoutingEditor.tsx';
 import {HolidayEditor,LinkEditor} from './EmployeeEditors.tsx';
@@ -116,6 +117,8 @@ export function ConfigurationScreen(props:Props){
       {error&&<div role="alert" className="feedback feedback-error">{l[error.key]}<RequestReference requestId={error.requestId} language={lang}/></div>}
     </div>
     {pending&&<p role="status">{l.loading}</p>}
+    {!attempt&&view&&(section==='routing'||(section==='annual'&&!permissions.includes('leave.routing.manage')))&&
+      <AnnualPanel key={permissions.join()} {...{language:lang,permissions,accessHandlers,foregroundActions}} disabled={busy}/>}
     {view&&editor&&<>
       {section!=='link'&&<p className="field-hint">{l.today} · <bdi>{view.today??'—'}</bdi> · {l.dateHint}</p>}
       <fieldset className="min-w-0" disabled={busy} key={generation}>

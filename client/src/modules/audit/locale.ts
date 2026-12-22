@@ -14,6 +14,11 @@ const moduleKeys: Record<string, keyof AuditLabels> = {
 export const actionKeys: Record<string, keyof AuditLabels> = {
   'activity.open':'opened', 'activity.blocked':'blockedPage', 'activity.click':'clicked', 'activity.search':'searched',
   'activity.filter':'filtered', 'activity.ready':'ready', 'activity.error':'clientError', 'activity.slow':'slow',
+  'leave_config.balance': 'config_balance',
+  'leave_config.estimate': 'config_estimate',
+  'leave_config.agreement': 'config_agreement',
+  'leave_config.consent': 'config_consent',
+  'leave_config.posting': 'config_posting',
   'leave_config.read': 'config_read',
   'leave_config.search': 'config_search',
   'leave_config.preview': 'config_preview',

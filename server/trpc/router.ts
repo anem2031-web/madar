@@ -54,6 +54,7 @@ const t = initTRPC.context<ConfigContext>().create({
 
 export const appRouter = t.router({
   leaveConfig: t.router({
+    annual: t.procedure.input((raw:unknown)=>raw as import('../../shared/annual-leave/contracts.ts').Request).mutation(({ctx,input})=>configRoute(ctx,(s,r)=>s.annual(r,input))),
     // The service parses untrusted input into a strict command before dispatch.
     read: t.procedure.input((raw:unknown)=>raw as ConfigQuery).mutation(({ctx,input})=>configRoute(ctx,(s,r)=>s.read(r,input))),
     preview: t.procedure.input((raw:unknown)=>raw as ConfigPreview).mutation(({ctx,input})=>configRoute(ctx,(s,r)=>s.preview(r,input))),

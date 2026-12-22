@@ -1,3 +1,4 @@
+import {AnnualPanel} from '../annual-leave/AnnualPanel.tsx';
 import {LeavePanel} from './LeavePanel.tsx';
 import { EmployeeDraftList } from './EmployeeDraftList.tsx';
 import type { OpenEmployeeDraft } from './EmployeeDraftList.tsx';
@@ -131,6 +132,8 @@ export function EmployeesScreen({ language, permissions, verificationPending, ac
       <div className="mt-5 flex flex-wrap gap-3">
         {canUpdate && <button data-activity="edit" type="button" className="control" disabled={writesBlocked} onClick={() => begin({ kind: 'update', employee: employees.selected! })}>{labels.edit}</button>}
       </div>
+      <AnnualPanel key={'balance'+employees.selected.id+employees.selected.version+permissions.join()} employeeId={employees.selected.id}
+        {...{language,permissions,accessHandlers,foregroundActions}} disabled={writesBlocked}/>
       <LeavePanel key={employees.selected.id+employees.selected.version} actions={employees} permissions={permissions} language={language} employee={employees.selected} disabled={writesBlocked}/>
     </section>}</div>
   </section>;

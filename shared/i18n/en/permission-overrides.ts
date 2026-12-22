@@ -58,6 +58,7 @@ export default {
   uncertain: 'The save result could not be confirmed. Reload the account’s permissions and verify their state before trying again.',
   reviewRequired: 'Reload the permissions to review the current state before saving again.',
   linkEmployee: 'Link another account to an employee',
+  balanceRead:'View annual balance and preview leave', agreementEdit:'Change annual entitlement', consentConfigure:'Configure reduction consent',
   leaveTypesRead: 'View leave types and policies',
   leaveTypesCreate: 'Add leave types',
   leaveTypesUpdate: 'Edit leave types and policies',

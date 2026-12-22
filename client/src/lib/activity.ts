@@ -57,7 +57,7 @@ export function activityPage(path: string, decision: string) {
 export function observeControls() {
   function click(event: MouseEvent) {
     if (!page || !(event.target instanceof Element)) return;
-    const target = event.target.closest('button,a,[role="button"]');
+    const target = event.target.closest('button,a,[role="button"],summary[data-activity]');
     if (!target || target.matches(':disabled,[aria-disabled="true"]')) return;
     const code = target.getAttribute('data-activity') ?? (target.matches('a') ? 'link' : undefined);
     if (!isControl(code)) return;

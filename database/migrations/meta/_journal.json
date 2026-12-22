@@ -85,6 +85,13 @@
       "when": 1797924473703,
       "tag": "0011_leave_type_permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "5",
+      "when": 1797936868058,
+      "tag": "0012_annual_balance",
+      "breakpoints": true
     }
   ]
 }

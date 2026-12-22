@@ -1,0 +1,126 @@
+{
+  "target": "madartest",
+  "decision": "D-291",
+  "followUp": "C-494",
+  "migration": "0012_annual_balance",
+  "hash": "97a1728fe16b2d73a342aee46e60c9161e1e770c028709e6f6cbdefe4e98f95d",
+  "preflight": {
+    "verifiedUTC": "2026-12-22T11:41:57.038Z",
+    "tls": true,
+    "inventory": {
+      "applicationTables": 31,
+      "columns": 289,
+      "indexesAndKeys": 82,
+      "foreignKeys": 37
+    },
+    "metadataSha256": "0011923b58fc7c0dc5c1bde5b0be3d5288acba5eeed34b0835a06c448f194a01",
+    "permissions": [
+      "employees.opening.correct",
+      "employees.opening.document",
+      "employees.rest.manage",
+      "employees.service.manage",
+      "leave.annual.activate",
+      "leave.annual.prepare",
+      "leave.annual.read",
+      "leave.holidays.exception",
+      "leave.holidays.manage",
+      "leave.routing.manage",
+      "leave.types.create",
+      "leave.types.read",
+      "leave.types.update",
+      "users.link_employee"
+    ],
+    "otherRows": 0,
+    "migrations": 12,
+    "lastId": 1190256,
+    "ledgerSha256": "84a46f3c0c562c1d19ebd4ce7fe3f575c82f483b613326370f457fa4b4561638"
+  },
+  "backup": {
+    "path": "backups/madartest-pre-0012-84a46f3c0c56.json",
+    "verified": true,
+    "sha256": "7bf73e4c13d55a58b276c7b30a9593a72d6ced09fc608cd8d2c25a82a4dc6729"
+  },
+  "independentReadback": {
+    "verifiedUTC": "2026-12-22T11:42:11.591Z",
+    "tls": true,
+    "inventory": {
+      "applicationTables": 34,
+      "columns": 316,
+      "indexesAndKeys": 92,
+      "foreignKeys": 43
+    },
+    "metadataSha256": "beecd1b941d4fe0badd62d319159e517c443345bd893b35e97e6e3add74958f2",
+    "permissions": [
+      "employees.opening.correct",
+      "employees.opening.document",
+      "employees.rest.manage",
+      "employees.service.manage",
+      "leave.annual.activate",
+      "leave.annual.prepare",
+      "leave.annual.read",
+      "leave.balance.read",
+      "leave.entitlement.configure",
+      "leave.entitlement.update",
+      "leave.holidays.exception",
+      "leave.holidays.manage",
+      "leave.routing.manage",
+      "leave.types.create",
+      "leave.types.read",
+      "leave.types.update",
+      "users.link_employee"
+    ],
+    "otherRows": 0,
+    "migrations": 13,
+    "lastId": 1220256,
+    "ledgerSha256": "33731b45936c13abe4382b3af082557ba2bf500b4f2c3222af2476e5b924b6e8"
+  },
+  "rolledBackTest": {
+    "grants": 5,
+    "initialRate": 21,
+    "updatedRate": 24,
+    "consentEnforced": true,
+    "ruleRevisionChecked": true,
+    "entries": 3,
+    "duplicateBlocked": true,
+    "available": "3.50",
+    "preview": {
+      "days": 7,
+      "extension": 0,
+      "back": "2027-02-08",
+      "detail": [
+        {
+          "day": "2027-02-01",
+          "effect": "counted"
+        },
+        {
+          "day": "2027-02-02",
+          "effect": "counted"
+        },
+        {
+          "day": "2027-02-03",
+          "effect": "counted"
+        },
+        {
+          "day": "2027-02-04",
+          "effect": "counted"
+        },
+        {
+          "day": "2027-02-05",
+          "effect": "counted"
+        },
+        {
+          "day": "2027-02-06",
+          "effect": "counted"
+        },
+        {
+          "day": "2027-02-07",
+          "effect": "counted"
+        }
+      ],
+      "possible": "3.50",
+      "shortfall": "3.50",
+      "expected": "7.50"
+    }
+  },
+  "cleanupVerifiedUTC": "2026-12-22T11:43:31.170Z"
+}
