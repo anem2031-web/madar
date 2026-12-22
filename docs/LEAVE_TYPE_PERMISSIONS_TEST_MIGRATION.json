@@ -1,0 +1,77 @@
+{
+  "target": "madartest",
+  "decision": "D-284",
+  "followUp": "C-484",
+  "migration": "0011_leave_type_permissions",
+  "hash": "47db0178aa7046543a911946a2829952fe459dae09d92afa2fc3cf6eade0dc0e",
+  "preflight": {
+    "verifiedUTC": "2026-12-22T07:47:49.391Z",
+    "tls": true,
+    "inventory": {
+      "applicationTables": 31,
+      "columns": 289,
+      "indexesAndKeys": 82,
+      "foreignKeys": 37
+    },
+    "metadataSha256": "0011923b58fc7c0dc5c1bde5b0be3d5288acba5eeed34b0835a06c448f194a01",
+    "permissions": [
+      "employees.opening.correct",
+      "employees.opening.document",
+      "employees.rest.manage",
+      "employees.service.manage",
+      "leave.annual.activate",
+      "leave.annual.prepare",
+      "leave.annual.read",
+      "leave.holidays.exception",
+      "leave.holidays.manage",
+      "leave.routing.manage",
+      "users.link_employee"
+    ],
+    "otherRows": 0,
+    "ledgerSha256": "6393fbca084f8d9a68cff1f768ebe03d196e2173514cb1a26702e1800b242981",
+    "migrations": 11,
+    "lastId": 1160257
+  },
+  "backup": {
+    "path": "backups/madartest-pre-0011-6393fbca084f.json",
+    "sha256": "b50e709ee8f6e58f95b087134a99dabf34104dcaca8e7f0bed4668f45f2c848d",
+    "verified": true
+  },
+  "rolledBackTest": {
+    "grants": 6,
+    "denies": 3,
+    "copiedPersonalGrants": 0,
+    "cleanupVerified": true
+  },
+  "independentReadback": {
+    "verifiedUTC": "2026-12-22T07:47:59.164Z",
+    "tls": true,
+    "inventory": {
+      "applicationTables": 31,
+      "columns": 289,
+      "indexesAndKeys": 82,
+      "foreignKeys": 37
+    },
+    "metadataSha256": "0011923b58fc7c0dc5c1bde5b0be3d5288acba5eeed34b0835a06c448f194a01",
+    "permissions": [
+      "employees.opening.correct",
+      "employees.opening.document",
+      "employees.rest.manage",
+      "employees.service.manage",
+      "leave.annual.activate",
+      "leave.annual.prepare",
+      "leave.annual.read",
+      "leave.holidays.exception",
+      "leave.holidays.manage",
+      "leave.routing.manage",
+      "leave.types.create",
+      "leave.types.read",
+      "leave.types.update",
+      "users.link_employee"
+    ],
+    "otherRows": 0,
+    "ledgerSha256": "84a46f3c0c562c1d19ebd4ce7fe3f575c82f483b613326370f457fa4b4561638",
+    "migrations": 12,
+    "lastId": 1190256
+  }
+}

@@ -1,3 +1,5 @@
+import { navigate } from '../../app/navigation.ts';
+import { configLabels } from '../leave-configuration/locale.ts';
 import { useState } from 'react';
 import type { LeaveTypeDefinition } from '../../../../shared/leave-center/contracts.ts';
 import type { Language } from '../../i18n/locale.ts';
@@ -40,7 +42,7 @@ export function LeaveCenterScreen({ language, verificationPending, accessHandler
   const writesBlocked = blocked || center.reviewRequired || !!center.retryKind;
   return <section className="w-full min-w-0" aria-labelledby="leave-center-heading">
     <h2 id="leave-center-heading" className="card-title">{labels.heading}</h2>
-    <p className="card-description">{labels.description}</p>
+    <p className="card-description">{permissions.includes('leave.types.create') ? labels.description : labels.browseDescription}</p>
     <p className="mt-5 rounded-xl border border-line bg-brand/5 p-4 text-sm leading-7" role="note">{labels.preparationNotice}</p>
     {center.error && <RequestFailure message={errorText(center.error, labels)} code={center.error} requestId={center.errorRequestId} language={language} />}
     {center.notice && <p className="feedback feedback-success" role="status">{labels[center.notice]}</p>}
@@ -48,7 +50,11 @@ export function LeaveCenterScreen({ language, verificationPending, accessHandler
     {center.retryKind && <div className="mt-4 grid justify-items-start gap-3"><p className="text-sm leading-7 text-muted">{labels.retryNotice}</p><button data-activity="retry" type="button" className="control" disabled={blocked} onClick={async () => { if (await center.retry()) setEditor(null); }}>{labels.retry}</button></div>}
     <div className="mt-5 flex flex-wrap gap-3">
       <button data-activity="refresh" type="button" className="control" disabled={blocked || !!center.retryKind} onClick={() => { setEditor(null); void center.refresh(); }}>{labels.refresh}</button>
-      <button data-activity="add" type="button" className="primary-button" disabled={writesBlocked} onClick={() => { center.clearFeedback(); setEditor('create'); }}>{labels.add}</button>
+      {permissions.includes('leave.annual.read') && <button data-activity="annualPolicy" type="button" className="control" disabled={blocked || !!center.retryKind}
+        onClick={() => navigate('/leave-center/annual')}>{configLabels[language].annual}</button>}
+      {permissions.includes('leave.routing.manage') && <button data-activity="leaveRouting" type="button" className="control" disabled={blocked || !!center.retryKind}
+        onClick={() => navigate('/settings/leave')}>{configLabels[language].routing}</button>}
+      {permissions.includes('leave.types.create') && <button data-activity="add" type="button" className="primary-button" disabled={writesBlocked} onClick={() => { center.clearFeedback(); setEditor('create'); }}>{labels.add}</button>}
     </div>
     <div className="mt-7 grid min-w-0 gap-8 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
       <section className="min-w-0" aria-labelledby="leave-list-heading">
@@ -71,7 +77,7 @@ export function LeaveCenterScreen({ language, verificationPending, accessHandler
             if (saved) setEditor(null); return saved;
           }} /> : center.loadingDetails ? <p role="status" className="py-6 text-sm text-muted">{labels.loadingDetails}</p> : center.selected ? <>
             <LeavePolicyDetails definition={center.selected} language={language} />
-            <button data-activity="edit" type="button" className="primary-button mt-4" disabled={writesBlocked} onClick={() => { center.clearFeedback(); setEditor(center.selected); }}>{labels.edit}</button>
+            {permissions.includes('leave.types.update') && <button data-activity="edit" type="button" className="primary-button mt-4" disabled={writesBlocked} onClick={() => { center.clearFeedback(); setEditor(center.selected); }}>{labels.edit}</button>}
           </> : <p className="py-6 text-sm text-muted">{labels.select}</p>}
       </div>
     </div>

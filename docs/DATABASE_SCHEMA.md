@@ -1,5 +1,9 @@
 # مخطط قاعدة بيانات مدار
 
+## M501-C03 · D-283 / C-483 · 2026-12-22
+
+[0011](../database/migrations/0011_leave_type_permissions.sql) ترحيل بيانات طُبّق على [madartest](LEAVE_TYPE_PERMISSIONS_TEST_MIGRATION.json) في C-484 و[madar](LEAVE_TYPE_PERMISSIONS_PRODUCTION_MIGRATION.json) في C-485. يضيف ثلاثة رموز في permissions وينقل المنع الفردي السابق لـsettings.manage إلى الرموز الثلاثة مع وقت التعديل في user_permission_overrides دون نسخ المنح الخاصة. يضيف ثلاثة إسنادات لكل دور قائم من hr وsystem_admin في role_permissions. تأكد وجود 24 رمزًا و37 إسنادًا في الإنتاج باتصال مستقل. لا تعديل للجداول أو الفهارس أو العلاقات. قبل التطبيق تحقق من غياب الرموز ومن عدد حالات المنع وخطة الاستعادة. بعده طابق الإسنادات والتخصيصات وسجل الترحيل باتصال مستقل.
+
 ## M501-E02 · D-269 وD-270 وD-272 · الترحيل 0010
 
 أضيفت [تعريفات Drizzle](../database/schema/leave-configuration.ts) و[الترحيل](../database/migrations/0010_annual_leave_configuration.sql) و[اللقطة](../database/migrations/meta/0010_snapshot.json) وقيد [سجل الملفات](../database/migrations/meta/_journal.json) محليًا. طُبّق 0010 يوم 19 ديسمبر 2026 على madartest أولًا وفق [تقرير الجرد والترحيل](LEAVE_CONFIGURATION_TEST_MIGRATION.json). طابق اتصال مستقل كل البنية والقيود وقيد 1160257 وتأكد بقاء بنية 0009 دون تغيير. احتوت القاعدة أربع صلاحيات بلا أدوار ولا موظفين، فأضيفت سبع صلاحيات ولم يكن هناك دور لإسنادها. حُفظت نسخة تعريفات الجداول الـ26 مع سجل الترحيلات والصلاحيات وحُققت سلامة النسخة وتبعيات الاستعادة، بما فيها مرجع إصدار الوقت إلى الإصدار السابق في الجدول نفسه. لم تُنفذ استعادة فعلية.

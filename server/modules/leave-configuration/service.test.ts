@@ -76,8 +76,20 @@ function fixture(){
     if(!r.ok)throw Error(r.problem);
     return {command,revision:0,operationId:randomUUID(),token:r.value.token};
   }
-  return {source,state,actor,input,save:(data:Awaited<ReturnType<typeof input>>)=>svc.save(request,data)};
+  return {source,state,actor,input,read:()=>svc.read(request,{section:'annual'}),save:(data:Awaited<ReturnType<typeof input>>)=>svc.save(request,data)};
 }
+test('denying type access hides draft definitions and stops preparation and replay',async()=>{
+  const t=fixture(),data=await t.input();
+  const visible=await t.read();
+  expect(visible.ok && visible.value.definitions.length).toBe(1);
+  await t.save(data);
+  t.actor.overrides=[{permissionCode:'leave.types.read',effect:'deny'}];
+  const hidden=await t.read();
+  expect(hidden.ok && hidden.value.definitions).toEqual([]);
+  await expect(t.input()).rejects.toBeInstanceOf(AuthFault);
+  await expect(t.save(data)).rejects.toBeInstanceOf(AuthFault);
+});
+
 test('ten matching requests return a single write and nine safe replays',async()=>{
   const t=fixture(),data=await t.input();
   const replies=await Promise.all(Array.from({length:10},()=>t.save(data)));

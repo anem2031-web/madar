@@ -29,7 +29,7 @@ export const registeredPages = [
   { id: 'employees', path: '/employees', kind: 'protected', layout: 'workspace', enabled: true,
     permissionMode: 'all', requiredPermissions: ['employees.read'], landingPriority: 60 },
   { id: 'leave-center', path: '/leave-center', kind: 'protected', layout: 'workspace', enabled: true,
-    permissionMode: 'all', requiredPermissions: ['settings.manage'], landingPriority: 70 },
+    permissionMode: 'all', requiredPermissions: ['leave.types.read'], landingPriority: 70 },
   { id: 'time-settings', path: '/settings/time', kind: 'protected', layout: 'workspace', enabled: true,
     permissionMode: 'all', requiredPermissions: ['settings.manage'], landingPriority: 80 },
   { id: 'annual-policy', path: '/leave-center/annual', kind: 'protected', layout: 'workspace', enabled: true,

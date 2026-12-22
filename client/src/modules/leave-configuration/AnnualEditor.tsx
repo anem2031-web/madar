@@ -11,8 +11,8 @@ export function AnnualEditor(props: Editor) {
   const [draft,setDraft]=useState<Annual|null>(null);
   const [selected,setSelected]=useState<Annual|null>(null);
   const [cancel,setCancel]=useState(false);
-  const canPrepare=permissions.includes('leave.annual.prepare');
-  const canActivate=permissions.includes('leave.annual.activate');
+  const canPrepare=permissions.includes('leave.types.read') && permissions.includes('leave.annual.prepare');
+  const canActivate=permissions.includes('leave.types.read') && permissions.includes('leave.annual.activate');
   const active=activePolicy(v.annual,v.today);
   const eligible=v.definitions.filter(d=>d.eligible);
   return <>

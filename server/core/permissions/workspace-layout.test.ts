@@ -100,9 +100,9 @@ test('desktop and drawer root and secondary menus contain exactly the registry d
 
 test('HR, a restricted administrator label and independently granted access use actual permissions only', () => {
   for (const [permissions, roleName, expected] of [
-    [initialRolePermissions.hr, 'HR', ['/', '/organization', '/employees', '/leave-center/annual', '/settings/holidays']],
+    [initialRolePermissions.hr, 'HR', ['/', '/organization', '/employees', '/leave-center', '/leave-center/annual', '/settings/holidays']],
     [initialRolePermissions.system_admin, 'Administrator', ['/', '/organization', '/employees', '/leave-center', '/leave-center/annual', '/users', '/permissions', '/settings/numbering', '/audit', '/settings/time', '/settings/leave', '/settings/holidays']],
-    [['settings.manage'], 'Settings manager', ['/', '/leave-center', '/settings/numbering', '/settings/time']],
+    [['settings.manage'], 'Settings manager', ['/', '/settings/numbering', '/settings/time']],
     [['employees.read'], 'Employee reader', ['/', '/employees']],
     [['audit.read'], messages.ar.adminRole, ['/', '/audit']],
     [['users.manage'], 'Unrecognized historical role', ['/', '/users']],
@@ -120,7 +120,7 @@ test('leave center tabs and settings tabs use only the granted destinations', ()
     const main = (path: string, permissions: readonly string[]) =>
       renderWorkspace({ language, pathname: path, permissions }).split('<main')[1].split('</main>')[0];
     const hr = main('/leave-center/annual', initialRolePermissions.hr);
-    expect(hr).not.toContain(labels['leave-center']);
+    expect(hr).toContain(labels['leave-center']);
     expect(hr).not.toContain(labels['time-settings']);
     const admin = main('/settings/leave', initialRolePermissions.system_admin);
     expect(admin).toContain(labels['time-settings']);
@@ -148,7 +148,7 @@ test('background verification blocks route links and logout while preserving the
   const navigation = menus(html);
   expect(navigation).toHaveLength(2);
   for (const links of navigation) {
-    expect(links).toHaveLength(5);
+    expect(links).toHaveLength(6);
     for (const link of links) {
       expect(link.blocked).toBe(true); expect(link.skippedByTab).toBe(true);
       expect(link.path).toBeUndefined(); expect(link.role).toBe('link');

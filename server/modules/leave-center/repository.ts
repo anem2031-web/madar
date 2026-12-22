@@ -1,7 +1,8 @@
 import { and, asc, eq, gt, sql } from 'drizzle-orm';
 import { leaveTypeDefinitions } from '../../../database/schema/leave-center.ts';
 import type { DatabaseConnection, DatabaseTransaction } from '../../core/database/connection.ts';
-import { authTransaction, sqlUtc } from '../auth/repository.ts';
+import { leaveTypePermissions } from '../../../shared/permissions/catalog.ts';
+import { authTransaction, permissionSetReader, sqlUtc } from '../auth/repository.ts';
 import { writeOperationsTransaction } from '../../core/write-operations/repository.ts';
 import type { LeaveCenterStore, LeaveCenterTransaction } from './store.ts';
 import { readLeaveTypeDefinition } from './write-response.ts';
@@ -9,7 +10,7 @@ import { readLeaveTypeDefinition } from './write-response.ts';
 const fields = { id: leaveTypeDefinitions.id, name: leaveTypeDefinitions.name, nameEn: leaveTypeDefinitions.nameEn,
   state: leaveTypeDefinitions.state, policy: leaveTypeDefinitions.policyJson, version: leaveTypeDefinitions.version };
 function leaveCenterTransaction(tx: DatabaseTransaction): LeaveCenterTransaction {
-  return { ...authTransaction(tx), ...writeOperationsTransaction(tx),
+  return { ...authTransaction(tx), readAuthorization: permissionSetReader(tx, leaveTypePermissions), ...writeOperationsTransaction(tx),
     async listLeaveTypes(cursor, limit) {
       const rows = await tx.select(fields).from(leaveTypeDefinitions)
         .where(cursor ? gt(leaveTypeDefinitions.id, cursor) : undefined).orderBy(asc(leaveTypeDefinitions.id)).limit(limit);

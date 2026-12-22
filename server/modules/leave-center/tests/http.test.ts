@@ -32,8 +32,8 @@ async function fixture() {
   });
   const store = createMemoryLeaveCenterStore([
     make('MANAGER', 'system_admin'), make('HR01', 'hr'), make('TEMP', 'system_admin', [], true),
-    make('DENIED', 'system_admin', [{ permissionCode: 'settings.manage', effect: 'deny' }]),
-    make('DELEGATED', 'hr', [{ permissionCode: 'settings.manage', effect: 'grant' }]),
+    make('DENIED', 'system_admin', [{ permissionCode: 'leave.types.read', effect: 'deny' }]),
+    make('BLOCKED', 'hr', [{ permissionCode: 'leave.types.read', effect: 'deny' }]),
   ]);
   let drop = false, dropped = 0;
   const app = express();
@@ -101,11 +101,11 @@ function expectSafeError(result: { response: Response; body: any }, status: numb
   expect(JSON.stringify(result.body)).not.toContain(password);
 }
 
-test('leave-center HTTP requires authentication and current settings permission for every direct endpoint', async () => {
+test('leave-center HTTP requires authentication and current leave type permission for every direct endpoint', async () => {
   const f = await fixture();
   for (const [username, status, code] of [
     [undefined, 401, 'AUTH_REQUIRED'], ['TEMP', 401, 'AUTH_REQUIRED'],
-    ['HR01', 403, 'AUTH_FORBIDDEN'], ['DENIED', 403, 'AUTH_FORBIDDEN'],
+    ['BLOCKED', 403, 'AUTH_FORBIDDEN'], ['DENIED', 403, 'AUTH_FORBIDDEN'],
   ] as const) {
     const api = await f.client(username), leaveTypeId = randomUUID();
     const results = [await api.query('leaveCenter.list', {}), await api.query('leaveCenter.detail', { leaveTypeId }),
@@ -116,8 +116,32 @@ test('leave-center HTTP requires authentication and current settings permission 
   expect(f.store.leaveTypes.size).toBe(0); expect(f.store.receipts.size).toBe(0);
 });
 
-test('a delegated settings grant can save gross-wage policy drafts and HTTP versions prevent lost edits', async () => {
-  const f = await fixture(), api = await f.client('DELEGATED');
+test('independent grants are enforced on direct calls and before replay', async () => {
+  const f = await fixture(), api = await f.client('HR01');
+  const hr = () => [...f.store.users.values()].find(u => u.username === 'HR01')!;
+  const input = { operationId: randomUUID(), ...f.fields() };
+  const deny = (permissionCode: string) => ({permissionCode, effect: 'deny' as const});
+  hr().overrides = [deny('leave.types.create'), deny('leave.types.update')];
+  expect((await api.query('leaveCenter.list', {})).response.status).toBe(200);
+  expectSafeError(await api.mutate('leaveCenter.create', input), 403, 'AUTH_FORBIDDEN');
+  hr().overrides = [deny('leave.types.update')];
+  const created = await api.mutate('leaveCenter.create', input);
+  expect(created.response.status).toBe(200);
+  const leaveTypeId = created.body.result.data.leaveType.id;
+  const update = {...input, operationId:randomUUID(), leaveTypeId, expectedVersion:1, nameEn:'Edited'};
+  expectSafeError(await api.mutate('leaveCenter.update', update), 403, 'AUTH_FORBIDDEN');
+  hr().overrides = [deny('leave.types.create')];
+  expectSafeError(await api.mutate('leaveCenter.create', input), 403, 'AUTH_FORBIDDEN');
+  expect((await api.mutate('leaveCenter.update', update)).response.status).toBe(200);
+  hr().overrides = [deny('leave.types.update')];
+  expectSafeError(await api.mutate('leaveCenter.update', update), 403, 'AUTH_FORBIDDEN');
+  expect((await api.query('leaveCenter.detail',{leaveTypeId})).response.status).toBe(200);
+  expect(f.store.receipts.size).toBe(2);
+  expect(f.store.events.some(e=>e.action==='leave_center.update' && e.result==='denied')).toBe(true);
+});
+
+test('HR without general settings can save gross-wage policy drafts and HTTP versions prevent lost edits', async () => {
+  const f = await fixture(), api = await f.client('HR01');
   const fields = { ...f.fields(), name: '  غياب اصطناعي  ', nameEn: '  Synthetic absence  ', policy: {
     ...emptyLeavePolicy(), payMode: 'deduction' as const, payPercentage: '200', repeatDeductionPercentage: '200',
     includeWorkerCosts: true, repeatIncludeWorkerCosts: false, repetitionNotes: 'Awaiting a documented repetition window',
@@ -177,13 +201,13 @@ test('actor-bound receipts reject changed input and recheck permission and CSRF 
   const replay = await api.mutate('leaveCenter.create', input);
   expect(replay.response.status).toBe(200); expect(replay.body.result.data).toEqual(first.body.result.data);
   expectSafeError(await api.mutate('leaveCenter.create', { ...input, nameEn: 'Another payload' }), 409, 'LEAVE_CENTER_OPERATION_CONFLICT');
-  const other = await f.client('DELEGATED');
+  const other = await f.client('HR01');
   const rejectedActor = await other.mutate('leaveCenter.create', input);
   expectSafeError(rejectedActor, 409, 'LEAVE_CENTER_OPERATION_CONFLICT');
   expect(JSON.stringify(rejectedActor.body)).not.toContain(first.body.result.data.leaveType.id);
   expectSafeError(await api.mutate('leaveCenter.create', input, { 'x-madar-csrf': '' }), 403, 'AUTH_CSRF');
   const manager = [...f.store.users.values()].find(row => row.username === 'MANAGER')!;
-  manager.overrides = [{ permissionCode: 'settings.manage', effect: 'deny' }];
+  manager.overrides = [{ permissionCode: 'leave.types.read', effect: 'deny' }];
   expectSafeError(await api.mutate('leaveCenter.create', input), 403, 'AUTH_FORBIDDEN');
   expectSafeError(await api.query('leaveCenter.detail', { leaveTypeId: first.body.result.data.leaveType.id }), 403, 'AUTH_FORBIDDEN');
   expect(f.store.leaveTypes.size).toBe(1); expect(f.store.receipts.size).toBe(1);

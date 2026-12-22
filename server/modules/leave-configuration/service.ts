@@ -10,6 +10,7 @@ import type { AuthRequest,AuthService } from '../auth/service.ts';
 import type { AuthAudit,AuthUser } from '../auth/store.ts';
 import { authTransaction, permissionSetReader } from '../auth/repository.ts';
 import type {UsersService} from '../users/service.ts';
+import { hasPermission } from '../../core/permissions/guard.ts';
 import { authorize, basePermissions, queryFor, review } from './policy.ts';
 import { RevisionConflict } from './revision.ts';
 import { load } from './repository.ts';
@@ -69,6 +70,7 @@ export function createConfigurationService(db:DatabaseConnection,auth:AuthServic
     const q=queryInput(raw);
     return guarded(request,q,undefined,undefined,async(tx,actor,now,event)=>{
       const {view}=await load(tx,actor,q,now);
+      if (q.section==='annual' && !hasPermission(actor,'leave.types.read')) view.definitions=[];
       event.metadata={count:q.search!==undefined?view.people.length:view.history.length};
       return view;
     });

@@ -5,7 +5,7 @@ export const controls = [
   'apply','resetFilters','refresh','details','edit','confirmDelete','discard','add','select','search','preview',
   'drafts','saveDraft','resumeDraft','deleteDraft','remove','activate','changeRole','disable','resetPassword',
   'linkEmployee','addBranch','renameBranch','addDepartment','renameDepartment','lastWeek','more','signIn','changePassword',
-  'timeline','session','filter','expand','collapse','changeStatus','rest','opening','service',
+  'timeline','session','filter','expand','collapse','changeStatus','rest','opening','service','annualPolicy','leaveRouting',
 ] as const;
 export type Control = typeof controls[number];
 export const activityKinds = ['open','blocked','click','search','filter','ready','error','slow'] as const;

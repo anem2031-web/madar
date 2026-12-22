@@ -126,16 +126,35 @@ test('name and note limits count code points and reject missing or excessive dat
 test('the screen identifies configuration-only state in both languages and does not offer activation or a payroll action', () => {
   for (const language of ['ar', 'en'] as const) {
     const labels = leaveCenterMessages[language];
-    const html = renderToStaticMarkup(createElement(LeaveCenterScreen, { language, verificationPending: false, accessHandlers, foregroundActions, attemptScope: null }));
+    const html = renderToStaticMarkup(createElement(LeaveCenterScreen, { language, verificationPending: false, accessHandlers, foregroundActions, attemptScope: null, permissions: ['leave.types.read','leave.types.create','leave.types.update'] }));
     expect(html).toContain(labels.preparationNotice); expect(html).toContain(labels.empty);
     expect(html).toContain(labels.add); expect(html).not.toMatch(/activate|تفعيل|تطبيق الخصم|execute payroll/);
+  }
+});
+
+test('leave editor actions and configuration shortcuts follow individual rights in both languages', () => {
+  fixture.state.selected = definition();
+  for (const language of ['ar','en'] as const) {
+    const render = (...rights:string[]) => renderToStaticMarkup(createElement(LeaveCenterScreen, {
+      language, verificationPending:false, accessHandlers, foregroundActions, attemptScope:null,
+      permissions:['leave.types.read', ...rights],
+    }));
+    expect(render('settings.manage')).not.toMatch(/data-activity="(add|edit|annualPolicy|leaveRouting)"/);
+    const hr = render('leave.types.create','leave.annual.read');
+    expect(hr).toContain('data-activity="add"');
+    expect(hr).toContain('data-activity="annualPolicy"');
+    expect(hr).not.toMatch(/data-activity="(edit|leaveRouting)"/);
+    const delegated = render('leave.types.update','leave.routing.manage');
+    expect(delegated).toContain('data-activity="edit"');
+    expect(delegated).toContain('data-activity="leaveRouting"');
+    expect(delegated).not.toContain('data-activity="add"');
   }
 });
 
 test('a lost save response exposes the explicit same-attempt retry while blocking new saves and navigation', () => {
   fixture.state.reviewRequired = true; fixture.state.retryKind = 'create'; fixture.state.error = 'LEAVE_CENTER_UNCERTAIN';
   const labels = leaveCenterMessages.ar;
-  const html = renderToStaticMarkup(createElement(LeaveCenterScreen, { language: 'ar', verificationPending: false, accessHandlers, foregroundActions, attemptScope: null }));
+  const html = renderToStaticMarkup(createElement(LeaveCenterScreen, { language: 'ar', verificationPending: false, accessHandlers, foregroundActions, attemptScope: null, permissions: ['leave.types.read','leave.types.create','leave.types.update'] }));
   expect(html).toContain(labels.retryNotice);
   expect(html).toMatch(new RegExp(`<button[^>]*>(?:${labels.retry})<`));
   expect(html).toContain(`<button data-activity="add" type="button" class="primary-button" disabled="">${labels.add}</button>`);
@@ -145,7 +164,7 @@ test('a lost save response exposes the explicit same-attempt retry while blockin
 test('background session verification keeps the policy detail visible and locks its actions', () => {
   fixture.state.selected = definition(); fixture.state.leaveTypes = [fixture.state.selected];
   const labels = leaveCenterMessages.en;
-  const html = renderToStaticMarkup(createElement(LeaveCenterScreen, { language: 'en', verificationPending: true, accessHandlers, foregroundActions, attemptScope: null }));
+  const html = renderToStaticMarkup(createElement(LeaveCenterScreen, { language: 'en', verificationPending: true, accessHandlers, foregroundActions, attemptScope: null, permissions: ['leave.types.read','leave.types.create','leave.types.update'] }));
   expect(html).toContain('Leave for review');
   expect(html).toContain(`<button data-activity="edit" type="button" class="primary-button mt-4" disabled="">${labels.edit}</button>`);
 });

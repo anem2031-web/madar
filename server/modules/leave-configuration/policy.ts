@@ -23,6 +23,7 @@ export function canExcept(actor:AuthUser) {
 }
 export function authorize(actor:AuthUser,q:Query,c?:Command) {
   if(!hasPermission(actor,basePermissions[q.section]) || (c && !hasPermission(actor,rights[c.kind])))throw new AuthFault('AUTH_FORBIDDEN');
+  if ((c?.kind==='prepare'||c?.kind==='activate'||c?.kind==='cancel') && !hasPermission(actor,'leave.types.read')) throw new AuthFault('AUTH_FORBIDDEN');
   if(q.section==='link'){
     if(actor.roleCode!=='system_admin'||!hasPermission(actor,'users.link_employee')||!hasPermission(actor,'employees.read'))throw new AuthFault('AUTH_FORBIDDEN');
     if(actor.id===q.userId && c)fail('self');

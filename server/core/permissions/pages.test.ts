@@ -9,7 +9,7 @@ const destinations = [
   { path: '/settings/numbering', permission: 'settings.manage' },
   { path: '/audit', permission: 'audit.read' },
   { path: '/employees', permission: 'employees.read' },
-  { path: '/leave-center', permission: 'settings.manage' },
+  { path: '/leave-center', permission: 'leave.types.read' },
   { path: '/leave-center/annual', permission: 'leave.annual.read' },
   { path: '/settings/time', permission: 'settings.manage' },
   { path: '/settings/leave', permission: 'leave.routing.manage' },

@@ -140,7 +140,7 @@ async function main() {
   }
 
   const role = randomUUID(), owner = randomUUID(), sessionId = randomUUID(), token = randomBytes(32).toString('base64url');
-  const marker = `LeaveTest-${randomUUID()}`, permission = 'settings.manage';
+  const marker = `LeaveTest-${randomUUID()}`, permission = 'leave.types.read';
   let owned = false;
   const run = async (name: string, work: () => Promise<void>) => { const start = performance.now(); await work(); cases.push({ name, passed: true, elapsedMs: elapsed(start) }); };
   async function reject(work: Promise<unknown>, reason: string) {
@@ -181,8 +181,10 @@ async function main() {
     const now = new Date(), timestamp = sqlUtc(now);
     await connection.transaction(async tx => {
       await tx.execute(sql`INSERT INTO madartest.roles(id,code,name,version,created_at,updated_at) VALUES(${role},'hr',${marker},1,${timestamp},${timestamp})`);
-      await tx.execute(sql`INSERT INTO madartest.permissions(code) VALUES(${permission})`);
-      await tx.execute(sql`INSERT INTO madartest.role_permissions(role_id,permission_code) VALUES(${role},${permission})`);
+      for (const code of [permission, 'leave.types.create', 'leave.types.update']) {
+        await tx.execute(sql`INSERT INTO madartest.permissions(code) VALUES(${code})`);
+        await tx.execute(sql`INSERT INTO madartest.role_permissions(role_id,permission_code) VALUES(${role},${code})`);
+      }
       await tx.execute(sql`INSERT INTO madartest.users(id,username,password_hash,role_id,account_status,must_change_password,auth_version,created_at,updated_at)
         VALUES(${owner},${marker},'unused-synthetic-no-login',${role},'active',false,1,${timestamp},${timestamp})`);
       await tx.execute(sql`INSERT INTO madartest.sessions(id,token_hash,user_id,stage,auth_version,authenticated_at,absolute_expires_at,created_at,last_activity_at,expires_at,version)
@@ -289,9 +291,11 @@ async function main() {
           await tx.execute(sql`DELETE FROM madartest.users WHERE id=${owner} AND role_id=${role}`);
           await tx.execute(sql`DELETE FROM madartest.role_permissions WHERE role_id=${role}`);
           await tx.execute(sql`DELETE FROM madartest.roles WHERE id=${role}`);
-          await tx.execute(sql`DELETE FROM madartest.permissions WHERE code=${permission}
-            AND NOT EXISTS (SELECT 1 FROM madartest.role_permissions WHERE permission_code=${permission})
-            AND NOT EXISTS (SELECT 1 FROM madartest.user_permission_overrides WHERE permission_code=${permission})`);
+          for (const code of [permission, 'leave.types.create', 'leave.types.update']) {
+            await tx.execute(sql`DELETE FROM madartest.permissions WHERE code=${code}
+              AND NOT EXISTS (SELECT 1 FROM madartest.role_permissions WHERE permission_code=${code})
+              AND NOT EXISTS (SELECT 1 FROM madartest.user_permission_overrides WHERE permission_code=${code})`);
+          }
         });
         const finalSchema = await matchSchema(target, 18, 48, 17), counts = await emptyCounts(target);
         const empty = Object.values(counts).every(value => value === 0);

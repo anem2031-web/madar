@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { CreateLeaveType, LeaveTypeDefinition, LeaveTypeList, LeaveTypeWriteResult, UpdateLeaveType } from '../../../shared/leave-center/contracts.ts';
 import { executeWriteOperation, WriteOperationConflict } from '../../core/write-operations/service.ts';
+import { hasPermission } from '../../core/permissions/guard.ts';
 import { AuthFault } from '../auth/errors.ts';
 import type { AuthRequest, AuthService } from '../auth/service.ts';
 import type { AuthAudit, AuthUser } from '../auth/store.ts';
@@ -23,8 +24,12 @@ export function createLeaveCenterService(store: LeaveCenterStore, auth: AuthServ
     const outcome = await store.transaction(async tx => {
       let actor: AuthUser | null = null;
       try {
-        actor = (await auth.authorizeInTransaction(tx, request, 'settings.manage', clock(), current => { actor = current; },
+        actor = (await auth.authorizeInTransaction(tx, request, 'leave.types.read', clock(), current => { actor = current; },
           action === 'leave_center.list' ? 'read' : 'write')).user;
+        if ((action === 'leave_center.create' && !hasPermission(actor, 'leave.types.create')) ||
+            (action === 'leave_center.update' && !hasPermission(actor, 'leave.types.update'))) {
+          throw new AuthFault('AUTH_FORBIDDEN');
+        }
         return { value: await work(tx, actor) };
       } catch (error) {
         if (!(error instanceof AuthFault || error instanceof LeaveCenterFault)) throw error;

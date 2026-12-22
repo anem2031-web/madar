@@ -22,6 +22,7 @@ const buttons: Record<Control, Names> = {
   add:['إضافة','Add'], select:['اختيار','Select'], search:['بحث','Search'], preview:['معاينة','Preview'], drafts:['المسودات','Drafts'],
   saveDraft:['حفظ مسودة','Save draft'], resumeDraft:['استكمال مسودة','Resume draft'], deleteDraft:['حذف مسودة','Delete draft'],
   remove:['إزالة','Remove'], activate:['تفعيل','Activate'], changeRole:['تغيير الدور','Change role'], disable:['تعطيل','Disable'],
+  annualPolicy:['سياسة السنوية','Annual policy'], leaveRouting:['توجيه الإجازات','Leave routing'],
   resetPassword:['إعادة تعيين كلمة المرور','Reset password'], linkEmployee:['ربط الموظف','Link employee'],
   addBranch:['إضافة فرع','Add branch'], renameBranch:['تعديل اسم الفرع','Rename branch'],
   addDepartment:['إضافة قسم','Add department'], renameDepartment:['تعديل اسم القسم','Rename department'],

@@ -125,7 +125,11 @@ export function AuthScreen({ language, onLanguageChange }: { language: Language;
   if (!leaveAttemptMemory.current) leaveAttemptMemory.current = createLeaveAttemptMemory();
   const settingsUser = session?.state === 'authenticated' && session.user?.permissions.includes('settings.manage')
     ? session.user.username : null;
-  const leaveAttemptScope = leaveAttemptMemory.current.forTrustedUser(settingsUser);
+  const leaveUser = session?.state === 'authenticated' && session.user?.permissions.includes('leave.types.read')
+    ? session.user : null;
+  const leaveAttemptScope = leaveAttemptMemory.current.forTrustedUser(leaveUser?.username ?? null);
+  const pendingLeave = leaveAttemptScope?.read();
+  if (pendingLeave && !leaveUser?.permissions.includes('leave.types.' + pendingLeave.kind)) leaveAttemptScope?.clear();
   const timeAttemptScope = useMemo<TimeAttemptScope | null>(() => settingsUser ? { attempt: null } : null, [settingsUser]);
   const blocked = pending || verifying;
   const verificationStatus = verifying ? <p role="status" className="mb-4 text-sm text-muted">{labels.checking}</p> : null;

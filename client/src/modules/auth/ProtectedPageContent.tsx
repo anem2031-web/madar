@@ -40,7 +40,7 @@ export const protectedPageComponents = {
   audit: (props: PageProps) => <AuditScreen language={props.language} verificationPending={props.verifying} accessHandlers={props.accessHandlers} />,
   employees: (props: PageProps) => <EmployeesScreen language={props.language} permissions={props.permissions} verificationPending={props.verifying}
     accessHandlers={props.accessHandlers} foregroundActions={props.foregroundActions} />,
-  'leave-center': (props: PageProps) => <LeaveCenterScreen language={props.language} verificationPending={props.verifying}
+  'leave-center': (props: PageProps) => <LeaveCenterScreen key={props.permissions.filter(p => p.startsWith('leave.types.')).join(',')} language={props.language} verificationPending={props.verifying}
     permissions={props.permissions}
     attemptScope={props.leaveAttemptScope}
     accessHandlers={props.accessHandlers} foregroundActions={props.foregroundActions} />,

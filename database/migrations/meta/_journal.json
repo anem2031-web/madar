@@ -78,6 +78,13 @@
       "when": 1797620415813,
       "tag": "0010_annual_leave_configuration",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "5",
+      "when": 1797924473703,
+      "tag": "0011_leave_type_permissions",
+      "breakpoints": true
     }
   ]
 }

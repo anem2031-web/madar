@@ -13,7 +13,7 @@ beforeAll(async () => { passwordHash = await hashPassword(password); });
 function fixture(options: { permission?: boolean; temporary?: boolean } = {}) {
   const actor: AuthUser = { id: randomUUID(), username: 'LeaveFixture', passwordHash, roleId: randomUUID(), roleCode: 'system_admin',
     accountStatus: 'active', mustChangePassword: options.temporary ?? false, authVersion: 1,
-    rolePermissions: options.permission === false ? [] : ['settings.manage'], overrides: [] };
+    rolePermissions: options.permission === false ? ['settings.manage'] : ['leave.types.read','leave.types.create','leave.types.update'], overrides: [] };
   const store = createMemoryLeaveCenterStore([actor]); let now = Date.parse('2026-12-09T09:00:00Z');
   const clock = () => new Date(now), auth = createAuthService(store, { origin: 'http://localhost:3000', secret: 'leave-center-test-'.repeat(4), now: clock });
   const service = createLeaveCenterService(store, auth, { now: clock });
@@ -26,15 +26,15 @@ function fixture(options: { permission?: boolean; temporary?: boolean } = {}) {
 }
 const input = () => ({ operationId: randomUUID(), name: 'إجازة تجريبية', nameEn: 'Synthetic leave', policy: emptyLeavePolicy() });
 
-test('every read and write requires settings.manage with no manager bypass or automatic HR grant', async () => {
+test('every read and write requires leave type access without a general settings bypass', async () => {
   const f = fixture({ permission: false }), request = await f.login();
   for (const work of [f.service.list(request), f.service.detail(request, { leaveTypeId: randomUUID() }), f.service.create(request, input())]) {
     await expect(work).rejects.toMatchObject({ reason: 'AUTH_FORBIDDEN' });
   }
   expect(f.store.leaveTypes.size).toBe(0); expect(f.store.events.at(-1)).toMatchObject({ result: 'denied', actorUserId: f.actor.id });
-  f.store.users.get(f.actor.id)!.overrides = [{ permissionCode: 'settings.manage', effect: 'grant' }];
+  f.store.users.get(f.actor.id)!.overrides = [{ permissionCode: 'leave.types.read', effect: 'grant' }, { permissionCode: 'leave.types.create', effect: 'grant' }];
   const created = await f.service.create(request, input());
-  f.store.users.get(f.actor.id)!.overrides = [{ permissionCode: 'settings.manage', effect: 'deny' }];
+  f.store.users.get(f.actor.id)!.overrides = [{ permissionCode: 'leave.types.read', effect: 'deny' }];
   await expect(f.service.update(request, { ...input(), leaveTypeId: created.leaveType.id, expectedVersion: 1 })).rejects.toMatchObject({ reason: 'AUTH_FORBIDDEN' });
 });
 test('anonymous, temporary, expired and revoked sessions cannot read definitions', async () => {
@@ -88,7 +88,7 @@ test('policy canonicalization makes reordered JSON and equivalent decimals the s
 });
 test('replay rechecks current permission, disabled account and CSRF before returning receipt', async () => {
   const f = fixture(), request = await f.login(), value = input(); await f.service.create(request, value);
-  f.store.users.get(f.actor.id)!.overrides = [{ permissionCode: 'settings.manage', effect: 'deny' }];
+  f.store.users.get(f.actor.id)!.overrides = [{ permissionCode: 'leave.types.read', effect: 'deny' }];
   await expect(f.service.create(request, value)).rejects.toMatchObject({ reason: 'AUTH_FORBIDDEN' });
   f.store.users.get(f.actor.id)!.overrides = []; f.store.users.get(f.actor.id)!.accountStatus = 'disabled';
   await expect(f.service.create(request, value)).rejects.toMatchObject({ reason: 'AUTH_REQUIRED' });

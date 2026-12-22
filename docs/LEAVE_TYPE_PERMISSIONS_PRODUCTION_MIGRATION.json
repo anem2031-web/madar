@@ -1,0 +1,96 @@
+{
+  "decision": "D-285",
+  "followUp": "C-485",
+  "target": "madar",
+  "migration": "0011_leave_type_permissions",
+  "hash": "47db0178aa7046543a911946a2829952fe459dae09d92afa2fc3cf6eade0dc0e",
+  "createdAt": 1797924473703,
+  "preflight": {
+    "verifiedUTC": "2026-12-22T08:16:34.119Z",
+    "tls": true,
+    "inventory": {
+      "applicationTables": 31,
+      "columns": 289,
+      "indexesAndKeys": 82,
+      "foreignKeys": 37
+    },
+    "metadataSha256": "e9a0391f4ab5181d40531db434e778c8de07d4a4806b587e479263afd2492b6e",
+    "ledgerSha256": "ef5295181ae4b7d900148e791dcb583ec4073af000ba23014a81bf0505cd0267",
+    "migrations": 11,
+    "last": {
+      "id": "90001",
+      "hash": "e7d058fceb3b8608de17a9a8dd1c6a694fc259dcb8d7f1ec9310107b44b16ef6",
+      "created_at": 1797620415813
+    },
+    "permissions": 21,
+    "roleAssignments": 31,
+    "settingsDenies": 0,
+    "overrides": 0
+  },
+  "backup": {
+    "path": "backups/madar-pre-0011-47db0178aa70.dpapi",
+    "sha256": "0179a12b869979002d0b37d524479fdc6c5b1d11df0efe38870847536f7a614b",
+    "protection": "Windows DPAPI CurrentUser",
+    "verifiedDecryptionAndComparison": true,
+    "definitions": [
+      "__drizzle_migrations",
+      "permissions",
+      "role_permissions",
+      "user_permission_overrides",
+      "roles"
+    ],
+    "fullTableContents": [
+      "__drizzle_migrations",
+      "permissions",
+      "role_permissions",
+      "user_permission_overrides"
+    ],
+    "roleReferenceColumns": [
+      "id",
+      "code"
+    ]
+  },
+  "application": {
+    "startedUTC": "2026-12-22T08:16:34.874Z",
+    "committedUTC": "2026-12-22T08:16:38.462Z",
+    "insertCounts": [
+      3,
+      0,
+      6
+    ],
+    "addedGrants": {
+      "hr": [
+        "leave.types.read",
+        "leave.types.create",
+        "leave.types.update"
+      ],
+      "system_admin": [
+        "leave.types.read",
+        "leave.types.create",
+        "leave.types.update"
+      ]
+    }
+  },
+  "independentReadback": {
+    "verifiedUTC": "2026-12-22T08:16:40.801Z",
+    "tls": true,
+    "inventory": {
+      "applicationTables": 31,
+      "columns": 289,
+      "indexesAndKeys": 82,
+      "foreignKeys": 37
+    },
+    "metadataSha256": "e9a0391f4ab5181d40531db434e778c8de07d4a4806b587e479263afd2492b6e",
+    "ledgerSha256": "0ce4bf4c98ce844af2131fe66fa0f95ef5991ae6f9fbbce1850e821c7abd0219",
+    "migrations": 12,
+    "last": {
+      "id": "120001",
+      "hash": "47db0178aa7046543a911946a2829952fe459dae09d92afa2fc3cf6eade0dc0e",
+      "created_at": 1797924473703
+    },
+    "permissions": 24,
+    "roleAssignments": 37,
+    "settingsDenies": 0,
+    "overrides": 0
+  }
+}

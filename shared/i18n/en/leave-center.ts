@@ -1,5 +1,6 @@
 export default {
   heading: 'Leave center', openLeaveCenter: 'Leave center', description: 'Enter a leave name and configure its policies directly.',
+  browseDescription: 'Review saved leave types and their policies.',
   preparationNotice: 'This release prepares policies for review. Definitions remain in preparation and currently do not affect employee balances or payroll. Saving settings does not confirm legal compliance.',
   list: 'Saved leave definitions', add: 'Add leave', edit: 'Edit leave', createHeading: 'New leave definition', editHeading: 'Leave settings',
   name: 'Leave name in Arabic', nameEn: 'Leave name in English', nameHint: 'Each name must contain 1 to 150 characters.',
@@ -27,7 +28,7 @@ export default {
   repeatPercentage: 'Total deduction percentage from the second occurrence %', repetitionNotes: 'Repetition period and conditions',
   repetitionHint: 'Record the period and conditions if known. This does not start a repetition counter or execute a deduction.',
   evidence: 'Evidence or documentation required', approval: 'Request approval required', notes: 'Policy conditions and notes',
-  draft: 'In preparation', selected: 'Selected leave', select: 'Select a leave definition to view its settings, or add one.',
+  draft: 'In preparation', selected: 'Selected leave', select: 'Select a leave definition to view its settings.',
   save: 'Save settings', cancel: 'Cancel', working: 'Saving…', loading: 'Loading leave definitions…', loadingDetails: 'Loading settings…',
   empty: 'No leave definitions are saved on this page.', refresh: 'Refresh list', previous: 'Previous', next: 'Next', page: 'Page',
   created: 'The leave definition was saved in preparation.', updated: 'The leave settings were updated.', unchanged: 'The settings match the saved version; nothing changed.',
