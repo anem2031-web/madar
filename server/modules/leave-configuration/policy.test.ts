@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {expect,test} from 'vitest';
 import {initialRolePermissions} from '../../../shared/permissions/catalog.ts';
-import {activePolicy,linkedCandidates,type Command,type Routing} from '../../../shared/leave-configuration/contracts.ts';
+import {activePolicy,linkedCandidates,type Command,type RoutingCommand} from '../../../shared/leave-configuration/contracts.ts';
 import {emptyLeavePolicy} from '../../../shared/leave-center/contracts.ts';
 import type {AuthUser} from '../auth/store.ts';
 import {AuthFault} from '../auth/errors.ts';
@@ -23,8 +23,7 @@ const holiday={name:'مناسبة',nameEn:'Holiday',id:holidayId,start:'2026-12-
 const exception={employeeId,holidayId,original:holiday.start,replacement:'2026-12-22',start:holiday.start,end:null,reason:'test'};
 const change:Command={kind:'exception',id:null,exception};
 const person={id:employeeId,name:'test',nameEn:null,branchId:other,number:'01',branch:'A',joined:'2025-12-01'};
-const routing:Routing={approverRole:roleId,reviewerRole:roleId,approverBackup:null,reviewerBackup:null,scope:'new',
-  allowChange:true,allowCancellation:false,retro:'limited',retroDays:3,retroCount:'working',completionDays:5,reminderDays:2};
+const routing={approverRole:roleId,reviewerRole:roleId,approverBackup:null,reviewerBackup:null,scope:'new'} as const;
 function sources(section:Sources['view']['section']='annual'):Sources {
   return {covered:true,rest:[{start:'2026-12-01',end:null,days:[5],reason:'weekly'}],affected:1,dependent:0,
     view:{section,revision:1,clockRevision:1,today:'2026-12-18',people:[person],candidates:[],roles:[{id:roleId,code:'hr'}],
@@ -56,8 +55,8 @@ test('exclude every account of a beneficiary, including a backup, and inactive o
 });
 test('routing reports both missing assignments and refuses an unlinked backup',()=>{
   const s=sources('routing');
-  expect(review({kind:'routing',routing},s,admin,'x').conflicts).toBe(2);
-  expect(()=>review({kind:'routing',routing:{...routing,reviewerBackup:id}},s,admin,'x')).toThrow('invalidBackup');
+  expect(review({kind:'routing',group:'approvals',routing},s,admin,'x').conflicts).toBe(2);
+  expect(()=>review({kind:'routing',group:'approvals',routing:{...routing,reviewerBackup:id}},s,admin,'x')).toThrow('invalidBackup');
 });
 test('only eligible paid annual definitions pass preparation',()=>{
   const policyJson={...emptyLeavePolicy(),balanceEffect:'annual' as const,annualEntitlementDays:'21',annualEntitlementAfterFiveYearsDays:'30'};
@@ -116,10 +115,33 @@ test('replacement date checks rest, temporary changes, official holidays, branch
 });
 test('strict parsing rejects malformed dates, settings, secrets and unsupported query scopes',()=>{
   for(const value of [{...activate,effective:'2026-02-29'},{...activate,roleId},{...prepare,rules:{...rules,evidence:'invalid'}},
-    {kind:'routing',routing:{...routing,reminderDays:5}},{...change,exception:{...exception,start:'2026-12-23'}}]){
+    {kind:'routing',group:'followUp',routing:{completionDays:5,reminderDays:5}},{...change,exception:{...exception,start:'2026-12-23'}}]){
     expect(()=>commandInput(value)).toThrow(InvalidConfiguration);
   }
   expect(()=>queryInput({section:'annual',search:''})).toThrow(InvalidConfiguration);
   expect(()=>saveInput({command:activate,revision:0,operationId:id,token:'a'.repeat(64),currentPassword:'extra'})).toThrow(InvalidConfiguration);
-  expect(commandInput({kind:'routing',routing})).toEqual({kind:'routing',routing});
+  expect(commandInput({kind:'routing',group:'approvals',routing})).toEqual({kind:'routing',group:'approvals',routing});
+});
+
+test('groups are independent, strictly validated and included in the preview token',()=>{
+  const inputs:RoutingCommand[]=[
+    {kind:'routing',group:'changes',routing:{allowChange:false,allowCancellation:true}},
+    {kind:'routing',group:'followUp',routing:{completionDays:7,reminderDays:2}},
+    {kind:'routing',group:'retroactive',routing:{retro:'limited',retroDays:30,retroCount:'calendar'}},
+  ];
+  const state=sources('routing');
+  state.view.roles=[];
+  const tokens=inputs.map(c=>{
+    expect(commandInput(c)).toEqual(c);
+    const result=review(c,state,admin,'x');
+    expect(result.conflicts).toBe(0);
+    expect(()=>review(c,{...state}, {...admin,rolePermissions:[],overrides:[]},'x')).toThrow(AuthFault);
+    return result.token;
+  });
+  expect(new Set(tokens).size).toBe(3);
+  for(const wrong of [{...inputs[2].routing,retroDays:0},{...inputs[2].routing,retroCount:undefined},
+    {...inputs[2].routing,allowCancellation:true},{...inputs[2].routing,approverRole:roleId},{}]){
+    expect(()=>commandInput({...inputs[2],routing:wrong})).toThrow(InvalidConfiguration);
+  }
+  expect(()=>commandInput({kind:'routing',routing})).toThrow(InvalidConfiguration);
 });

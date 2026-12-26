@@ -133,7 +133,7 @@ export function ConfigurationScreen(props:Props){
         <summary>{l.history}</summary>
         {!view.history.length&&<p>{l.empty}</p>}
         {view.history.map(h=><article key={h.revision}>
-          <h4>{l[h.kind]} · {l.revision} {h.revision} · <bdi>{h.by}</bdi></h4>
+          <h4>{l[h.group??h.kind]} · {l.revision} {h.revision} · <bdi>{h.by}</bdi></h4>
           <time dateTime={h.at}>{new Date(h.at).toLocaleString(lang,{timeZone:'Asia/Riyadh'})}</time>
           {(h.before||h.after)&&<p>{l.before} · {h.before??'—'} · {l.after} · {h.after??'—'}</p>}
           {h.reason&&<p>{h.reason}</p>}

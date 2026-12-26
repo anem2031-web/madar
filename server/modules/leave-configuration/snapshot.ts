@@ -1,6 +1,7 @@
 import { and, eq, getTableColumns, gte, lt, lte, sql } from 'drizzle-orm';
 import { annualPolicies, branches, configHistory as history, employees, holidays, holidayExceptions,
   leaveTypeDefinitions as definitions, operationalDayVersions as versions, users } from '../../../database/schema/index.ts';
+import {routingKeys,type RoutingGroup} from '../../../shared/leave-configuration/contracts.ts';
 import type { AuditLine, Command, ConfigView, Definition, Query } from '../../../shared/leave-configuration/contracts.ts';
 import type { DatabaseTransaction } from '../../core/database/connection.ts';
 import { snapshotProjector } from '../../core/database/snapshot-row.ts';
@@ -19,7 +20,7 @@ type Row =
   | {kind:'holiday'; body:typeof holidays.$inferSelect}
   | {kind:'coverage'; body:typeof versions.$inferSelect}
   | {kind:'impact'; body:{affected:number; dependent:number; reserved:number}}
-  | {kind:'history'; body:Omit<AuditLine,'before'|'after'> & {before:unknown; after:unknown}};
+  | {kind:'history'; body:Omit<AuditLine,'before'|'after'|'group'> & {before:unknown; after:unknown}};
 
 const project=snapshotProjector<Row>();
 export const definitionFields={id:definitions.id,name:definitions.name,nameEn:definitions.nameEn,
@@ -105,7 +106,11 @@ export async function configurationSnapshot(tx:DatabaseTransaction,q:Query,now:D
       case 'coverage': readVersion(row.body);covered=true;break;
       case 'history':{
         const r=row.body;
-        v.history.push({...r,at:r.at.replace(' ','T')+'Z',before:label(r.before),after:label(r.after)});
+        const after=r.after;
+        const group=r.kind==='routing'&&after&&typeof after==='object'
+          ?(Object.keys(routingKeys) as RoutingGroup[]).find(g=>Object.keys(after).length===routingKeys[g].length&&routingKeys[g].every(k=>Object.hasOwn(after,k)))
+          :undefined;
+        v.history.push({...r,group,at:r.at.replace(' ','T')+'Z',before:label(r.before),after:label(r.after)});
         break;
       }
       default: throw new Error('Unexpected configuration row.');

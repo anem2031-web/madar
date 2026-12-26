@@ -12,3 +12,8 @@
 @media(max-width:540px) {
   .leave-config .config-actions :is(.control,.primary-button,.field) { flex:1 1 100%; }
 }
+
+.leave-config .config-status { font-size:.85rem; padding:3px 10px; border-radius:20px; background:var(--glass-line); }
+.leave-config .config-status.configured { background:#def5eb; color:#14563e; }
+.leave-config .config-status.incomplete { background:#fff1d7; color:#804400; }
+.leave-config form > fieldset:disabled { opacity:.65; }

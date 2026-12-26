@@ -1,0 +1,55 @@
+{
+  "target": "madar",
+  "decision": "D-300",
+  "followUp": "C-506",
+  "migration": "0013_independent_leave_settings",
+  "hash": "c9bef54d90ab213d7aef709635661091def7733d6239266ea45b0140f19195e7",
+  "createdAt": 1798020013431,
+  "preflight": {
+    "verifiedUTC": "2026-12-24T07:39:46.014Z",
+    "tls": true,
+    "inventory": {
+      "applicationTables": 34,
+      "columns": 316,
+      "indexesAndKeys": 92,
+      "foreignKeys": 43
+    },
+    "metadataSha256": "d8e190f3b551c4c12b5ffee973ec6d17f3b63266a026a2a96a8b04005833222a",
+    "original": "d8e190f3b551c4c12b5ffee973ec6d17f3b63266a026a2a96a8b04005833222a",
+    "ledgerSha256": "7aeabf25047aa28fd30a185ab318dc3b42932ada64dee3c6b4dc18d69ed1390d",
+    "migrations": 13,
+    "lastId": 150001,
+    "nullable": [
+      "NO",
+      "NO"
+    ],
+    "routingRows": 0
+  },
+  "backup": {
+    "path": "backups/madar-pre-0013-c9bef54d90ab.dpapi",
+    "protection": "Windows DPAPI CurrentUser",
+    "sha256": "7e26a35e1fd111af0f0bd33398e5c3eba3f03efc07904a14679414e55ff8c24e",
+    "verifiedDecryptionAndComparison": true,
+    "scope": "leave_routing and migration ledger, definitions and rows"
+  },
+  "independentReadback": {
+    "verifiedUTC": "2026-12-24T07:40:06.341Z",
+    "tls": true,
+    "inventory": {
+      "applicationTables": 34,
+      "columns": 316,
+      "indexesAndKeys": 92,
+      "foreignKeys": 43
+    },
+    "metadataSha256": "ce955a05ceb2921a2709257afe5ec34af11510f8e32a52eb35187255e1701104",
+    "original": "d8e190f3b551c4c12b5ffee973ec6d17f3b63266a026a2a96a8b04005833222a",
+    "ledgerSha256": "042da77ad1c5b958e0fc150dc3dad92ade21293df963dc030893ad5d35110da8",
+    "migrations": 14,
+    "lastId": 180001,
+    "nullable": [
+      "YES",
+      "YES"
+    ],
+    "routingRows": 0
+  }
+}

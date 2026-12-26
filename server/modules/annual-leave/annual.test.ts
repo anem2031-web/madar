@@ -141,3 +141,15 @@ test('0012 defines supporting indexes before references without modifying existi
   expect(sql.lastIndexOf('CREATE INDEX')).toBeLessThan(sql.indexOf('ALTER TABLE'));
   expect(sql).not.toMatch(/DROP |SET GLOBAL|TRUNCATE|DELETE FROM/);
 });
+
+test('only configured retroactive rules permit historical previews, with a 30 day inclusive window',()=>{
+  const s=sample();
+  s.routing={allowChange:true,allowCancellation:false};
+  expect(()=>preview(s,'2026-11-01','2026-11-01',zero,zero)).toThrow('routing');
+  s.routing={retro:'limited',retroDays:30,retroCount:'calendar'};
+  expect(preview(s,'2026-11-01','2026-11-01',zero,zero).days).toBe(1);
+  expect(()=>preview(s,'2026-10-31','2026-10-31',zero,zero)).toThrow('retro');
+  s.today='2026-12-23';
+  s.policies[0].effective=s.today;
+  expect(()=>preview(s,'2026-12-18','2026-12-22',zero,zero)).toThrow('policy');
+});

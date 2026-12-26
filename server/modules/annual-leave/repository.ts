@@ -39,7 +39,7 @@ export async function snapshot(tx:Tx,id:string,now:Date,secret:string,lock:boole
   const exceptions=await tx.select().from(holidayExceptions).where(eq(holidayExceptions.employeeId,id));
   const [routing]=await tx.select().from(leaveRouting).where(eq(leaveRouting.scope,'annual'));
   const s:Inputs={...data,today,joined:employee.joined,branchId:employee.branchId,clocks:versions,agreements:changes,
-    policies,holidays:calendar,holidayIds:calendar.map(h=>h.id),exceptions,routing:routing?{...routing,...routing.options}:null};
+    policies,holidays:calendar,holidayIds:calendar.map(h=>h.id),exceptions,routing:routing?.options??null};
   const revision=createHmac('sha256',secret).update(JSON.stringify([id,employee.version,clock.revision,today,clock.day,setting.revision,
     configRevision,changes.map(c=>c.revision),list.map(r=>r.id)])).digest('hex');
   return {s,changes,entries,revision,setting,clock};

@@ -58,14 +58,19 @@ export async function load(tx:Tx,actor:AuthUser,q:Query,now:Date,c?:Command,writ
       s.affected=total.n;
     }
   }else if(q.section==='routing'){
-    v.roles=await tx.select({id:roles.id,code:roles.code}).from(roles).orderBy(roles.id);
     const [r]=await tx.select().from(leaveRouting).where(eq(leaveRouting.scope,'annual'));
-    if(r)v.routing={...r.options,approverRole:r.approverRole,reviewerRole:r.reviewerRole,
-      approverBackup:r.approverBackup,reviewerBackup:r.reviewerBackup};
-    const selectCandidates=tx.select({id:users.id,username:users.username,roleId:users.roleId,employeeId:employeeLinks.employeeId,
-      state:users.accountStatus,temporary:users.mustChangePassword}).from(users).leftJoin(employeeLinks,eq(users.id,employeeLinks.userId)).orderBy(users.id);
-    const candidates=await (writing?selectCandidates.for('update'):selectCandidates);
-    v.candidates=candidates.map(({state,temporary,...row})=>({...row,active:state==='active'&&!temporary}));
+    if(r){
+      v.routing={...r.options};
+      if(r.approverRole&&r.reviewerRole)Object.assign(v.routing,{approverRole:r.approverRole,reviewerRole:r.reviewerRole,
+        approverBackup:r.approverBackup,reviewerBackup:r.reviewerBackup});
+    }
+    if(!c||(c.kind==='routing'&&c.group==='approvals')){
+      v.roles=await tx.select({id:roles.id,code:roles.code}).from(roles).orderBy(roles.id);
+      const selectCandidates=tx.select({id:users.id,username:users.username,roleId:users.roleId,employeeId:employeeLinks.employeeId,
+        state:users.accountStatus,temporary:users.mustChangePassword}).from(users).leftJoin(employeeLinks,eq(users.id,employeeLinks.userId)).orderBy(users.id);
+      const candidates=await (writing?selectCandidates.for('update'):selectCandidates);
+      v.candidates=candidates.map(({state,temporary,...row})=>({...row,active:state==='active'&&!temporary}));
+    }
   }else{
     if(canExcept(actor)&&c?.kind!=='holiday'){
       const id=q.employeeId;

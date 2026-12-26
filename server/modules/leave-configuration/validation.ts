@@ -1,5 +1,5 @@
 import { isRequestId } from '../../../shared/errors/contracts.ts';
-import { countModes, evidenceModes } from '../../../shared/leave-configuration/contracts.ts';
+import { countModes, evidenceModes, routingKeys } from '../../../shared/leave-configuration/contracts.ts';
 import type { Command, Problem, PreviewInput, Query, SaveInput } from '../../../shared/leave-configuration/contracts.ts';
 import { minEffectiveDate, maxEffectiveDate } from '../../core/operational-day/index.ts';
 
@@ -59,14 +59,24 @@ export function commandInput(raw:unknown):Command {
       return {kind,id:uuid(c.id),reason:text(c.reason)};
     }
     case 'routing':{
-      const r=object(object(raw,'kind routing').routing,'approverRole reviewerRole approverBackup reviewerBackup scope allowChange allowCancellation retro retroDays retroCount completionDays reminderDays');
-      const completionDays=integer(r.completionDays),reminderDays=integer(r.reminderDays);
-      const retro=choice(r.retro,['never','limited','unlimited']);
-      if(reminderDays>=completionDays || (retro!=='limited'&&r.retroDays!==null))fail();
-      return {kind,routing:{approverRole:uuid(r.approverRole),reviewerRole:uuid(r.reviewerRole),
-        approverBackup:id(r.approverBackup),reviewerBackup:id(r.reviewerBackup),scope:choice(r.scope,['new','pending']),
-        allowChange:bool(r.allowChange),allowCancellation:bool(r.allowCancellation),retro,
-        retroDays:retro==='limited'?integer(r.retroDays):null,retroCount:choice(r.retroCount,countModes),completionDays,reminderDays}};
+      const c=object(raw,'kind group routing');
+      const group=choice(c.group,['approvals','changes','retroactive','followUp']);
+      const r=object(c.routing,routingKeys[group].join(' '));
+      switch(group){
+        case 'approvals':return {kind,group,routing:{approverRole:uuid(r.approverRole),reviewerRole:uuid(r.reviewerRole),
+          approverBackup:id(r.approverBackup),reviewerBackup:id(r.reviewerBackup),scope:choice(r.scope,['new','pending'])}};
+        case 'changes':return {kind,group,routing:{allowChange:bool(r.allowChange),allowCancellation:bool(r.allowCancellation)}};
+        case 'retroactive':{
+          const retro=choice(r.retro,['never','limited','unlimited']);
+          if(retro!=='limited'&&(r.retroDays!==null||r.retroCount!=='calendar'))fail();
+          return {kind,group,routing:{retro,retroDays:retro==='limited'?integer(r.retroDays):null,retroCount:choice(r.retroCount,countModes)}};
+        }
+        case 'followUp':{
+          const completionDays=integer(r.completionDays),reminderDays=integer(r.reminderDays);
+          if(reminderDays>=completionDays)fail();
+          return {kind,group,routing:{completionDays,reminderDays}};
+        }
+      }
     }
     case 'holiday':{
       const c=object(raw,'kind id holiday'),h=object(c.holiday,'name nameEn start end branchId');

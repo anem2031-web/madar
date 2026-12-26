@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { and,eq } from 'drizzle-orm';
 import { users, employeeLinks, annualPolicies, leaveRouting, holidays, holidayExceptions, configHistory, authThrottles } from '../../../database/schema/index.ts';
+import { routingPart } from '../../../shared/leave-configuration/contracts.ts';
 import type { Command, ConfigView, Receipt } from '../../../shared/leave-configuration/contracts.ts';
 import type { DatabaseTransaction } from '../../core/database/connection.ts';
 import { authTransaction, sqlUtc } from '../auth/repository.ts';
@@ -33,11 +34,12 @@ export async function persist(tx:DatabaseTransaction,v:ConfigView,c:Command,acto
     if(current)await tx.update(annualPolicies).set(row).where(eq(annualPolicies.id,id));
     else await tx.insert(annualPolicies).values(row);
   }else if(c.kind==='routing'){
-    const {approverRole,reviewerRole,approverBackup,reviewerBackup,...options}=c.routing;
+    const {approverRole,reviewerRole,approverBackup,reviewerBackup,...options}={...v.routing,...c.routing};
     const [existing]=await tx.select({id:leaveRouting.id}).from(leaveRouting).where(eq(leaveRouting.scope,'annual'));
     if(existing)id=existing.id;
-    const row={approverRole,reviewerRole,approverBackup,reviewerBackup,options,version:revision};
-    before=v.routing;after=c.routing;
+    const assignments=c.group==='approvals'?{approverRole,reviewerRole,approverBackup,reviewerBackup}:{};
+    const row={...assignments,options,version:revision};
+    before=routingPart(v.routing,c.group);after=c.routing;
     if(existing)await tx.update(leaveRouting).set(row).where(eq(leaveRouting.id,id));
     else await tx.insert(leaveRouting).values({id,scope:'annual',...row});
   }else if(c.kind==='holiday'){

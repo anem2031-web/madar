@@ -8,12 +8,28 @@ export type Definition = { id:string; name:string; nameEn:string; version:number
   annual:string | null; senior:string | null; eligible:boolean };
 export type Annual = { id:string; definitionId:string; definition:Definition; rules:AnnualRules;
   effective:string|null; cancelled:boolean; version:number };
-export type Routing = {
+export type RoutingFields = {
   approverRole:string; reviewerRole:string; approverBackup:string|null; reviewerBackup:string|null;
   scope:'new'|'pending'; allowChange:boolean; allowCancellation:boolean;
   retro:'never'|'limited'|'unlimited'; retroDays:number|null; retroCount:AnnualRules['count'];
   completionDays:number; reminderDays:number;
 };
+export type Routing = Partial<RoutingFields>;
+export const routingKeys = {
+  approvals:['approverRole','reviewerRole','approverBackup','reviewerBackup','scope'],
+  changes:['allowChange','allowCancellation'],
+  retroactive:['retro','retroDays','retroCount'],
+  followUp:['completionDays','reminderDays'],
+} as const satisfies Record<string,readonly (keyof RoutingFields)[]>;
+export type RoutingGroup = keyof typeof routingKeys;
+export type RoutingCommand = {
+  [G in RoutingGroup]: {kind:'routing';group:G;routing:Pick<RoutingFields,typeof routingKeys[G][number]>}
+}[RoutingGroup];
+export function routingPart(value:Routing|null,group:RoutingGroup):Routing|null {
+  const keys=routingKeys[group];
+  if(!value||!keys.every(k=>value[k]!==undefined))return null;
+  return Object.fromEntries(keys.map(k=>[k,value[k]]));
+}
 export type HolidayFields = {name:string; nameEn:string; start:string; end:string; branchId:string|null};
 export type Holiday = HolidayFields & {id:string; version:number};
 export type ExceptionFields = {employeeId:string; holidayId:string; original:string; replacement:string;
@@ -24,14 +40,14 @@ export type Command =
   | {kind:'prepare'; id:string|null; definitionId:string; rules:AnnualRules}
   | {kind:'activate'; id:string; effective:string; reason:string}
   | {kind:'cancel'; id:string; reason:string}
-  | {kind:'routing'; routing:Routing}
+  | RoutingCommand
   | {kind:'holiday'; id:string|null; holiday:HolidayFields}
   | {kind:'exception'; id:string|null; exception:ExceptionFields};
 export type Section = 'link'|'annual'|'routing'|'holidays';
 export type Query = {section:Section; userId?:string; employeeId?:string; search?:string; before?:number};
 export type Person = {id:string; number:string; name:string; nameEn:string|null; branch:string; branchEn?:string|null; branchId:string; joined:string};
 export type Candidate = {id:string; username:string; roleId:string; employeeId:string|null; active:boolean};
-export type AuditLine = {revision:number; kind:Command['kind']; at:string; by:string; reason:string;
+export type AuditLine = {group?:RoutingGroup; revision:number; kind:Command['kind']; at:string; by:string; reason:string;
   before:string|null; after:string|null};
 export type ConfigView = {
   section:Section; revision:number; clockRevision:number; today:string|null;

@@ -123,6 +123,8 @@ export function preview(s:Inputs,start:string,end:string,available:Days,expected
   if(start<opening(s).from)stop('opening');
   if(start<s.today){
     const route=s.routing??stop('routing');
+    if(!route.retro||!['never','limited','unlimited'].includes(route.retro))stop('routing');
+    if(route.retro==='limited'&&(!route.retroDays||!route.retroCount))stop('routing');
     if(route.retro==='never')stop('retro');
     if(route.retro==='limited'){
       let count=0;

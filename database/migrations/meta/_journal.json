@@ -92,6 +92,13 @@
       "when": 1797936868058,
       "tag": "0012_annual_balance",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "5",
+      "when": 1798020013431,
+      "tag": "0013_independent_leave_settings",
+      "breakpoints": true
     }
   ]
 }

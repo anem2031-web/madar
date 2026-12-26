@@ -317,8 +317,7 @@ const prepare={kind:'prepare',id:null,definitionId,rules:{count:'working',diviso
 const holiday=suffix=>({kind:'holiday',id:null,holiday:{name:marker+suffix,nameEn:marker+suffix,branchId:branch,start:started,end:started}});
 const link=(i,employeeId)=>({kind:'link',userId:userIds[i],employeeId,reason:marker});
 const exception=(holidayId,idx=0)=>({kind:'exception',id:null,exception:{employeeId:employeesIds[idx],holidayId,original:started,replacement,start:started,end:null,reason:marker}});
-const approval={approverRole:roles.hr,reviewerRole:roles.hr,approverBackup:null,reviewerBackup:null,allowChange:true,
-  allowCancellation:false,retro:'limited',retroDays:5,retroCount:'working',completionDays:5,reminderDays:1,scope:'new'};
+const approval={approverRole:roles.hr,reviewerRole:roles.hr,approverBackup:null,reviewerBackup:null,scope:'new'};
 function attempt(p,rev){
   return {command:p.command,revision:rev,token:p.token,operationId:randomUUID(),...(p.command.kind==='link'?{currentPassword:password}:{})};
 }
@@ -360,7 +359,7 @@ async function scenarios(connection){
     check(projected.people.length===25&&!('iban' in projected.people[0]),'PROJECTION');
     const base=value(await readView(0,'routing'));
     check(base.candidates.length===10&&base.roles.length===2,'ROLE_VIEW');
-    problem(await preview(0,{kind:'routing',routing:{...approval,approverBackup:userIds[9]}},0),'invalidBackup');
+    problem(await preview(0,{kind:'routing',group:'approvals',routing:{...approval,approverBackup:userIds[9]}},0),'invalidBackup');
     return {projected:projected.people.length,deniedCalls:5};
   });
   await test('first_revision_race',async()=>{
@@ -526,7 +525,7 @@ async function scenarios(connection){
     const revoked=await group([8,9],i=>readView(i,'annual'));
     check(revoked.every(r=>r.status===401&&r.code==='AUTH_REQUIRED'),'REVOCATION');
     const routing={...approval,approverBackup:userIds[8]};
-    await saveNew(db,0,{kind:'routing',routing});
+    await saveNew(db,0,{kind:'routing',group:'approvals',routing});
     const view=value(await readView(0,'routing'));
     check(equal(view.routing,routing),'ROUTING');
     const eligible=linkedCandidates(view.candidates,roles.hr,userIds[8]);

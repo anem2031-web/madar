@@ -55,6 +55,7 @@ export function review(c:Command,s:Sources,actor:AuthUser,secret:string):Preview
       break;
     }
     case 'routing':{
+      if(c.group!=='approvals')break;
       const r=c.routing;
       for(const [role,backup] of [[r.approverRole,r.approverBackup],[r.reviewerRole,r.reviewerBackup]] as const){
         if(!v.roles.some(a=>a.id===role))fail('invalid');

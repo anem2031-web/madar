@@ -6,3 +6,4 @@
 /database/migrations/0007_operational_day_versions.sql text eol=lf
 /database/migrations/0008_operational_day_end.sql text eol=lf
 /database/migrations/0009_employee_leave_data.sql text eol=lf
+/database/migrations/0013_independent_leave_settings.sql text eol=lf

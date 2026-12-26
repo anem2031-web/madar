@@ -1,0 +1,2 @@
+ALTER TABLE `leave_routing` MODIFY COLUMN `approver_role` char(36) character set ascii collate ascii_bin;--> statement-breakpoint
+ALTER TABLE `leave_routing` MODIFY COLUMN `reviewer_role` char(36) character set ascii collate ascii_bin;

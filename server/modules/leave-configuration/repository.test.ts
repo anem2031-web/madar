@@ -16,12 +16,13 @@ import {queryFor} from './policy.ts';
 const id=randomUUID(),other=randomUUID(),now=new Date('2026-12-18T06:00:00Z');
 const admin:AuthUser={id,roleId:id,roleCode:'system_admin',rolePermissions:[...initialRolePermissions.system_admin],
   authVersion:1,accountStatus:'active',username:'QA',mustChangePassword:false,overrides:[],passwordHash:''};
-function queries(snapshot: [string,unknown][] = [], latest=0,lockError?:number){
+function queries(snapshot: [string,unknown][] = [], latest=0,lockError?:number,existingRouting?:unknown[]){
   const log:{sql:string;params:unknown[]}[]=[];
   const client={async query(q:{sql:string},params:unknown[]){
     const sql=q.sql.replaceAll(String.fromCharCode(96),'').toLowerCase();
     log.push({sql,params});
     if(sql.startsWith('select')){
+      if(sql.includes('from leave_routing')&&existingRouting)return [[existingRouting]];
       if(sql.includes('as config_rows'))return [snapshot.map(([kind,data])=>[kind,JSON.stringify(data)])];
       if(sql.includes('from leave_config_history')&&sql.includes('for update')){
         if(lockError)throw Object.assign(new Error('fixture'),{errno:lockError});
@@ -153,4 +154,35 @@ test('clock snapshot retains the previous workday, the gap, the exact boundary a
   expect(await at('01:59')).toMatchObject({clockRevision:2,today:'2026-12-17'});
   expect(await at('02:00')).toMatchObject({clockRevision:2,today:null});
   expect(await at('04:30')).toMatchObject({clockRevision:2,today:'2026-12-18'});
+});
+
+test('a first retroactive save writes no approvals or other defaults',async()=>{
+  const {tx,log}=queries();
+  const {view}=await load(tx,admin,{section:'routing'},now);
+  const routing={retro:'limited',retroDays:30,retroCount:'calendar'} as const;
+  await persist(tx,view,{kind:'routing',group:'retroactive',routing},id,now,Buffer.alloc(32));
+  const insert=log.find(q=>q.sql.startsWith('insert into leave_routing'))!;
+  expect(insert.params).toContain(JSON.stringify(routing));
+  expect(insert.sql).toContain('default, default, default, default');
+  expect(log.at(-1)?.params).toContain(JSON.stringify(routing));
+});
+test('updating one group preserves roles, backup and other options, with scoped history',async()=>{
+  const options={scope:'new',allowChange:false,allowCancellation:true,completionDays:7,reminderDays:2};
+  const {tx,log}=queries([],0,undefined,[other,'annual',id,id,other,null,options,1]);
+  const {view}=await load(tx,admin,{section:'routing'},now);
+  expect(view.routing).toEqual({...options,approverRole:id,reviewerRole:id,approverBackup:other,reviewerBackup:null});
+  const routing={completionDays:10,reminderDays:3};
+  await persist(tx,view,{kind:'routing',group:'followUp',routing},id,now,Buffer.alloc(32));
+  const update=log.find(q=>q.sql.startsWith('update leave_routing'))!;
+  expect(update.params).toContain(JSON.stringify({...options,...routing}));
+  expect(update.sql).not.toMatch(/approver_role|reviewer_role|approver_backup|reviewer_backup/);
+  expect(log.at(-1)?.params).toEqual(expect.arrayContaining([JSON.stringify({completionDays:7,reminderDays:2}),JSON.stringify(routing)]));
+});
+
+test('a retroactive-only row round trips without loading approval candidates during review',async()=>{
+  const routing={retro:'limited',retroDays:30,retroCount:'calendar'} as const;
+  const {tx,log}=queries([],0,undefined,[other,'annual',null,null,null,null,routing,1]);
+  const {view}=await load(tx,admin,{section:'routing'},now,{kind:'routing',group:'retroactive',routing});
+  expect(view.routing).toEqual(routing);
+  expect(log.some(q=>q.sql.includes('from users left join user_employee_links'))).toBe(false);
 });

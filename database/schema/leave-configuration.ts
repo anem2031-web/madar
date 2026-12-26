@@ -26,8 +26,8 @@ export const annualPolicies = mysqlTable('annual_policies',{
 
 export const leaveRouting = mysqlTable('leave_routing',{
   id:identifier('id').notNull(), scope:asciiKey('scope_code',{length:16}).notNull(),
-  approverRole:identifier('approver_role').notNull().references(()=>roles.id,restrict),
-  reviewerRole:identifier('reviewer_role').notNull().references(()=>roles.id,restrict),
+  approverRole:identifier('approver_role').references(()=>roles.id,restrict),
+  reviewerRole:identifier('reviewer_role').references(()=>roles.id,restrict),
   approverBackup:identifier('approver_backup').references(()=>users.id,restrict),
   reviewerBackup:identifier('reviewer_backup').references(()=>users.id,restrict),
   options:json('options_json').$type<Omit<Routing,'approverRole'|'reviewerRole'|'approverBackup'|'reviewerBackup'>>().notNull(),

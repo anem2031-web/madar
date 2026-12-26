@@ -1,0 +1,101 @@
+{
+  "target": "madartest",
+  "decision": "D-298",
+  "followUp": "C-504",
+  "migration": "0013_independent_leave_settings",
+  "hash": "c9bef54d90ab213d7aef709635661091def7733d6239266ea45b0140f19195e7",
+  "preflight": {
+    "verifiedUTC": "2026-12-23T11:44:08.814Z",
+    "tls": true,
+    "inventory": {
+      "applicationTables": 34,
+      "columns": 316,
+      "indexesAndKeys": 92,
+      "foreignKeys": 43
+    },
+    "metadataSha256": "beecd1b941d4fe0badd62d319159e517c443345bd893b35e97e6e3add74958f2",
+    "permissions": [
+      "employees.opening.correct",
+      "employees.opening.document",
+      "employees.rest.manage",
+      "employees.service.manage",
+      "leave.annual.activate",
+      "leave.annual.prepare",
+      "leave.annual.read",
+      "leave.balance.read",
+      "leave.entitlement.configure",
+      "leave.entitlement.update",
+      "leave.holidays.exception",
+      "leave.holidays.manage",
+      "leave.routing.manage",
+      "leave.types.create",
+      "leave.types.read",
+      "leave.types.update",
+      "users.link_employee"
+    ],
+    "otherRows": 0,
+    "migrations": 13,
+    "lastId": 1220256,
+    "ledgerSha256": "33731b45936c13abe4382b3af082557ba2bf500b4f2c3222af2476e5b924b6e8"
+  },
+  "backup": {
+    "verified": true,
+    "sha256": "f6de04bb2439ba5e08645e11bfa09d73e13c4aab649654a08174ff440a0874fa"
+  },
+  "independentReadback": {
+    "verifiedUTC": "2026-12-23T11:45:09.549Z",
+    "tls": true,
+    "inventory": {
+      "applicationTables": 34,
+      "columns": 316,
+      "indexesAndKeys": 92,
+      "foreignKeys": 43
+    },
+    "metadataSha256": "b0f8e3d1e4f070cca5a25b3319c9f0ffa7eccdb27f3a278732737e38658b16c9",
+    "permissions": [
+      "employees.opening.correct",
+      "employees.opening.document",
+      "employees.rest.manage",
+      "employees.service.manage",
+      "leave.annual.activate",
+      "leave.annual.prepare",
+      "leave.annual.read",
+      "leave.balance.read",
+      "leave.entitlement.configure",
+      "leave.entitlement.update",
+      "leave.holidays.exception",
+      "leave.holidays.manage",
+      "leave.routing.manage",
+      "leave.types.create",
+      "leave.types.read",
+      "leave.types.update",
+      "users.link_employee"
+    ],
+    "otherRows": 0,
+    "migrations": 14,
+    "lastId": 1250256,
+    "ledgerSha256": "9cf656d32c06adb4a7412fd63bbc15d05c7f7324715e02f0046eaddad9197056"
+  },
+  "cleanupVerifiedUTC": "2026-12-23T13:31:01.096Z",
+  "cleanupOtherRows": 0,
+  "rolledBackTest": {
+    "firstRetroOnly": {
+      "retro": "limited",
+      "retroDays": 30,
+      "retroCount": "calendar"
+    },
+    "preservedAfterChanges": true,
+    "scopedHistory": true,
+    "staleRejected": true
+  },
+  "concurrency": {
+    "verifiedUTC": "2026-12-23T13:30:51.982Z",
+    "independentConnections": 2,
+    "busy": true,
+    "stale": true,
+    "refreshedRetry": true,
+    "merged": true,
+    "historyRows": 3,
+    "fixtureRowsAfterCleanup": 0
+  }
+}
