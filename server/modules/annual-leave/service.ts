@@ -17,6 +17,7 @@ import {RevisionConflict} from '../leave-configuration/revision.ts';
 import {snapshot,rule,type Snapshot} from './repository.ts';
 import {Problem,stop,valid,entitlement,preview,opening} from './engine.ts';
 import {statement,sum,due} from './ledger.ts';
+import {zero} from './math.ts';
 
 const keys={settings:[],configure:['revision','required','operationId'],balance:['employeeId','before','effective'],
   preview:['employeeId','revision','start','end'],agreement:['employeeId','revision','effective','days','operationId','reference','consentDate']} as const;
@@ -50,24 +51,27 @@ export function authorize(actor:AuthUser,c:Request){
     ['employees.read','leave.annual.read','leave.balance.read'] as const;
   for(const right of rights)if(!hasPermission(actor,right))throw new AuthFault('AUTH_FORBIDDEN');
 }
-function issue(e:unknown):Issue{
+export function issue(e:unknown):Issue{
   if(e instanceof Problem)return e.issue;
   if(e instanceof CalendarError)return 'unsupported';
   if(e instanceof RevisionConflict||e instanceof WriteOperationConflict)return 'stale';
-  for(let i=0;i<6&&e&&typeof e==='object';i++){
-    const err=e as {errno?:number;cause?:unknown};
+  let cause=e;
+  for(let i=0;i<6&&cause&&typeof cause==='object';i++){
+    const err=cause as {errno?:number;cause?:unknown};
     if([1062,1213,9007].includes(err.errno??0))return 'stale';
-    e=err.cause;
+    cause=err.cause;
   }
   throw e;
 }
 export function readBalance(x:Snapshot,c:Extract<Request,{kind:'balance'|'preview'}>):Outcome{
   const {s,entries,clock,changes,revision,setting}=x;
+  const held=x.heldDays??zero;
   if(c.kind==='preview'){
     if(c.revision!==revision)stop('stale');
-    const available=statement(s,entries,s.today);
+    if(x.requests?.some(({request:r})=>r.start<=c.end&&r.end>=c.start))stop('booking');
+    const available=statement(s,entries,s.today).add(held.scale(-1));
     if(c.start<s.today)due(s,entries,s.today);
-    const expected=statement(s,entries,c.start).add(sum(due(s,entries,c.start)));
+    const expected=statement(s,entries,c.start).add(sum(due(s,entries,c.start))).add(held.scale(-1));
     return {kind:'preview',value:preview(s,c.start,c.end,available,expected)};
   }
   const effective=c.effective??s.today;
@@ -82,9 +86,9 @@ export function readBalance(x:Snapshot,c:Extract<Request,{kind:'balance'|'previe
   try{const {minimum,days,monthly}=entitlement(s,effective);value.rate={minimum,days,monthly}}catch(e){value.issue=issue(e)}
   try{
     const o=opening(s);
-    value.opening=o.initial.text();value.reserved=o.reserved.text();
+    value.opening=o.initial.text();value.reserved=o.reserved.add(held).text();
     value.prior=s.opening.bookings.map(({reference,start,end,days,included})=>({reference,start,end,days,included}));
-    value.available=statement(s,entries,s.today).text();
+    value.available=statement(s,entries,s.today).add(held.scale(-1)).text();
     const missing=due(s,entries,s.today);
     value.pending=!entries.some(r=>r.kind==='opening')||missing.length>0;
   }catch(e){value.issue??=issue(e)}

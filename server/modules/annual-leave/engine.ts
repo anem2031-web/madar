@@ -3,6 +3,7 @@ import {onDay,restOn,type LeaveData} from '../../../shared/employees/leave-data.
 import {activePolicy,type Annual,type HolidayFields,type ExceptionFields,type Routing} from '../../../shared/leave-configuration/contracts.ts';
 import type {Issue,Preview} from '../../../shared/annual-leave/contracts.ts';
 import {Days,zero} from './math.ts';
+import {annualCoverage} from './coverage.ts';
 type Calendar='gregorian'|'hijri';
 export type Inputs=LeaveData & {joined:string;today:string;branchId:string;
   clocks:{effectiveDate:string;calendarKind:Calendar;revision:number}[];
@@ -109,9 +110,9 @@ export function accruals(s:Inputs,from:string,through:string){
   }
   return result;
 }
-function dayInfo(s:Inputs,d:string){
+function dayInfo(s:Inputs,d:string,requireActive=true){
   if(!valid(d))stop('unsupported');
-  clock(s,d);service(s,d);
+  clock(s,d);if(requireActive)service(s,d);
   const rest=restOn(s.rest,d)??stop('rest');
   const holiday=s.holidays.some((h,i)=>h.start<=d&&d<=h.end&&(!h.branchId||h.branchId===s.branchId)&&
     !s.exceptions.some(e=>e.holidayId===s.holidayIds[i]&&e.original===d&&e.start<=d&&(!e.end||e.end>=d)))||
@@ -126,14 +127,6 @@ export function preview(s:Inputs,start:string,end:string,available:Days,expected
     if(!route.retro||!['never','limited','unlimited'].includes(route.retro))stop('routing');
     if(route.retro==='limited'&&(!route.retroDays||!route.retroCount))stop('routing');
     if(route.retro==='never')stop('retro');
-    if(route.retro==='limited'){
-      let count=0;
-      for(let d=start;d<s.today;d=shiftDate(d,1)){
-        const info=dayInfo(s,d);
-        if(route.retroCount==='calendar'||(!info.holiday&&!info.rest))count++;
-        if(count>(route.retroDays??0))stop('retro');
-      }
-    }
   }
   let days=0,extension=0;
   const detail:Preview['detail']=[];
@@ -152,10 +145,21 @@ export function preview(s:Inputs,start:string,end:string,available:Days,expected
     if(dayInfo(s,back).holiday)extension++;
     back=shiftDate(back,1);
   }
+  // D-189: the submission window starts after the last covered day, including extensions.
+  if(start<s.today&&s.routing?.retro==='limited'){
+    let count=0;
+    for(let d=back;d<=s.today;d=shiftDate(d,1)){
+      if(s.routing.retroCount==='working'){
+        const info=dayInfo(s,d,false);
+        if(info.holiday||info.rest)continue;
+      }
+      if(++count>s.routing.retroDays!)stop('retro');
+    }
+  }
   for(;;back=shiftDate(back,1)){
-    const info=dayInfo(s,back);
+    const info=dayInfo(s,back,false);
     if(!info.holiday&&!info.rest)break;
   }
-  const possible=available.n<=0n?zero:available.n>BigInt(days)*available.d?new Days(BigInt(days)):available;
-  return {days,extension,back,detail,possible:possible.text(),shortfall:new Days(BigInt(days)).add(possible.scale(-1)).text(),expected:expected.text()};
+  const {covered,shortfall}=annualCoverage(days,available);
+  return {days,extension,back,detail,possible:covered.text(),shortfall:shortfall.text(),expected:expected.text()};
 }

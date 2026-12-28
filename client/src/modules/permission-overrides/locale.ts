@@ -8,6 +8,14 @@ export const permissionMessages: Record<Language, PermissionLabels> = { ar, en }
 
 export const permissionLabelKeys = {
   'users.link_employee': 'linkEmployee',
+  'leave.requests.read':'readRequest',
+  'leave.requests.submit':'submitRequest',
+  'leave.requests.withdraw':'withdrawRequest',
+  'leave.annual.approve':'approveRequest',
+  'leave.annual.reject':'rejectRequest',
+  'leave.annual.return':'returnRequest',
+  'leave.requests.retroactive':'retroactiveRequest',
+  'settlements.read':'readSettlement',
   'leave.balance.read':'balanceRead', 'leave.entitlement.update':'agreementEdit', 'leave.entitlement.configure':'consentConfigure',
   'leave.types.read': 'leaveTypesRead',
   'leave.types.create': 'leaveTypesCreate',

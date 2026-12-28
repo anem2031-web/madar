@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {drizzle} from 'drizzle-orm/mysql2';
 import type {Pool} from 'mysql2/promise';
 import {expect,test} from 'vitest';
+import {configurationPermissions} from '../../../shared/permissions/catalog.ts';
 import {initialRolePermissions,permissionCodes} from '../../../shared/permissions/catalog.ts';
 import {configLabels} from '../../../client/src/modules/leave-configuration/locale.ts';
 import {conversionVersion} from '../../core/operational-day/index.ts';
@@ -72,7 +73,7 @@ test('migration orders supporting indexes before references and seeds the approv
   expect(file.match(/FOREIGN KEY /g)).toHaveLength(11);
   expect(file.lastIndexOf('CREATE INDEX')).toBeLessThan(file.indexOf('ALTER TABLE'));
   expect(file).not.toMatch(/SET GLOBAL|DROP |TRUNCATE|DELETE FROM|INSERT INTO .*(?:users|annual_policies|leave_routing)\s*\(/i);
-  const newCodes=permissionCodes.filter(code=>(code.startsWith('leave.')&&!code.startsWith('leave.types.')&&!code.startsWith('leave.balance.')&&!code.startsWith('leave.entitlement.'))||code==='users.link_employee');
+  const newCodes=permissionCodes.filter(code=>configurationPermissions.some(p=>p===code));
   expect(newCodes).toHaveLength(7);
   const inserts=file.split('--> statement-breakpoint').filter(part=>part.includes('INSERT INTO'));
   expect(inserts).toHaveLength(3);

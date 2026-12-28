@@ -1,0 +1,104 @@
+{
+  "target": "madartest",
+  "decision": "D-305",
+  "followUp": "C-512",
+  "migration": "0014_annual_referrals",
+  "hash": "18af4778ef0de263245c839fd91acb8b55c73b42ca745b1c47395d61d7adf9a4",
+  "createdAt": 1798441305406,
+  "preflight": {
+    "verifiedUTC": "2026-12-28T07:13:45.022Z",
+    "tls": true,
+    "inventory": {
+      "applicationTables": 34,
+      "columns": 316,
+      "indexesAndKeys": 92,
+      "foreignKeys": 43
+    },
+    "metadataSha256": "b0f8e3d1e4f070cca5a25b3319c9f0ffa7eccdb27f3a278732737e38658b16c9",
+    "permissions": [
+      "employees.opening.correct",
+      "employees.opening.document",
+      "employees.rest.manage",
+      "employees.service.manage",
+      "leave.annual.activate",
+      "leave.annual.prepare",
+      "leave.annual.read",
+      "leave.balance.read",
+      "leave.entitlement.configure",
+      "leave.entitlement.update",
+      "leave.holidays.exception",
+      "leave.holidays.manage",
+      "leave.routing.manage",
+      "leave.types.create",
+      "leave.types.read",
+      "leave.types.update",
+      "users.link_employee"
+    ],
+    "otherRows": 0,
+    "migrations": 14,
+    "lastId": 1250256,
+    "ledgerSha256": "9cf656d32c06adb4a7412fd63bbc15d05c7f7324715e02f0046eaddad9197056"
+  },
+  "backup": {
+    "path": "backups/madartest-pre-0014-f4f89a84-d1f9-48d1-bc28-176e7ff93eb4.dpapi",
+    "protection": "Windows DPAPI CurrentUser",
+    "sha256": "5c6093b11d596dfb225c70280bce2a8dcac9e05fb4d6e89ee9eb3ccffa096660",
+    "verifiedDecryptionAndComparison": true,
+    "definitions": 35
+  },
+  "independentReadback": {
+    "verifiedUTC": "2026-12-28T07:14:10.764Z",
+    "tls": true,
+    "inventory": {
+      "applicationTables": 37,
+      "columns": 347,
+      "indexesAndKeys": 104,
+      "foreignKeys": 52
+    },
+    "metadataSha256": "ad7d105e6c8741106051980b4aafccc3137829c1b33f12624ff0c339f1393ff6",
+    "permissions": [
+      "employees.opening.correct",
+      "employees.opening.document",
+      "employees.rest.manage",
+      "employees.service.manage",
+      "leave.annual.activate",
+      "leave.annual.prepare",
+      "leave.annual.read",
+      "leave.balance.read",
+      "leave.entitlement.configure",
+      "leave.entitlement.update",
+      "leave.holidays.exception",
+      "leave.holidays.manage",
+      "leave.routing.manage",
+      "leave.types.create",
+      "leave.types.read",
+      "leave.types.update",
+      "users.link_employee"
+    ],
+    "otherRows": 0,
+    "migrations": 15,
+    "lastId": 1280256,
+    "ledgerSha256": "8595ae4d9cd20d8c9e8a19b5d2d590121b15348a2eb67be9efcad11feb308d41"
+  },
+  "cleanupVerifiedUTC": "2026-12-28T07:15:53.155Z",
+  "cleanupOtherRows": 0,
+  "tests": {
+    "verifiedUTC": "2026-12-28T07:15:48.469Z",
+    "scope": "internal referral and numbering with synthetic approved request rows, two independent TiDB connections",
+    "fullCoverageNoReferral": true,
+    "forcedAuditInsertFailureRolledBack": true,
+    "concurrentFirstIssues": [
+      "Set-2026-0001",
+      "Set-2026-0002"
+    ],
+    "shortfalls": [
+      3,
+      5
+    ],
+    "sameDecisionConcurrentSingleReferral": true,
+    "replay": true,
+    "pendingCorrectionAndClosure": true,
+    "staleRejected": true,
+    "linkedDifferenceAfterSimulatedResolution": -1
+  }
+}

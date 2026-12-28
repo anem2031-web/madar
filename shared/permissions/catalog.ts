@@ -1,9 +1,14 @@
 export const leaveTypePermissions = ['leave.types.read', 'leave.types.create', 'leave.types.update'] as const;
 
 export const balancePermissions=['leave.balance.read','leave.entitlement.update'] as const;
-export const permissionCodes = [
-  ...balancePermissions,'leave.entitlement.configure',...leaveTypePermissions,
+import {rights} from '../annual-leave/workflow.ts';
+export const configurationPermissions=[
   'users.link_employee', 'leave.annual.read', 'leave.annual.prepare', 'leave.annual.activate', 'leave.routing.manage', 'leave.holidays.manage', 'leave.holidays.exception',
+] as const;
+export const permissionCodes = [
+  ...Object.values(rights),
+  ...balancePermissions,'leave.entitlement.configure',...leaveTypePermissions,
+  ...configurationPermissions,
   'employees.read', 'employees.create', 'employees.update', 'employees.change_status', 'employees.service.manage', 'employees.rest.manage', 'employees.opening.document', 'employees.opening.correct',
   'organization.read', 'users.manage', 'roles.manage', 'permissions.manage_overrides',
   'settings.manage', 'audit.read',
@@ -19,7 +24,7 @@ export const initialRolePermissions = {
     'organization.read', 'users.manage', 'roles.manage', 'permissions.manage_overrides',
     'settings.manage', 'audit.read',
   ],
-  hr: [...balancePermissions,...leaveTypePermissions, 'leave.annual.read', 'leave.annual.prepare', 'leave.holidays.exception', 'employees.read', 'employees.create', 'employees.update', 'employees.change_status', 'employees.service.manage', 'employees.rest.manage', 'employees.opening.document', 'employees.opening.correct', 'organization.read'],
+  hr: [rights.list,rights.submit,rights.withdraw,rights.settlement,...balancePermissions,...leaveTypePermissions, 'leave.annual.read', 'leave.annual.prepare', 'leave.holidays.exception', 'employees.read', 'employees.create', 'employees.update', 'employees.change_status', 'employees.service.manage', 'employees.rest.manage', 'employees.opening.document', 'employees.opening.correct', 'organization.read'],
 } as const satisfies Record<'system_admin' | 'hr', readonly PermissionCode[]>;
 
 export function isPermissionCode(value: string): value is PermissionCode {

@@ -148,6 +148,8 @@ test('only configured retroactive rules permit historical previews, with a 30 da
   expect(()=>preview(s,'2026-11-01','2026-11-01',zero,zero)).toThrow('routing');
   s.routing={retro:'limited',retroDays:30,retroCount:'calendar'};
   expect(preview(s,'2026-11-01','2026-11-01',zero,zero).days).toBe(1);
+  expect(preview(s,'2026-10-25','2026-11-01',zero,zero).days).toBe(8);
+  expect(preview(s,'2026-10-25','2026-12-02',zero,zero).days).toBe(39);
   expect(()=>preview(s,'2026-10-31','2026-10-31',zero,zero)).toThrow('retro');
   s.today='2026-12-23';
   s.policies[0].effective=s.today;

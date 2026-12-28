@@ -1,0 +1,64 @@
+{
+  "target": "madar",
+  "decision": "D-308",
+  "followUp": "C-515",
+  "preflight": {
+    "lastId": 180001,
+    "applicationTables": 34,
+    "columns": 316,
+    "indexesAndKeys": 92,
+    "foreignKeys": 43,
+    "permissions": 27,
+    "roleGrants": 42,
+    "overrides": 0
+  },
+  "backup": {
+    "path": "backups/madar-pre-0014-0015-e84e6704-e9cb-41a6-b4d6-bf526e6c19c3.dpapi",
+    "sha256": "5055c7a7e6a23fc33177179f2589ceefb3fe76e82c27c00c1db0557ae4ae4797",
+    "protection": "Windows DPAPI CurrentUser",
+    "scope": "35 definitions, indexes, foreign keys, migration ledger, permission codes, role IDs and codes, grants and overrides",
+    "verifiedDecryptionAndComparison": true
+  },
+  "migrations": [
+    {
+      "tag": "0014_annual_referrals",
+      "id": 210001,
+      "hash": "18af4778ef0de263245c839fd91acb8b55c73b42ca745b1c47395d61d7adf9a4",
+      "createdAt": 1798441305406,
+      "independentReadback": "2026-12-28T08:00:48.777Z"
+    },
+    {
+      "tag": "0015_request_workflow",
+      "id": 210002,
+      "hash": "a9d8e3a54b426aeb5b82bc18fc90aed827f9646c1a4d61c02703d90ca5221cc0",
+      "createdAt": 1798442639106
+    }
+  ],
+  "independentReadback": {
+    "verifiedUTC": "2026-12-28T08:01:05.527Z",
+    "tls": true,
+    "applicationTables": 38,
+    "columns": 360,
+    "indexesAndKeys": 109,
+    "foreignKeys": 56,
+    "emptyNewTables": 4,
+    "migrations": 16,
+    "permissions": 35,
+    "roleGrants": 46,
+    "overrides": 0,
+    "addedHrGrants": [
+      "leave.requests.read",
+      "leave.requests.submit",
+      "leave.requests.withdraw",
+      "settlements.read"
+    ],
+    "activeRoles": {
+      "system_admin": 2
+    },
+    "annualApproverRoleConfigured": false,
+    "missingSeries": [
+      "Lev",
+      "Set"
+    ]
+  }
+}

@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
+import {Requests} from './Requests.tsx';
 import type {Balance,Consent,Request,Preview} from '../../../../shared/annual-leave/contracts.ts';
 import type {Language} from '../../i18n/locale.ts';
 import type {AccessFailureHandlers} from '../auth/access-failures.ts';
@@ -16,6 +17,7 @@ export function AnnualPanel({employeeId,language,permissions,disabled,accessHand
   const t=(key:Key)=>(language==='ar'?ar:en)[key];
   const [b,setBalance]=useState<Balance>();
   const [result,show]=useState<Preview>();
+  const [receipt,confirmNumber]=useState('');
   const [setting,setRule]=useState<Consent>();
   const [required,requireProof]=useState(true);
   const [days,enter]=useState(''),[effective,date]=useState(''),[consentDate,agree]=useState(''),[reference,refer]=useState('');
@@ -99,7 +101,7 @@ export function AnnualPanel({employeeId,language,permissions,disabled,accessHand
       <details><summary data-activity="details">{t('details')}</summary>
         <p>{t('initial')} <bdi>{b.opening??'—'}</bdi> · {t('reserved')} {b.reserved}</p>
         {b.prior.map((r,i)=><p key={i}><bdi className="break-all">{r.reference}</bdi> · <bdi>{r.start} – {r.end}</bdi> · {r.days} · {t(r.included?'included':'deducted')}</p>)}
-        {b.entries.map((e,i)=><p className="break-all" key={i}><bdi>{e.effective}</bdi> · <bdi>{e.from} – {e.through}</bdi> · {e.amount} · {e.kind==='opening'?t('initial'):t('monthly')} · <bdi>{e.year==='opening'?t('initial'):e.year}</bdi></p>)}
+        {b.entries.map((e,i)=><p className="break-all" key={i}><bdi>{e.effective}</bdi> · <bdi>{e.from} – {e.through}</bdi> · {e.amount} · {e.kind==='opening'?t('initial'):e.kind==='used'?t('used'):t('monthly')} · <bdi>{e.year==='opening'?t('initial'):e.year}</bdi></p>)}
         {b.next&&<button data-activity="more" type="button" className="control" onClick={()=>run({kind:'balance',employeeId,before:b.next!})}>{t('more')}</button>}
         {!!b.history.length&&<h4>{t('history')}</h4>}
         {b.history.map((h,i)=><p key={i}><bdi>{h.effective} · {h.previous} → {h.days}</bdi></p>)}
@@ -126,6 +128,10 @@ export function AnnualPanel({employeeId,language,permissions,disabled,accessHand
         </details>
       </div>}
       <p className="field-hint">{t('notice')}</p>
+      {receipt&&<p role="status" className="feedback feedback-success">{t('saved')} · <bdi>{receipt}</bdi></p>}
+      {permissions.includes('leave.requests.read')&&<Requests key={[employeeId,start,end,b.revision].join('/')}
+        {...{employeeId,start,end,language,permissions,accessHandlers,foregroundActions}} today={b.today}
+        onSaved={number=>{confirmNumber(number);setBalance(undefined);void run(load)}}/>}
     </>}
     </fieldset>
   </section>

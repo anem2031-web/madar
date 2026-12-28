@@ -1,0 +1,56 @@
+{
+  "target": "madartest",
+  "decision": "D-307",
+  "followUp": "C-514",
+  "migration": "0015_request_workflow",
+  "hash": "a9d8e3a54b426aeb5b82bc18fc90aed827f9646c1a4d61c02703d90ca5221cc0",
+  "createdAt": 1798442639106,
+  "preflight": {
+    "lastId": 1280256,
+    "applicationTables": 37,
+    "columns": 347,
+    "indexesAndKeys": 104,
+    "foreignKeys": 52,
+    "permissions": 17,
+    "otherRows": 0
+  },
+  "backup": {
+    "path": "backups/madartest-pre-0015-17547fd0-08fb-4d3b-aad9-d5f6d4f33ce5.dpapi",
+    "sha256": "f1a10290aac0d6a509769cf05d0111124e1b98de1d1ec1587f21eec929956863",
+    "protection": "Windows DPAPI CurrentUser",
+    "verifiedDecryptionAndComparison": true,
+    "definitions": 38
+  },
+  "independentReadback": {
+    "tls": true,
+    "lastId": 1280257,
+    "migrations": 16,
+    "applicationTables": 38,
+    "columns": 360,
+    "indexesAndKeys": 109,
+    "foreignKeys": 56,
+    "permissions": 25,
+    "otherRows": 0
+  },
+  "cleanupVerifiedUTC": "2026-12-28T07:58:13.485Z",
+  "cleanupOtherRows": 0,
+  "tests": {
+    "scope": "createWorkflow with synthetic sessions on two TiDB connections, no HTTP or browser",
+    "temporaryHrGrants": 4,
+    "permanentRoleGrants": 0,
+    "requests": 5,
+    "returnedAndResubmittedSameNumber": true,
+    "forcedRollbackBeforeCommit": true,
+    "concurrentApprovals": {
+      "saved": 1,
+      "blocked": 1,
+      "replay": true,
+      "used": 7,
+      "referred": 3
+    },
+    "withdrawReleased": 5,
+    "rejectReleased": 5,
+    "coveredFiveNoReferral": true,
+    "zeroBalanceReferred": 5
+  }
+}

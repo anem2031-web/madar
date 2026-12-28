@@ -1,6 +1,7 @@
 import { registeredPages, type PageId } from '../permissions/pages.ts';
 
 export const controls = [
+  'annual_requests','annual_submit','annual_approve','annual_reject','annual_return','annual_resubmit','annual_withdraw',
   'language','menu','submenu','close','logout','tab','link','retry','back','next','previous','save','cancel',
   'apply','resetFilters','refresh','details','edit','confirmDelete','discard','add','select','search','preview',
   'drafts','saveDraft','resumeDraft','deleteDraft','remove','activate','changeRole','disable','resetPassword',
