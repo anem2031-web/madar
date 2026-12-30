@@ -10,6 +10,7 @@ export type PermissionUser = {
   authVersion: number;
 };
 export type PermissionDetail = {
+  permanentAccess?: boolean;
   user: PermissionUser;
   rolePermissions: PermissionCode[];
   overrides: UserOverride[];

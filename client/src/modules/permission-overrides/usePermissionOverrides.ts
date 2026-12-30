@@ -10,6 +10,7 @@ export type PermissionAccount = {
 };
 export type PermissionOverride = { permissionCode: PermissionCode; effect: 'grant' | 'deny' };
 export type PermissionDetail = {
+  permanentAccess?: boolean;
   user: PermissionAccount;
   rolePermissions: PermissionCode[];
   overrides: PermissionOverride[];

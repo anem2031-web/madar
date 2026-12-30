@@ -2,6 +2,8 @@
 
 ## M5 · عمليات الإجازات والأجور والتسويات
 
+طُبق 0017 على madartest ثم madar. راجع LEAVE_OPERATIONS_PRODUCTION_MIGRATION.json لجرد الإنتاج ومعرّف الترحيل ومطابقة الإسنادات.
+
 0017 يضيف employee_monthly_wages بمفتاح الموظف والإصدار وفهرس شهر السريان، وleave_operation_policies بإصدارات النوع ومراجع التعريف والدور، وleave_cases برقم فريد وربط الأصل السنوي أو الفرعي والإصدار والإحالة، وleave_case_history بمفتاح الطلب والإصدار، وsettlement_reviews بمفتاح التسوية والإصدار. يضيف leave_files.case_id وفهرسه وعلاقته. يضبط الخادم انتساب الملف لطلب واحد ويستبعد المرتبط من التنظيف. التعريفات في database/schema/leave-operations.ts وleave-files.ts. يتقدم إنشاء الفهارس على إضافة العلاقات لتفادي تكرارها. الاختبار موثق في LEAVE_OPERATIONS_TEST_MIGRATION.json.
 
 ## مرفقات السنوية · 0016 مطبّق على madartest وmadar

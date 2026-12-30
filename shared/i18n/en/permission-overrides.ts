@@ -1,6 +1,7 @@
 import type ar from '../ar/permission-overrides.ts';
 
 export default {
+  permanentAccess: 'The original ADMIN account has all current and future permissions when active and fully signed in. Its permissions cannot be edited here.',
   heading: 'User permission overrides',
   description: 'Choose an account to review its role and customize its permissions. Base role grants remain unchanged.',
   openPermissions: 'Permission overrides',

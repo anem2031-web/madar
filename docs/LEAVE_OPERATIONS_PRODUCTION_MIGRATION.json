@@ -1,0 +1,50 @@
+{
+  "target": "madar",
+  "migration": "0017_leave_operations",
+  "decision": "D-325",
+  "followUp": "C-531",
+  "preflight": {
+    "tables": 40,
+    "columns": 373,
+    "indexes": 115,
+    "fk": 60,
+    "permissions": 38,
+    "grants": 46,
+    "overrides": 2,
+    "migrations": 17,
+    "last": {
+      "id": 240001,
+      "hash": "247dd44bea88e3bf1e47e32b777068b03f9c978be4f07e1efb3afb7d306ea05c",
+      "created_at": 1798617669887
+    }
+  },
+  "backup": {
+    "path": "backups/madar-pre-0017-be43095a-40ea-47a6-b89c-a77832103437.dpapi",
+    "sha256": "1f2dbbda700fa2b9672d2e72ad1420c28d803046f1a3640fa95f31b5d29a4e53",
+    "definitions": 41,
+    "verified": true,
+    "scope": "DDL, schema metadata, permission assignments and migration journal only",
+    "protection": "Windows DPAPI CurrentUser"
+  },
+  "statements": 37,
+  "independentReadback": {
+    "tables": 45,
+    "columns": 417,
+    "indexes": 136,
+    "fk": 76,
+    "permissions": 55,
+    "grants": 46,
+    "overrides": 2,
+    "migrations": 18,
+    "last": {
+      "id": 240002,
+      "hash": "cf38d9d71bf6cc715388451c64d8d908084ed672af142614ebd24fd20d0cb76e",
+      "created_at": 1798620115636
+    }
+  },
+  "priorSchemaIntact": true,
+  "grantsAndOverridesIdentical": true,
+  "newTablesEmpty": true,
+  "tls": true,
+  "at": "2026-12-30T09:50:34.315Z"
+}

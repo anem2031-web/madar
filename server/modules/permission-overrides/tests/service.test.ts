@@ -8,6 +8,9 @@ import { createPermissionOverridesService } from '../service.ts';
 import type { UserOverride } from '../store.ts';
 import { detailInput, listInput, saveInput } from '../validation.ts';
 import { createMemoryPermissionOverridesStore } from './memory-store.ts';
+import { bindOwner } from '../../../core/permissions/owner.ts';
+import { hasPermission, effectivePermissions } from '../../../core/permissions/guard.ts';
+import { permissionCodes } from '../../../../shared/permissions/catalog.ts';
 
 const password = '  Private مدير test password  ';
 let passwordHash = '';
@@ -33,6 +36,32 @@ function fixture(options: { hr?: boolean; temporary?: boolean } = {}) {
   const input = (overrides: UserOverride[] = [], expectedAuthVersion = 1) => ({ userId: target.id, currentPassword: password, expectedAuthVersion, overrides });
   return { actor, target, store, auth, service, login, input, advance: (ms: number) => { now += ms; } };
 }
+
+test('only the original active account gets the catalog and another manager cannot override it', async () => {
+  const f = fixture();
+  const owner = f.store.users.get(f.target.id)!;
+  owner.username = 'ADMIN';
+  owner.roleCode = 'system_admin';
+  owner.overrides = [{permissionCode:'employees.read',effect:'deny'}];
+  const database = (ids:string[]) => ({db:{execute:async()=>[ids.map(id=>({id}))]}} as unknown as Parameters<typeof bindOwner>[0]);
+  expect(await bindOwner(database([]))).toBe(false);
+  expect(await bindOwner(database([owner.id,f.actor.id]))).toBe(false);
+  expect(hasPermission(owner,'settlements.approve')).toBe(false);
+  expect(await bindOwner(database([owner.id]))).toBe(true);
+  const all = [...permissionCodes].sort();
+  expect(effectivePermissions(owner)).toEqual(all);
+  expect(hasPermission(owner,'unregistered.action')).toBe(false);
+  expect(hasPermission({...owner,id:randomUUID()},'settlements.approve')).toBe(false);
+  expect(hasPermission({...owner,accountStatus:'disabled'},'settlements.approve')).toBe(false);
+  expect(hasPermission({...owner,mustChangePassword:true},'settlements.approve')).toBe(false);
+  expect(hasPermission(f.actor,'settlements.approve')).toBe(false);
+  const request = await f.login();
+  expect(await f.service.detail(request,{userId:owner.id})).toMatchObject({editable:false,permanentAccess:true,effectivePermissions:all});
+  await expect(f.service.save(request,f.input())).rejects.toMatchObject({reason:'AUTH_FORBIDDEN'});
+  expect(f.store.events.at(-1)).toMatchObject({result:'denied',entityId:owner.id});
+  const signedIn = await f.login('ADMIN');
+  expect((await f.auth.session(signedIn)).view.user?.permissions).toEqual(all);
+});
 
 test('the dedicated permission enforces HR deny, admin override deny and special HR grant', async () => {
   const hr = fixture({ hr: true }); const request = await hr.login();

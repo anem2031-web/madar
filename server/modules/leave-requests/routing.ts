@@ -4,6 +4,7 @@ import {rights,type Operation} from '../../../shared/annual-leave/workflow.ts';
 import type {DatabaseTransaction as Tx} from '../../core/database/connection.ts';
 import type {AuthUser} from '../auth/store.ts';
 import {hasPermission} from '../../core/permissions/guard.ts';
+import {isOwner} from '../../core/permissions/owner.ts';
 import type {RecordRow} from './records.ts';
 import {allowed} from './policy.ts';
 
@@ -19,7 +20,7 @@ export async function candidates(tx:Tx,lock:boolean,codes:import('../../../share
 
   const grants=await tx.select().from(rolePermissions).where(inArray(rolePermissions.permissionCode,codes));
   const overrides=await tx.select().from(userPermissionOverrides).where(inArray(userPermissionOverrides.permissionCode,codes));
-  return people.map(p=>({...p,canApprove:codes.every(code=>{
+  return people.map(p=>({...p,canApprove:isOwner(p.id)||codes.every(code=>{
     const custom=overrides.find(o=>o.userId===p.id&&o.permissionCode===code);
     return custom?custom.effect==='grant':grants.some(g=>g.roleId===p.roleId&&g.permissionCode===code);
   })}));

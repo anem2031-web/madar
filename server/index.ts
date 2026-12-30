@@ -1,6 +1,7 @@
 import {cleanTemporaryFiles} from './modules/leave-requests/file-cleanup.ts';
 import { fileURLToPath } from 'node:url';
 import { createApp } from './app.ts';
+import { bindOwner } from './core/permissions/owner.ts';
 import { readRuntimeConfig } from './config/env.ts';
 import { openDatabase } from './core/database/connection.ts';
 import { createAuthStore } from './modules/auth/repository.ts';
@@ -19,6 +20,7 @@ import { logTechnicalFailure } from './core/errors/technical-log.ts';
 try {
   const config = readRuntimeConfig(process.env);
   const database = config.mode === 'connected' ? openDatabase(config.databaseUrl, config.databaseCa) : undefined;
+  if (database && !await bindOwner(database)) console.warn('No verified bootstrap owner. Standard permissions apply.');
   const auditDispatcher = database ? createAuditDispatcher(createAuditDeliveryStore(database)) : undefined;
   const clientDirectory = process.argv.includes('--api-only')
     ? undefined

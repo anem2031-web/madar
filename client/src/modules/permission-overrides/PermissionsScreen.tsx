@@ -68,7 +68,7 @@ function PermissionEditor({ detail, labels, actorUsername, disabled, pending, re
       </dl>
       <p className="field-hint mt-3">{labels.roleReadOnly}</p>
       <p id="permission-result-help" className="field-hint mt-2">{labels.resultHelp}</p>
-      {!detail.editable && <p role="note" className="mt-4 rounded-xl border border-line bg-slate-50 p-4 text-sm leading-7">{labels.selfReadOnly}</p>}
+      {!detail.editable && <p role="note" className="mt-4 rounded-xl border border-line bg-slate-50 p-4 text-sm leading-7">{detail.permanentAccess ? labels.permanentAccess : labels.selfReadOnly}</p>}
       <form ref={formRef} className="auth-form" onSubmit={submit} noValidate aria-busy={pending} aria-describedby="permission-result-help">
         <fieldset disabled={disabled || !detail.editable || reviewRequired} className="contents">
           <legend className="sr-only">{labels.customization}</legend>
@@ -84,7 +84,7 @@ function PermissionEditor({ detail, labels, actorUsername, disabled, pending, re
                     <p className="mt-2 text-xs leading-6 text-muted">{labels.roleGrant}: {granted ? labels.grantedByRole : labels.absentFromRole}</p>
                     <p className="mt-1 text-xs leading-6"><span className="text-muted">{labels.savedResult}: </span><strong className={allowed ? 'text-brand' : 'text-danger'}>{allowed ? labels.allowed : labels.denied}</strong></p>
                   </div>
-                  <div className="field">
+                  {!detail.permanentAccess && <div className="field">
                     <span className="text-xs text-muted">{labels.customization}</span>
                     <select id={`override-${code}`} value={draft[code] ?? 'inherit'} onChange={event => {
                       const effect = event.target.value;
@@ -99,7 +99,7 @@ function PermissionEditor({ detail, labels, actorUsername, disabled, pending, re
                       <option value="grant">{labels.grant}</option>
                       <option value="deny">{labels.deny}</option>
                     </select>
-                  </div>
+                  </div>}
                 </div>
               );
             })}

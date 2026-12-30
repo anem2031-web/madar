@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { isPermissionCode } from '../../../shared/permissions/catalog.ts';
 import { verifyPassword } from '../../core/auth/password.ts';
 import { effectivePermissions } from '../../core/permissions/guard.ts';
+import { isOwner } from '../../core/permissions/owner.ts';
 import { AuthFault } from '../auth/errors.ts';
 import type { AuthRequest, AuthService } from '../auth/service.ts';
 import type { AuthAudit, AuthUser } from '../auth/store.ts';
@@ -25,7 +26,8 @@ function safeDetail(user: AuthUser, actorId: string): PermissionDetail {
   return { user: safeUser(user), rolePermissions: user.rolePermissions.filter(isPermissionCode).sort(),
     overrides: user.overrides.map(entry => ({ permissionCode: entry.permissionCode as PermissionDetail['overrides'][number]['permissionCode'],
       effect: entry.effect as 'grant' | 'deny' })).sort((left, right) => left.permissionCode.localeCompare(right.permissionCode)),
-    effectivePermissions: effectivePermissions(user), editable: user.id !== actorId };
+    effectivePermissions: effectivePermissions(user), editable: user.id !== actorId && !isOwner(user.id),
+    ...(isOwner(user.id) ? { permanentAccess: true } : {}) };
 }
 
 export function createPermissionOverridesService(store: PermissionOverridesStore, auth: AuthService, options: Options = {}) {
@@ -58,6 +60,7 @@ export function createPermissionOverridesService(store: PermissionOverridesStore
     await auth.checkMutation(request);
     const actor = await guarded(request, 'permissions.overrides.save', async (tx, current) => {
       if (current.id === input.userId) throw new OverridesFault('OVERRIDES_SELF_CHANGE');
+      if (isOwner(input.userId)) throw new AuthFault('AUTH_FORBIDDEN');
       if (!await tx.consumeThrottle([reauthKey(current.id)], clock(), 5, windowMs)) throw new AuthFault('AUTH_RATE_LIMITED');
       return current;
     }, input.userId);
@@ -93,6 +96,7 @@ export function createPermissionOverridesService(store: PermissionOverridesStore
       if (actor.id === parsed.userId) throw new OverridesFault('OVERRIDES_SELF_CHANGE');
       const before = await tx.getUser(parsed.userId);
       if (!before) throw new OverridesFault('OVERRIDES_NOT_FOUND');
+      if (isOwner(before.id)) throw new AuthFault('AUTH_FORBIDDEN');
       if (before.authVersion !== parsed.expectedAuthVersion) throw new OverridesFault('OVERRIDES_CONFLICT');
       const beforeDetail = safeDetail(before, actor.id);
       const changed = JSON.stringify(beforeDetail.overrides) !== JSON.stringify(parsed.overrides);
