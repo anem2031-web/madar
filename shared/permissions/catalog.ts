@@ -6,7 +6,8 @@ export const configurationPermissions=[
   'users.link_employee', 'leave.annual.read', 'leave.annual.prepare', 'leave.annual.activate', 'leave.routing.manage', 'leave.holidays.manage', 'leave.holidays.exception',
 ] as const;
 export const permissionCodes = [
-  ...Object.values(rights),
+  // Submission and resubmission share one permission in the override form.
+  ...new Set(Object.values(rights)),
   ...balancePermissions,'leave.entitlement.configure',...leaveTypePermissions,
   ...configurationPermissions,
   'employees.read', 'employees.create', 'employees.update', 'employees.change_status', 'employees.service.manage', 'employees.rest.manage', 'employees.opening.document', 'employees.opening.correct',
