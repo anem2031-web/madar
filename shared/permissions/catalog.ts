@@ -1,3 +1,4 @@
+import {permits} from '../annual-leave/operations.ts';
 export const leaveTypePermissions = ['leave.types.read', 'leave.types.create', 'leave.types.update'] as const;
 
 export const balancePermissions=['leave.balance.read','leave.entitlement.update'] as const;
@@ -5,7 +6,9 @@ import {rights} from '../annual-leave/workflow.ts';
 export const configurationPermissions=[
   'users.link_employee', 'leave.annual.read', 'leave.annual.prepare', 'leave.annual.activate', 'leave.routing.manage', 'leave.holidays.manage', 'leave.holidays.exception',
 ] as const;
+import {fileRights} from '../annual-leave/files.ts';
 export const permissionCodes = [
+  ...Object.values(permits),...Object.values(fileRights),
   // Submission and resubmission share one permission in the override form.
   ...new Set(Object.values(rights)),
   ...balancePermissions,'leave.entitlement.configure',...leaveTypePermissions,

@@ -1,3 +1,6 @@
+import {createOperations} from '../leave-requests/operations.ts';
+import {createInbox} from '../leave-requests/inbox.ts';
+import {createFileService} from '../leave-requests/files.ts';
 import {createWorkflow} from '../leave-requests/service.ts';
 import {createAnnualService} from '../annual-leave/service.ts';
 import {randomUUID} from 'node:crypto';
@@ -119,6 +122,6 @@ export function createConfigurationService(db:DatabaseConnection,auth:AuthServic
       return result.value;
     });
   }
-  return {read,preview,save,annual:createAnnualService(db,auth,secret),workflow:createWorkflow(db,auth,secret)};
+  return {read,preview,save,annual:createAnnualService(db,auth,secret),operations:createOperations(db,auth,secret),inbox:createInbox(db,auth),file:createFileService(db,auth),workflow:createWorkflow(db,auth,secret)};
 }
 export type ConfigurationService=ReturnType<typeof createConfigurationService>;

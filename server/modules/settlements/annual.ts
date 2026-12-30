@@ -30,8 +30,9 @@ export function referralPlan(shortfall:Days,prior?:Prior){
 export async function referAnnualShortfall(tx:DatabaseTransaction,input:Decision){
   const {requestId,revision,actor,operationId,now}=input;
   const [request]=await tx.select().from(leaveRequests).where(eq(leaveRequests.id,requestId)).for('update');
-  if(!request||request.state!=='approved'||request.revision!==revision)throw new WriteOperationConflict();
-  const {covered,shortfall}=annualCoverage(request.days,input.balanceBeforeConsumption,input.otherHolds);
+  const cancelled=request?.state==='cancelled'&&request.days===0;
+  if(!request||(!cancelled&&request.state!=='approved')||request.revision!==revision)throw new WriteOperationConflict();
+  const {covered,shortfall}=cancelled?{covered:zero,shortfall:zero}:annualCoverage(request.days,input.balanceBeforeConsumption,input.otherHolds);
   const [last]=await tx.select().from(annualReferrals).where(eq(annualReferrals.requestId,requestId))
     .orderBy(desc(annualReferrals.decisionRevision)).limit(1).for('update');
   let prior:Prior|undefined;

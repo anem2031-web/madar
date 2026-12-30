@@ -1,0 +1,129 @@
+{
+  "target": "madartest",
+  "decision": "D-320",
+  "followUp": "C-527",
+  "migration": "0016_leave_files",
+  "tls": true,
+  "preflight": {
+    "tablesN": 38,
+    "cols": 360,
+    "idx": 109,
+    "fk": 56,
+    "perms": 25,
+    "last": {
+      "id": 1280257,
+      "hash": "a9d8e3a54b426aeb5b82bc18fc90aed827f9646c1a4d61c02703d90ca5221cc0",
+      "created_at": 1798442639106
+    },
+    "length": 16,
+    "otherRows": 0
+  },
+  "backup": {
+    "path": "backups/madartest-pre-0016-3cb14212-32fc-40d6-918b-67c5693956d9.dpapi",
+    "sha256": "3a97bcf748e042876f1d7bca60b46b3935213362404a5fb4626842d036ce127e",
+    "verified": true,
+    "definitions": 39,
+    "protection": "Windows DPAPI CurrentUser"
+  },
+  "independentReadback": {
+    "tablesN": 40,
+    "cols": 373,
+    "idx": 115,
+    "fk": 60,
+    "perms": 28,
+    "last": {
+      "id": 1310256,
+      "hash": "247dd44bea88e3bf1e47e32b777068b03f9c978be4f07e1efb3afb7d306ea05c",
+      "created_at": 1798617669887
+    },
+    "length": 17,
+    "otherRows": 0
+  },
+  "finalCheckUTC": "2026-12-30T08:22:43.827Z",
+  "tests": {
+    "scope": "Local HTTP/tRPC with synthetic session and rolled-back fixture; two-user service concurrency with synthetic authorization and scoped cleanup",
+    "temporaryPermission": "employees.read",
+    "permanentRoleGrants": 0,
+    "uploadReplaySameId": true,
+    "unlinkedReadBlocked": true,
+    "wrongEmployeeAndRequestBlocked": true,
+    "downloadDeniedWithViewAllowed": true,
+    "typeMismatchRejected": true,
+    "expiredUnlinkedRemoved": true,
+    "linkedPreserved": true,
+    "boundary": {
+      "syntheticBytes": 10485760,
+      "parts": 10,
+      "roundTripEqual": true,
+      "oneByteOverRejected": true,
+      "singleLocalUploadMs": 9148,
+      "singleLocalReadMs": 7199
+    },
+    "beforeFixConcurrentTotal": 6,
+    "afterFixConcurrentTotal": 5,
+    "afterFixResponses": [
+      "file",
+      "fileLimit"
+    ],
+    "linkExpiredCleanupRace": "link retained",
+    "concurrentApprovalState": "late upload denied",
+    "httpAuditOutbox": [
+      {
+        "action": "leave_config.file_view",
+        "result": "success",
+        "n": 4
+      },
+      {
+        "action": "leave_config.file_download",
+        "result": "success",
+        "n": 1
+      },
+      {
+        "action": "leave_config.file_download",
+        "result": "denied",
+        "n": 1
+      },
+      {
+        "action": "leave_config.file_view",
+        "result": "denied",
+        "n": 3
+      },
+      {
+        "action": "leave_config.file_upload",
+        "result": "denied",
+        "n": 4
+      },
+      {
+        "action": "leave_config.file_upload",
+        "result": "success",
+        "n": 7
+      }
+    ],
+    "browser": {
+      "scope": "Isolated Attachments component on localhost, synthetic session",
+      "width": 390,
+      "rtlAndLtrOverflow": false,
+      "arPNGUploadAndPreview": true,
+      "enForm": true,
+      "previewNaturalWidth": 192,
+      "audit": [
+        {
+          "action": "leave_config.file_view",
+          "result": "success",
+          "n": 1
+        },
+        {
+          "action": "leave_config.file_upload",
+          "result": "success",
+          "n": 1
+        }
+      ]
+    },
+    "unitTests": 794,
+    "testFiles": 84
+  },
+  "remaining": [
+    "Separate production authorization, migration, deployment and full UI acceptance",
+    "Antivirus scanning deferred D-319"
+  ]
+}

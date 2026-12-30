@@ -10,13 +10,13 @@ import {allowed} from './policy.ts';
 export const required=['employees.read','leave.annual.read','leave.balance.read',rights.list] as const;
 export type Route={roleId:string;backupId:string|null};
 export type Candidate={id:string;roleId:string;employeeId:string;canApprove:boolean};
-export async function candidates(tx:Tx,lock:boolean){
+export async function candidates(tx:Tx,lock:boolean,codes:import('../../../shared/permissions/catalog.ts').PermissionCode[]=[...required,rights.approve]){
   const q=tx.select({id:users.id,roleId:users.roleId,employeeId:employeeLinks.employeeId})
     .from(employeeLinks).innerJoin(users,eq(users.id,employeeLinks.userId))
     .where(and(eq(users.accountStatus,'active'),eq(users.mustChangePassword,false))).orderBy(users.id);
   const people=await (lock?q.for('update'):q);
   if(!people.length)return [];
-  const codes=[...required,rights.approve];
+
   const grants=await tx.select().from(rolePermissions).where(inArray(rolePermissions.permissionCode,codes));
   const overrides=await tx.select().from(userPermissionOverrides).where(inArray(userPermissionOverrides.permissionCode,codes));
   return people.map(p=>({...p,canApprove:codes.every(code=>{

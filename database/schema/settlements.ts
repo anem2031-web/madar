@@ -17,6 +17,7 @@ const amount=(prefix:string)=>({
 
 // Source identity and approved duration. The request workflow owns changes to these rows.
 export const leaveRequests=mysqlTable('leave_requests',{
+  evidence:asciiKey('evidence_mode',{length:12}),
   id:identifier('id').notNull(),employeeId:employee(),issuanceId:issuance(),
   policyId:identifier('policy_id').notNull().references(()=>annualPolicies.id,restrict),
   submittedBy:identifier('submitted_by').notNull().references(()=>users.id,restrict),

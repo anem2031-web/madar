@@ -1,3 +1,4 @@
+import {cleanTemporaryFiles} from './modules/leave-requests/file-cleanup.ts';
 import { fileURLToPath } from 'node:url';
 import { createApp } from './app.ts';
 import { readRuntimeConfig } from './config/env.ts';
@@ -36,22 +37,24 @@ try {
     timeSettingsStore: database ? createTimeSettingsStore(database) : undefined,
     leaveCenterStore: database ? createLeaveCenterStore(database) : undefined,
   });
+  let stopFiles:ReturnType<typeof cleanTemporaryFiles>|undefined;
   const listener = server.listen(config.port, config.host);
   listener.once('listening', () => {
     auditDispatcher?.start();
+    if(database)stopFiles=cleanTemporaryFiles(database);
     console.info(`Madar listening on ${config.host}:${config.port} (${config.mode})`);
   });
   listener.once('error', error => {
     logTechnicalFailure({ scope: 'runtime', operation: 'listen', code: 'RUNTIME_LISTEN_FAILURE', error });
     process.exitCode = 1;
-    void (async () => { await auditDispatcher?.stop(); await database?.close(); })().catch(() => {});
+    void (async () => { await stopFiles?.(); await auditDispatcher?.stop(); await database?.close(); })().catch(() => {});
   });
 
   let stopping = false;
   const stop = () => {
     if (stopping) return;
     stopping = true;
-    const deliveryStopped = auditDispatcher?.stop();
+    const deliveryStopped = Promise.all([stopFiles?.(),auditDispatcher?.stop()]);
     listener.close(async () => {
       try {
         await deliveryStopped;

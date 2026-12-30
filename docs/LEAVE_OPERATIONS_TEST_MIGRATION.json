@@ -1,0 +1,58 @@
+{
+  "target": "madartest",
+  "migration": "0017_leave_operations",
+  "backup": {
+    "path": "backups/madartest-pre-0017-72008332-be64-484b-b7e0-be1b32dc2ca4.dpapi",
+    "sha256": "a8cc4fe32a69842dddba8994aff60f5042184e23ddb070337ee9808992397905",
+    "verified": true,
+    "hash": "cf38d9d71bf6cc715388451c64d8d908084ed672af142614ebd24fd20d0cb76e",
+    "definitions": 41,
+    "preflight": {
+      "tablesN": 40,
+      "cols": 373,
+      "idx": 115,
+      "fk": 60,
+      "perms": 28,
+      "last": {
+        "id": 1310256,
+        "hash": "247dd44bea88e3bf1e47e32b777068b03f9c978be4f07e1efb3afb7d306ea05c",
+        "created_at": 1798617669887
+      },
+      "length": 17,
+      "otherRows": 0
+    }
+  },
+  "independentReadback": {
+    "tablesN": 45,
+    "cols": 417,
+    "idx": 136,
+    "fk": 76,
+    "perms": 45,
+    "last": {
+      "id": 1310257,
+      "hash": "cf38d9d71bf6cc715388451c64d8d908084ed672af142614ebd24fd20d0cb76e",
+      "created_at": 1798620115636
+    },
+    "length": 18,
+    "otherRows": 0
+  },
+  "utc": "2026-12-30T08:51:46.563Z",
+  "test": {
+    "scope": "Rolled back domain services with synthetic authorization, not real sessions or concurrent traffic",
+    "calls": 62,
+    "after": {
+      "tablesN": 45,
+      "cols": 417,
+      "idx": 136,
+      "fk": 76,
+      "perms": 45,
+      "last": {
+        "id": 1310257,
+        "hash": "cf38d9d71bf6cc715388451c64d8d908084ed672af142614ebd24fd20d0cb76e",
+        "created_at": 1798620115636
+      },
+      "length": 18,
+      "otherRows": 0
+    }
+  }
+}

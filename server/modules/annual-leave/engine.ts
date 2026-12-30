@@ -110,7 +110,7 @@ export function accruals(s:Inputs,from:string,through:string){
   }
   return result;
 }
-function dayInfo(s:Inputs,d:string,requireActive=true){
+export function dayInfo(s:Inputs,d:string,requireActive=true){
   if(!valid(d))stop('unsupported');
   clock(s,d);if(requireActive)service(s,d);
   const rest=restOn(s.rest,d)??stop('rest');

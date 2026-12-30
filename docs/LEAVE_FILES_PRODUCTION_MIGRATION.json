@@ -1,0 +1,65 @@
+{
+  "target": "madar",
+  "decision": "D-321",
+  "followUp": "C-528",
+  "migration": "0016_leave_files",
+  "preflight": {
+    "applicationTables": 38,
+    "columns": 360,
+    "indexesAndKeys": 109,
+    "foreignKeys": 56,
+    "permissions": 35,
+    "roleGrants": 46,
+    "overrides": 2,
+    "migrations": 16,
+    "last": {
+      "id": 210002,
+      "hash": "a9d8e3a54b426aeb5b82bc18fc90aed827f9646c1a4d61c02703d90ca5221cc0",
+      "created_at": 1798442639106
+    },
+    "requests": 0
+  },
+  "backup": {
+    "path": "backups/madar-pre-0016-054cbedf-a818-48e4-9e6f-ba37cc86d8ed.dpapi",
+    "sha256": "228e2c5e318fca8672a2d8f16a0f7a771408708dedb7dacfa88e42eff672322a",
+    "verified": true,
+    "definitions": 39,
+    "protection": "Windows DPAPI CurrentUser",
+    "scope": "Schema definitions, columns, indexes, foreign keys, migration history, permission codes, role IDs and codes, role grants and user overrides. No business row backup.",
+    "verifiedDecryptionAndComparison": true
+  },
+  "statementsApplied": 12,
+  "independentReadback": {
+    "applicationTables": 40,
+    "columns": 373,
+    "indexesAndKeys": 115,
+    "foreignKeys": 60,
+    "permissions": 38,
+    "roleGrants": 46,
+    "overrides": 2,
+    "migrations": 17,
+    "last": {
+      "id": 240001,
+      "hash": "247dd44bea88e3bf1e47e32b777068b03f9c978be4f07e1efb3afb7d306ea05c",
+      "created_at": 1798617669887
+    },
+    "requests": 0,
+    "verified": "independent",
+    "at": "2026-12-30T08:28:08.732Z",
+    "grantsAndOverridesIdentical": true,
+    "priorSchemaIntact": true,
+    "newTablesEmpty": true,
+    "tls": true
+  },
+  "newPermissions": [
+    "leave.files.upload",
+    "leave.files.view",
+    "leave.files.download"
+  ],
+  "newGrants": 0,
+  "remaining": [
+    "User deployment",
+    "Published UI verification and acceptance",
+    "D-319 deferred antivirus scanning"
+  ]
+}

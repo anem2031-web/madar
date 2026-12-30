@@ -25,6 +25,7 @@ const buttons: Record<Control, Names> = {
   annualBalance:['كشف رصيد السنوية','Annual balance'],
   annualPreview:['معاينة الإجازة السنوية','Annual leave preview'],
   annual_requests:['طلبات السنوية','Annual requests'],
+  file_upload:['رفع مرفق إجازة','Upload leave attachment'],file_view:['استعراض مرفق إجازة','View leave attachment'],file_download:['تنزيل مرفق إجازة','Download leave attachment'],
   annual_submit:['تقديم طلب سنوية','Submit annual leave'],
   annual_approve:['اعتماد السنوية','Approve annual leave'],
   annual_reject:['رفض السنوية','Reject annual leave'],

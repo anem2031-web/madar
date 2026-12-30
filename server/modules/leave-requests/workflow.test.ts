@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {test,expect,vi} from 'vitest';
 import {rights,type Change,type Operation} from '../../../shared/annual-leave/workflow.ts';
 import {initialRolePermissions,permissionCodes} from '../../../shared/permissions/catalog.ts';
-import {annualEntries,leaveRequests,requestSteps} from '../../../database/schema/index.ts';
+import {annualEntries,leaveRequests,requestSteps,cases,leaveFiles} from '../../../database/schema/index.ts';
 import type {DatabaseTransaction} from '../../core/database/connection.ts';
 import type {AuthUser} from '../auth/store.ts';
 import type {Inputs} from '../annual-leave/engine.ts';
@@ -41,7 +41,10 @@ function fixture(amount='7'){
   const people=[{id,roleId,employeeId:randomUUID(),canApprove:true}];
   let request:RecordRow['request'];
   const ledger:unknown[]=[];
-  const tx={view,people,select:()=>({from:()=>({where:()=>[{name:'HR'}]})}),
+  const attached:{id:string}[]=[];
+  const latest:{id:string}[]=[];
+  const tx={view,people,select:()=>({from:(table:unknown)=>({where:()=>table===cases?Object.assign([],{for:()=>[]}):table===leaveFiles?
+    {orderBy:()=>Object.assign([...attached],{for:()=>[...attached,...latest]})}:[{name:'HR'}]})}),
     update:()=>({set:(value:object)=>({where:()=>{request={...request,...value};return [{affectedRows:1}]}})}),
     insert:(table:unknown)=>({values:(value:unknown)=>{
       if(table===leaveRequests)request=value as typeof request;
@@ -56,7 +59,7 @@ function fixture(amount='7'){
     const cmd=command(action);validate(cmd);
     return commit(tx,user,{...cmd,kind:'commit',operationId:randomUUID(),token:token??(await review(action)).review.token},now,secret);
   }
-  return {view,user,employeeId,people,ledger,save,review,command};
+  return {attached,latest,view,user,employeeId,people,ledger,save,review,command};
 }
 
 test('holds the covered seven, keeps them through completion and consumes once on approval',async()=>{
@@ -120,4 +123,29 @@ test('workflow migration indexes precede relations and grants match only approve
   expect(grants.shift()).toBe('hr');
   expect(grants.sort()).toEqual(initialRolePermissions.hr.filter(x=>codes.includes(x)).sort());
   expect(grants).not.toContain(rights.approve);
+});
+
+test('approval-only evidence allows filing, blocks approval until attached and preserves initial requirements',async()=>{
+  const f=fixture();
+  f.view.s.policies[0].rules.evidence='approval';
+  await f.save('submit');
+  f.view.s.policies[0].rules.evidence='none';
+  await expect(f.save('approve')).rejects.toThrow('evidence');
+  expect(f.ledger).toHaveLength(0);
+  f.attached.push({id:randomUUID()});
+  const old=(await f.review('approve')).review.token;
+  // A concurrent upload committed while approval was waiting for the request lock.
+  f.latest.push({id:randomUUID()});
+  await expect(f.save('approve',old)).rejects.toThrow('stale');
+  f.attached.push(...f.latest.splice(0));
+  await f.save('approve');
+  expect(f.view.requests[0].request.state).toBe('approved');
+});
+test('optional files remain optional after return when configuration changes',async()=>{
+  const f=fixture();
+  f.view.s.policies[0].rules.evidence='optional';
+  await f.save('submit');await f.save('return');
+  f.view.s.policies[0].rules.evidence='submission';
+  await f.save('resubmit');await f.save('approve');
+  expect(f.view.requests[0].request.state).toBe('approved');
 });

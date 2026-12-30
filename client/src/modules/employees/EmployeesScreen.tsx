@@ -1,3 +1,5 @@
+import {Operations} from '../annual-leave/Operations.tsx';
+import {Inbox} from '../annual-leave/Inbox.tsx';
 import {AnnualPanel} from '../annual-leave/AnnualPanel.tsx';
 import {LeavePanel} from './LeavePanel.tsx';
 import { EmployeeDraftList } from './EmployeeDraftList.tsx';
@@ -49,6 +51,10 @@ export function EmployeesScreen({ language, permissions, verificationPending, ac
   const editorAllowed = editor?.kind === 'create' ? canCreate : canUpdate;
   return <section className="w-full min-w-0" aria-labelledby="employees-heading">
     <h2 id="employees-heading" className="card-title">{labels.heading}</h2><p className="card-description">{labels.description}</p>
+    {!editor&&!employees.accessInvalid&&<Operations key={'ops'+(employees.selected?.id??'')+permissions.join()}
+      employeeId={employees.selected?.id} {...{language,permissions,accessHandlers,foregroundActions}} disabled={writesBlocked}/>}
+    {!editor&&!employees.accessInvalid&&!employees.selected&&['leave.annual.read','leave.balance.read','leave.requests.read'].every(p=>permissions.includes(p))&&
+      <Inbox {...{language,permissions,accessHandlers,foregroundActions}} disabled={writesBlocked}/>}
     {employees.error && <RequestFailure code={employees.error} requestId={employees.errorRequestId} language={language} message={employeeErrorText(employees.error, labels)} />}
     {employees.notice && <p className="feedback feedback-success" role="status">{labels[employees.notice]}</p>}
     {employees.reviewRequired && !employees.clientUpdateRequired && <p className="mt-4 text-sm leading-7 text-muted" role="status">{labels.reviewRequired}</p>}

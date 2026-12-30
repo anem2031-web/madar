@@ -1,3 +1,4 @@
+import {maxFiles} from '../../../shared/annual-leave/files.ts';
 import {Days,zero} from '../annual-leave/math.ts';
 import {openingEntries,type Entry} from '../annual-leave/ledger.ts';
 import {opening,valid,type Inputs} from '../annual-leave/engine.ts';
@@ -25,7 +26,9 @@ export function validate(c:Input){
     if(typeof c.note!=='string'||c.note.length>500||/[\x00-\x1f\x7f]/.test(c.note))fail('invalid');
     if(['return','reject','withdraw','resubmit'].includes(c.action)&&!c.note.trim())fail('noteRequired');
     if(c.action==='submit'){
-      keys.push('start','end');
+      keys.push('start','end','fileIds');
+      if(c.fileIds!==undefined&&(!Array.isArray(c.fileIds)||c.fileIds.length>maxFiles||
+        new Set(c.fileIds).size!==c.fileIds.length||!c.fileIds.every(id=>isRequestId(id))))fail('invalid');
       if(!c.start||!c.end||!valid(c.start)||!valid(c.end)||c.end<c.start)fail('dates');
     }else{
       keys.push('id');if(!isRequestId(c.id))fail('invalid');

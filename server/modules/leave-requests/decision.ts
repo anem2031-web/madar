@@ -1,5 +1,8 @@
+import {linked,claimFiles,canAppend} from './files.ts';
+import {fileRights,maxFiles,type Format} from '../../../shared/annual-leave/files.ts';
 import {randomUUID,createHmac} from 'node:crypto';
-import {and,eq,desc} from 'drizzle-orm';
+import {cases} from '../../../database/schema/index.ts';
+import {and,eq,desc,lte,gte,inArray,or} from 'drizzle-orm';
 import {leaveRequests,requestSteps,annualEntries,annualReferrals,settlements,numberingIssuances,roles} from '../../../database/schema/index.ts';
 import {rights,type Change,type Row,type State,type Operation,type Review} from '../../../shared/annual-leave/workflow.ts';
 import {activePolicy} from '../../../shared/leave-configuration/contracts.ts';
@@ -33,11 +36,20 @@ export async function list(tx:Tx,user:AuthUser,employeeId:string,now:Date,secret
   const rows:Row[]=all.map(row=>{
     const {request:r,step}=row;
     const actions:Operation[]=['approve','reject','return','resubmit','withdraw'];
-    return {id:r.id,state:r.state as State,number:row.number,start:r.start,end:r.end,days:r.days,
+    return {id:r.id,revision:r.revision,state:r.state as State,number:row.number,start:r.start,end:r.end,days:r.days,
       note:step.note,deadline:step.deadline,held:total(held([row])).text(),
       used:r.state==='approved'?total(step.allocations).text():'0.00',
       actions:actions.filter(a=>canAct(user,row,a,people,routeFor(x,row)))};
   });
+  if(Object.values(fileRights).some(code=>hasPermission(user,code))){
+    const items=await linked(tx,rows.map(r=>r.id));
+    rows.forEach((row,i)=>{
+      const attached=items.filter(f=>f.requestId===row.id);
+      row.canAppend=canAppend(user,all[i].request)&&attached.length<maxFiles;
+      if(hasPermission(user,fileRights.view)||hasPermission(user,fileRights.download))
+        row.files=attached.map(f=>({id:f.id,format:f.format as Format,size:f.size}));
+    });
+  }
   if(hasPermission(user,rights.settlement)){
     const links=await tx.select({id:annualReferrals.requestId,number:numberingIssuances.formattedNumber,
       n:settlements.numerator,d:settlements.denominator,state:settlements.state}).from(annualReferrals)
@@ -72,9 +84,17 @@ export async function prepare(tx:Tx,user:AuthUser,c:Change,now:Date,secret:strin
   const other=held(requests,c.id),otherHolds=total(other);
   let calculation=row?.step.calculation,parts=row?.step.allocations??[];
   let balance=otherHolds;
+  const modes=s.policies.filter(p=>!p.cancelled&&p.effective&&p.effective<=end&&
+    (p.id===policy?.id||p.effective>start)).map(p=>p.rules.evidence);
+  const evidence=row?(row.request.evidence??s.policies.find(p=>p.id===row.request.policyId)?.rules.evidence):
+    (['submission','approval','optional','none'] as const).find(m=>modes.includes(m));
+  const ids=c.fileIds??[];
+  const attached=row&&calculate&&evidence!=='none'?await linked(tx,[row.request.id],lock):[];
   if(calculate){
-    if(c.action==='submit'&&s.policies.some(p=>p.effective&&p.effective<=end&&
-      (p.id===policy!.id||p.effective>start)&&['submission','approval'].includes(p.rules.evidence)))fail('evidence');
+    if(!evidence)fail('policy');
+    if(evidence==='none'&&ids.length)fail('noFiles');
+    if(!ids.length&&!attached.length&&(evidence==='submission'||(evidence==='approval'&&c.action==='approve')))fail('evidence');
+    await claimFiles(tx,user,c.employeeId,ids,now);
     balance=statement(s,entries,s.today);
     // The retroactive submission window is checked at first filing, not again while waiting for a decision.
     const source=row?{...s,routing:{...s.routing,retro:'unlimited' as const}}:s;
@@ -82,20 +102,24 @@ export async function prepare(tx:Tx,user:AuthUser,c:Change,now:Date,secret:strin
     calculation=preview(source,start,end,balance.add(otherHolds.scale(-1)),expected);
     const through=shiftDate(end,calculation.extension);
     if(requests.some(({request:r,step})=>r.id!==c.id&&r.start<=through&&shiftDate(r.end,step.calculation.extension)>=start))fail('overlap');
+    const conflicts=tx.select({id:cases.id}).from(cases).where(and(eq(cases.employeeId,c.employeeId),
+      lte(cases.start,through),gte(cases.end,start),or(inArray(cases.state,['pending','returned']),
+      and(eq(cases.state,'approved'),eq(cases.action,'new')))));
+    if((await (lock?conflicts.for('update'):conflicts)).length)fail('overlap');
     const {covered}=annualCoverage(calculation.days,balance,otherHolds);
     parts=allocate(s,entries,other,covered);
   }
   if(!calculation)fail('stale');
   const [role]=await tx.select({name:roles.name}).from(roles).where(eq(roles.id,route.roleId));
   const token=createHmac('sha256',secret).update(JSON.stringify([user.id,c.employeeId,c.action,c.id,start,end,
-    c.note,x.revision,route,candidatesForTask.map(p=>p.id),calculation,parts])).digest('hex');
+    c.note,evidence,ids,attached.map(f=>f.id),x.revision,route,candidatesForTask.map(p=>p.id),calculation,parts])).digest('hex');
   const review:Review={token,name:policy?.definition.name??'',nameEn:policy?.definition.nameEn??'',
     number:row?.number,route:role?.name,preview:calculate?calculation:undefined};
-  return {x,row,route,review,calculation,parts,policy,start,end,balance,otherHolds};
+  return {evidence,x,row,route,review,calculation,parts,policy,start,end,balance,otherHolds};
 }
 
 export async function commit(tx:Tx,user:AuthUser,c:Extract<Change,{kind:'commit'}>,now:Date,secret:string){
-  const {x,row,route,review,calculation,parts,policy,start,end,balance,otherHolds}=await prepare(tx,user,c,now,secret);
+  const {evidence,x,row,route,review,calculation,parts,policy,start,end,balance,otherHolds}=await prepare(tx,user,c,now,secret);
   if(review.token!==c.token)fail('stale');
   const id=row?.request.id??randomUUID(),employeeId=c.employeeId,revision=(row?.request.revision??0)+1;
   const state=destination[c.action],at=sqlUtc(now),actorId=user.id;
@@ -105,7 +129,8 @@ export async function commit(tx:Tx,user:AuthUser,c:Extract<Change,{kind:'commit'
       payloadHash:writeInputHash('leave_requests.issue',{employeeId,start,end,token:c.token})});
     number=issuance.formattedNumber;
     await tx.insert(leaveRequests).values({id,employeeId,issuanceId:issuance.id,policyId:policy!.id,
-      submittedBy:actorId,submittedAt:at,start,end,days:calculation.days,state,revision});
+      evidence,submittedBy:actorId,submittedAt:at,start,end,days:calculation.days,state,revision});
+    await claimFiles(tx,user,employeeId,c.fileIds??[],now,id);
   }else{
     const [result]=await tx.update(leaveRequests).set({state,revision,days:calculation.days})
       .where(and(eq(leaveRequests.id,id),eq(leaveRequests.revision,revision-1)));

@@ -41,7 +41,7 @@ export function createWorkflow(db:DatabaseConnection,auth:AuthService,secret:str
         else{
           const receipt=await executeWriteOperation(writeOperationsTransaction(tx),{operationId:c.operationId,
             actorUserId:user.id,operationCode:event.action,input:{employeeId:c.employeeId,id:c.id??null,
-              start:c.start??null,end:c.end??null,note:c.note,token:c.token},now,
+              start:c.start??null,end:c.end??null,note:c.note,token:c.token,...(c.fileIds?.length?{files:c.fileIds.join(",")}:{})},now,
             readResponse(raw){
               const r=raw as {id:string;revision:number;number:string};
               if(!isRequestId(r?.id)||!Number.isInteger(r.revision)||typeof r.number!=='string')throw Error('Invalid receipt');
