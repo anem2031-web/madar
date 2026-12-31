@@ -1,3 +1,4 @@
+import {touchSources} from '../payroll/source-guard.ts';
 import {randomUUID} from 'node:crypto';
 import {rights,type Input,type Response} from '../../../shared/annual-leave/workflow.ts';
 import {permissionCodes} from '../../../shared/permissions/catalog.ts';
@@ -39,6 +40,7 @@ export function createWorkflow(db:DatabaseConnection,auth:AuthService,secret:str
         if(c.kind==='list')result={kind:'list',rows:await list(tx,user,c.employeeId,now,secret)};
         else if(c.kind==='review')result={kind:'review',review:(await prepare(tx,user,c,now,secret)).review};
         else{
+          await touchSources(tx);
           const receipt=await executeWriteOperation(writeOperationsTransaction(tx),{operationId:c.operationId,
             actorUserId:user.id,operationCode:event.action,input:{employeeId:c.employeeId,id:c.id??null,
               start:c.start??null,end:c.end??null,note:c.note,token:c.token,...(c.fileIds?.length?{files:c.fileIds.join(",")}:{})},now,

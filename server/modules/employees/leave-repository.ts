@@ -1,3 +1,4 @@
+import {touchSources} from '../payroll/source-guard.ts';
 import { and, eq, sql } from 'drizzle-orm';
 import { employees } from '../../../database/schema/employees.ts';
 import { statusChanges, restSchedules, servicePeriods, priorBookings, leaveOpenings, leaveHistory } from '../../../database/schema/employee-leave.ts';
@@ -85,6 +86,7 @@ export function leaveTransaction(tx: DatabaseTransaction): LeaveTransaction {
           return true;
         }
       }
+      await touchSources(tx);
       const [result] = await tx.update(employees).set({ version: revision.version, updatedAt,
         ...(change.section === 'opening' ? { annualLeaveOpeningBalance: change.value.amount } : {}) })
         .where(and(eq(employees.id, id), eq(employees.version, expected)));

@@ -1,3 +1,5 @@
+import {payrollAccess} from '../../../shared/payroll/contracts.ts';
+import {touchSources} from '../payroll/source-guard.ts';
 import {createHash,randomUUID} from 'node:crypto';
 import {roles,leaveTypeDefinitions} from '../../../database/schema/index.ts';
 import {permits,decisions,type Command,type Data,type Write} from '../../../shared/annual-leave/operations.ts';
@@ -53,10 +55,12 @@ export function createOperations(db:DatabaseConnection,auth:AuthService,secret:s
         if('employeeId' in c&&c.employeeId!==undefined)check(isRequestId(c.employeeId));
         if('id' in c)check(isRequestId(c.id));
         if('page' in c)check(Number.isSafeInteger(c.page)&&c.page>=0&&c.page<=100000);
+        const canReadPayroll=payrollAccess.every(code=>hasPermission(user,code));
         const now=new Date(),at=sqlUtc(now);
         let result:Data;
         if(writing(c)){
           check(isRequestId(c.operationId));
+          if(c.op==='salary'||c.op==='approveMoney'||c.op==='decide'||c.op==='file')await touchSources(tx);
           const receipt=await executeWriteOperation(writeOperationsTransaction(tx),{operationId:c.operationId,
             actorUserId:user.id,operationCode:event.action,input:{digest:createHash('sha256').update(JSON.stringify(c)).digest('hex')},now,
             readResponse(raw){
@@ -66,7 +70,7 @@ export function createOperations(db:DatabaseConnection,auth:AuthService,secret:s
               switch(c.op){
                 case 'configure':return configure(tx,c,user.id,at);
                 case 'salary':return salary(tx,c,user.id,at);
-                case 'reviewMoney':case 'approveMoney':return resolve(tx,c,user.id,at,now,secret);
+                case 'reviewMoney':case 'approveMoney':return resolve(tx,c,user.id,at,now,secret,canReadPayroll);
                 case 'file':case 'decide':return writeCase(tx,user,c,now,secret);
               }
             }});
@@ -76,7 +80,7 @@ export function createOperations(db:DatabaseConnection,auth:AuthService,secret:s
           check(isRequestId(c.employeeId));event.entityId=c.employeeId;result=await readWages(tx,c.employeeId);
         }else if(c.op==='cases'||c.op==='money'){
           check(Number.isInteger(c.page));
-          result=c.op==='cases'?await readCases(tx,user,c.page,c.employeeId,c.due===true):await moneyList(tx,c.page,hasPermission(user,permits.wages));
+          result=c.op==='cases'?await readCases(tx,user,c.page,c.employeeId,c.due===true):await moneyList(tx,c.page,hasPermission(user,permits.wages),canReadPayroll);
         }else{
           const admin=c.op==='settings',list=await settings(tx);
           const defs=admin?await tx.select().from(leaveTypeDefinitions):[];

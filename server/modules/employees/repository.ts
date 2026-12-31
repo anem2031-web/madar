@@ -1,3 +1,4 @@
+import {touchSources} from '../payroll/source-guard.ts';
 import { leaveTransaction, statusAt } from './leave-repository.ts';
 import { buildSnapshotQuery, readSnapshot } from './leave-snapshot.ts';
 import { snapshotProjector } from '../../core/database/snapshot-row.ts';
@@ -155,15 +156,18 @@ function employeesTransaction(tx: DatabaseTransaction, scope: 'directory' | 'ful
       return row ?? null;
     },
     async insertEmployee(employee, now) {
+      await touchSources(tx);
       await tx.insert(employees).values({ ...employee, createdAt: sqlUtc(now), updatedAt: sqlUtc(now) });
     },
     async updateEmployee(id, expectedVersion, employee, now) {
+      await touchSources(tx);
       const {annualLeaveOpeningBalance: _protected, ...general} = employee;
       const [result] = await tx.update(employees).set({ ...general, version: sql`${employees.version} + 1`, updatedAt: sqlUtc(now) })
         .where(and(eq(employees.id, id), eq(employees.version, expectedVersion)));
       return result.affectedRows === 1;
     },
     async changeEmployeeStatus(id, expectedVersion, employmentStatus, now) {
+      await touchSources(tx);
       const [result] = await tx.update(employees).set({ employmentStatus, version: sql`${employees.version} + 1`, updatedAt: sqlUtc(now) })
         .where(and(eq(employees.id, id), eq(employees.version, expectedVersion)));
       return result.affectedRows === 1;

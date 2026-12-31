@@ -12,3 +12,4 @@
 /database/migrations/0016_leave_files.sql text eol=lf
 /database/migrations/0017_leave_operations.sql text eol=lf
 /database/migrations/0018_payroll_drafts.sql text eol=lf
+/database/migrations/0019_payroll_reviews.sql text eol=lf

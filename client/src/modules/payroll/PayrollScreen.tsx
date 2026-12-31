@@ -1,3 +1,5 @@
+import {Batch,Review} from './Review.tsx';
+import type {Flow} from '../../../../shared/payroll/contracts.ts';
 import { useEffect, useRef, useState } from 'react';
 import { trpc } from '../../lib/trpc.ts';
 import { readRequestFailure } from '../../lib/request-failure.ts';
@@ -49,7 +51,8 @@ function Breakdown({line:l,t,input,update}:{line:Line;t:Text;input:Entry;update?
 
 export function PayrollScreen({language,permissions,verifying,accessHandlers,foregroundActions}:Props){
   const t:Text=language==='ar'?ar:en;
-  const prepare=permissions.includes('payroll.prepare'),configure=permissions.includes('payroll.configure');
+  const [flow,setFlow]=useState<Flow>();
+  const prepare=permissions.includes('payroll.prepare')&&(!flow||['draft','returned','withdrawn'].includes(flow.state)),configure=permissions.includes('payroll.configure');
   const [catalog,setCatalog]=useState<Extract<Reply,{op:'list'}>>();
   const [draft,setDraft]=useState<Draft>(),[inputs,setInputs]=useState<Inputs>({});
   const [day,setDay]=useState(''),[month,setMonth]=useState('');
@@ -72,12 +75,28 @@ export function PayrollScreen({language,permissions,verifying,accessHandlers,for
       if(!res.ok){setNotice('invalid');return}
       const data=res.value;
       if(data.op==='error'){setNotice(data.code);return}
+      if(data.op==='review'){setFlow(data.flow);return}
+      if(data.op==='document'){
+        const url=URL.createObjectURL(new Blob([Uint8Array.from(atob(data.pdf),x=>x.charCodeAt(0))],{type:'application/pdf'}));
+        if(command.op==='workflow'&&command.action==='print'){
+          const frame=document.createElement('iframe');
+          frame.hidden=true;frame.src=url;
+          frame.onload=()=>frame.contentWindow?.print();
+          document.body.append(frame);setTimeout(()=>frame.remove(),120000);
+        }else{
+          const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';
+          if(command.op==='workflow'&&command.action==='download')link.download=data.number+'.pdf';
+          link.click();
+        }
+        setTimeout(()=>URL.revokeObjectURL(url),120000);return;
+      }
       if(data.op==='list'){
+        setFlow(undefined);
         setCatalog(data);setDay(data.policy?.day.toString()??'');setDraft(undefined);setInputs({});reset();
       }else if(data.op==='saved'){
         setDraft(undefined);setCatalog(undefined);setInputs({});reload=true;
       }else{
-        setDraft(data.draft);setMode(data.op);setMonth(data.draft.month);reset();
+        setFlow(data.flow);setDraft(data.draft);setMode(data.op);setMonth(data.draft.month);reset();
         setInputs(Object.fromEntries(data.draft.lines.map(l=>[l.id,l.input])));
       }
     }catch(e){
@@ -92,7 +111,7 @@ export function PayrollScreen({language,permissions,verifying,accessHandlers,for
       if(write)foregroundActions.end();
       if(active.current===ctrl){active.current=null;setBusy(false)}
     }
-    if(reload){await run({op:'list'});setNotice(old=>old??'saved')}
+    if(reload){await run(command.op==='workflow'?{op:'open',month:command.month}:{op:'list'});setNotice(old=>old??'saved')}
   }
   useEffect(()=>{void run({op:'list'});return ()=>{active.current?.abort();active.current=null}},[]);
   const filtered=draft?.lines.filter(l=>(!only||l.problems.length)&&
@@ -137,8 +156,10 @@ export function PayrollScreen({language,permissions,verifying,accessHandlers,for
             <button data-activity="back" className="control" onClick={()=>{if(mode==='open'||window.confirm(t.discard))void run({op:'list'})}}>{t.back}</button>
           </div>
           <p>{t.due} <bdi>{draft.due}</bdi> · {t.payOn} <bdi>{draft.payOn}</bdi> · {t.money}</p>
-          <p role="status" className="font-semibold text-teal-800">{mode==='dirty'?t.dirty:mode==='preview'?t.newDraft:t.readOnly}</p>
+          {(!flow||['draft','returned','withdrawn'].includes(flow.state))&&<p role="status" className="font-semibold text-teal-800">{mode==='dirty'?t.dirty:mode==='preview'?t.newDraft:t.readOnly}</p>}
           {mode!=='dirty'&&<div className={grid}><Metric label={t.count} value={draft.lines.length}/><Metric label={t.issues} value={draft.issues}/><Metric label={t.total} value={price(draft.transfer)}/></div>}
+          {flow&&mode==='open'&&<Review key={flow.state+flow.version} {...{flow,t,month,revision:draft.revision,language,permissions,run}}/>}
+          {flow?.state==='matching'&&permissions.includes('payroll.prove')&&<Batch {...{t,flow,run,month,revision:draft.revision,lines:draft.lines}}/>}
           {prepare&&<div className="flex flex-wrap gap-2">
             <button data-activity="preview" className="control" onClick={preview}>{t.preview}</button>
             <button data-activity="saveDraft" className={primary} disabled={mode!=='preview'}
@@ -156,10 +177,12 @@ export function PayrollScreen({language,permissions,verifying,accessHandlers,for
             <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
               <Metric label={t.servicePay} value={l.source?price(l.service):'—'}/>
               <Metric label={t.additions} value={price(l.additions)}/><Metric label={t.deductions} value={price(l.deductions)}/>
-              <Metric label={t.net} value={l.problems.length?t.pending:price(l.net)}/><Metric label={t.transfer} value={l.problems.length?'—':price(l.transfer)}/>
+              <Metric label={t.net} value={l.problems.length?t.pending:price(l.net)}/><Metric label={flow?.state==='matching'||flow?.state==='closed'?t.remaining:t.transfer} value={l.problems.length?'—':price(flow?.matches.find(m=>m.employeeId===l.id)?.remaining??l.transfer)}/>
             </div>
             {l.problems.length>0&&<ul className="text-sm text-amber-900">{l.problems.map(p=><li key={p}>{t[p]}</li>)}</ul>}
           </>}
+          {flow&&mode==='open'&&flow.matches.filter(m=>m.employeeId===l.id).map(match=>
+            <Review key={match.employeeId+match.version} {...{match,flow,t,month,revision:draft.revision,language,permissions,run}}/>)}
           <details><summary className="cursor-pointer py-2 text-teal-800" data-activity="details">{t.details}</summary>
             <Breakdown t={t} line={l} input={inputs[l.id]} update={prepare?entry=>{
               setInputs(old=>({...old,[l.id]:entry}));setMode('dirty');setPending(undefined);setNotice(undefined);

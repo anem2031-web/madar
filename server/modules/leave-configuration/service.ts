@@ -1,3 +1,4 @@
+import {touchSources} from '../payroll/source-guard.ts';
 import {createPayroll} from '../payroll/service.ts';
 import {createOperations} from '../leave-requests/operations.ts';
 import {createInbox} from '../leave-requests/inbox.ts';
@@ -50,6 +51,7 @@ export function createConfigurationService(db:DatabaseConnection,auth:AuthServic
           event.actorRoleId=user.roleId;event.actorUserId=user.id;event.actorRoleCode=user.roleCode;
         },operationId?'write':'read');
         authorize(actor,q,c);
+        if(operationId&&q.section==='holidays')await touchSources(tx);
         let value:T;
         try{
           value=await work(tx,actor,new Date(),event);

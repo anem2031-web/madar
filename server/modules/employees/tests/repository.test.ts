@@ -186,13 +186,14 @@ test('general update and status use independent compare-and-swap statements and 
   const { store, calls } = recording(); const now = new Date('2026-11-30T10:00:00Z');
   expect(await store.transaction(tx => tx.updateEmployee('employee-id', 4, editable, now))).toBe(true);
   expect(await store.transaction(tx => tx.changeEmployeeStatus('employee-id', 5, 'inactive', now))).toBe(true);
-  const updates = calls.filter(call => call.sql.startsWith('update'));
+  expect(calls.filter(call => call.sql.startsWith('update `payroll_source_guard`'))).toHaveLength(2);
+  const updates = calls.filter(call => call.sql.startsWith('update `employees`'));
   expect(updates[0].sql.split(' where ')[0]).not.toContain('employment_status');
   expect(updates[0].sql).not.toMatch(/employee_number_key|biometric_number_key|created_at/);
   expect(updates[1].sql.split(' where ')[0]).not.toMatch(/full_name|employee_number|branch_id|department_id/);
   expect(updates.every(call => call.sql.includes('`employees`.`version` = ?') && call.sql.includes('`employees`.`id` = ?'))).toBe(true);
   expect(updates[1].params).toEqual(['inactive', '2026-11-30 10:00:00.000', 'employee-id', 5]);
-  const lost = recording(call => call.sql.startsWith('update') ? { affectedRows: 0 } : write);
+  const lost = recording(call => call.sql.startsWith('update `employees`') ? { affectedRows: 0 } : write);
   expect(await lost.store.transaction(tx => tx.changeEmployeeStatus('employee-id', 1, 'inactive', now))).toBe(false);
 });
 

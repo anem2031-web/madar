@@ -9,6 +9,7 @@ export const configurationPermissions=[
 import {fileRights} from '../annual-leave/files.ts';
 export const permissionCodes = [
   'payroll.read','payroll.prepare','payroll.configure',
+  'payroll.submit','payroll.review','payroll.return','payroll.approve','payroll.withdraw','payroll.prove','payroll.reverse','payroll.reconcile','payroll.slips.read','payroll.slips.print','payroll.slips.download',
   ...Object.values(permits),...Object.values(fileRights),
   // Submission and resubmission share one permission in the override form.
   ...new Set(Object.values(rights)),

@@ -101,13 +101,13 @@ function FilingForm({t,save,employeeId,kind,revision,parent,permissions,files}:F
 export function Review({t,save,item:r,permissions}:FormProps&{item:MoneyItem;permissions:readonly string[]}){
   const p=r.proposal;
   const [treatment,set]=useState<Treatment|''>(p?.treatment??'');
-  const [fields,update]=useState({reason:p?.reason??'',reference:p?.reference??'',amount:p?.amount??'',month:p?.month??''});
+  const [fields,update]=useState({reason:p?.reason??'',reference:p?.reference??'',amount:p?.amount??(r.unit==='sar'?Math.abs(Number(r.amount)).toFixed(2):''),month:p?.month??''});
   const paid=treatment==='deduct'||treatment==='credit';
   const hint=!treatment?'':!fields.reason.trim()||!fields.reference.trim()?t.agreement:
     paid&&(!(money(fields.amount)>0)||!/^\d{4}-(0[1-9]|1[0-2])$/.test(fields.month))?t.paymentRequired:'';
   return <article className={card}>
     <strong><bdi>{r.number}</bdi> · {r.employee} · {r.state==='resolved'?t.resolved:r.state==='closed'?t.closed:t.pending}</strong>
-    <p><bdi>{r.source}</bdi> · <bdi>{r.start} – {r.end}</bdi> · {r.amount} {r.unit==='days'?t.days:t.minutes}</p>
+    <p><bdi>{r.source}</bdi> · <bdi>{r.start} – {r.end}</bdi> · {r.unit==='sar'?Math.abs(Number(r.amount)).toFixed(2):r.amount} {r.unit==='sar'?'SAR':r.unit==='days'?t.days:t.minutes}</p>
     {r.suggested&&<p>{t.suggested} {r.suggested}</p>}
     {p&&<div className={card}><strong>{t[p.treatment]}
       {p.treatment==='nextYear'&&<> · <bdi>{p.targetYear}</bdi></>}
@@ -117,9 +117,9 @@ export function Review({t,save,item:r,permissions}:FormProps&{item:MoneyItem;per
         onClick={()=>save({op:'approveMoney',id:r.id,revision:r.revision})}>{t.confirm}</button>}</div>}
     {r.state==='pending'&&permissions.includes(permits.reviewMoney)&&<details><summary data-activity="details">{t.openReview}</summary>
       <div className={grid}><Select label={t.treatment} value={treatment} change={v=>set(v as Treatment)}
-        values={[['',t.choose],['waive',t.waive],['gift',t.gift],...(r.targetYear?[['nextYear',t.nextYear]]:[]),Number(r.amount)<0?['credit',t.credit]:['deduct',t.deduct]]}/>
+        values={[['',t.choose],...(r.unit==='sar'?[]:[['waive',t.waive],['gift',t.gift]] as [string,string][]),...(r.targetYear?[['nextYear',t.nextYear]]:[]),Number(r.amount)<0?['credit',t.credit]:['deduct',t.deduct]]}/>
       {treatment==='nextYear'&&<p role="status">{t.advanceHint} <bdi>{r.targetYear}</bdi> · {r.amount} {t.days}</p>}
-      {(['amount','month','reason','reference'] as const).map(k=>!paid&&(k==='month'||k==='amount')?null:<Field key={k}
+      {(['amount','month','reason','reference'] as const).map(k=>(!paid&&(k==='month'||k==='amount')||r.unit==='sar'&&k==='amount')?null:<Field key={k}
         label={t[k]} type={k==='month'?'month':'text'} value={fields[k]} change={v=>update({...fields,[k]:v})}/>)}</div>
       {hint&&<p role="status">{hint}</p>}
       <button data-activity="save" className="control" type="button" disabled={!treatment||!!hint} onClick={()=>treatment&&save({op:'reviewMoney',

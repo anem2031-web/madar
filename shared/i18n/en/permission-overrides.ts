@@ -1,6 +1,17 @@
 import type ar from '../ar/permission-overrides.ts';
 
 export default {
+  pay_submit:'Submit for review',
+  pay_review:'Review payroll',
+  pay_return:'Return to preparer',
+  pay_approve:'Approve payroll',
+  pay_withdraw:'Withdraw before transfer',
+  pay_prove:'Record bank evidence',
+  pay_reverse:'Record bank return',
+  pay_reconcile:'Reconcile payroll',
+  pay_slips_read:'View payslip',
+  pay_slips_print:'Print payslip',
+  pay_slips_download:'Download payslip',
   permanentAccess: 'The original ADMIN account has all current and future permissions when active and fully signed in. Its permissions cannot be edited here.',
   heading: 'User permission overrides',
   description: 'Choose an account to review its role and customize its permissions. Base role grants remain unchanged.',

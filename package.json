@@ -17,12 +17,14 @@
     "db:bootstrap-admin": "node --env-file=.env scripts/bootstrap-admin.ts"
   },
   "dependencies": {
+    "@expo-google-fonts/noto-sans-arabic": "^0.4.3",
     "@radix-ui/react-direction": "1.2.0",
     "@trpc/client": "11.29.7",
     "@trpc/server": "11.29.7",
     "drizzle-orm": "0.45.4",
     "express": "5.3.0",
     "mysql2": "3.24.6",
+    "pdfkit": "^0.21.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -30,6 +32,7 @@
     "@tailwindcss/vite": "4.3.5",
     "@types/express": "5.0.6",
     "@types/node": "24.19.2",
+    "@types/pdfkit": "^0.17.7",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",

@@ -182,7 +182,7 @@ export function normalizeAuditEvent(input: unknown): NormalizedAuditEvent {
   const value = object(input, eventKeys);
   const module = safeCode(value.module, 64);
   const action = safeCode(value.action, 96);
-  if (module === 'payroll' ? !['payroll.list','payroll.open','payroll.preview','payroll.configure','payroll.save'].includes(action) : action.startsWith('payroll.')) return invalid();
+  if (module === 'payroll' ? !['payroll.list','payroll.open','payroll.preview','payroll.configure','payroll.save','payroll.submit','payroll.review','payroll.return','payroll.approve','payroll.withdraw','payroll.beginMatching','payroll.record','payroll.confirm','payroll.recordReturn','payroll.reconcile','payroll.close','payroll.slip','payroll.print','payroll.download'].includes(action) : action.startsWith('payroll.')) return invalid();
   if (module === 'activity' ? !activityActions.includes(action) : action.startsWith('activity.')) return invalid();
   if (module === 'employees' ? !employeeActions.has(action) : action.startsWith('employees.')) return invalid();
   if (module === 'leave_center' ? !leaveActions.has(action) : action.startsWith('leave_center.')) return invalid();
