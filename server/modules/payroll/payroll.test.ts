@@ -9,6 +9,7 @@ import { memoryAuditEvent } from '../../core/audit/tests/memory-store.ts';
 import { assemble, type sources } from './repository.ts';
 import { payDates, readEntry } from './calculation.ts';
 import { required, validate } from './service.ts';
+import { renderSlip } from './pdf.ts';
 
 const employeeId=randomUUID(),month='2026-12';
 const policy={revision:1,day:27};
@@ -25,6 +26,24 @@ const run=(source=data(),input=entry)=>{
   const base=assemble(source,policy,month,0,{},'test');
   return assemble(source,policy,month,0,{[employeeId]:{...input,basis:base.lines[0].input.basis}},'test');
 };
+
+describe('payslip PDF',()=>{
+  test.each(['ar','en'] as const)('renders one A4 page and paginates long statements in %s',async language=>{
+    const line=structuredClone(run().lines[0]);
+    const snapshot={line,month,number:'Slp-2026-0001',run:'Pay-2026-0001',paid:line.transfer,returned:0};
+    const pages=async()=>{
+      const pdf=Buffer.from(await renderSlip(snapshot,language),'base64').toString('latin1');
+      expect(pdf.startsWith('%PDF-')).toBe(true);
+      expect(pdf).toContain('/MediaBox [0 0 595.28 841.89]');
+      return pdf.match(/\/Type \/Page\b/g)?.length;
+    };
+    expect(await pages()).toBe(1);
+    line.name='موظف تجريبي '.repeat(15);
+    line.nameEn='Sample employee '.repeat(12);
+    line.source!.wage.extras=Array.from({length:30},(_,i)=>({name:'X'.repeat(78)+i,amount:'1'}));
+    expect(await pages()).toBeGreaterThan(1);
+  });
+});
 
 describe('payroll draft',()=>{
   test('deduct and credit once, ignore non-cash and different month',()=>{
