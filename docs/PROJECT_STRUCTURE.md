@@ -1,5 +1,9 @@
 # هيكل مشروع مدار ومسؤوليات ملفاته
 
+## M6-01
+
+[مسودات الرواتب](PAYROLL_DRAFT.md) موزعة على shared/payroll للعقود، shared/i18n للغتين، client/src/modules/payroll للشاشة، server/modules/payroll للحساب والمصادر والحراسة والحفظ والاختبارات، وdatabase/schema/payroll.ts للسيكما. تستخدم خدمة اتصال مدار الحالية وإجراء leaveConfig.payroll عبر POST دون تمرير مبالغ في الرابط.
+
 ## M501-E02 · C-461 وD-271
 
 تستخدم [قراءة تهيئة السنوية](../server/modules/leave-configuration/snapshot.ts) و[قراءة بيانات الإجازات](../server/modules/employees/leave-snapshot.ts) طريقة [إسقاط الصفوف](../server/core/database/snapshot-row.ts) و[قراءة حدود اليوم](../server/modules/time-settings/clock-rows.ts) المشتركتين. لا يضم عرض السنوية ملفات الموظفين. يعيد [حارس المراجعة](../server/modules/leave-configuration/revision.ts) التحقق من رقمها ويطلب القفل قبل الكتابة. تعالج [الخدمة](../server/modules/leave-configuration/service.ts) انشغال القفل وتغيّر المراجعة قبل كتابة الأعمال، وتبقى الإيصالات في المركز المشترك.

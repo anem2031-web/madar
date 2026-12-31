@@ -9,6 +9,7 @@ export const permissionMessages: Record<Language, PermissionLabels> = { ar, en }
 export const permissionLabelKeys = {
   'leave.files.upload':'fileUpload','leave.files.view':'fileView','leave.files.download':'fileDownload',
   'users.link_employee': 'linkEmployee',
+  'payroll.read':'payRead','payroll.prepare':'payPrepare','payroll.configure':'payConfigure',
   'employees.wages.read':'op_wages',
   'employees.wages.manage':'op_salary',
   'leave.operations.configure':'op_configure',

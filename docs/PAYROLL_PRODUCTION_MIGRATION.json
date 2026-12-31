@@ -1,0 +1,55 @@
+{
+  "target": "madar",
+  "migration": "0018_payroll_drafts",
+  "decision": "D-337",
+  "followUp": "C-552",
+  "digest": "09918cd244ded861b8a06e58022c8a62d9551a199f21d568f8f0dd809d1a519e",
+  "when": 1798713313793,
+  "preflight": {
+    "tables": 45,
+    "columns": 417,
+    "indexes": 136,
+    "fk": 76,
+    "permissions": 55,
+    "grants": 46,
+    "overrides": 4,
+    "migrations": 18,
+    "last": {
+      "id": 240002,
+      "hash": "cf38d9d71bf6cc715388451c64d8d908084ed672af142614ebd24fd20d0cb76e",
+      "created_at": 1798620115636
+    }
+  },
+  "backup": {
+    "path": "backups/madar-pre-0018-b08bb9a1-a6d0-4fc5-8cf1-536fab7aedcb.dpapi",
+    "sha256": "0f287fe8f4a561c8a046d3396e53035b168ad7ddb0eb850c9997266086c76bd4",
+    "verified": true,
+    "definitions": 46,
+    "protection": "Windows DPAPI CurrentUser",
+    "scope": "All DDL and schema metadata, permission catalog, role assignments, overrides, migration history and business fingerprints. No business row backup."
+  },
+  "tls": true,
+  "completed": 17,
+  "independentReadback": {
+    "tables": 49,
+    "columns": 438,
+    "indexes": 146,
+    "fk": 83,
+    "permissions": 58,
+    "grants": 46,
+    "overrides": 4,
+    "migrations": 19,
+    "last": {
+      "id": 240003,
+      "hash": "09918cd244ded861b8a06e58022c8a62d9551a199f21d568f8f0dd809d1a519e",
+      "created_at": 1798713313793
+    }
+  },
+  "priorSchemaIntact": true,
+  "priorPermissionsIntact": true,
+  "grantsAndOverridesIdentical": true,
+  "newTablesEmpty": true,
+  "businessTablesCompared": 37,
+  "changedBusinessTables": [],
+  "at": "2026-12-31T11:00:40.560Z"
+}

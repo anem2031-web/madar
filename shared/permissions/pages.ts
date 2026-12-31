@@ -1,3 +1,4 @@
+import { payrollAccess } from '../payroll/contracts.ts';
 import { isPermissionCode } from './catalog.ts';
 import type { PermissionCode } from './catalog.ts';
 
@@ -38,6 +39,8 @@ export const registeredPages = [
     permissionMode: 'all', requiredPermissions: ['leave.routing.manage'], landingPriority: 81 },
   { id: 'holidays', path: '/settings/holidays', kind: 'protected', layout: 'workspace', enabled: true,
     permissionMode: 'all', requiredPermissions: ['leave.annual.read'], landingPriority: 82 },
+  { id: 'payroll', path: '/payroll', kind: 'protected', layout: 'workspace', enabled: true,
+    permissionMode: 'all', requiredPermissions: payrollAccess, landingPriority: 90 },
 ] as const satisfies readonly PageDefinition[];
 
 export type RegisteredPage = typeof registeredPages[number];

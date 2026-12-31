@@ -18,6 +18,7 @@ const sourcePaths = {
 const paths = {
   workspace: sourcePaths.home,
   organization: sourcePaths.building,
+  payroll: 'M2 5h20v14H2zM2 10h20M6 15h4',
   employees: sourcePaths.people,
   users: sourcePaths.people,
   permissions: sourcePaths.settings,

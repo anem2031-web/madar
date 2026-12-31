@@ -5,6 +5,7 @@ import type { Language } from '../../i18n/locale.ts';
 export type AuditLabels = Record<keyof typeof ar, string>;
 export const auditMessages: Record<Language, AuditLabels> = { ar, en };
 const moduleKeys: Record<string, keyof AuditLabels> = {
+  payroll: 'modulePayroll',
   activity: 'activityModule',
   leave_config: 'moduleConfig',
   time_settings: 'moduleTimeSettings',
@@ -12,6 +13,7 @@ const moduleKeys: Record<string, keyof AuditLabels> = {
   auth: 'moduleAuth', users: 'moduleUsers', permissions: 'modulePermissions', organization: 'moduleOrganization', numbering: 'moduleNumbering', audit: 'moduleAudit', employees: 'moduleEmployees',
 };
 export const actionKeys: Record<string, keyof AuditLabels> = {
+  'payroll.list':'payList','payroll.open':'payOpen','payroll.preview':'payPreview','payroll.save':'paySave','payroll.configure':'payConfigure',
   'activity.open':'opened', 'activity.blocked':'blockedPage', 'activity.click':'clicked', 'activity.search':'searched',
   'activity.filter':'filtered', 'activity.ready':'ready', 'activity.error':'clientError', 'activity.slow':'slow',
   'leave_config.balance': 'config_balance',

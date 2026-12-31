@@ -18,7 +18,8 @@ const destinations = [
 
 test('the registry defines only implemented destinations with explicit policy and deterministic priority', () => {
   expect(() => assertPageRegistry()).not.toThrow();
-  expect(registeredPages.map(page => page.path).sort()).toEqual(['/', '/audit', '/employees', '/leave-center', '/leave-center/annual', '/organization', '/permissions', '/settings/holidays', '/settings/leave', '/settings/numbering', '/settings/time', '/users']);
+  expect(registeredPages.map(page => page.path).sort()).toEqual(['/', '/audit', '/employees', '/leave-center', '/leave-center/annual', '/organization', '/payroll', '/permissions', '/settings/holidays', '/settings/leave', '/settings/numbering', '/settings/time', '/users']);
+  expect(getPage('/payroll')).toMatchObject({landingPriority:90,permissionMode:'all',requiredPermissions:['payroll.read','employees.read','employees.wages.read','settlements.read','leave.requests.read']});
   expect(getPage('/')).toMatchObject({ id: 'workspace', kind: 'workspace', requiredPermissions: [], landingPriority: null });
   expect(destinations.map(destination => getPage(destination.path)!.landingPriority)).toEqual([10, 20, 30, 40, 50, 60, 70, 71, 80, 81, 82]);
   for (const destination of destinations) {

@@ -190,6 +190,7 @@ export function AuthScreen({ language, onLanguageChange }: { language: Language;
     'leave-center': leaveCenterMessages[language].openLeaveCenter,
     'annual-policy': configLabels[language].annual,
     'leave-routing': configLabels[language].routing,
+    payroll: language==='ar'?'مسيرات الرواتب':'Payroll',
     holidays: configLabels[language].holidays,
     'time-settings': timeSettingsMessages[language].openSettings,
   } satisfies Record<ProtectedPageId, string>;

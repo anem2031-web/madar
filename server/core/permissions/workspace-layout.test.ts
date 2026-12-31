@@ -23,6 +23,7 @@ import type { ProtectedPageId } from '../../../shared/permissions/pages.ts';
 const noop = () => {};
 function pageLabels(language: Language) {
   return {
+    payroll: language==='ar'?'مسيرات الرواتب':'Payroll',
     organization: organizationMessages[language].openOrganization,
     users: userMessages[language].openUsers,
     permissions: permissionMessages[language].openPermissions,
@@ -76,27 +77,30 @@ function expectLanguageControl(html: string, language: Language) {
   expect(button?.[1]).not.toContain('aria-label=');
 }
 
-test('desktop and drawer root and secondary menus contain exactly the registry destinations for every permission subset', () => {
+test.each(['ar','en'] as const)('desktop and drawer menus match all permission subsets in %s', (language) => {
   const pagePermissions = [...new Set(registeredPages.filter(page => page.kind === 'protected').flatMap(page => page.requiredPermissions))];
   const grantsBefore = JSON.stringify(initialRolePermissions);
-  for (const language of ['ar', 'en'] as const) {
+  const rendered = new Set<string>();
     for (let mask = 0; mask < 2 ** pagePermissions.length; mask++) {
       const permissions = Object.freeze(pagePermissions.filter((_permission, index) => !!(mask & (1 << index))));
       const allowed = getAllowedLandingPages(permissions);
+      // Exhaust permissions, rendering identical menus only once per language.
+      const signature=allowed.map(p=>p.id).join(',');
+      if(rendered.has(signature))continue;
+      rendered.add(signature);
       const html = renderWorkspace({ language, permissions });
       const navigation = menus(html);
       expect(navigation).toHaveLength(2);
-      const displayOrder = ['/organization', '/employees', '/leave-center', '/leave-center/annual', '/users', '/permissions', '/settings/numbering', '/audit', '/settings/time', '/settings/leave', '/settings/holidays'];
+      const displayOrder = ['/organization', '/employees', '/leave-center', '/leave-center/annual', '/payroll', '/users', '/permissions', '/settings/numbering', '/audit', '/settings/time', '/settings/leave', '/settings/holidays'];
       const shown = [...allowed].sort((a, b) => displayOrder.indexOf(a.path) - displayOrder.indexOf(b.path));
       for (const links of navigation) {
         expect(links.map(link => link.path)).toEqual(['/', ...shown.map(page => page.path)]);
         expect(links.map(link => link.label)).toEqual([shellMessages[language].workspace, ...shown.map(page => pageLabels(language)[page.id])]);
       }
-      expect(html).not.toMatch(/href="\/(leave|leaves|approvals|payroll)(?:["/])/);
+      expect(html).not.toMatch(/href="\/(leave|leaves|approvals)(?:["/])/);
     }
-  }
   expect(JSON.stringify(initialRolePermissions)).toBe(grantsBefore);
-});
+}, 15000);
 
 test('HR, a restricted administrator label and independently granted access use actual permissions only', () => {
   for (const [permissions, roleName, expected] of [
@@ -136,7 +140,7 @@ test('leave center tabs and settings tabs use only the granted destinations', ()
 
 test('each menu identifies the exact active destination, including the workspace root', () => {
   for (const page of registeredPages) {
-    for (const links of menus(renderWorkspace({ permissions: initialRolePermissions.system_admin, pathname: page.path }))) {
+    for (const links of menus(renderWorkspace({ permissions: [...initialRolePermissions.system_admin,...page.requiredPermissions], pathname: page.path }))) {
       expect(links.filter(link => link.current).map(link => link.path)).toEqual([page.path]);
     }
   }

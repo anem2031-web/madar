@@ -7,6 +7,7 @@ export default {
   durationFilter: 'One second or longer', ms: 'ms', connection: 'Direct peer IP', desktopDevice: 'Computer', otherDevice: 'Unknown',
   timelineHelp: 'Newest first in Riyadh time. Browser observations are approximate. Server records confirm outcomes. Server time ends at audit capture and browser time at response headers.',
   resetActivity: 'Reset filters', sessionKey: 'Session reference', relatedRequest: 'Related request',
+  modulePayroll:'Payroll',payList:'List payroll runs',payOpen:'View draft',payPreview:'Calculate draft',paySave:'Save draft',payConfigure:'Configure pay date',
   moduleConfig: 'Leave configuration',
   config_balance: 'Annual balance',
   config_estimate: 'Annual leave preview',

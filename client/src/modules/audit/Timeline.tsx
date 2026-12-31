@@ -11,6 +11,7 @@ const pages: Record<PageId, Names> = {
   permissions:['تخصيص الصلاحيات','Permissions'], organization:['الفروع والأقسام','Branches and departments'],
   numbering:['سلاسل الترقيم','Numbering'], audit:['سجل التدقيق','Audit log'], 'leave-center':['مركز الإجازات','Leave center'],
   'annual-policy':['سياسة السنوية','Annual policy'], 'time-settings':['اليوم الوظيفي','Workday'],
+  payroll:['مسيرات الرواتب','Payroll'],
   'leave-routing':['توجيه الإجازات','Leave routing'], holidays:['العطلات','Holidays'],
 };
 const buttons: Record<Control, Names> = {

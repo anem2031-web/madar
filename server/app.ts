@@ -82,9 +82,10 @@ export function createApp({ clientDirectory, pingDatabase, authStore, authConfig
     next();
   });
   const uploadJson = express.json({limit:'14mb',inflate:false});
+  const payrollJson = express.json({ limit: '512kb' });
   const smallJson = express.json({ limit: '8kb' }), employeeJson = express.json({ limit: '32kb' });
   app.use('/api/trpc', jsonRequestContent, (req, res, next) =>
-    (req.path==='/leaveConfig.file'?uploadJson:['/leaveConfig.operations','/employees.draftsSave', '/employees.create', '/employees.update'].includes(req.path) ? employeeJson : smallJson)(req, res, next), createExpressMiddleware({ router: appRouter, allowBatching: false, createContext: ({ req, res }) => ({ req, res, auth, users, permissionOverrides, organization, numberingSettings, audit, employees, leaveCenter, timeSettings, leaveConfig, secureCookies }) }));
+    (req.path==='/leaveConfig.payroll'?payrollJson:req.path==='/leaveConfig.file'?uploadJson:['/leaveConfig.operations','/employees.draftsSave', '/employees.create', '/employees.update'].includes(req.path) ? employeeJson : smallJson)(req, res, next), createExpressMiddleware({ router: appRouter, allowBatching: false, createContext: ({ req, res }) => ({ req, res, auth, users, permissionOverrides, organization, numberingSettings, audit, employees, leaveCenter, timeSettings, leaveConfig, secureCookies }) }));
 
   if (clientDirectory) {
     for (const path of ['/manifest.webmanifest', '/sw.js', '/offline.html', '/font-license.txt']) {

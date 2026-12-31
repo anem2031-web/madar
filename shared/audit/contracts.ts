@@ -5,7 +5,7 @@ import type { Trace } from './activity.ts';
 // Names from immutable historical events remain readable after field renames.
 export type AuditEmployeeFieldName = keyof EmployeeFields | 'residencyNumber' | 'residencyExpiresOn';
 
-export const auditModules = ['auth', 'users', 'permissions', 'organization', 'numbering', 'audit', 'employees', 'leave_center', 'time_settings', 'leave_config', 'activity'] as const;
+export const auditModules = ['auth', 'users', 'permissions', 'organization', 'numbering', 'audit', 'employees', 'leave_center', 'time_settings', 'leave_config', 'payroll', 'activity'] as const;
 export type AuditModule = typeof auditModules[number];
 export const auditResults = ['success', 'denied', 'failed'] as const;
 export type AuditResult = typeof auditResults[number];

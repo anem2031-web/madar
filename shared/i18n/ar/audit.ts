@@ -7,6 +7,7 @@ export default {
   durationFilter: 'ثانية فأكثر', ms: 'مللي ثانية', connection: 'عنوان الاتصال المباشر', desktopDevice: 'كمبيوتر', otherDevice: 'غير محدد',
   timelineHelp: 'الأحدث أولًا بتوقيت الرياض. رصد المتصفح تقريبي، ونتيجة العملية يثبتها سجل الخادم. مدة الخادم حتى تسجيل الحركة، ومدة المتصفح حتى وصول الرد.',
   resetActivity: 'مسح عوامل التصفية', sessionKey: 'مرجع الجلسة', relatedRequest: 'الطلب المرتبط',
+  modulePayroll:'الرواتب',payList:'قائمة المسيرات',payOpen:'عرض مسودة',payPreview:'حساب المسودة',paySave:'حفظ مسودة الرواتب',payConfigure:'تهيئة موعد الصرف',
   moduleConfig: 'تهيئة الإجازات',
   config_balance: 'كشف رصيد السنوية',
   config_estimate: 'معاينة الإجازة السنوية',

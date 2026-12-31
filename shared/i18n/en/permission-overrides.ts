@@ -60,6 +60,7 @@ export default {
   reviewRequired: 'Reload the permissions to review the current state before saving again.',
   linkEmployee: 'Link another account to an employee',
   fileUpload:'Upload leave attachments',fileView:'View leave attachments',fileDownload:'Download leave attachments',
+  payRead:'View payroll', payPrepare:'Prepare payroll drafts', payConfigure:'Configure pay date',
   op_wages:'Read monthly wages',
   op_salary:'Record monthly wages',
   op_configure:'Configure leave, absence and permission routes',

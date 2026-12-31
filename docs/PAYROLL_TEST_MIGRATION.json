@@ -1,0 +1,188 @@
+{
+  "target": "madartest",
+  "migration": "0018_payroll_drafts",
+  "digest": "09918cd244ded861b8a06e58022c8a62d9551a199f21d568f8f0dd809d1a519e",
+  "when": 1798713313793,
+  "backup": {
+    "path": "backups/madartest-pre-0018-ef0028a3-34d9-400d-bf21-7b48f1d208b5.dpapi",
+    "sha256": "8897f51fe1eadeef5ed22eb2cd9c9aa8ad67cfcc8ca0fb2e587b4ad10b13b953",
+    "verified": true,
+    "definitions": 46
+  },
+  "baseline": {
+    "tablesN": 45,
+    "cols": 417,
+    "idx": 136,
+    "fk": 76,
+    "perms": 45,
+    "last": {
+      "id": 1310257,
+      "hash": "cf38d9d71bf6cc715388451c64d8d908084ed672af142614ebd24fd20d0cb76e",
+      "created_at": 1798620115636
+    },
+    "length": 18,
+    "otherRows": 0
+  },
+  "completed": 17,
+  "independentReadback": {
+    "tablesN": 49,
+    "cols": 438,
+    "idx": 146,
+    "fk": 83,
+    "perms": 48,
+    "last": {
+      "id": 1310258,
+      "hash": "09918cd244ded861b8a06e58022c8a62d9551a199f21d568f8f0dd809d1a519e",
+      "created_at": 1798713313793
+    },
+    "length": 19,
+    "otherRows": 0
+  },
+  "utc": "2026-12-31T10:52:36.582Z",
+  "test": {
+    "scope": "TiDB with synthetic authorization, no sessions or real grants",
+    "employees": 200,
+    "ms": {
+      "configure": 1478,
+      "initial": 1616,
+      "recalculate": 1530,
+      "parallelDuplicate": 3319,
+      "open": 843,
+      "twoWriters": 3926,
+      "tenReads": 1507
+    },
+    "auditRows": 25,
+    "plans": {
+      "month": [
+        "Point_Get_1"
+      ],
+      "lines": [
+        "TableReader_6",
+        "└─TableRangeScan_5"
+      ],
+      "reviews": [
+        "TableReader_7",
+        "└─Selection_6",
+        "  └─TableFullScan_5"
+      ]
+    },
+    "result": {
+      "net": 3050,
+      "remaining": 2840,
+      "issuesBeforeWageChange": 1,
+      "revisions": 2,
+      "rows": 400,
+      "reservations": 2,
+      "receipts": 3
+    }
+  },
+  "afterCleanup": {
+    "tablesN": 49,
+    "cols": 438,
+    "idx": 146,
+    "fk": 83,
+    "perms": 48,
+    "last": {
+      "id": 1310258,
+      "hash": "09918cd244ded861b8a06e58022c8a62d9551a199f21d568f8f0dd809d1a519e",
+      "created_at": 1798713313793
+    },
+    "length": 19,
+    "otherRows": 0
+  },
+  "checkedAt": "2026-12-31T10:54:41.900Z",
+  "plansAfterCleanup": [
+    {
+      "table": "employees",
+      "access": [
+        [
+          "      └─TableFullScan_9",
+          "table:employees"
+        ]
+      ]
+    },
+    {
+      "table": "employee_service_periods",
+      "access": [
+        [
+          "    └─TableFullScan_8",
+          "table:employee_service_periods"
+        ]
+      ]
+    },
+    {
+      "table": "employee_status_changes",
+      "access": [
+        [
+          "    └─TableFullScan_9",
+          "table:employee_status_changes"
+        ]
+      ]
+    },
+    {
+      "table": "employee_monthly_wages",
+      "access": [
+        [
+          "    └─TableFullScan_5",
+          "table:employee_monthly_wages"
+        ]
+      ]
+    },
+    {
+      "table": "leave_holidays",
+      "access": [
+        [
+          "    └─IndexRangeScan_9",
+          "table:leave_holidays, index:ix_holidays_branch_period(branch_id, starts_on, ends_on)"
+        ]
+      ]
+    },
+    {
+      "table": "leave_requests",
+      "access": [
+        [
+          "  │   └─TableFullScan_60",
+          "table:leave_requests"
+        ],
+        [
+          "    └─TableRangeScan_52",
+          "table:numbering_issuances"
+        ]
+      ]
+    },
+    {
+      "table": "leave_cases",
+      "access": [
+        [
+          "      ├─IndexRangeScan_14(Build)",
+          "table:leave_cases, index:ix_lc_annual(annual_id, state)"
+        ],
+        [
+          "        └─TableRowIDScan_15",
+          "table:leave_cases"
+        ]
+      ]
+    },
+    {
+      "table": "settlements",
+      "access": [
+        [
+          "      │ │ ├─IndexRangeScan_72(Build)",
+          "table:settlements, index:ix_settlement_queue(state, created_at, id)"
+        ],
+        [
+          "      │ │ └─TableRowIDScan_73(Probe)",
+          "table:settlements"
+        ],
+        [
+          "      │     └─TableRangeScan_56",
+          "table:settlement_reviews"
+        ],
+        [
+          "        └─TableRangeScan_19",
+          "table:numbering_issuances"
+        ]
+      ]
+    }
+  ]
+}

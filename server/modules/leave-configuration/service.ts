@@ -1,3 +1,4 @@
+import {createPayroll} from '../payroll/service.ts';
 import {createOperations} from '../leave-requests/operations.ts';
 import {createInbox} from '../leave-requests/inbox.ts';
 import {createFileService} from '../leave-requests/files.ts';
@@ -122,6 +123,6 @@ export function createConfigurationService(db:DatabaseConnection,auth:AuthServic
       return result.value;
     });
   }
-  return {read,preview,save,annual:createAnnualService(db,auth,secret),operations:createOperations(db,auth,secret),inbox:createInbox(db,auth),file:createFileService(db,auth),workflow:createWorkflow(db,auth,secret)};
+  return {read,preview,save,annual:createAnnualService(db,auth,secret),payroll:createPayroll(db,auth,secret),operations:createOperations(db,auth,secret),inbox:createInbox(db,auth),file:createFileService(db,auth),workflow:createWorkflow(db,auth,secret)};
 }
 export type ConfigurationService=ReturnType<typeof createConfigurationService>;

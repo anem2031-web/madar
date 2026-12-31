@@ -1,3 +1,4 @@
+import { PayrollScreen } from '../payroll/PayrollScreen.tsx';
 import { ConfigurationScreen } from '../leave-configuration/ConfigurationScreen.tsx';
 import type { ReactNode } from 'react';
 import type { ProtectedPageId } from '../../../../shared/permissions/pages.ts';
@@ -46,6 +47,7 @@ export const protectedPageComponents = {
     accessHandlers={props.accessHandlers} foregroundActions={props.foregroundActions} />,
   'annual-policy': (props: PageProps) => <ConfigurationScreen {...props} section="annual" />,
   'leave-routing': (props: PageProps) => <ConfigurationScreen {...props} section="routing" />,
+  payroll: (props:PageProps) => <PayrollScreen key={props.username+props.permissions.join(',')} {...props} />,
   holidays: (props: PageProps) => <ConfigurationScreen {...props} section="holidays" />,
   'time-settings': (props: PageProps) => <TimeSettingsScreen language={props.language} verificationPending={props.verifying}
     attemptScope={props.timeAttemptScope} accessHandlers={props.accessHandlers} foregroundActions={props.foregroundActions} />,
