@@ -18,7 +18,9 @@ export async function renderSlip(snapshot:typeof slips.$inferSelect['snapshot'],
  const amount=(n:number)=>(n/100).toFixed(2);
  function text(value:string,x:number,y:number,width:number,right:boolean){
   const arabic=/[\u0600-\u06ff]/.test(value);
-  pdf.font(arabic?font:'Helvetica').text(value,x,y,{width,align:right?'right':'left'});
+  // Shape Arabic as a complete run. PDFKit's default word cache reverses each word separately.
+  pdf.font(arabic?font:'Helvetica').text(value,x,y,{width,align:right?'right':'left',
+    ...(arabic?{features:['liga']}: {})});
  }
  pdf.fillColor('#105e59').fontSize(17);
  text(rtl?'مدار   قسيمة راتب':'Madar   Payslip',40,40,515,rtl);

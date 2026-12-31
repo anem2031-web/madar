@@ -69,7 +69,7 @@ export default {
   payOn: "Planned payment",
   count: "Employees",
   issues: "Needs review",
-  total: "Remaining for complete rows only",
+  total: "Payroll after advances for completed rows",
   employee: "Employee",
   servicePay: "Service pay",
   additions: "Additions",

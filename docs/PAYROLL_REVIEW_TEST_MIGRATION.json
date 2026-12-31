@@ -1,0 +1,89 @@
+{
+  "target": "madartest",
+  "migration": "0019_payroll_reviews",
+  "digest": "433b728816ab568b6b66e1df138bfc5dc450b36153d77d7479a56509f47caa4f",
+  "backup": {
+    "path": "backups/madartest-pre-0019-eed162d1-a515-4242-930a-92c42633daaa.dpapi",
+    "sha256": "e2ae4c8f659f1b8b6dd5c0620410b1a0a210dfc6e4a698e36e468ebc345ce965",
+    "verified": true,
+    "definitions": 50
+  },
+  "baseline": {
+    "tablesN": 49,
+    "cols": 438,
+    "idx": 146,
+    "fk": 83,
+    "perms": 48,
+    "otherRows": 0
+  },
+  "completed": 36,
+  "independentReadback": {
+    "tablesN": 56,
+    "cols": 499,
+    "idx": 169,
+    "fk": 99,
+    "perms": 59,
+    "otherRows": 0,
+    "last": {
+      "id": 1310259,
+      "hash": "433b728816ab568b6b66e1df138bfc5dc450b36153d77d7479a56509f47caa4f",
+      "created_at": 1798715963241
+    }
+  },
+  "utc": "2026-12-31T11:42:57.523Z",
+  "plans": [
+    {
+      "table": "payroll_matches",
+      "access": [
+        "UnionScan_6",
+        "└─TableReader_8",
+        "  └─TableRangeScan_7"
+      ]
+    },
+    {
+      "table": "payroll_bank_entries",
+      "access": [
+        "UnionScan_6",
+        "└─IndexLookUp_9",
+        "  ├─IndexRangeScan_7(Build)",
+        "  └─TableRowIDScan_8(Probe)"
+      ]
+    },
+    {
+      "table": "payroll_review_events",
+      "access": [
+        "UnionScan_6",
+        "└─TableReader_8",
+        "  └─TableRangeScan_7"
+      ]
+    }
+  ],
+  "test": {
+    "scope": "Synthetic service tests, no grants, no bank connection",
+    "passed": [
+      "sourceLock",
+      "submit",
+      "preventSelfAndStale",
+      "parallelApprove",
+      "parallelBankEntry",
+      "parallelReconcile",
+      "pendingPartialDuplicateBilingualSlipsSettlement",
+      "draft200",
+      "approve200",
+      "match198",
+      "read200"
+    ],
+    "ms": {
+      "sourceLock": 1168,
+      "submit": 2257,
+      "parallelApprove": 3211,
+      "parallelBankEntry": 1618,
+      "parallelReconcile": 2132,
+      "draft200": 1727,
+      "approve200": 2664,
+      "match198": 1164,
+      "read200": 1081
+    },
+    "cleanVerified": true
+  }
+}
