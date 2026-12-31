@@ -28,6 +28,7 @@ export function allowed(u:AuthUser,r:Row,d:Decision,today:string|null){
   if(!active(r))return false;
   if(d==='withdraw')return editable(u,r)&&can(u,permits.withdrawCase);
   if(d==='resubmit')return editable(u,r)&&r.state==='returned'&&!!today&&!!r.deadline&&today<=r.deadline;
+  if(r.data.setting&&r.data.setting.roleId!==u.roleId)return false;
   if(d==='extend')return r.state==='returned'&&can(u,permits.extend)&&can(u,approval(r.data.kind));
   if(r.state!=='pending'||!can(u,approval(r.data.kind)))return false;
   return d==='approve'||(d==='return'?can(u,permits.returnCase):can(u,permits.refuse));
@@ -48,7 +49,9 @@ export function interval(start:string,from:string,to:string,window:{start:string
     const at=Date.parse(start+'T'+v+':00+03:00');
     return at<Date.parse(window.start)?at+86400000:at;
   };
-  const a=stamp(from),b=stamp(to);
+  // Only the end can refer to the following day's matching boundary.
+  const a=stamp(from),end=stamp(to);
+  const b=end===Date.parse(window.start)&&a>end?end+86400000:end;
   check(b>a&&b<=Date.parse(window.end),'gap');return {a,b};
 }
 async function calculate(tx:Tx,r:Row,x:Context,all:Row[],u:AuthUser,now:Date,operationId:string,approve:boolean,filing:boolean){
@@ -249,7 +252,7 @@ export async function readCases(tx:Tx,u:AuthUser,page:number,employeeId?:string,
     kind:r.data.kind,start:r.start,end:r.end,from:r.data.from,to:r.data.to,quantity:r.data.quantity,excess:r.data.excess,charge:r.data.charge,
     reason:r.data.reason,reference:r.data.reference,note:detail.note,deadline:r.deadline,settingRevision:r.data.setting?.revision??0,
     reminder:reminder({...r,submittedBy:r.actorId},today,u.id,u.roleCode==='hr'),
-    actions:decisions.filter(a=>allowed(u,r,a,today)&&(!['approve','reject','return'].includes(a)||!r.data.setting||r.data.setting.roleId===u.roleId)),
+    actions:decisions.filter(a=>allowed(u,r,a,today)),
     files:files.filter(f=>f.caseId===r.id).map(f=>({id:f.id,size:f.size,format:f.format as Format})),
     append:editable(u,r)&&can(u,fileRights.upload)&&files.filter(f=>f.caseId===r.id).length<maxFiles
   }));

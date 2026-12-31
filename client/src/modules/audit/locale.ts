@@ -79,6 +79,7 @@ export const actionKeys: Record<string, keyof AuditLabels> = {
   'employees.update.no_change': 'employeesUpdateNoChange', 'employees.change_status.no_change': 'employeesChangeStatusNoChange',
 };
 const reasonKeys: Record<string, keyof AuditLabels> = {
+  accrualPolicy: 'reasonAccrualPolicy', policy: 'reasonPolicy',
   TIME_SETTINGS_INVALID_INPUT: 'reasonValidation', TIME_SETTINGS_UNSUPPORTED_DATE: 'reasonUnsupportedDate', TIME_SETTINGS_BASIS_REQUIRED: 'reasonBasisRequired',
   TIME_SETTINGS_CONFLICT: 'reasonConflict', TIME_SETTINGS_OPERATION_CONFLICT: 'reasonOperationConflict', TIME_SETTINGS_UNAVAILABLE: 'reasonUnavailable',
   LEAVE_CENTER_INVALID_INPUT: 'reasonValidation', LEAVE_CENTER_NOT_FOUND: 'reasonNotFound', LEAVE_CENTER_CONFLICT: 'reasonConflict',

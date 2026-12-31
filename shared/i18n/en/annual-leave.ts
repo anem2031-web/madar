@@ -95,6 +95,7 @@ export default {
   gap: "Outside the operational day. Saving resumes at",
   clock: "Check operational day coverage for this period.",
   policy: "An active annual policy must cover this period. Check leave settings.",
+  accrualPolicy: "The annual policy does not cover the full accrual period. Check the opening balance cut-off in the employee record and the policy start date in leave settings.",
   service: "Document status and continuous service in the employee file.",
   inactive: "Period includes inactive days. Review employee status.",
   opening: "Verify opening balance and choose dates after its coverage.",

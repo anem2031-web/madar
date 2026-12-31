@@ -25,7 +25,7 @@ export function createWorkflow(db:DatabaseConnection,auth:AuthService,secret:str
       actorRoleCode:null,entityId:null,result:'success',reasonCode:null};
     try{
       validate(c);
-      event.action='leave_config.'+(c.kind==='list'?'requests':c.kind==='review'?'preview':c.action);
+      event.action='leave_config.'+(c.kind==='list'?'requests':c.kind==='review'?'estimate':c.action);
       const value=await db.transaction<Response>(async tx=>{
         const access={...authTransaction(tx),readAuthorization:permissionSetReader(tx,permissionCodes)};
         const {user}=await auth.authorizeInTransaction(access,request,rights.list,new Date(),u=>{

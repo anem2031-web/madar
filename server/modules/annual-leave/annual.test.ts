@@ -202,6 +202,18 @@ test('0012 defines supporting indexes before references without modifying existi
   expect(sql).not.toMatch(/DROP |SET GLOBAL|TRUNCATE|DELETE FROM/);
 });
 
+test('first Umm al-Qura close distinguishes a gap after the opening balance from missing leave dates',()=>{
+  const s=sample('2026-12-01');
+  s.today='2026-12-31';
+  s.clocks[0].calendarKind='hijri';
+  s.opening={...s.opening,mode:'verified',through:'2026-12-17',amount:'5'};
+  s.policies[0].effective='2026-12-23';
+  expect(due(s,[],'2027-01-03')).toEqual([]);
+  expect(entitlement(s,'2027-01-12').days).toBe(21);
+  expect(()=>due(s,[],'2027-01-12')).toThrow('accrualPolicy');
+  s.policies[0].effective='2026-12-18';
+  expect(due(s,[],'2027-01-12').length).toBeGreaterThan(0);
+});
 test('only configured retroactive rules permit historical previews, with a 30 day inclusive window',()=>{
   const s=sample();
   s.routing={allowChange:true,allowCancellation:false};

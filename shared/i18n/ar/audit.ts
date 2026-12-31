@@ -10,6 +10,8 @@ export default {
   moduleConfig: 'تهيئة الإجازات',
   config_balance: 'كشف رصيد السنوية',
   config_estimate: 'معاينة الإجازة السنوية',
+  reasonAccrualPolicy: 'فترة الاستحقاق غير مغطاة بالكامل بسياسة السنوية',
+  reasonPolicy: 'السياسة غير متاحة أو غير متوافقة',
   config_agreement: 'تسجيل الاستحقاق المتفق عليه',
   config_consent: 'إعداد توثيق التخفيض',
   config_posting: 'قيد الاستحقاق السنوي',

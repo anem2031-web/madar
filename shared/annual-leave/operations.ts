@@ -40,7 +40,7 @@ export type Write=({op:'configure';options:Options;revision:number;version:numbe
   {op:'reviewMoney';id:string;revision:number;proposal:Resolution}|
   {op:'approveMoney';id:string;revision:number})&{operationId:string};
 export type Command=Read|Write;
-export type Setup={settings:Setting[];roles:{id:string;name:string}[];types:{id:string;name:string;nameEn:string;version:number;pay:string}[]};
+export type Setup={settings:Setting[];roles:{id:string;name:string;code:string}[];types:{id:string;name:string;nameEn:string;version:number;pay:string}[]};
 export type Data={op:'settings'|'choices';setup:Setup}|{op:'wages';rows:WageRow[]}|
   {op:'cases';rows:CaseRow[];more:boolean}|{op:'money';rows:MoneyItem[];more:boolean}|
   {op:'saved';number:string}|{op:'problem';code:string;number?:string};

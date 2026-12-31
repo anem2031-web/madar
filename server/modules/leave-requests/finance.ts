@@ -24,12 +24,14 @@ export async function salary(tx:Tx,c:Extract<Write,{op:'salary'}>,actorId:string
 }
 export function estimate(history:{month:string;wage:Wage}[],dates:string[],factor:number){
   if(!dates.length)return null;
-  let total=0;
+  let total=0n;
   for(const day of dates){
     const row=history.find(w=>w.month<=day.slice(0,7));if(!row)return null;
-    total+=gross(row.wage);
+    total+=BigInt(gross(row.wage));
   }
-  return showMoney(Math.round(total*factor/30));
+  // Sum halalas first and round only once, after applying the rate in basis points.
+  const basisPoints=BigInt(Math.round(factor*10000));
+  return showMoney(Number((total*basisPoints+150000n)/300000n));
 }
 export async function moneyList(tx:Tx,page:number,withWage:boolean):Promise<Data>{
   const rows=await tx.select({s:settlements,employee:employees.fullName,joined:employees.joinedOn,number:n.formattedNumber,proposal:resolutions.proposal})

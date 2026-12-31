@@ -10,6 +10,8 @@ export default {
   moduleConfig: 'Leave configuration',
   config_balance: 'Annual balance',
   config_estimate: 'Annual leave preview',
+  reasonAccrualPolicy: 'Annual policy does not cover the full accrual period',
+  reasonPolicy: 'Policy unavailable or incompatible',
   config_agreement: 'Annual entitlement agreement',
   config_consent: 'Reduction evidence setting',
   config_posting: 'Annual credit posting',

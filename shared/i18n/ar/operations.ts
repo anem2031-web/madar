@@ -73,6 +73,8 @@ export default {
   waive:"إعفاء",
   deduct:"خصم مقترح",
   credit:"رد مبلغ",
+  openReview:"مراجعة التسوية",
+  paymentRequired:"أدخل مبلغًا أكبر من صفر بمنزلتين عشريتين كحد أقصى واختر شهر المعالجة.",
   review:"حفظ المراجعة",
   confirm:"اعتماد التسوية",
   resolved:"معالجة معتمدة",

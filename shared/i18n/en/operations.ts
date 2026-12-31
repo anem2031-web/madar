@@ -73,6 +73,8 @@ export default {
   waive:"Waive",
   deduct:"Proposed deduction",
   credit:"Credit",
+  openReview:"Review settlement",
+  paymentRequired:"Enter a positive amount with up to two decimal places and choose the processing month.",
   review:"Save review",
   confirm:"Approve settlement",
   resolved:"Resolution approved",

@@ -5,7 +5,7 @@ export type Request =
   | {kind:'balance';employeeId:string;effective?:string;before?:string}
   | {kind:'preview';employeeId:string;start:string;end:string;revision:string}
   | {kind:'agreement';employeeId:string;effective:string;days:number;revision:string;operationId:string;consentDate?:string;reference?:string};
-export type Issue='clock'|'service'|'inactive'|'policy'|'opening'|'rest'|'dates'|'empty'|'booking'|'retro'|'settlement'|'consent'|'minimum'|'stale'|'unsupported'|'invalid'|'gap'|'routing'|'future';
+export type Issue='clock'|'service'|'inactive'|'policy'|'accrualPolicy'|'opening'|'rest'|'dates'|'empty'|'booking'|'retro'|'settlement'|'consent'|'minimum'|'stale'|'unsupported'|'invalid'|'gap'|'routing'|'future';
 export type Rate={minimum:number;days:number;monthly:string};
 export type Statement={from:string;through:string;effective:string;kind:string;year:string;amount:string;source:string};
 export type Balance={revision:string;today:string;effective:string;resume:string|null;rule:Consent;

@@ -34,14 +34,18 @@ function service(s:Inputs,d:string){
   return onDay(s.service,d)?.start??stop('service');
 }
 export function entitlement(s:Inputs,d:string){
-  const start=service(s,d),cal=clock(s,d).calendarKind,rule=policy(s,d);
+  return rateForPolicy(s,d,'policy').rate;
+}
+function rateForPolicy(s:Inputs,d:string,missing:'policy'|'accrualPolicy'){
+  const start=service(s,d),cal=clock(s,d).calendarKind;
+  const rule=activePolicy(s.policies,d)??stop(missing);
   const senior=d>=anniversary(start,5,cal);
   if(!(senior?rule.definition.senior:rule.definition.annual))stop('policy');
   const minimum=Math.max(senior?30:21,Number(senior?rule.definition.senior:rule.definition.annual));
   if(!Number.isFinite(minimum))stop('policy');
   const agreed=s.agreements.find(a=>a.effective<=d)?.days??0;
   const days=Math.max(minimum,agreed);
-  return {minimum,days,agreed,monthly:Days.decimal(String(days)).scale(1,12).text()};
+  return {rule,rate:{minimum,days,agreed,monthly:Days.decimal(String(days)).scale(1,12).text()}};
 }
 export function opening(s:Inputs){
   const o=s.opening;
@@ -81,7 +85,7 @@ export function accruals(s:Inputs,from:string,through:string){
     const effective=shiftDate(last,1);
     const source=cal+':'+month.first+':'+last;
     while(d<=last){
-      const r=entitlement(s,d),v=policy(s,d),year=yearStart(s,d,cal);
+      const {rule:v,rate:r}=rateForPolicy(s,d,'accrualPolicy'),year=yearStart(s,d,cal);
       const denom=full||v.rules.divisor==='actual'?span(month.first,month.last):30;
       // Split only at a change of source, a service milestone or an employee anniversary.
       let end=last;

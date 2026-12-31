@@ -81,7 +81,7 @@ export function createOperations(db:DatabaseConnection,auth:AuthService,secret:s
           const admin=c.op==='settings',list=await settings(tx);
           const defs=admin?await tx.select().from(leaveTypeDefinitions):[];
           result={op:c.op,setup:{settings:list.filter(s=>admin||s.enabled&&hasPermission(user,fileRight(s.kind))),
-            roles:admin?await tx.select({id:roles.id,name:roles.name}).from(roles):[],
+            roles:admin?await tx.select({id:roles.id,name:roles.name,code:roles.code}).from(roles):[],
             types:defs.filter(d=>d.policyJson.balanceEffect==='none').map(d=>({id:d.id,name:d.name,nameEn:d.nameEn,version:d.version,pay:d.policyJson.payMode}))}};
         }
         await access.appendAudit(event);return result;

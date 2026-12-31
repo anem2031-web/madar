@@ -110,11 +110,11 @@ export async function prepare(tx:Tx,user:AuthUser,c:Change,now:Date,secret:strin
     parts=allocate(s,entries,other,covered);
   }
   if(!calculation)fail('stale');
-  const [role]=await tx.select({name:roles.name}).from(roles).where(eq(roles.id,route.roleId));
+  const [role]=await tx.select({name:roles.name,code:roles.code}).from(roles).where(eq(roles.id,route.roleId));
   const token=createHmac('sha256',secret).update(JSON.stringify([user.id,c.employeeId,c.action,c.id,start,end,
     c.note,evidence,ids,attached.map(f=>f.id),x.revision,route,candidatesForTask.map(p=>p.id),calculation,parts])).digest('hex');
   const review:Review={token,name:policy?.definition.name??'',nameEn:policy?.definition.nameEn??'',
-    number:row?.number,route:role?.name,preview:calculate?calculation:undefined};
+    number:row?.number,route:role?.name,routeCode:role?.code,preview:calculate?calculation:undefined};
   return {evidence,x,row,route,review,calculation,parts,policy,start,end,balance,otherHolds};
 }
 

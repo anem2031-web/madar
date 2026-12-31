@@ -1,4 +1,5 @@
 import {Operations} from './Operations.tsx';
+import {approverLabel} from './labels.ts';
 import {Attachments} from './Attachments.tsx';
 import type {FileInfo} from '../../../../shared/annual-leave/files.ts';
 import {useEffect,useRef,useState} from 'react';
@@ -76,7 +77,7 @@ export function Requests({focusId,employeeId,language,permissions,start,end,toda
           <input className="control w-full" maxLength={500} value={note} onChange={e=>setNote(e.target.value)}/></label>:
           <div className="grid gap-2" role="status">
             <strong>{language==='ar'?review.name:review.nameEn}</strong>
-            {review.route&&<p>{t.route} · {review.route}</p>}
+            {review.route&&<p>{t.route} · {approverLabel(language,review.routeCode,review.route)}</p>}
             {note&&<p className="break-words">{note}</p>}
             {p?<>{(['days','back','extension','expected','possible','shortfall'] as const).map(k=>
               <p key={k}>{t[k]} · <bdi>{p[k]}</bdi></p>)}
