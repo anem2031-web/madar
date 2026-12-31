@@ -211,8 +211,18 @@ test('first Umm al-Qura close distinguishes a gap after the opening balance from
   expect(due(s,[],'2027-01-03')).toEqual([]);
   expect(entitlement(s,'2027-01-12').days).toBe(21);
   expect(()=>due(s,[],'2027-01-12')).toThrow('accrualPolicy');
+  const basis={from:'2026-12-18',through:'2026-12-22',policyId:'p',version:1};
+  const covered={...s,openingCoverage:basis};
+  const rows=due(covered,[],'2027-01-12');
+  expect(rows.map(r=>r.from)).toEqual(['2026-12-18','2026-12-23']);
+  expect(rows[0].through).toBe(basis.through);
+  expect(due(covered,rows,'2027-01-12')).toEqual([]);
+  expect(()=>entitlement(covered,basis.from)).toThrow('policy');
+  for(const invalid of [{version:2},{policyId:'other'},{through:'2026-12-21'},{from:'2026-12-19'}]){
+    expect(()=>due({...s,openingCoverage:{...basis,...invalid}},[],'2027-01-12')).toThrow('accrualPolicy');
+  }
   s.policies[0].effective='2026-12-18';
-  expect(due(s,[],'2027-01-12').length).toBeGreaterThan(0);
+  expect(sum(due(s,[],'2027-01-12'))).toEqual(sum(rows));
 });
 test('only configured retroactive rules permit historical previews, with a 30 day inclusive window',()=>{
   const s=sample();

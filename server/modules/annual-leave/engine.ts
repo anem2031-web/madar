@@ -6,6 +6,7 @@ import {Days,zero} from './math.ts';
 import {annualCoverage} from './coverage.ts';
 type Calendar='gregorian'|'hijri';
 export type Inputs=LeaveData & {joined:string;today:string;branchId:string;
+  openingCoverage?:{from:string;through:string;policyId:string;version:number};
   clocks:{effectiveDate:string;calendarKind:Calendar;revision:number}[];
   policies:Annual[];holidays:HolidayFields[];exceptions:ExceptionFields[];holidayIds:string[];
   agreements:{effective:string;days:number;revision:number}[];routing:Routing|null};
@@ -38,7 +39,16 @@ export function entitlement(s:Inputs,d:string){
 }
 function rateForPolicy(s:Inputs,d:string,missing:'policy'|'accrualPolicy'){
   const start=service(s,d),cal=clock(s,d).calendarKind;
-  const rule=activePolicy(s.policies,d)??stop(missing);
+  let rule:Annual|undefined=activePolicy(s.policies,d);
+  // A verified opening gap can affect accrual only. Leave dates still need their own live policy.
+  const gap=s.openingCoverage;
+  if(!rule&&missing==='accrualPolicy'&&gap&&d>=gap.from&&d<=gap.through&&
+      s.opening.mode==='verified'&&s.opening.matched&&s.opening.through&&
+      shiftDate(s.opening.through,1)===gap.from){
+    rule=s.policies.find(p=>p.id===gap.policyId&&p.version===gap.version&&!p.cancelled&&
+      p.effective===shiftDate(gap.through,1));
+  }
+  if(!rule)stop(missing);
   const senior=d>=anniversary(start,5,cal);
   if(!(senior?rule.definition.senior:rule.definition.annual))stop('policy');
   const minimum=Math.max(senior?30:21,Number(senior?rule.definition.senior:rule.definition.annual));
@@ -112,8 +122,8 @@ export function accruals(s:Inputs,from:string,through:string){
     const last=rows.at(-1)!,next=shiftDate(last.through,1);
     const cal=clock(s,year).calendarKind;
     if(yearStart(s,next,cal)!==next||rows.some(r=>clock(s,r.from).calendarKind!==cal))continue;
-    const rate=entitlement(s,year).days;
-    if(rows.some(r=>entitlement(s,r.from).days!==rate))continue;
+    const rate=rateForPolicy(s,year,'accrualPolicy').rate.days;
+    if(rows.some(r=>rateForPolicy(s,r.from,'accrualPolicy').rate.days!==rate))continue;
     const total=rows.reduce((v,r)=>v.add(r.amount),zero);
     const missing=Days.decimal(String(rate)).add(total.scale(-1));
     if(missing.n>0n)last.amount=last.amount.add(missing);

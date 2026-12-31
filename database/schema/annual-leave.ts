@@ -19,6 +19,8 @@ export const agreements=mysqlTable('annual_agreements',{
   actorId:actor(),at:utcTimestamp('recorded_at').notNull()
 },t=>[primaryKey({columns:[t.employeeId,t.revision]}),index('ix_agreement_effective').on(t.employeeId,t.effective,t.revision),index('ix_agreement_actor').on(t.actorId)]);
 
+// accrual_basis is non-monetary (0/1). Its source and part pin the annual
+// policy ID and version for the employee's verified opening gap only.
 export const annualEntries=mysqlTable('annual_entries',{
   id:identifier('id').notNull(),employeeId:employee(),effective:day('effective_on').notNull(),
   kind:asciiKey('kind',{length:20}).notNull(),source:asciiKey('source_key',{length:80}).notNull(),

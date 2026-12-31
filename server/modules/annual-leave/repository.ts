@@ -5,7 +5,8 @@ import {employees,agreements,consentRules,annualEntries,annualPolicies,operation
 import type {DatabaseTransaction as Tx} from '../../core/database/connection.ts';
 import {leaveTransaction} from '../employees/leave-repository.ts';
 import {guardRevision} from '../leave-configuration/revision.ts';
-import {stop,type Inputs} from './engine.ts';
+import {stop,valid,type Inputs} from './engine.ts';
+import {maxEffectiveDate} from '../../core/operational-day/index.ts';
 import {Days} from './math.ts';
 import {records,held} from '../leave-requests/records.ts';
 import {total} from '../leave-requests/policy.ts';
@@ -38,11 +39,17 @@ export async function snapshot(tx:Tx,id:string,now:Date,secret:string,lock:boole
   const requests=await records(tx,id,lock);
   const entryQuery=tx.select().from(annualEntries).where(eq(annualEntries.employeeId,id)).orderBy(desc(annualEntries.effective),desc(annualEntries.id));
   const list=await (lock?entryQuery.for('update'):entryQuery);
-  const entries=list.map(r=>({...r.details,kind:r.kind,effective:r.effective,id:r.id,source:r.source,part:r.part,amount:new Days(BigInt(r.numerator),BigInt(r.denominator))}));
+  const markers=list.filter(r=>r.kind==='accrual_basis');
+  const basis=markers[0];
+  if(markers.length>1||basis&&(BigInt(basis.numerator)!==0n||BigInt(basis.denominator)!==1n||
+    basis.effective!==basis.details.from||!valid(basis.details.from)||!valid(basis.details.through)||
+    basis.details.from>basis.details.through||basis.details.through>=maxEffectiveDate))stop('settlement');
+  const entries=list.filter(r=>r.kind!=='accrual_basis').map(r=>({...r.details,kind:r.kind,effective:r.effective,id:r.id,source:r.source,part:r.part,amount:new Days(BigInt(r.numerator),BigInt(r.denominator))}));
   const calendar=await tx.select().from(holidays).where(or(isNull(holidays.branchId),eq(holidays.branchId,employee.branchId))).orderBy(asc(holidays.id));
   const exceptions=await tx.select().from(holidayExceptions).where(eq(holidayExceptions.employeeId,id));
   const [routing]=await tx.select().from(leaveRouting).where(eq(leaveRouting.scope,'annual'));
   const s:Inputs={...data,today,joined:employee.joined,branchId:employee.branchId,clocks:versions,agreements:changes,
+    openingCoverage:basis?{from:basis.details.from,through:basis.details.through,policyId:basis.source,version:basis.part}:undefined,
     policies,holidays:calendar,holidayIds:calendar.map(h=>h.id),exceptions,routing:routing?.options??null};
   const revision=createHmac('sha256',secret).update(JSON.stringify([id,employee.version,clock.revision,today,clock.day,setting.revision,
     configRevision,changes.map(c=>c.revision),list.map(r=>r.id),requests.map(x=>[x.request.id,x.request.revision])])).digest('hex');
