@@ -1,4 +1,9 @@
-import {test,expect} from 'vitest';
+import {test,expect,vi} from 'vitest';
+import {advanceEntries,resolve,validateResolution} from '../leave-requests/finance.ts';
+import {allocate} from '../leave-requests/policy.ts';
+import * as repository from './repository.ts';
+import {annualEntries,resolutions,settlements,employeeLinks,annualReferrals} from '../../../database/schema/index.ts';
+import {nextServiceYear} from './engine.ts';
 import {randomUUID} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {calendarDates,shiftDate} from '../../core/operational-day/index.ts';
@@ -21,6 +26,61 @@ const employeeId=randomUUID(),revision='a'.repeat(64);
 const snapshot=(s:Inputs):Snapshot=>({s,entries:[],revision,clock:{asOf:s.today,day:s.today,revision:1,next:null},
   setting:{required:true,revision:0},changes:[]});
 const cmd={kind:'agreement',revision,operationId:randomUUID(),employeeId,effective:'2026-12-01',days:24} as const;
+test('advance uses the employee anniversary and only consumes credits earned in that year',()=>{
+  const s=sample('2026-12-01'),x=snapshot(s);
+  const start='2027-01-03',end='2027-01-09',year='2027-12-01';
+  expect(nextServiceYear(s.joined,end,s.clocks)).toBe(year);
+  expect(nextServiceYear(s.joined,year,s.clocks)).toBe('2028-12-01');
+  expect(nextServiceYear('2024-02-29','2025-02-10',[{calendarKind:'gregorian',effectiveDate:'2024-02-29'}])).toBe('2025-02-28');
+  expect(nextServiceYear(s.joined,end,[{calendarKind:'hijri',effectiveDate:s.joined}])).toBe(anniversary(s.joined,1,'hijri'));
+  const rows=advanceEntries(x,'set',start,end,new Days(2n),year);
+  const credits=due(s,rows,'2028-02-01');
+  const posted=[...rows,...credits];
+  expect(statement(s,posted,'2027-12-01').text()).toBe('21.00');
+  expect(statement(s,posted,'2028-01-01').text()).toBe('21.00');
+  expect(statement(s,posted,'2028-02-01').text()).toBe('22.50');
+  expect(statement(s,rows,'2028-02-01',credits).text()).toBe('22.50');
+  expect(allocate({...s,today:'2028-01-01'},posted,[],new Days(21n))).toHaveLength(1);
+  expect(()=>advanceEntries(x,'set',start,end,new Days(22n),year)).toThrow('advanceLimit');
+  expect(()=>advanceEntries(x,'set',start,end,new Days(1n),'2028-01-01')).toThrow('advanceInvalid');
+  expect(()=>advanceEntries({...x,s:{...s,today:year}},'set',start,end,new Days(1n),year)).toThrow('advanceInvalid');
+});
+test('review does not post, approval posts once and stale approval is rejected',async()=>{
+  const s=sample('2026-12-01'),x={...snapshot(s),requests:[],heldDays:zero,routing:{
+    id:randomUUID(),scope:'annual',approverRole:null,reviewerRole:null,approverBackup:null,reviewerBackup:null,options:{},version:1
+  }};
+  const read=vi.spyOn(repository,'snapshot').mockResolvedValue(x);
+  try{
+    const row={id:randomUUID(),employeeId,state:'pending',revision:1,unit:'days',numerator:'2',denominator:'1',start:'2027-01-03',end:'2027-01-09'};
+    const history:unknown[]=[],ledger:unknown[]=[];
+    const tx={
+      select:()=>({from:(table:unknown)=>{
+        const query={where:()=>query,innerJoin:()=>query,limit:()=>query,for:()=>table===settlements?[row]:table===employeeLinks?[]:
+          table===annualReferrals?[{id:'source'}]:[history.at(-1)]};
+        return query;
+      }}),
+      insert:(table:unknown)=>({values:(value:unknown)=>{
+        if(table===resolutions)history.push(value);
+        else if(table===annualEntries)ledger.push(...value as unknown[]);
+        else throw Error('unexpected insert');
+      }}),
+      update:()=>({set:(fields:object)=>({where:()=>Object.assign(row,fields)})})
+    } as unknown as Parameters<typeof resolve>[0];
+    const proposal={treatment:'nextYear',targetYear:'2027-12-01',reason:'test',reference:'ref',amount:'0',month:''} as const;
+    expect(()=>validateResolution(proposal,true)).toThrow();
+    expect(()=>validateResolution({...proposal,amount:'1'},false)).toThrow();
+    const actor=randomUUID(),execute=(c:Parameters<typeof resolve>[1])=>resolve(tx,c,actor,'2026-12-30',new Date(),'secret');
+    await execute({op:'reviewMoney',id:row.id,revision:1,operationId:randomUUID(),proposal});
+    expect(ledger).toHaveLength(0);
+    expect(row.state).toBe('pending');
+    const approve={op:'approveMoney',id:row.id,revision:2,operationId:randomUUID()} as const;
+    await execute(approve);
+    expect(row.state).toBe('resolved');
+    expect(ledger).toEqual([expect.objectContaining({kind:'opening'}),expect.objectContaining({kind:'advance',source:row.id,numerator:'-2',effective:proposal.targetYear})]);
+    await expect(execute(approve)).rejects.toThrow('stale');
+    expect(history).toHaveLength(2);
+  }finally{read.mockRestore()}
+});
 test('effective minimum, preserved benefits and actual weighted full month',()=>{
   const s=sample('2021-11-16');
   expect(entitlement(s,'2026-11-15').days).toBe(21);

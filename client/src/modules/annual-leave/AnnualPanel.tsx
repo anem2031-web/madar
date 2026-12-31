@@ -101,7 +101,7 @@ export function AnnualPanel({employeeId,language,permissions,disabled,accessHand
       <details><summary data-activity="details">{t('details')}</summary>
         <p>{t('initial')} <bdi>{b.opening??'—'}</bdi> · {t('reserved')} {b.reserved}</p>
         {b.prior.map((r,i)=><p key={i}><bdi className="break-all">{r.reference}</bdi> · <bdi>{r.start} – {r.end}</bdi> · {r.days} · {t(r.included?'included':'deducted')}</p>)}
-        {b.entries.map((e,i)=><p className="break-all" key={i}><bdi>{e.effective}</bdi> · <bdi>{e.from} – {e.through}</bdi> · {e.amount} · {e.kind==='opening'?t('initial'):e.kind==='used'?t('used'):t('monthly')} · <bdi>{e.year==='opening'?t('initial'):e.year}</bdi></p>)}
+        {b.entries.map((e,i)=><p className="break-all" key={i}><bdi>{e.effective}</bdi> · <bdi>{e.from} – {e.through}</bdi> · {e.amount} · {e.kind==='opening'?t('initial'):e.kind==='used'?t('used'):e.kind==='advance'?t('advance'):t('monthly')} · <bdi>{e.year==='opening'?t('initial'):e.year}</bdi></p>)}
         {b.next&&<button data-activity="more" type="button" className="control" onClick={()=>run({kind:'balance',employeeId,before:b.next!})}>{t('more')}</button>}
         {!!b.history.length&&<h4>{t('history')}</h4>}
         {b.history.map((h,i)=><p key={i}><bdi>{h.effective} · {h.previous} → {h.days}</bdi></p>)}

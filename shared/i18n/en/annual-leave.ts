@@ -13,6 +13,7 @@ export default {
   deducted: "Deducted separately",
   annual: "Agreed annual leave days",
   monthly: "Monthly accrual",
+  advance: "Leave advance against monthly accruals for the specified year",
   effective: "Effective from",
   history: "Agreement history",
   more: "Show more",

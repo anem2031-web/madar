@@ -1,6 +1,6 @@
 import {maxFiles} from '../../../shared/annual-leave/files.ts';
 import {Days,zero} from '../annual-leave/math.ts';
-import {openingEntries,type Entry} from '../annual-leave/ledger.ts';
+import {activeEntries,openingEntries,type Entry} from '../annual-leave/ledger.ts';
 import {opening,valid,type Inputs} from '../annual-leave/engine.ts';
 import {isRequestId} from '../../../shared/errors/contracts.ts';
 import type {Input,Operation,Failure} from '../../../shared/annual-leave/workflow.ts';
@@ -51,7 +51,7 @@ export function allocate(s:Inputs,entries:Entry[],others:Portion[],amount:Days):
   const add=(k:string,v:Days)=>buckets.set(k,(buckets.get(k)??zero).add(v));
   const initial=openingEntries(s);
   for(const e of initial)add(e.year,e.amount);
-  for(const e of entries)if(e.kind!=='opening'&&e.effective<=s.today)add(e.year,e.amount);
+  for(const e of activeEntries(entries,s.today))add(e.year,e.amount);
   for(const p of others)add(p.year,new Days(-BigInt(p.n),BigInt(p.d)));
   const o=opening(s);
   let skip=o.initial.add(o.net.scale(-1));

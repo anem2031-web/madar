@@ -58,6 +58,12 @@ export function opening(s:Inputs){
   return {from,initial,net,reserved};
 }
 export type Portion={from:string;through:string;effective:string;year:string;amount:Days;source:string};
+export function nextServiceYear(joined:string,end:string,clocks:Pick<Inputs['clocks'][number],'effectiveDate'|'calendarKind'>[]){
+  const cal=clocks.find(v=>v.effectiveDate<=end)?.calendarKind;
+  if(!cal||end<joined)return;
+  const years=Number(calendarDates('gregorian',end)[cal].slice(0,4))-Number(calendarDates('gregorian',joined)[cal].slice(0,4));
+  return anniversary(joined,years,cal)>end?anniversary(joined,years,cal):anniversary(joined,years+1,cal);
+}
 function yearStart(s:Inputs,d:string,cal:Calendar){
   const years=Number(calendarDates('gregorian',d)[cal].slice(0,4))-Number(calendarDates('gregorian',s.joined)[cal].slice(0,4));
   const first=anniversary(s.joined,years,cal);

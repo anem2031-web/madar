@@ -66,7 +66,7 @@ export function createOperations(db:DatabaseConnection,auth:AuthService,secret:s
               switch(c.op){
                 case 'configure':return configure(tx,c,user.id,at);
                 case 'salary':return salary(tx,c,user.id,at);
-                case 'reviewMoney':case 'approveMoney':return resolve(tx,c,user.id,at);
+                case 'reviewMoney':case 'approveMoney':return resolve(tx,c,user.id,at,now,secret);
                 case 'file':case 'decide':return writeCase(tx,user,c,now,secret);
               }
             }});

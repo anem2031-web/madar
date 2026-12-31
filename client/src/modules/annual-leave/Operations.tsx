@@ -106,16 +106,18 @@ function Review({t,save,item:r,permissions}:FormProps&{item:MoneyItem;permission
     <strong><bdi>{r.number}</bdi> · {r.employee} · {r.state==='resolved'?t.resolved:r.state==='closed'?t.closed:t.pending}</strong>
     <p><bdi>{r.source}</bdi> · <bdi>{r.start} – {r.end}</bdi> · {r.amount} {r.unit==='days'?t.days:t.minutes}</p>
     {r.suggested&&<p>{t.suggested} {r.suggested}</p>}
-    {p&&<div className={card}><strong>{t[p.treatment]} · {p.amount} · {p.month}</strong><p>{p.reason} · {p.reference}</p>
+    {p&&<div className={card}><strong>{t[p.treatment]} · {p.treatment==='nextYear'?<bdi>{p.targetYear}</bdi>:p.amount+' · '+p.month}</strong><p>{p.reason} · {p.reference}</p>
       {r.state==='pending'&&permissions.includes(permits.approveMoney)&&<button data-activity="apply" type="button" className="control"
         onClick={()=>save({op:'approveMoney',id:r.id,revision:r.revision})}>{t.confirm}</button>}</div>}
     {r.state==='pending'&&permissions.includes(permits.reviewMoney)&&<details><summary data-activity="details">{t.review}</summary>
       <div className={grid}><Select label={t.treatment} value={treatment} change={v=>set(v as Treatment)}
-        values={[['',t.choose],['waive',t.waive],['gift',t.gift],Number(r.amount)<0?['credit',t.credit]:['deduct',t.deduct]]}/>
+        values={[['',t.choose],['waive',t.waive],['gift',t.gift],...(r.targetYear?[['nextYear',t.nextYear]]:[]),Number(r.amount)<0?['credit',t.credit]:['deduct',t.deduct]]}/>
+      {treatment==='nextYear'&&<p role="status">{t.advanceHint} <bdi>{r.targetYear}</bdi> · {r.amount} {t.days}</p>}
       {(['amount','month','reason','reference'] as const).map(k=>!paid&&(k==='month'||k==='amount')?null:<Field key={k}
         label={t[k]} type={k==='month'?'month':'text'} value={fields[k]} change={v=>update({...fields,[k]:v})}/>)}</div>
       <button data-activity="save" className="control" type="button" disabled={!treatment} onClick={()=>treatment&&save({op:'reviewMoney',
-        id:r.id,revision:r.revision,proposal:{...fields,treatment,month:paid?fields.month:'',amount:paid?fields.amount:'0'}})}>{t.review}</button>
+        id:r.id,revision:r.revision,proposal:{...fields,treatment,month:paid?fields.month:'',amount:paid?fields.amount:'0',
+          ...(treatment==='nextYear'?{targetYear:r.targetYear}:{})}})}>{t.review}</button>
     </details>}
   </article>;
 }

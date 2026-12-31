@@ -27,10 +27,10 @@ export type CaseRow=Period&{proof:boolean;settingRevision:number;id:string;emplo
   files:import('./files.ts').FileInfo[];append:boolean;actions:Decision[];deadline:string|null;reminder:'due'|'expired'|null};
 export const decisions=['approve','reject','return','withdraw','resubmit','extend'] as const;
 export type Decision=typeof decisions[number];
-export type Treatment='waive'|'gift'|'deduct'|'credit';
-export type Resolution={treatment:Treatment;amount:string;month:string;reference:string;reason:string};
+export type Treatment='waive'|'gift'|'deduct'|'credit'|'nextYear';
+export type Resolution={treatment:Treatment;amount:string;month:string;reference:string;reason:string;targetYear?:string};
 export type MoneyItem={id:string;revision:number;employee:string;number:string;source:string;unit:string;amount:string;
-  start:string;end:string;state:string;proposal:Resolution|null;suggested:string|null};
+  start:string;end:string;state:string;proposal:Resolution|null;suggested:string|null;targetYear?:string};
 export type Read={op:'settings'}|{op:'choices'}|{op:'wages';employeeId:string}|
   {op:'cases'|'money';due?:boolean;page:number;employeeId?:string};
 export type Write=({op:'configure';options:Options;revision:number;version:number}|

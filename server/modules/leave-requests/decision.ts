@@ -17,7 +17,7 @@ import {snapshot} from '../annual-leave/repository.ts';
 import {preview} from '../annual-leave/engine.ts';
 import {annualCoverage} from '../annual-leave/coverage.ts';
 import {Days} from '../annual-leave/math.ts';
-import {statement,openingEntries,sum,due} from '../annual-leave/ledger.ts';
+import {statement,openingEntries,due} from '../annual-leave/ledger.ts';
 import {referAnnualShortfall} from '../settlements/annual.ts';
 import {records,held,type RecordRow} from './records.ts';
 import {allocate,total,fail,destination} from './policy.ts';
@@ -98,7 +98,7 @@ export async function prepare(tx:Tx,user:AuthUser,c:Change,now:Date,secret:strin
     balance=statement(s,entries,s.today);
     // The retroactive submission window is checked at first filing, not again while waiting for a decision.
     const source=row?{...s,routing:{...s.routing,retro:'unlimited' as const}}:s;
-    const expected=statement(s,entries,start).add(sum(due(s,entries,start))).add(otherHolds.scale(-1));
+    const expected=statement(s,entries,start,due(s,entries,start)).add(otherHolds.scale(-1));
     calculation=preview(source,start,end,balance.add(otherHolds.scale(-1)),expected);
     const through=shiftDate(end,calculation.extension);
     if(requests.some(({request:r,step})=>r.id!==c.id&&r.start<=through&&shiftDate(r.end,step.calculation.extension)>=start))fail('overlap');

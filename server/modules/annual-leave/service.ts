@@ -16,7 +16,7 @@ import {authTransaction,permissionSetReader,sqlUtc} from '../auth/repository.ts'
 import {RevisionConflict} from '../leave-configuration/revision.ts';
 import {snapshot,rule,type Snapshot} from './repository.ts';
 import {Problem,stop,valid,entitlement,preview,opening} from './engine.ts';
-import {statement,sum,due} from './ledger.ts';
+import {statement,due} from './ledger.ts';
 import {zero} from './math.ts';
 
 const keys={settings:[],configure:['revision','required','operationId'],balance:['employeeId','before','effective'],
@@ -71,7 +71,7 @@ export function readBalance(x:Snapshot,c:Extract<Request,{kind:'balance'|'previe
     if(x.requests?.some(({request:r})=>r.start<=c.end&&r.end>=c.start))stop('booking');
     const available=statement(s,entries,s.today).add(held.scale(-1));
     if(c.start<s.today)due(s,entries,s.today);
-    const expected=statement(s,entries,c.start).add(sum(due(s,entries,c.start))).add(held.scale(-1));
+    const expected=statement(s,entries,c.start,due(s,entries,c.start)).add(held.scale(-1));
     return {kind:'preview',value:preview(s,c.start,c.end,available,expected)};
   }
   const effective=c.effective??s.today;

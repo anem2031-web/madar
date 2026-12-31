@@ -12,7 +12,20 @@ export function openingEntries(s:Inputs):Entry[]{
   return entries;
 }
 export const sum=(entries:Portion[])=>entries.reduce((total,e)=>total.add(e.amount),zero);
-export function statement(s:Inputs,entries:Entry[],asOf:string){
+// Apply scheduled advances only against credits earned in their own service year.
+export function activeEntries(entries:Entry[],asOf:string){
+  const active=entries.filter(e=>e.effective<=asOf&&e.kind!=='opening');
+  const credits=new Map<string,Days>();
+  for(const e of active)if(e.kind==='monthly')credits.set(e.year,(credits.get(e.year)??zero).add(e.amount));
+  return active.map(e=>{
+    if(e.kind!=='advance')return e;
+    const remaining=credits.get(e.year)??zero;
+    const net=remaining.add(e.amount);
+    credits.set(e.year,net.n<0n?zero:net);
+    return net.n<0n?{...e,amount:remaining.scale(-1)}:e;
+  });
+}
+export function statement(s:Inputs,entries:Entry[],asOf:string,projected:Entry[]=[]){
   const o=opening(s);
   if(asOf<o.from)stop('opening');
   const recorded=entries.filter(e=>e.kind==='opening');
@@ -23,7 +36,7 @@ export function statement(s:Inputs,entries:Entry[],asOf:string){
   }
   if(!recorded.length&&entries.length)stop('settlement');
   if(!recorded.length)openingEntries(s);
-  const active=entries.filter(e=>e.effective<=asOf&&e.kind!=='opening');
+  const active=activeEntries([...entries,...projected],asOf);
   return o.net.add(sum(active));
 }
 // The oldest unposted period is the only starting point. Existing credits

@@ -3,7 +3,11 @@ import {wages,cases,settlements,employees,numberingIssuances as n,resolutions,em
 import {money,gross,showMoney,type Data,type Write,type Resolution,type Wage} from '../../../shared/annual-leave/operations.ts';
 import type {DatabaseTransaction as Tx} from '../../core/database/connection.ts';
 import {Days} from '../annual-leave/math.ts';
-import {valid} from '../annual-leave/engine.ts';
+import {randomUUID} from 'node:crypto';
+import {annualEntries,operationalDayVersions as time} from '../../../database/schema/index.ts';
+import {entitlement,nextServiceYear,valid} from '../annual-leave/engine.ts';
+import {openingEntries,statement,sum} from '../annual-leave/ledger.ts';
+import {snapshot,type Snapshot} from '../annual-leave/repository.ts';
 import {check,note,validateWage} from './operation-rules.ts';
 export async function readWages(tx:Tx,id:string):Promise<Data>{
   const history=await tx.select().from(wages).where(eq(wages.employeeId,id)).orderBy(desc(wages.revision));
@@ -28,7 +32,7 @@ export function estimate(history:{month:string;wage:Wage}[],dates:string[],facto
   return showMoney(Math.round(total*factor/30));
 }
 export async function moneyList(tx:Tx,page:number,withWage:boolean):Promise<Data>{
-  const rows=await tx.select({s:settlements,employee:employees.fullName,number:n.formattedNumber,proposal:resolutions.proposal})
+  const rows=await tx.select({s:settlements,employee:employees.fullName,joined:employees.joinedOn,number:n.formattedNumber,proposal:resolutions.proposal})
     .from(settlements).innerJoin(employees,eq(employees.id,settlements.employeeId)).innerJoin(n,eq(n.id,settlements.issuanceId))
     .leftJoin(resolutions,and(eq(resolutions.settlementId,settlements.id),eq(resolutions.revision,settlements.revision)))
     .orderBy(desc(settlements.createdAt),desc(settlements.id)).limit(26).offset(page*25);
@@ -40,24 +44,45 @@ export async function moneyList(tx:Tx,page:number,withWage:boolean):Promise<Data
     .where(inArray(annualReferrals.settlementId,ids));
   const history=withWage?await tx.select().from(wages).where(inArray(wages.employeeId,items.map(r=>r.s.employeeId)))
     .orderBy(desc(wages.month),desc(wages.revision)):[];
-  return {op:'money',more:rows.length>25,rows:items.map(({s,employee,number,proposal})=>{
+  const clocks=annual.length?await tx.select({effectiveDate:time.effectiveDate,calendarKind:time.calendarKind})
+    .from(time).orderBy(desc(time.effectiveDate),desc(time.revision)):[];
+  return {op:'money',more:rows.length>25,rows:items.map(({s,employee,joined,number,proposal})=>{
     const src=sources.find(a=>a.settlementId===s.id);
     const amount=new Days(BigInt(s.numerator),BigInt(s.denominator));
     const suggested=src&&src.action==='new'&&s.unit==='days'&&src.data.charge===Number(amount.n)/Number(amount.d)?
       estimate(history.filter(w=>w.employeeId===s.employeeId),src.data.dates,(100-Number(src.data.setting?.percent))/100):null;
-    return {id:s.id,revision:s.revision,employee,number,source:src?.number??annual.find(a=>a.id===s.id)?.number??'',
+    const referral=annual.find(a=>a.id===s.id);
+    const targetYear=referral&&s.state==='pending'&&s.unit==='days'&&amount.n>0n?nextServiceYear(joined,s.end,clocks):undefined;
+    return {id:s.id,revision:s.revision,employee,number,targetYear,source:src?.number??referral?.number??'',
       unit:s.unit,amount:amount.text(),start:s.start,end:s.end,state:s.state,proposal,suggested};
   })};
 }
 export function validateResolution(p:Resolution,negative:boolean){
   check(p&&note(p.reason)&&note(p.reference),'agreement');
-  check(['gift','waive','deduct','credit'].includes(p.treatment));
+  check(['gift','waive','deduct','credit','nextYear'].includes(p.treatment));
+  if(p.treatment==='nextYear'){
+    check(!negative&&p.month===''&&money(p.amount)===0&&typeof p.targetYear==='string'&&valid(p.targetYear),'advanceInvalid');
+  }else check(p.targetYear===undefined);
   if(p.treatment==='deduct'||p.treatment==='credit'){
     check(negative===(p.treatment==='credit')&&money(p.amount)>0&&valid(p.month+'-01'));
   }else check(p.month===''&&money(p.amount)===0);
-  return {treatment:p.treatment,month:p.month,reason:p.reason.trim(),reference:p.reference.trim(),amount:p.amount};
+  return {treatment:p.treatment,month:p.month,reason:p.reason.trim(),reference:p.reference.trim(),amount:p.amount,
+    ...(p.treatment==='nextYear'?{targetYear:p.targetYear}:{})};
 }
-export async function resolve(tx:Tx,c:Extract<Write,{op:'reviewMoney'|'approveMoney'}>,actorId:string,at:string){
+export function advanceEntries(x:Snapshot,source:string,start:string,end:string,amount:Days,targetYear:string){
+  const {s,entries}=x;
+  check(x.clock.day,'gap');
+  const year=nextServiceYear(s.joined,end,s.clocks);
+  check(year&&year===targetYear&&year>s.today&&amount.n>0n,'advanceInvalid');
+  check(s.clocks.find(c=>c.effectiveDate<=year)?.calendarKind===s.clocks.find(c=>c.effectiveDate<=end)?.calendarKind,'advanceInvalid');
+  check(!entries.some(e=>e.kind==='advance'&&e.source===source),'stale');
+  statement(s,entries,s.today);
+  const prior=sum(entries.filter(e=>e.kind==='advance'&&e.year===year));
+  check(Days.decimal(String(entitlement(s,year).days)).add(prior).add(amount.scale(-1)).n>=0n,'advanceLimit');
+  return [...(entries.some(e=>e.kind==='opening')?[]:openingEntries(s)),
+    {kind:'advance',source,part:0,effective:year,year,from:start,through:end,amount:amount.scale(-1)}];
+}
+export async function resolve(tx:Tx,c:Extract<Write,{op:'reviewMoney'|'approveMoney'}>,actorId:string,at:string,now:Date,secret:string){
   const [row]=await tx.select().from(settlements).where(eq(settlements.id,c.id)).for('update');
   check(row&&row.state==='pending'&&row.revision===c.revision,'stale');
   const [self]=await tx.select().from(employeeLinks).where(and(eq(employeeLinks.userId,actorId),eq(employeeLinks.employeeId,row.employeeId))).for('update');
@@ -67,6 +92,19 @@ export async function resolve(tx:Tx,c:Extract<Write,{op:'reviewMoney'|'approveMo
     eq(resolutions.revision,c.revision),eq(resolutions.decision,'review'))).for('update'))[0]:null;
   const p=c.op==='reviewMoney'?c.proposal:previous?.proposal;check(p,'stale');
   const proposal=validateResolution(p,BigInt(row.numerator)<0n),revision=c.revision+1;
+  if(proposal.treatment==='nextYear'){
+    const [source]=await tx.select({id:leaveRequests.id}).from(annualReferrals)
+      .innerJoin(leaveRequests,eq(annualReferrals.requestId,leaveRequests.id))
+      .where(and(eq(annualReferrals.settlementId,row.id),eq(leaveRequests.employeeId,row.employeeId),
+        eq(leaveRequests.state,'approved'),eq(leaveRequests.end,row.end))).limit(1).for('update');
+    check(source&&row.unit==='days'&&proposal.targetYear,'advanceInvalid');
+    const x=await snapshot(tx,row.employeeId,now,secret,true);
+    const changes=advanceEntries(x,row.id,row.start,row.end,new Days(BigInt(row.numerator),BigInt(row.denominator)),proposal.targetYear);
+    if(approve)await tx.insert(annualEntries).values(changes.map(e=>({
+      employeeId:row.employeeId,id:randomUUID(),actorId,at,kind:e.kind,source:e.source,part:e.part,effective:e.effective,
+      numerator:String(e.amount.n),denominator:String(e.amount.d),details:{from:e.from,through:e.through,year:e.year,revision:x.revision}
+    })));
+  }
   await tx.insert(resolutions).values({settlementId:c.id,revision,proposal,decision:approve?'approve':'review',actorId,at});
   await tx.update(settlements).set({state:approve?'resolved':'pending',revision}).where(eq(settlements.id,c.id));
   return {id:c.id,number:''};
