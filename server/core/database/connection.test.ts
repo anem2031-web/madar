@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PoolConnection } from 'mysql2/promise';
-import { manageDatabasePool } from './connection.ts';
+import { databaseCapacity, manageDatabasePool } from './connection.ts';
 
 function fixture(policy = { connectionLimit: 1, queueLimit: 1, acquisitionTimeoutMs: 100 }) {
   const commands: string[] = [];
@@ -26,6 +26,24 @@ function fixture(policy = { connectionLimit: 1, queueLimit: 1, acquisitionTimeou
 afterEach(() => vi.useRealTimers());
 
 describe('managed database ownership', () => {
+  it('admits three simultaneous reads per user for ten users and bounds overflow', async () => {
+    const { connection, resources } = fixture(databaseCapacity);
+    let release!: () => void;
+    const held = new Promise<void>(resolve => { release = resolve; });
+    const running = Array.from({ length: 10 }, () => connection.transaction(() => held));
+    const waiting = Array.from({ length: 20 }, () => connection.ping());
+    try {
+      expect(connection.diagnostics()).toMatchObject({ active: 10, waiting: 20, acquisitionTimeoutMs: 3000 });
+      await expect(connection.ping()).rejects.toMatchObject({ code: 'DB_BUSY' });
+    } finally {
+      release();
+      await Promise.all([...running, ...waiting]);
+      await connection.close();
+    }
+    expect(connection.diagnostics()).toMatchObject({ active: 0, waiting: 0, busy: 1, timedOut: 0, admitted: 30 });
+    expect(resources.every(resource => resource.release.mock.calls.length === 1)).toBe(true);
+  });
+
   it('uses the same gate for direct Drizzle queries, ping and both transaction entry points', async () => {
     const f = fixture();
     await f.connection.db.execute(sql`select 2`);

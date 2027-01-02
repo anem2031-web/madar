@@ -17,7 +17,7 @@ type Row=typeof annualEntries.$inferInsert;
 type Tx=WriteOperationsTransaction & {rows:Row[];appendAudit:(e:AuthAudit)=>void;insert:(table:unknown)=>{values:(rows:Row[])=>void}};
 vi.mock('../auth/repository.ts',()=>({authTransaction:(tx:Tx)=>tx,permissionSetReader:()=>undefined,sqlUtc:(at:Date)=>at.toISOString()}));
 vi.mock('../../core/write-operations/repository.ts',()=>({writeOperationsTransaction:(tx:Tx)=>tx}));
-vi.mock('./repository.ts',()=>({snapshot:(tx:Tx,employeeId:string,now:Date,secret:string,locked:boolean)=>{
+vi.mock('./repository.ts',()=>({snapshot:(tx:Tx,employeeId:string,now:Date,_secret:string,locked:boolean)=>{
   expect(typeof locked).toBe('boolean');
   const joined='2026-01-01',today=now.toISOString().slice(0,10);
   const s={joined,today,agreements:[],status:[{start:joined,status:'active'}],service:[],rest:[],

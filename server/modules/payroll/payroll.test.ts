@@ -46,6 +46,36 @@ describe('payslip PDF',()=>{
 });
 
 describe('payroll draft',()=>{
+  test('approved leave and settlement invalidate only the affected employee and cannot be counted twice',()=>{
+    const d=data(),other=randomUUID();
+    d.people.push({...person,id:other,number:'T2'});
+    d.rates.push({...rate,employeeId:other});
+    const preview=assemble(d,policy,month,0,{},'test');
+    const inputs=Object.fromEntries(preview.lines.map(l=>[l.id,{...entry,basis:l.input.basis}]));
+    const draft=()=>assemble(d,policy,month,0,inputs,'test');
+    const original=draft();
+    expect(original.issues).toBe(0);
+    const unaffected=original.lines.find(l=>l.id===other)!;
+    d.annual.push({employeeId,number:'Lev-2026-0001',start:'2026-12-08',end:'2026-12-09'});
+    const leave=draft().lines.find(l=>l.id===employeeId)!;
+    expect(leave.problems).toContain('evidence');
+    expect(leave.deductions).toBe(25000);
+    inputs[employeeId].basis=leave.input.basis;
+    expect(draft().issues).toBe(0);
+    d.approved.push(adjustment);
+    const changed=draft();
+    expect(changed.lines.find(l=>l.id===other)).toEqual(unaffected);
+    expect(changed.transfer).toBe(unaffected.transfer);
+    const affected=changed.lines.find(l=>l.id===employeeId)!;
+    expect(affected.problems).toContain('evidence');
+    inputs[employeeId].basis=affected.input.basis;
+    const checked=draft();
+    expect(checked.issues).toBe(0);
+    expect(checked.transfer).toBe(original.transfer-10000);
+    d.approved.push({...adjustment});
+    expect(draft).toThrow(/^conflict$/);
+  });
+
   test('deduct and credit once, ignore non-cash and different month',()=>{
     const d=data();
     d.approved=[adjustment,{...adjustment,id:randomUUID(),proposal:{...adjustment.proposal,treatment:'credit',amount:'50'}},

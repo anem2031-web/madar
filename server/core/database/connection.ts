@@ -3,7 +3,7 @@ import { createPool } from 'mysql2/promise';
 import type { Pool, PoolConnection } from 'mysql2/promise';
 import { createAcquisitionManager } from './acquisition.ts';
 
-export const databaseCapacity = { connectionLimit: 10, queueLimit: 10, acquisitionTimeoutMs: 3_000 } as const;
+export const databaseCapacity = { connectionLimit: 10, queueLimit: 20, acquisitionTimeoutMs: 3_000 } as const;
 
 /** The driver pool never queues. This manager owns the only admission queue. */
 export function manageDatabasePool(pool: Pick<Pool, 'getConnection' | 'end'>,

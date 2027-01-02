@@ -81,7 +81,7 @@ function canonical(value:unknown):string {
 }
 export function assemble(data:Awaited<ReturnType<typeof sources>>,config:Draft['policy'],month:string,revision:number,inputs:Inputs,secret:string):Draft{
   const dates=payDates(month,config.day,data.closures);
-  const {first,last}=monthBounds('gregorian',month+'-01');
+  const {first}=monthBounds('gregorian',month+'-01');
   const periods=group(data.periods), breaks=group(data.breaks), approved=group(data.approved);
   const events=group([...data.annual.map(a=>({...a,kind:'annual' as const})),...data.other]);
   const uncertain=new Set<string>();
