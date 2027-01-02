@@ -126,7 +126,7 @@ export function WorkspaceBody({language,permissions,items,pathname,blocked,onNav
    {items.filter(i=>i.path!=='/'&&!paths.includes(i.path)).map(item=><button data-activity="add" key={item.id} disabled={!info||busy||paths.length>=8} onClick={()=>toggle(item.path)}>☆ {item.label}</button>)}
   </>}
   {mode==='search'&&<>
-    <input type="search" maxLength={200} className="control w-full" aria-label={find} placeholder={t('صفحة أو اسم موظف أو رقمه','Page, employee name or number')} value={term} onChange={e=>{results([]);search(e.target.value)}}/>
+    <input type="search" maxLength={200} className="control w-full" aria-label={find} placeholder={t('صفحة أو اسم موظف أو رقمه أو مسماه','Page, name, employee number or job title')} value={term} onChange={e=>{results([]);search(e.target.value)}}/>
     {matches.map(item=><button data-activity="link" key={item.id} onClick={()=>go(item.path)}>{item.label}</button>)}
     {people.map(e=><button data-activity="details" key={e.id} onClick={()=>go('/employees',{employee:e.id})}>{ar?e.fullName:e.fullNameEn||e.fullName} · <bdi>{e.employeeNumber}</bdi></button>)}
     {!matches.length&&!people.length&&!searching&&<p>{t('لا توجد نتائج','No matches')}</p>}
@@ -134,7 +134,7 @@ export function WorkspaceBody({language,permissions,items,pathname,blocked,onNav
  </dialog>
  {!mode&&status}
  <Destination.Provider value={target}>
- {children(pathname==='/'&&permission&&<Dashboard {...{info,month,language,username,permissions,permission,go,write,shortcuts}} busy={busy||blocked} onMonth={v=>{if(v===month)return;set(prev=>prev&&({...prev,posts:prev.posts?.filter(p=>p.kind!=='event'),more:false}));selectMonth(v)}}/>,target)}
+ {children(pathname==='/'&&permission&&<Dashboard {...{info,month,language,username,permissions,permission,go,write,shortcuts}} busy={busy||blocked} onMonth={v=>{if(v===month)return;set(prev=>prev&&({...prev,birthdays:undefined,posts:prev.posts?.filter(p=>p.kind!=='event'),more:false}));selectMonth(v)}}/>,target)}
  </Destination.Provider>
  </>;
 }

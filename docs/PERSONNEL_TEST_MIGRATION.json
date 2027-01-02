@@ -1,0 +1,74 @@
+{
+  "target": "madartest",
+  "migration": "0021_personnel",
+  "digest": "e84cfb71b04fcebc81a7a6137d76318a5dceba2481e0b5f7b908da6c81aa9b6e",
+  "utc": "2027-01-02T10:41:11.452Z",
+  "backup": {
+    "path": "backups/madartest-pre-0021-3989caf5-21de-4880-85f9-2ec099d8154e.dpapi",
+    "sha256": "0be9d0574a03234e0eb05e28ccd15ef382ce79c046fa9709da2ce3c2ba2456b9",
+    "definitions": 59,
+    "verified": true
+  },
+  "baseline": {
+    "tables": 58,
+    "cols": 509,
+    "idx": 173,
+    "fk": 101,
+    "nonempty": {
+      "__drizzle_migrations": 21,
+      "payroll_source_guard": 1,
+      "permissions": 61
+    }
+  },
+  "baselineHash": "fc0337529fa0db1be32d3334425b2b0078e453c1fb5eec87c6fc757db95b5dd3",
+  "guardHash": "b90b96827a87a11368bc92aa9db13c7f0cc2d86154d8f19248c734fd2913bdff",
+  "historyVerified": 21,
+  "independentReadback": {
+    "tables": 60,
+    "cols": 528,
+    "idx": 181,
+    "fk": 107,
+    "nonempty": {
+      "__drizzle_migrations": 22,
+      "payroll_source_guard": 1,
+      "permissions": 97
+    },
+    "last": {
+      "id": 1340257,
+      "hash": "e84cfb71b04fcebc81a7a6137d76318a5dceba2481e0b5f7b908da6c81aa9b6e",
+      "created_at": 1798885615338
+    },
+    "guardUnchanged": true,
+    "grants": 0
+  },
+  "completed": 14,
+  "audit": [
+    {
+      "result": "denied",
+      "n": 7
+    },
+    {
+      "result": "success",
+      "n": 55
+    }
+  ],
+  "tests": [
+    "two accounts and three authenticated sessions",
+    "limited directory and three denials",
+    "concurrent bulk, atomic rollback, replay, changed payload, per-employee history",
+    "join and decision",
+    "exit and decision",
+    "confirm and decision",
+    "suspend and decision",
+    "successor and decision",
+    "insurance and decision",
+    "residence and decision",
+    "request and decision",
+    "discipline and decision",
+    "home vacancies, birthdays, organization and restricted projection",
+    "vacancy and decision",
+    "12 unique issuances and audit"
+  ],
+  "cleanVerified": true,
+  "checked": "2027-01-02T10:45:01.640Z"
+}

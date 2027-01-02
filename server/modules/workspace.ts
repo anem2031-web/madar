@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {and,or,eq,desc,lt,lte,gte,count,sql} from 'drizzle-orm';
-import {favorites,posts,employeeLinks,employees,branches,departments,leaveRequests as r,requestSteps as s,cases} from '../../database/schema/index.ts';
+import {personnel,favorites,posts,employeeLinks,employees,branches,departments,leaveRequests as r,requestSteps as s,cases} from '../../database/schema/index.ts';
 import {validDay,validFavorites,type Command,type Overview} from '../../shared/workspace.ts';
 import {getAllowedLandingPages} from '../../shared/permissions/pages.ts';
 import {permissionCodes,isPermissionCode} from '../../shared/permissions/catalog.ts';
@@ -13,7 +13,7 @@ import type {AuthRequest,AuthService} from './auth/service.ts';
 import type {AuthAudit} from './auth/store.ts';
 import {required} from './leave-requests/routing.ts';
 import {caseDue} from './leave-requests/cases.ts';
-import {leaveTransaction} from './employees/leave-repository.ts';
+import {leaveTransaction,statusAt} from './employees/leave-repository.ts';
 
 const deny=()=>{throw new AuthFault('AUTH_FORBIDDEN')};
 export function createWorkspace(db:DatabaseConnection,auth:AuthService){
@@ -59,8 +59,10 @@ export function createWorkspace(db:DatabaseConnection,auth:AuthService){
         if(prior.author!==user.id||prior.title!==c.title||prior.body!==c.body||prior.day!==c.day||prior.kind!==c.kind)return deny();
       }else await tx.insert(posts).values({id:c.id,author:user.id,kind:c.kind,day:c.day,title:c.title,body:c.body,createdAt:sqlUtc(now)});
     }else if(c.op==='header'||c.op==='home'){
-      if(required.every(can)){
-        const today=(await leaveTransaction(tx).leaveClock(now)).day;
+      const showReminders=required.every(can);
+      const clock=showReminders||(c.op==='home'&&can('employees.read'))?await leaveTransaction(tx).leaveClock(now):null;
+      if(showReminders){
+        const today=clock?.day??null;
         const due=today?and(eq(r.state,'returned'),or(and(eq(r.submittedBy,user.id),lte(s.reminder,today),gte(s.deadline,today)),
           user.roleCode==='hr'?lt(s.deadline,today):undefined)):sql`false`;
         const [counts]=await tx.select({pending:count(sql`case when ${r.state}='pending' then 1 end`),alerts:count(sql`case when ${due} then 1 end`)})
@@ -74,9 +76,21 @@ export function createWorkspace(db:DatabaseConnection,auth:AuthService){
           const [link]=await tx.select().from(employeeLinks).where(eq(employeeLinks.userId,user.id));
           data.linked=link?.employeeId??null;
         }
+        const asOf=can('employees.read')?clock?.asOf??null:null;
+        const status=statusAt(asOf);
+        if(can('employees.read')&&can('personnel.vacancy.read')){
+          const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Riyadh'}).format(now);
+          data.vacancies=await tx.select({id:personnel.id,title:personnel.title,due:personnel.due}).from(personnel)
+            .where(and(eq(personnel.kind,'vacancy'),eq(personnel.stage,'open'),lte(personnel.start,date),gte(personnel.due,date))).orderBy(personnel.due);
+        }
+        if(can('employees.read')&&can('personnel.birthdays')){
+          const day=sql<string>`date_format(${employees.birthDate},'%m-%d')`;
+          data.birthdays=await tx.select({name:employees.fullName,en:employees.fullNameEn,day}).from(employees)
+           .where(and(sql`${status}='active'`,eq(sql`date_format(${employees.birthDate},'%m')`,c.month.slice(5)))).orderBy(day);
+        }
         if(can('employees.read')&&can('organization.read')){
           data.groups=await tx.select({branchId:branches.id,departmentId:departments.id,name:departments.name,nameEn:departments.nameEn,
-            branch:branches.name,branchEn:branches.nameEn,total:count(),active:count(sql`case when ${employees.employmentStatus}='active' then 1 end`)})
+            branch:branches.name,branchEn:branches.nameEn,total:count(),active:count(sql`case when ${status}='active' then 1 end`)})
             .from(employees).innerJoin(branches,eq(branches.id,employees.branchId)).innerJoin(departments,eq(departments.id,employees.departmentId))
             .groupBy(branches.id,departments.id,departments.name,departments.nameEn,branches.name,branches.nameEn).orderBy(branches.name,departments.name);
         }

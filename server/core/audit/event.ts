@@ -31,7 +31,7 @@ const organizationValueKeys = [...valueKeys, 'nameEn'];
 const leaveValueKeys = ['name', 'nameEn', 'state', 'policy', 'version'];
 const leaveActions = new Set(['leave_center.list', 'leave_center.detail', 'leave_center.create', 'leave_center.update', 'leave_center.create.replay', 'leave_center.update.replay']);
 const configActions = new Set(['ops_settings','ops_choices','ops_wages','ops_cases','ops_money','ops_configure','ops_salary','ops_file','ops_approve','ops_reject','ops_return','ops_withdraw','ops_resubmit','ops_extend','ops_reviewmoney','ops_approvemoney',
-  'workspace','favorites','publish','inbox','file_upload','file_view','file_download','read','search','preview','link','prepare','activate','cancel','routing','holiday','exception','replay','balance','estimate','agreement','consent','posting','referral','requests','submit','approve','reject','return','resubmit','withdraw'].map(key=>'leave_config.'+key));
+  'staff_read','staff_create','staff_decide','workspace','favorites','publish','inbox','file_upload','file_view','file_download','read','search','preview','link','prepare','activate','cancel','routing','holiday','exception','replay','balance','estimate','agreement','consent','posting','referral','requests','submit','approve','reject','return','resubmit','withdraw'].map(key=>'leave_config.'+key));
 const timeActions = new Set(['time_settings.current', 'time_settings.history', 'time_settings.detail', 'time_settings.preview',
   'time_settings.save', 'time_settings.correct', 'time_settings.save.replay']);
 const timeValueKeys = ['calendarKind', 'startMinute', 'endMinute', 'effectiveDate', 'version'];

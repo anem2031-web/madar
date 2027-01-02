@@ -73,7 +73,7 @@ export function createMemoryEmployeesStore(initialUsers: AuthUser[] = [], initia
             && (!input.departmentId || row.departmentId === input.departmentId)
             && (!input.employmentStatus || row.employmentStatus === input.employmentStatus)
             && (!input.cursor || normalized(row.employeeNumber) > input.cursor)
-            && (!input.q || row.fullName.includes(input.q) || row.fullNameEn?.includes(input.q)
+            && (!input.q || row.jobTitle.includes(input.q) || row.jobTitleEn?.includes(input.q) || row.fullName.includes(input.q) || row.fullNameEn?.includes(input.q)
               || normalized(row.employeeNumber).startsWith(input.q.toLowerCase())))
             .sort((a, b) => normalized(a.employeeNumber) < normalized(b.employeeNumber) ? -1 : 1).slice(0, limit);
           return Promise.all(rows.map(async row => {

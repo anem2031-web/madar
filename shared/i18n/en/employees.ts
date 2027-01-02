@@ -68,7 +68,7 @@ draftRetryHint: "The save result is uncertain. Repeat the same attempt to confir
   chooseBranchFirst: 'Choose a branch first', noDepartments: 'This branch has no departments. Add them in Branches and departments if you are authorized.',
   required: 'Required', optional: 'Optional', requiredHint: 'Fields marked Required must be completed. Dates use the Gregorian calendar.',
   numbersHint: 'Keep existing identifiers as entered. Leading zeroes are preserved; employee numbers are not generated automatically.',
-  search: 'Search', searchHint: 'Part of the Arabic or English name, or the start of an employee number', filters: 'Search and filters', applyFilters: 'Show results', clearFilters: 'Clear filters',
+  search: 'Search', searchHint: 'Part of the Arabic or English name or job title, or the start of an employee number', filters: 'Search and filters', applyFilters: 'Show results', clearFilters: 'Clear filters',
   list: 'Employees', empty: 'No employees match the current search and filters.', page: 'Page', previous: 'Previous', next: 'Next',
   refresh: 'Reload data', loading: 'Loading employees…', loadingDetails: 'Loading employee record…', loadingReferences: 'Loading branches and departments…',
   add: 'Add employee', edit: 'Edit employee details', details: 'Open record', profile: 'Employee record', chooseEmployee: 'Choose an employee to view their record.',

@@ -1,3 +1,4 @@
+import {Personnel,DirectoryBalance} from './Personnel.tsx';
 import {useContext} from 'react';
 import {Destination} from '../../app/layouts/destination.ts';
 import {Operations} from '../annual-leave/Operations.tsx';
@@ -24,8 +25,8 @@ type Editor = { kind: 'create'; savedDraft?: OpenEmployeeDraft } | { kind: 'upda
 type FilterDraft = { q: string; branchId: string; departmentId: string; employmentStatus: '' | EmployeeStatus };
 const blankFilters = (): FilterDraft => ({ q: '', branchId: '', departmentId: '', employmentStatus: '' });
 
-export function EmployeesScreen({ language, permissions, verificationPending, accessHandlers, foregroundActions }: {
-  language: Language; permissions: readonly string[]; verificationPending: boolean; accessHandlers: AccessFailureHandlers; foregroundActions: EmployeeForeground;
+export function EmployeesScreen({ role="",language, permissions, verificationPending, accessHandlers, foregroundActions }: {
+  role?:string; language: Language; permissions: readonly string[]; verificationPending: boolean; accessHandlers: AccessFailureHandlers; foregroundActions: EmployeeForeground;
 }) {
   const labels = employeeMessages[language];
   const employees = useEmployees(accessHandlers, foregroundActions);
@@ -37,6 +38,7 @@ export function EmployeesScreen({ language, permissions, verificationPending, ac
   const branches = useEmployeeBranches(referencesAllowed, accessHandlers);
   const departments = useEmployeeDepartments(filters.branchId, referencesAllowed, accessHandlers);
   const canCreate = permissions.includes('employees.create'), canUpdate = permissions.includes('employees.update');
+  const balances=['leave.balance.read','leave.annual.read'].every(p=>permissions.includes(p));
   const pageBlocked = employees.pending || verificationPending || employees.loading || employees.loadingDetails;
   const blocked = pageBlocked || draftDeleteLocked;
   const writeReviewRequired = employees.reviewRequired || !!employees.retryKind || employees.clientUpdateRequired;
@@ -54,6 +56,8 @@ export function EmployeesScreen({ language, permissions, verificationPending, ac
   const editorAllowed = editor?.kind === 'create' ? canCreate : canUpdate;
   return <section className="w-full min-w-0" aria-labelledby="employees-heading">
     <h2 id="employees-heading" className="card-title">{labels.heading}</h2><p className="card-description">{labels.description}</p>
+    {!editor&&!employees.accessInvalid&&<Personnel {...{language,permissions,foregroundActions,role}} vacancy={target.vacancy}
+      refresh={employees.refresh} select={employees.select} selected={employees.selected?.id} disabled={writesBlocked}/>}
     {!editor&&!employees.accessInvalid&&<Operations key={'ops'+(employees.selected?.id??'')+permissions.join()}
       employeeId={employees.selected?.id} {...{language,permissions,accessHandlers,foregroundActions}} disabled={writesBlocked}/>}
     {!editor&&!employees.accessInvalid&&!employees.selected&&['leave.annual.read','leave.balance.read','leave.requests.read'].every(p=>permissions.includes(p))&&
@@ -119,12 +123,12 @@ export function EmployeesScreen({ language, permissions, verificationPending, ac
       ? <p className="py-6 text-sm text-muted">{labels.empty}</p> : <div className="mt-4 min-w-0 overflow-x-auto rounded-xl border border-line">
         <table className="w-full min-w-[48rem] text-start text-sm"><caption className="sr-only">{labels.list}</caption>
           <thead className="border-b border-line bg-slate-50"><tr>{(['employeeNumber', 'fullName', 'branchId', 'departmentId', 'jobTitle', 'joinedOn', 'employmentStatus'] as const)
-            .map(field => <th scope="col" key={field} className="p-4 text-start font-semibold">{field === 'fullName' ? labels.employeeName : field === 'jobTitle' ? labels.jobTitleDisplay : labels[field]}</th>)}<th scope="col" className="p-4 text-start font-semibold">{labels.profile}</th></tr></thead>
+            .map(field => <th scope="col" key={field} className="p-4 text-start font-semibold">{field === 'fullName' ? labels.employeeName : field === 'jobTitle' ? labels.jobTitleDisplay : labels[field]}</th>)}{balances&&<th scope="col">{language==='ar'?'السنوية المتاحة':'Available annual leave'}</th>}<th scope="col" className="p-4 text-start font-semibold">{labels.profile}</th></tr></thead>
           <tbody>{employees.employees.map(employee => <tr key={employee.id} className="border-b border-line last:border-b-0">
             <td className="p-4"><bdi>{employee.employeeNumber}</bdi></td><td className="p-4"><bdi>{employeeLocalized(employee.fullName, employee.fullNameEn, language)}</bdi></td>
             <td className="p-4"><bdi>{employeeLocalized(employee.branchName, employee.branchNameEn, language)}</bdi></td><td className="p-4"><bdi>{employeeLocalized(employee.departmentName, employee.departmentNameEn, language)}</bdi></td>
             <td className="p-4"><bdi>{employeeLocalized(employee.jobTitle, employee.jobTitleEn, language)}</bdi></td><td className="p-4">{employeeDateLabel(employee.joinedOn, language)}</td>
-            <td className="p-4">{labels[employee.employmentStatus]}</td><td className="p-4"><button data-activity="details" type="button" className="control whitespace-nowrap" disabled={blocked}
+            <td className="p-4">{labels[employee.employmentStatus]}</td>{balances&&<td><DirectoryBalance key={employee.version} employeeId={employee.id} language={language} disabled={blocked}/></td>}<td className="p-4"><button data-activity="details" type="button" className="control whitespace-nowrap" disabled={blocked}
               onClick={() => { if (!employees.retryKind) setEditor(null); employees.select(employee.id); }}>{labels.details}</button></td>
           </tr>)}</tbody>
         </table>

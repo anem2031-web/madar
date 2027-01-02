@@ -7,7 +7,7 @@ import {sqlUtc} from '../../modules/auth/repository.ts';
 import {NumberingFault} from './errors.ts';
 import {calendarYearInRiyadh} from './formatter.ts';
 
-type Issue = {prefix:'Set'|'Lev'|'Pay'|'Slp'; actorId:string; operationId:string; now:Date; targetId:string; payloadHash:Buffer};
+type Issue = {prefix:'Hrm'|'Set'|'Lev'|'Pay'|'Slp'; actorId:string; operationId:string; now:Date; targetId:string; payloadHash:Buffer};
 
 // Called only inside the business transaction after authorization and receipt reservation.
 export async function issueNumber(tx:DatabaseTransaction,input:Issue){
@@ -26,7 +26,7 @@ export async function issueNumber(tx:DatabaseTransaction,input:Issue){
   else await tx.insert(numberingCounters).values({seriesId,periodKey,lastValue:sequenceValue});
   const formattedNumber=[prefix,year,String(sequenceValue).padStart(series.paddingWidth,'0')].join('-');
   const id=randomUUID();
-  const targetModule=({Set:'settlements',Lev:'leave_requests',Pay:'payroll',Slp:'payroll_slips'} as const)[prefix];
+  const targetModule=({Hrm:'personnel',Set:'settlements',Lev:'leave_requests',Pay:'payroll',Slp:'payroll_slips'} as const)[prefix];
   await tx.insert(numberingIssuances).values({id,seriesId,periodKey,sequenceValue,formattedNumber,
     configSnapshot:{code:series.code,prefix,format:series.format,paddingWidth:series.paddingWidth,
       resetPolicy:series.resetPolicy,version:series.version},

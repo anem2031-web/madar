@@ -44,6 +44,8 @@ function employeeListPredicate(input: EmployeeListInput, status: SQL | typeof em
     input.cursor ? gt(employees.employeeNumberKey, input.cursor) : undefined,
     input.q ? or(sql`${employees.employeeNumberKey} LIKE LOWER(${literalLike(input.q) + '%'}) ESCAPE '!'`,
       sql`${employees.fullName} LIKE ${'%' + literalLike(input.q) + '%'} ESCAPE '!'`,
+      sql`${employees.jobTitle} LIKE ${'%' + literalLike(input.q) + '%'} ESCAPE '!'`,
+      sql`${employees.jobTitleEn} LIKE ${'%' + literalLike(input.q) + '%'} ESCAPE '!'`,
       sql`${employees.fullNameEn} LIKE ${'%' + literalLike(input.q) + '%'} ESCAPE '!'`) : undefined,
   );
 }

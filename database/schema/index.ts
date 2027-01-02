@@ -1,3 +1,4 @@
+export * from './personnel.ts';
 export { auditEvents, auditOutbox } from './audit.ts';
 export { authThrottles, sessions, users } from './auth.ts';
 export * from './employee-leave.ts';

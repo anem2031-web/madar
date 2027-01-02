@@ -1,0 +1,15 @@
+.staff {margin-block:16px;color:var(--ink);font-size:var(--type-copy)}
+.staff>label,.staff-grid label,.staff-bar label {display:grid;gap:6px;min-width:0}
+.staff>label {max-width:360px}
+.staff .control {max-width:100%;min-width:0}
+.staff-panel {display:grid;min-width:0;gap:14px;margin-top:12px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--glass);overflow-wrap:anywhere}
+.staff-bar {display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.staff-grid {display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));min-width:0}
+.staff textarea {min-height:95px;width:100%;white-space:pre-wrap}
+.staff article,.staff details,.staff-list,.staff-message {min-width:0;padding:12px;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+.staff article p {margin-block:8px;white-space:pre-wrap}
+.staff-record {width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));align-items:center;text-align:start;gap:8px;color:var(--brand-dark)}
+.staff summary,.staff-record {cursor:pointer}
+.staff-list {max-height:320px;overflow:auto}
+.staff-list label {display:block;padding:8px}
+.staff details button {margin:5px;white-space:normal;height:auto}

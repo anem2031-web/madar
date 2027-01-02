@@ -1,0 +1,53 @@
+{
+  "target": "madar",
+  "migration": "0021_personnel",
+  "digest": "e84cfb71b04fcebc81a7a6137d76318a5dceba2481e0b5f7b908da6c81aa9b6e",
+  "decision": "D-355",
+  "followUp": "C-582",
+  "backup": {
+    "protection": "Windows DPAPI CurrentUser",
+    "scope": "Schema, migration history, permissions, grants, overrides and business fingerprints. No business row backup.",
+    "path": "backups/madar-pre-0021-2e60dd7f-58d3-4998-81e2-295a740bd042.dpapi",
+    "sha256": "1abae098dea3b372261911178a9d757ce299795961fd8650d7d93d48eeeba9b9",
+    "definitions": 59,
+    "verified": true
+  },
+  "baseline": {
+    "tablesN": 58,
+    "cols": 509,
+    "idx": 173,
+    "fk": 101,
+    "perms": 71,
+    "last": {
+      "id": 270001,
+      "hash": "93a434c76edefecee149bd33adf3f4ce76c90d26f67809433b190d9ff1e76255",
+      "created_at": 1798880099986
+    },
+    "grants": 46,
+    "overrides": 4
+  },
+  "historyVerified": 21,
+  "utc": "2027-01-02T10:49:26.149Z",
+  "completed": 14,
+  "registered": true,
+  "independentReadback": {
+    "tablesN": 60,
+    "cols": 528,
+    "idx": 181,
+    "fk": 107,
+    "perms": 107,
+    "last": {
+      "id": 270002,
+      "hash": "e84cfb71b04fcebc81a7a6137d76318a5dceba2481e0b5f7b908da6c81aa9b6e",
+      "created_at": 1798885615338
+    },
+    "grants": 46,
+    "overrides": 4
+  },
+  "grantsAndOverridesIdentical": true,
+  "newTablesEmpty": true,
+  "priorSchemaIntact": true,
+  "businessTablesCompared": 52,
+  "changedBusinessTables": [],
+  "verifiedAt": "2027-01-02T10:50:29.874Z"
+}

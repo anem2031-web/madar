@@ -88,7 +88,7 @@ export function Dashboard(props:Props){
  const [company,show]=useState(false);
  const groups=info?.groups,total=groups?.reduce((a,g)=>a+g.total,0)??0,active=groups?.reduce((a,g)=>a+g.active,0)??0;
  const board=permissions.includes('workspace.read');
- const canCompany=board||['organization.read','employees.read'].every(p=>permissions.includes(p));
+ const canCompany=board||permissions.includes('personnel.vacancy.read')||permissions.includes('personnel.birthdays')||['organization.read','employees.read'].every(p=>permissions.includes(p));
  return <div className="m8-home">
  <div className="m8-line"><h2>{t('مرحبًا، ','Welcome, ')}<bdi>{username}</bdi> · <bdi>{today()}</bdi></h2>
  {canCompany&&<div className="m8-tabs"><button data-activity="tab" aria-pressed={!company} onClick={()=>show(false)}>{t('الشخصية','Personal')}</button>
@@ -107,6 +107,10 @@ export function Dashboard(props:Props){
  {!!total&&<h3>{t('توزيع الموظفين حسب القسم','Employees by department')}</h3>}
  {groups.map(g=><button data-activity="filter" className="m8-group" key={g.departmentId} onClick={()=>go('/employees',{filters:{branchId:g.branchId,departmentId:g.departmentId}})}>
  {ar?g.branch:g.branchEn||g.branch} · {ar?g.name:g.nameEn||g.name}<progress max={total} value={g.total}/>{g.total}</button>)}</section>}
+ {!!info?.vacancies?.length&&<section><h3>{t('الشواغر الداخلية','Internal vacancies')}</h3>
+ {info.vacancies.map(v=><button data-activity="details" key={v.id} onClick={()=>go('/employees',{vacancy:v.id})}>{v.title} · {t('الإقفال','Closes')} {v.due}</button>)}</section>}
+ {!!info?.birthdays?.length&&<section><h3>{t('مناسبات الميلاد','Birthdays')} · {props.month}</h3>
+ {info.birthdays.map((p,i)=><p key={i}><bdi>{p.day}</bdi> · {ar?p.name:p.en||p.name}</p>)}</section>}
  {board&&<div className="m8-panels"><section><h3>{t('تعاميم الشركة','Company announcements')}</h3>
  {permissions.includes('workspace.publish')&&<Publish {...props} t={t}/>}
  {info?.posts?.filter(p=>p.kind==='announcement').map(detail)}</section>

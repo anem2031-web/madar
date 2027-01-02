@@ -1,3 +1,4 @@
+import {createPersonnel} from '../personnel.ts';
 import {createWorkspace} from '../workspace.ts';
 import {touchSources} from '../payroll/source-guard.ts';
 import {createPayroll} from '../payroll/service.ts';
@@ -126,6 +127,6 @@ export function createConfigurationService(db:DatabaseConnection,auth:AuthServic
       return result.value;
     });
   }
-  return {read,preview,save,workspace:createWorkspace(db,auth),annual:createAnnualService(db,auth,secret),payroll:createPayroll(db,auth,secret),operations:createOperations(db,auth,secret),inbox:createInbox(db,auth),file:createFileService(db,auth),workflow:createWorkflow(db,auth,secret)};
+  return {read,preview,save,personnel:createPersonnel(db,auth),workspace:createWorkspace(db,auth),annual:createAnnualService(db,auth,secret),payroll:createPayroll(db,auth,secret),operations:createOperations(db,auth,secret),inbox:createInbox(db,auth),file:createFileService(db,auth),workflow:createWorkflow(db,auth,secret)};
 }
 export type ConfigurationService=ReturnType<typeof createConfigurationService>;

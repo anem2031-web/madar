@@ -54,6 +54,7 @@ const t = initTRPC.context<ConfigContext>().create({
 
 export const appRouter = t.router({
   leaveConfig: t.router({
+    personnel:t.procedure.input((raw:unknown)=>raw as import('../../shared/personnel.ts').Command).mutation(({ctx,input})=>configRoute(ctx,(s,r)=>s.personnel(r,input))),
     workspace:t.procedure.input((raw:unknown)=>raw as import('../../shared/workspace.ts').Command).mutation(({ctx,input})=>configRoute(ctx,(s,r)=>s.workspace(r,input))),
     payroll:t.procedure.input((raw:unknown)=>raw as import('../../shared/payroll/contracts.ts').Command).mutation(({ctx,input})=>configRoute(ctx,(s,r)=>s.payroll(r,input))),
     operations:t.procedure.input((raw:unknown)=>raw as import('../../shared/annual-leave/operations.ts').Command).mutation(({ctx,input})=>configRoute(ctx,(s,r)=>s.operations(r,input))),

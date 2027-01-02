@@ -39,7 +39,7 @@ export const protectedPageComponents = {
   numbering: (props: PageProps) => <NumberingScreen language={props.language} verificationPending={props.verifying}
     accessHandlers={props.accessHandlers} foregroundActions={props.foregroundActions} />,
   audit: (props: PageProps) => <AuditScreen language={props.language} verificationPending={props.verifying} accessHandlers={props.accessHandlers} />,
-  employees: (props: PageProps) => <EmployeesScreen language={props.language} permissions={props.permissions} verificationPending={props.verifying}
+  employees: (props: PageProps) => <EmployeesScreen role={props.roleCode} language={props.language} permissions={props.permissions} verificationPending={props.verifying}
     accessHandlers={props.accessHandlers} foregroundActions={props.foregroundActions} />,
   'leave-center': (props: PageProps) => <LeaveCenterScreen key={props.permissions.filter(p => p.startsWith('leave.types.')).join(',')} language={props.language} verificationPending={props.verifying}
     permissions={props.permissions}

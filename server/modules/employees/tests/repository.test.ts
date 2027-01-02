@@ -47,7 +47,7 @@ test.each([
   expect(query.sql).toContain('ORDER BY `employees`.`employee_number_key` ASC LIMIT ?');
   expect(query.sql).toContain('`departments`.`branch_id` = `employees`.`branch_id`');
   expect(query.sql).not.toMatch(/passport|biometric|identity_number|salary|for update|a%!/);
-  expect(query.params.slice(-7)).toEqual(['b','d','000','a!%!!%','%a!%!!%','%a!%!!%',26]);
+  expect(query.params.slice(-9)).toEqual(['b','d','000','a!%!!%','%a!%!!%','%a!%!!%','%a!%!!%','%a!%!!%',26]);
 });
 
 test('without configured time the directory uses stored status and retains all cursor rows in binary order', async () => {
@@ -70,8 +70,9 @@ test('directory SQL binds its scope, text cursor and literal LIKE escapes, and u
   expect(query.sql).toContain('`employees`.`employment_status` = ?'); expect(query.sql).toContain('`employees`.`employee_number_key` > ?');
   expect(query.sql).toContain("LIKE LOWER(?) ESCAPE '!'"); expect(query.sql).toContain("`employees`.`full_name` LIKE ? ESCAPE '!'");
   expect(query.sql).toContain('order by `employees`.`employee_number_key` asc limit ?');
+  for(const column of ['job_title','job_title_en'])expect(query.sql).toContain("\x60employees\x60.\x60"+column+"\x60 LIKE ? ESCAPE '!'");
   expect(query.sql).toContain("`employees`.`full_name_en` LIKE ? ESCAPE '!'");
-  expect(query.params).toEqual(['branch-id', 'department-id', 'inactive', '00İ', 'İ!%!_!!%', '%İ!%!_!!%', '%İ!%!_!!%', 26]);
+  expect(query.params).toEqual(['branch-id', 'department-id', 'inactive', '00İ', 'İ!%!_!!%', '%İ!%!_!!%', '%İ!%!_!!%', '%İ!%!_!!%', '%İ!%!_!!%', 26]);
   expect(query.sql).not.toMatch(/passport_number|residency_number|biometric_number|offset|select \*/i);
   expect(buildEmployeeListQuery(db, input, 26).toSQL()).toEqual({ sql: query.sql, params: query.params });
 });
