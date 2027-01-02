@@ -53,6 +53,7 @@ export const actionKeys: Record<string, keyof AuditLabels> = {
   'leave_config.ops_extend':'ops_extend',
   'leave_config.ops_reviewmoney':'ops_reviewMoney',
   'leave_config.ops_approvemoney':'ops_approveMoney',
+  'leave_config.workspace':'config_workspace','leave_config.favorites':'config_favorites','leave_config.publish':'config_publish',
   'leave_config.inbox':'config_inbox',
   'leave_config.requests':'config_requests',
   'leave_config.submit':'config_submit',

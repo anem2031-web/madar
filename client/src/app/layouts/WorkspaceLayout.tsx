@@ -1,3 +1,5 @@
+import {WorkspaceBody} from './WorkspaceBody.tsx';
+import {Fragment} from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { getAllowedLandingPages } from '../../../../shared/permissions/pages.ts';
@@ -80,17 +82,17 @@ export function WorkspaceLayout({ language, onLanguageChange, pathname, username
       <WorkspaceNavigation items={items} pathname={pathname} language={language} blocked={blocked} instanceId="workspace-desktop" active={!drawerLayout} onSectionChange={setDesktopSectionOpen} onNavigate={choosePage} />
     </aside>
     <div className="workspace-body">
-      <header className="workspace-header">
+      <WorkspaceBody key={username+':'+permissions.join(',')} {...{language,permissions,items,pathname,blocked,username}} onNavigate={choosePage} context={
         <div className="shell-header-context"><button data-activity="menu" ref={menuRef} type="button" className="shell-icon-button shell-menu-trigger" aria-label={shell.openMenu} aria-controls="workspace-navigation-dialog" aria-expanded={drawerOpen} disabled={blocked} onClick={() => { drawerCloseFocus.current = 'none'; setDrawerOpen(true); }}><ShellIcon name="menu" /></button><span className="shell-context-icon" aria-hidden="true"><ShellIcon name="building" /></span><div className="shell-context-copy"><p className="shell-context-caption">{labels.appName}<span aria-hidden="true"> · </span>{labels.appDescription}</p><h1 className="shell-context-title">{currentTitle}</h1></div></div>
-        <div className="shell-header-actions"><div className="shell-identity"><p className="shell-username"><bdi dir="auto">{username}</bdi></p><p className="shell-role">{roleName}</p></div><button data-activity="language" type="button" className="control shell-language-control" lang={nextLanguage} title={shell.language} onClick={onLanguageChange}>{nextLanguage === 'en' ? 'English' : 'العربية'}</button><button data-activity="logout" type="button" className="control shell-logout-control" onClick={onLogout} disabled={blocked}><ShellIcon name="logout" /><span>{labels.logout}</span></button></div>
-      </header>
+        } actions={<div className="shell-header-actions"><div className="shell-identity"><p className="shell-username"><bdi dir="auto">{username}</bdi></p><p className="shell-role">{roleName}</p></div><button data-activity="language" type="button" className="control shell-language-control" lang={nextLanguage} title={shell.language} onClick={onLanguageChange}>{nextLanguage === 'en' ? 'English' : 'العربية'}</button><button data-activity="logout" type="button" className="control shell-logout-control" onClick={onLogout} disabled={blocked}><ShellIcon name="logout" /><span>{labels.logout}</span></button></div>
+      }>{(dashboard,target)=>
       <main id="workspace-main" ref={mainRef} tabIndex={-1} className="workspace-content"><div className="workspace-page">
         {tabs.length > 1 && <div className="config-tabs mb-4 flex flex-wrap gap-2" role="group" aria-label={currentTitle}>
           {tabs.map(tab => <button data-activity="tab" key={tab.id} type="button" className="control" aria-pressed={pathname===tab.path}
             disabled={blocked} onClick={() => {if (pathname!==tab.path) choosePage(tab.path);}}>{tab.label}</button>)}
         </div>}
-        {children}
-      </div></main>
+        {dashboard}<Fragment key={pathname==='/employees'?JSON.stringify(target):''}>{children}</Fragment>
+      </div></main>}</WorkspaceBody>
       <footer className="workspace-footer"><span>{labels.appName}</span><span>{labels.accessNote}</span></footer>
     </div>
     <dialog id="workspace-navigation-dialog" ref={dialogRef} className="shell-drawer" aria-labelledby="workspace-menu-title" onCancel={event => { event.preventDefault(); closeDrawer('trigger'); }} onClose={() => setDrawerOpen(false)} onClick={event => {

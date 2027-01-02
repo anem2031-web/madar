@@ -9,7 +9,7 @@ export type Issue='clock'|'service'|'inactive'|'policy'|'accrualPolicy'|'opening
 export type Rate={minimum:number;days:number;monthly:string};
 export type Statement={from:string;through:string;effective:string;kind:string;year:string;amount:string;source:string};
 export type Balance={revision:string;today:string;effective:string;resume:string|null;rule:Consent;
-  rate:Rate|null;issue?:Issue;opening:string|null;reserved:string;available:string|null;
+  rate:Rate|null;issue?:Issue;opening:string|null;reserved:string;available:string|null;postedAsOf?:string;
   prior:{reference:string;start:string;end:string;days:string;included:boolean}[];
   history:{effective:string;days:number;previous:number}[];
   entries:Statement[];next:string|null;last:string|null;pending:boolean};

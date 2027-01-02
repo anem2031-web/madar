@@ -1,3 +1,5 @@
+import {useContext} from 'react';
+import {Destination} from '../../app/layouts/destination.ts';
 import {Operations} from './Operations.tsx';
 import {useEffect,useState} from 'react';
 import {inboxFilters,type Filter,type InboxQuery,type InboxPage} from '../../../../shared/annual-leave/inbox.ts';
@@ -16,8 +18,9 @@ type Props={language:Language;permissions:readonly string[];accessHandlers:Acces
   foregroundActions:EmployeeForeground;disabled:boolean};
 export function Inbox({language,permissions,accessHandlers,foregroundActions,disabled}:Props){
   const t=language==='ar'?ar:en;
-  const [query,setQuery]=useState(initial),[search,setSearch]=useState('');
-  const [page,setPage]=useState<InboxPage>(),[opened,open]=useState(false),[id,focus]=useState('');
+  const target=useContext(Destination);
+  const [query,setQuery]=useState<InboxQuery>(()=>({...initial,filter:target.inbox==='other'?'all':target.inbox??'all'})),[search,setSearch]=useState('');
+  const [page,setPage]=useState<InboxPage>(),[opened,open]=useState(!!target.inbox&&target.inbox!=='other'),[id,focus]=useState('');
   const [failed,fail]=useState(false),[saved,save]=useState('');
   useEffect(()=>{
     const ctrl=new AbortController();
@@ -49,7 +52,7 @@ export function Inbox({language,permissions,accessHandlers,foregroundActions,dis
       {!!page?.alerts&&<button data-activity="filter" type="button" className="control" onClick={()=>{
         open(true);setSearch('');change('due',0,'')}}>{t.due} ({page.alerts})</button>}
     </div>
-    {!!page?.otherAlerts&&<Operations alerts={page.otherAlerts} {...{language,permissions,accessHandlers,foregroundActions,disabled}}/>}
+    {!!page?.otherAlerts&&<Operations openDue={target.inbox==='other'} alerts={page.otherAlerts} {...{language,permissions,accessHandlers,foregroundActions,disabled}}/>}
     {opened&&<>
       <form className="flex min-w-0 flex-wrap gap-2" onSubmit={e=>{e.preventDefault();change(query.filter)}}>
         <input className="control min-w-0 flex-1" maxLength={100} aria-label={t.queueSearch} placeholder={t.queueSearch}

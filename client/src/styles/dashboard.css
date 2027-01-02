@@ -1,0 +1,56 @@
+.workspace-header.m8-head {flex-wrap:nowrap;gap:10px;padding-inline:clamp(10px,1.6vw,28px)}
+.m8-head .shell-header-actions {flex:none;flex-wrap:nowrap}
+.m8-head .shell-header-context {max-inline-size:21%;flex:none}
+.m8-head :is(.shell-context-title,.shell-context-caption,.shell-username,.shell-role) {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m8-head .shell-identity {max-inline-size:120px}
+.m8-tools,.m8-strip,.m8-line {display:flex;align-items:center;gap:5px;min-inline-size:0}
+.m8-tools,.m8-strip {flex:1}
+.m8-strip {overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.m8-strip::before,.m8-strip::after {content:"";margin:auto}
+:is(.m8-tools,.m8-home,.m8-dialog) button,.m8-error {cursor:pointer;color:var(--brand-dark);font:inherit;font-size:var(--type-detail);padding:6px 11px;min-height:36px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.m8-tools button {display:inline-flex;flex:none;gap:5px;align-items:center;justify-content:center;white-space:nowrap;padding:5px 8px;min-width:35px}
+.m8-tools button[aria-pressed] {font-size:21px;line-height:1}
+.m8-tools button[aria-pressed=true] {color:#966008}
+.m8-strip [aria-current=page] {border-color:var(--brand);background:var(--accent-soft)}
+.m8-tools svg {width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7}
+.m8-tools small {color:white;background:var(--brand);border-radius:20px;padding:1px 5px}
+.m8-dialog {margin:auto;max-height:80dvh;width:min(460px,94vw);padding:20px;border:1px solid var(--line);color:var(--ink);border-radius:20px;background:var(--paper)}
+.m8-dialog::backdrop {background:#18284455}
+.m8-dialog>button,.m8-dialog input {display:block;text-align:start;inline-size:100%;margin-block:6px}
+.m8-line {flex-wrap:wrap;margin-block:6px}
+.m8-line>:first-child {margin-inline-end:auto}
+.m8-dialog .m8-line[draggable] {cursor:grab;padding-block:6px;border-bottom:1px solid var(--line)}
+.m8-error {color:#932426;margin:6px}
+.m8-home {display:grid;gap:16px;min-inline-size:0;margin-bottom:24px;color:var(--ink)}
+.m8-tabs {display:flex;gap:5px}
+.m8-home h2 {overflow-wrap:anywhere;font-size:var(--type-title)}
+.m8-home h3 {font-size:var(--type-copy);margin-block:10px}
+.m8-home section {border-radius:18px;background:var(--glass);padding:clamp(12px,2vw,26px);border:1px solid var(--line);min-inline-size:0;overflow-wrap:anywhere}
+.m8-home section>button {margin:4px}
+.m8-home details {padding-block:12px;border-bottom:1px solid var(--line)}
+.m8-home summary {cursor:pointer;color:var(--brand-dark)}
+.m8-home p {margin-block:10px;white-space:pre-wrap}
+.m8-home fieldset,.m8-home label {display:grid;gap:6px;min-width:0;margin-block:10px}
+.m8-home .control {width:100%;min-width:0}
+.m8-home textarea {min-height:90px}
+.m8-grid,.m8-panels {display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))}
+.m8-panels {grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.m8-grid strong {display:block;color:var(--brand);font-size:24px}
+.m8-home .m8-group {width:100%;margin-inline:0;display:flex;align-items:center;gap:8px;text-align:start}
+.m8-group progress {max-width:40%;margin-inline-start:auto;accent-color:var(--brand)}
+.m8-days {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;font-size:12px}
+.m8-days button {padding:2px;border-color:transparent}
+:is(.m8-dialog,.m8-tools,.m8-home) button:disabled {cursor:not-allowed;opacity:.55}
+:is(.m8-dialog,.m8-tools,.m8-home) button:enabled:hover {background:var(--accent-soft);color:var(--ink)}
+.m8-home button[aria-pressed=true] {color:white;background:var(--brand)}
+@media(max-width:1150px){.m8-head .shell-identity,.m8-tools kbd {display:none}}
+@media(max-width:760px){
+ .workspace-header.m8-head {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}
+ .m8-head .shell-header-context {max-inline-size:none}
+ .m8-tools {grid-column:1/-1;grid-row:2}
+ .m8-days span {font-size:10px}
+ .m8-home>.m8-line h2 {flex-basis:100%}
+ .m8-tabs {width:100%}
+ .m8-tabs button {flex:1}
+ .m8-tools button {min-height:40px}
+}

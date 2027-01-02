@@ -12,7 +12,7 @@ import ar from '../../../../shared/i18n/ar/operations.ts';
 import en from '../../../../shared/i18n/en/operations.ts';
 import aar from '../../../../shared/i18n/ar/annual-leave.ts';
 import aen from '../../../../shared/i18n/en/annual-leave.ts';
-type Props={alerts?:number;employeeId?:string;language:Language;permissions:readonly string[];disabled:boolean;
+type Props={openDue?:boolean;alerts?:number;employeeId?:string;language:Language;permissions:readonly string[];disabled:boolean;
   accessHandlers:AccessFailureHandlers;foregroundActions:{begin:()=>boolean;end:()=>void};annual?:Row};
 type WithoutId<T>=T extends unknown?Omit<T,'operationId'>:never;
 type FormProps={t:typeof ar;save:(w:WithoutId<Write>)=>void};
@@ -163,9 +163,15 @@ export function Operations(p:Props){
   const [kind,select]=useState<Kind>(),[retry,again]=useState<Write>(),[busy,lock]=useState(false),[done,finish]=useState(false);
   const [attached,setFiles]=useState<import('../../../../shared/annual-leave/files.ts').FileInfo[]>([]);
   const active=useRef<AbortController|null>(null);
-  useEffect(()=>()=>{active.current?.abort();active.current=null},[]);
+  const started=useRef(false);
+  useEffect(()=>()=>{active.current?.abort();active.current=null;started.current=false},[]);
   const can=(code:string)=>permissions.includes(code);
   const read=[rights.list,'leave.annual.read','leave.balance.read'].every(can);
+  useEffect(()=>{
+    if(!started.current&&p.openDue&&p.alerts&&read&&!p.disabled){
+      started.current=true;void run({op:'cases',due:true,page:0});
+    }
+  },[p.openDue,p.alerts,read,p.disabled]);
   async function run(c:Command){
     const write='operationId' in c;
     if(active.current||p.disabled||(write&&!foregroundActions.begin()))return;

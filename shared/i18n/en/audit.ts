@@ -47,6 +47,7 @@ export default {
   ops_extend:'Leave operations · extend',
   ops_reviewMoney:'Leave operations · review money',
   ops_approveMoney:'Leave operations · approve money',
+  config_workspace:'View workspace',config_favorites:'Update favorites',config_publish:'Publish announcement or event',
   config_inbox:'Leave review and reminders',
   config_requests:'Annual requests',
   fileUpload:'Upload leave attachments',fileView:'View leave attachments',fileDownload:'Download leave attachments',

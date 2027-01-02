@@ -47,6 +47,7 @@ export default {
   ops_extend:'تمديد المهلة',
   ops_reviewMoney:'مراجعة التسوية',
   ops_approveMoney:'اعتماد التسوية',
+  config_workspace:'استعراض مساحة العمل',config_favorites:'تحديث المفضلة',config_publish:'نشر تعميم أو حدث',
   config_inbox:'مراجعة طلبات الإجازات والتنبيهات',
   config_requests:'طلبات السنوية',
   fileUpload:'رفع مرفقات الإجازة',fileView:'استعراض مرفقات الإجازة',fileDownload:'تنزيل مرفقات الإجازة',

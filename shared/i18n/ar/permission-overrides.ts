@@ -9,6 +9,7 @@ export default {
   pay_reconcile:'مطابقة الرواتب',
   pay_slips_read:'عرض القسيمة',
   pay_slips_print:'طباعة القسيمة',
+  workspace_read:'استعراض التعاميم والأحداث',workspace_publish:'نشر التعاميم والأحداث',
   pay_slips_download:'تنزيل القسيمة',
   permanentAccess: 'يملك حساب ADMIN الأصلي جميع الصلاحيات الحالية والمستقبلية عند تفعيل الحساب وإكمال تسجيل الدخول. لا يمكن تعديلها من هذه الشاشة.',
   heading: 'تخصيص صلاحيات المستخدم',

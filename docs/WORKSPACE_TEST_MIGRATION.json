@@ -1,0 +1,45 @@
+{
+  "target": "madartest",
+  "migration": "0020_workspace",
+  "digest": "93a434c76edefecee149bd33adf3f4ce76c90d26f67809433b190d9ff1e76255",
+  "backup": {
+    "path": "backups/madartest-pre-0020-546ef1a3-a143-4e96-a496-f3f566beb888.dpapi",
+    "verified": true,
+    "definitions": 57,
+    "sha256": "14c76dbea2970fc2c8bc709c2eae1e438a481e74c28a2d9505cb8f5b742d1cbc"
+  },
+  "baseline": {
+    "tablesN": 56,
+    "cols": 499,
+    "idx": 169,
+    "fk": 99,
+    "perms": 59
+  },
+  "historyVerified": 20,
+  "utc": "2027-01-02T09:44:00.193Z",
+  "completed": 7,
+  "independentReadback": {
+    "tablesN": 58,
+    "cols": 509,
+    "idx": 173,
+    "fk": 101,
+    "perms": 61,
+    "last": {
+      "id": 1340256,
+      "hash": "93a434c76edefecee149bd33adf3f4ce76c90d26f67809433b190d9ff1e76255",
+      "created_at": 1798880099986
+    },
+    "guardUnchanged": true,
+    "grants": 0
+  },
+  "tests": [
+    "unlinked overview",
+    "eight cross-session",
+    "limited, duplicate and ninth denied",
+    "concurrent stale write protected",
+    "removal synchronized",
+    "event, announcement, retry, month and denial",
+    "audit 19"
+  ],
+  "cleanVerified": true
+}

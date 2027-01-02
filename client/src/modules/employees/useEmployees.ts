@@ -1,3 +1,5 @@
+import {useContext} from 'react';
+import {Destination} from '../../app/layouts/destination.ts';
 import { employeesErrorCodes } from '../../../../shared/errors/contracts.ts';
 import {leavePermissions} from '../../../../shared/employees/leave-data.ts';
 import type { InitialData, LeaveReview, LeaveWrite } from '../../../../shared/employees/leave-data.ts';
@@ -23,6 +25,7 @@ const known = new Set<string>([...employeesErrorCodes,
 function failureCode(error: unknown, write = false) { return readRequestFailure(error, known, write ? 'EMPLOYEES_UNCERTAIN' : 'EMPLOYEES_UNAVAILABLE', write).code; }
 
 export function useEmployees(accessHandlers: AccessFailureHandlers, foregroundActions: EmployeeForeground) {
+  const [initial]=useState(useContext(Destination));
   const [page, setPage] = useState<Page>(emptyPage);
   const [selected, setSelected] = useState<Employee | null>(null);
   const [loading, setLoading] = useState(true), [loadingDetails, setLoadingDetails] = useState(false), [pending, setPending] = useState(false);
@@ -91,14 +94,15 @@ export function useEmployees(accessHandlers: AccessFailureHandlers, foregroundAc
     } finally { if (mounted.current && generation === detailGeneration.current) setLoadingDetails(false); }
   }, [accessFailure, setError, timed]);
   useEffect(() => {
-    mounted.current = true; void loadList({});
+    mounted.current = true; filters.current=initial.filters??{}; void loadList(filters.current);
+    if(initial.employee)void loadDetail(initial.employee);
     return () => {
       mounted.current = false; ++listGeneration.current; ++detailGeneration.current;
       for (const controller of controllers.current) controller.abort();
       controllers.current.clear(); attemptRef.current = null;
       if (busy.current && !pageDenied.current) access.current.onSessionInvalid();
     };
-  }, [loadList]);
+  }, [loadList,loadDetail,initial]);
 
   async function execute(attempt: Attempt, repeating = false) {
     if (busy.current || reviewRequired || clientUpdateRequired || (attemptRef.current && !repeating)) return false;

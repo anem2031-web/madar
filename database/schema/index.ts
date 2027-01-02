@@ -20,3 +20,4 @@ export { operationalDayVersions } from './time-settings.ts';
 export {wages,policies,cases,caseLog,resolutions} from './leave-operations.ts';
 export * from './payroll.ts';
 export * from './payroll-review.ts';
+export * from './workspace.ts';

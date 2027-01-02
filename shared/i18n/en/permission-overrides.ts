@@ -11,6 +11,7 @@ export default {
   pay_reconcile:'Reconcile payroll',
   pay_slips_read:'View payslip',
   pay_slips_print:'Print payslip',
+  workspace_read:'Read announcements and events',workspace_publish:'Publish announcements and events',
   pay_slips_download:'Download payslip',
   permanentAccess: 'The original ADMIN account has all current and future permissions when active and fully signed in. Its permissions cannot be edited here.',
   heading: 'User permission overrides',

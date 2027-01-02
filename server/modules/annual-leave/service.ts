@@ -91,6 +91,7 @@ export function readBalance(x:Snapshot,c:Extract<Request,{kind:'balance'|'previe
     value.available=statement(s,entries,s.today).add(held.scale(-1)).text();
     const missing=due(s,entries,s.today);
     value.pending=!entries.some(r=>r.kind==='opening')||missing.length>0;
+    if(c.effective)value.postedAsOf=statement(s,entries,effective).text();
   }catch(e){value.issue??=issue(e)}
   return {kind:'balance',value};
 }

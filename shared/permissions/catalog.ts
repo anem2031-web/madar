@@ -8,6 +8,7 @@ export const configurationPermissions=[
 ] as const;
 import {fileRights} from '../annual-leave/files.ts';
 export const permissionCodes = [
+  'workspace.read','workspace.publish',
   'payroll.read','payroll.prepare','payroll.configure',
   'payroll.submit','payroll.review','payroll.return','payroll.approve','payroll.withdraw','payroll.prove','payroll.reverse','payroll.reconcile','payroll.slips.read','payroll.slips.print','payroll.slips.download',
   ...Object.values(permits),...Object.values(fileRights),

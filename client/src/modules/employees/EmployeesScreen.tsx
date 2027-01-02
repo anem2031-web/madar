@@ -1,3 +1,5 @@
+import {useContext} from 'react';
+import {Destination} from '../../app/layouts/destination.ts';
 import {Operations} from '../annual-leave/Operations.tsx';
 import {Inbox} from '../annual-leave/Inbox.tsx';
 import {AnnualPanel} from '../annual-leave/AnnualPanel.tsx';
@@ -27,7 +29,8 @@ export function EmployeesScreen({ language, permissions, verificationPending, ac
 }) {
   const labels = employeeMessages[language];
   const employees = useEmployees(accessHandlers, foregroundActions);
-  const [editor, setEditor] = useState<Editor | null>(null), [filters, setFilters] = useState<FilterDraft>(blankFilters);
+  const target=useContext(Destination);
+  const [editor, setEditor] = useState<Editor | null>(null), [filters, setFilters] = useState<FilterDraft>(()=>({...blankFilters(),...target.filters}));
   useEffect(() => { if (employees.accessInvalid) { setEditor(null); setFilters(blankFilters()); } }, [employees.accessInvalid]);
   const [showDrafts, setShowDrafts] = useState(false), [draftDeleteLocked, setDraftDeleteLocked] = useState(false);
   const referencesAllowed = permissions.includes('organization.read');

@@ -20,6 +20,7 @@ export const permissionLabelKeys = {
   'payroll.reconcile':'pay_reconcile',
   'payroll.slips.read':'pay_slips_read',
   'payroll.slips.print':'pay_slips_print',
+  'workspace.read':'workspace_read','workspace.publish':'workspace_publish',
   'payroll.slips.download':'pay_slips_download',
   'employees.wages.read':'op_wages',
   'employees.wages.manage':'op_salary',
